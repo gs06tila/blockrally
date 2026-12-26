@@ -9,8 +9,10 @@ import {okX,trail} from './present.js';
 import {N,DS,at,locate,ground,wrap} from './track.js';
 const ang=a=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI},cl=(v,a,b)=>Math.min(b,Math.max(a,v)),R=Math.random;
 export const ITEMS=['rocket','snowball','shield','jelly','giant','chicken','tornado','balloon','horn','pie','bubbles','fireworks'];
-export const INFO={rocket:['Raket','Kör superfort'],snowball:['Snöboll','Träffar bilen framför'],shield:['Bubbla','Skyddar dig'],jelly:['Gelékub','Släpps bakom dig, studsar iväg andra'],giant:['Jättedryck','Bli jättestor och platta till andra'],chicken:['Hönsflock','Sex hönor springer ut bakom dig'],tornado:['Virvelvind','Lyfter bilarna framför'],balloon:['Ballonger','Flyg högt över allt'],horn:['Megatuta','Blåser bort alla nära dig'],pie:['Gräddtårta','Splash! Grädde på rutan'],bubbles:['Såpbubblor','Tre bubblor som lyfter bilar'],fireworks:['Fyrverkeri','Tre raketer som siktar själva']};
+export const INFO={rocket:['Raket','Kör superfort'],snowball:['Snöboll','Träffar närmaste bil'],shield:['Bubbla','Skyddar dig'],jelly:['Gelékub','Släpps bakom dig, studsar iväg andra'],giant:['Jättedryck','Bli jättestor och platta till andra'],chicken:['Hönsflock','Sex hönor springer ut bakom dig'],tornado:['Virvelvind','Lyfter bilarna i vägen'],balloon:['Ballonger','Flyg högt över allt'],horn:['Megatuta','Blåser bort alla nära dig'],pie:['Gräddtårta','Splash! Grädde på rutan'],bubbles:['Såpbubblor','Tre bubblor som lyfter bilar'],fireworks:['Fyrverkeri','Tre raketer som siktar själva']};
 export const DROPS=['jelly','chicken'];
+// det här går att skjuta både framåt och bakåt. Resten verkar på en själv eller åt alla håll
+export const SKOTT=['snowball','pie','bubbles','fireworks','tornado'];
 // vad man får beror på placering: sist får kraftigast prylar
 const pickItem=(pos,n)=>{const t=pos==0?{jelly:3,chicken:3,shield:2,horn:2,balloon:1,bubbles:2,fireworks:2}:pos>=n-2?{rocket:4,giant:3,balloon:3,tornado:3,snowball:2,horn:1,pie:3,fireworks:3,bubbles:1}:{rocket:2,snowball:3,shield:1,pie:3,fireworks:2,bubbles:3,jelly:2,chicken:2,giant:2,tornado:2,balloon:2,horn:2};let r=Math.random()*Object.values(t).reduce((a,b)=>a+b);for(const k in t)if((r-=t[k])<=0)return k;return'rocket'};
 export function tornadoMesh(){const g=new THREE.Group(),m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{t:{value:0}},vertexShader:'varying vec2 vU;varying vec3 vN2,vV;uniform float t;void main(){vU=uv;vec3 p=position;float h=uv.y;p.x+=sin(t*3.+h*5.)*.45*h;p.z+=cos(t*2.6+h*4.)*.45*h;vec4 q=modelViewMatrix*vec4(p,1.);vN2=normalize(normalMatrix*normal);vV=normalize(-q.xyz);gl_Position=projectionMatrix*q;}',fragmentShader:'varying vec2 vU;varying vec3 vN2,vV;uniform float t;void main(){float s=sin(vU.x*25.13+vU.y*16.-t*13.)*.5+.5;float s2=sin(vU.x*12.57-vU.y*30.-t*9.)*.5+.5;float e=pow(clamp(1.-abs(dot(vN2,vV)),0.,1.),1.5);float a=(.20+.45*s*s2+.35*e)*smoothstep(0.,.08,vU.y)*smoothstep(1.,.72,vU.y);vec3 c=mix(vec3(.62,.66,.72),vec3(1.05,1.08,1.12),s);gl_FragColor=vec4(c,a);}'});
@@ -79,8 +81,10 @@ export class Game{
   if(k.ai||k.done){k.laneT-=dt;if(k.laneT<0){k.laneT=1.2+R()*2.2;k.lane=cl(k.lane+(R()-.5)*5,-4.6,4.6);const ro=T.ROWS.find(r=>wrap(r-k.idx)<45&&wrap(r-k.idx)>8);if(ro!=null&&!k.item)k.lane=-4.8+3.2*Math.floor(R()*4);
      for(const q of this.stacks){const l=this.W.stacks[this.stacks.indexOf(q)];if(wrap(l.s-k.idx)<40)k.lane=l.lat>0?-3:3}for(const j of this.jellies)if(wrap(j.s-k.idx)<35&&Math.abs(j.lat-k.lane)<1.6)k.lane+=k.lane>0?-3:3}
    const p=at(s,k.lane);target=Math.atan2(p.x-k.x,p.z-k.z);assist=4}
-  else{st=k.in.r-k.in.l;brake=k.in.b;const p=at(s,cl(k.lat,-4.6,4.6));target=Math.atan2(p.x-k.x,p.z-k.z);const er=Math.abs(ang(target-k.dir));assist=e?(st?1.15:3.0):(er>1.2||Math.abs(k.lat)>8.2?2.2:st?0:.35)}
-  k.steer+=(st-k.steer)*Math.min(1,dt*9);
+  else{st=k.in.r-k.in.l;brake=k.in.b;const p=at(s,cl(k.lat,-4.6,4.6));target=Math.atan2(p.x-k.x,p.z-k.z);const er=Math.abs(ang(target-k.dir));assist=e?3.1-1.0*Math.abs(k.steer):(er>1.2||Math.abs(k.lat)>8.2?2.2:st?0:.35)}
+  // ratten vrids i jämn takt, så att ett kort tryck ger en liten sväng. Den rätas upp snabbare än den vrids ut
+  if(k.ai||k.done)k.steer+=(st-k.steer)*Math.min(1,dt*9);
+  else{const ut=st*k.steer>=0&&Math.abs(st)>Math.abs(k.steer),q=(ut?(e?3.4:5.5):(e?7:9))*dt;k.steer+=cl(st-k.steer,-q,q)}
   if(!e&&!k.ai&&!k.done){const h=k.in.h&&k.spin<=0&&k.flat<=0,press=h&&!k.hop0;k.hop0=h;
    if(press&&k.fly<=0){if(!k.air){k.vy=6.2;k.y+=.05;k.air=true;k.hopAir=true;sfx.hop()}else if(!k.hopAir&&!k.trick&&k.y-ground(k.s,k.lat)>.35){k.trick=1;k.tyaw=0;sfx.trick();this.say(k,'glad')}}
    if(h&&Math.abs(st)>.25)k.want=Math.sign(st);if(!h)k.want=0;if(h&&!k.air&&!k.drift&&k.want&&k.v>11){k.drift=k.want;k.dt=0;k.dl=0;k.dw=Math.abs(k.slip||0)<.6?0:.3}
@@ -95,7 +99,9 @@ export class Game{
   vm*=1-Math.min(.12,Math.abs(k.steer)*.05+(k.drift?0:Math.abs(k.slip||0)*.25));
   k.v+=cl(vm-k.v,-dt*(brake?26:k.spin>0?34:11),dt*(k.boost>0?34:k.v<8?13:8.5));
   // styrning
-  if((!k.air||e||k.fly>0)&&!(k.drift&&!k.air)&&!(k.rec>0)){const f=cl(k.v/9,-.6,1);let rate=-k.steer*(e?1.45:1.75)*f;let as=err*assist;if(e&&st&&Math.abs(err)>.75)as*=2.6;k.h+=(rate+cl(as,-2.2,2.2)*Math.abs(f))*dt}
+  if((!k.air||e||k.fly>0)&&!(k.drift&&!k.air)&&!(k.rec>0)){const f=cl(k.v/9,-.6,1);let rate=-k.steer*(e?1.4-.25*cl((k.v-12)/10,0,1):1.75-.2*cl((k.v-20)/12,0,1))*f;
+   // på Lätt tar svängen mjukt slut när bilen är på väg ut över kanten
+   if(e&&k.steer*k.lat>0)rate*=cl((7.4-Math.abs(k.lat))/3.2,.12,1);let as=err*assist;if(e&&st&&Math.abs(err)>.75)as*=2.6;k.h+=(rate+cl(as,-2.2,2.2)*Math.abs(f))*dt}
   if(k.drift&&!k.air){const d=k.drift,cv=(T.CV[wrap(k.idx+4)]+T.CV[wrap(k.idx+9)]+T.CV[wrap(k.idx+15)])/3,need=k.v*cv*d,s2=k.steer*d;
    // spaken väljer vinkel mot vägen: neutral följer kurvan, inåt skär in, utåt pressar bilen mot ytterkanten medan den fortsätter sladda
    const outE=-k.lat*d,oa=d*ang(k.dir-at(k.s,0).h),room=q=>cl(q/2.5,-.5,1);let tg=s2>0?-.30*s2:-s2*.26;if(tg>=0)tg=Math.min(tg+(s2<0?0:.0),.26*room(6.6-outE));if(s2===0||Math.abs(s2)<.15)tg=cl((2.2-outE)*.045,-.22,.04);if(tg<0)tg=Math.max(tg,-.30*Math.max(0,room(5.8+outE)));
@@ -121,11 +127,11 @@ export class Game{
  boxStep(dt,run){for(const[i,b]of this.boxes.entries()){if(b.t>0){b.t-=dt;b.o.visible=b.t<=0;b.pop=0;if(b.t>0)continue}b.o.visible=true;const t=this.time+b.ph;b.o.position.set(b.x,b.y+Math.sin(t*2.1)*.14,b.z);b.o.rotation.set(Math.sin(t*1.3)*.07,t*.8,Math.cos(t*1.1)*.07);b.pop=Math.min(1,(b.pop??1)+dt*4);b.o.scale.setScalar(.92*(1-(1-b.pop)**3));
    if(run)for(const k of this.karts)if(this.local(k)&&!k.done&&(k.x-b.x)**2+(k.z-b.z)**2<3.6&&Math.abs(k.y-b.y)<(k.fly>0?3.6:2.4)){this.take(i);this.send({t:'box',i});if(!k.item){k.item=pickItem(this.order().indexOf(k),this.karts.length);k.itemT=0}if(!k.ai){sfx.pick();this.onEvent('item',k)}break}}}
  take(i){const b=this.boxes[i];if(!b||b.t>0)return;b.t=BOX_BACK;b.o.visible=false;this.parts.burst(b.x,b.y+.5,b.z,26,8,[[.55,.36,.19],[.62,.42,.24],[.7,.03,.05],[.8,.06,.08]],.34)}
- use(k){if(!k.item||k.spin>0||this.state=='grid')return;const ty=k.item;k.item=null;const m={t:'use',k:k.i,ty,x:k.x,y:k.y,z:k.z,dir:k.dir,s:k.s,lat:k.lat,id:k.i*1000+Math.floor(R()*999)};
-  if(ty=='snowball'){const a=this.karts.filter(o=>o!==k&&!o.done&&o.prog>k.prog&&(o.prog-k.prog)*DS<90).sort((p,q)=>p.prog-q.prog)[0];m.tg=a?a.i:-1}
-  if(ty=='pie'||ty=='fireworks'){const l=this.karts.filter(o=>o!==k&&!o.done&&o.prog>k.prog&&(o.prog-k.prog)*DS<95).sort((p,q)=>p.prog-q.prog).map(o=>o.i);m.tg=ty=='pie'?l[0]??-1:[0,1,2].map(i=>l.length?l[i%l.length]:-1)}
+ use(k,bak=false){if(!k.item||k.spin>0||this.state=='grid')return;const ty=k.item;k.item=null;const m={t:'use',k:k.i,ty,x:k.x,y:k.y,z:k.z,dir:k.dir,s:k.s,lat:k.lat,id:k.i*1000+Math.floor(R()*999)};if(bak&&SKOTT.includes(ty))m.b=1;const w=m.b?-1:1,nara=max=>this.karts.filter(o=>o!==k&&!o.done&&(o.prog-k.prog)*w>0&&(o.prog-k.prog)*w*DS<max).sort((p,q)=>(p.prog-q.prog)*w);
+  if(ty=='snowball'){const a=nara(90)[0];m.tg=a?a.i:-1}
+  if(ty=='pie'||ty=='fireworks'){const l=nara(95).map(o=>o.i);m.tg=ty=='pie'?l[0]??-1:[0,1,2].map(i=>l.length?l[i%l.length]:-1)}
   this.used(m);this.send(m);this.onEvent('item',k)}
- used(m){const k=this.karts[m.k];if(!k||!ITEMS.includes(m.ty))return;const n=k.ai||k.owner!==this.myId?this.near(k):1,T0=m.ty,loud=n>.3,so=this.snd(k);this.say(k,T0=='rocket'||T0=='giant'||T0=='balloon'?'glad':T0=='shield'?'hej':'kasta',.04);
+ used(m){const k=this.karts[m.k];if(!k||!ITEMS.includes(m.ty))return;const w=m.b?-1:1;const n=k.ai||k.owner!==this.myId?this.near(k):1,T0=m.ty,loud=n>.3,so=this.snd(k);this.say(k,T0=='rocket'||T0=='giant'||T0=='balloon'?'glad':T0=='shield'?'hej':'kasta',.04);
   if(T0=='rocket'){k.boost=2.3;loud&&sfx.boost(so)}else if(T0=='shield'){k.shield=7;loud&&sfx.shield(so)}
   else if(T0=='giant'){k.giant=6.5;k.flat=0;loud&&sfx.grow(so);this.parts.burst(m.x,m.y+1,m.z,26,6,[[.85,.3,1],[1,.8,1],[1,.8,.2]],.34,2,-1)}
   else if(T0=='balloon'){k.fly=5.5;loud&&sfx.balloon(so)}
@@ -134,12 +140,13 @@ export class Game{
   else if(T0=='pie')this.shoot(m,'pie','pie',m.lat,m.tg,0,loud&&sfx.toss(so));
   else if(T0=='bubbles'){loud&&sfx.bubble(so);for(let i=0;i<3;i++)this.shoot(m,'bubble','bubble',m.lat+(i-1)*1.5,-1,i*.10,0,(i-1)*1.3)}
   else if(T0=='fireworks')for(let i=0;i<3;i++)this.shoot(m,'fw','fw'+i,m.lat+(i-1)*1.1,Array.isArray(m.tg)?m.tg[i]??-1:-1,i*.22,0,(i-1)*2.2,i);
-  else if(T0=='snowball'||T0=='tornado'){const o=T0=='snowball'?this.M.make('snowball'):tornadoMesh();o.scale.setScalar(T0=='snowball'?1.15:1);this.scene.add(o);const f=T0=='snowball'?2.6:5;this.shots.push({o,ty:T0,x:m.x+Math.sin(m.dir)*f,z:m.z+Math.cos(m.dir)*f,s:m.s+f,lat:m.lat,y:m.y+.6,by:m.k,tg:m.tg??-1,life:T0=='snowball'?4.5:8,hit:new Set()});loud&&(T0=='snowball'?sfx.toss(so):sfx.wind(so))}
+  else if(T0=='snowball'||T0=='tornado'){const o=T0=='snowball'?this.M.make('snowball'):tornadoMesh();o.scale.setScalar(T0=='snowball'?1.15:1);this.scene.add(o);const f=(T0=='snowball'?2.6:5)*w;this.shots.push({o,w,ty:T0,x:m.x+Math.sin(m.dir)*f,z:m.z+Math.cos(m.dir)*f,s:m.s+f,lat:m.lat,y:m.y+.6,by:m.k,tg:m.tg??-1,life:T0=='snowball'?4.5:8,hit:new Set()});loud&&(T0=='snowball'?sfx.toss(so):sfx.wind(so))}
   else{ // släpps bakåt: flyger i en båge upp ur bilen och landar på vägen bakom
    const c=T0=='chicken'?6:1;for(let i=0;i<c;i++){const o=this.M.make(T0);this.scene.add(o);const lat=cl(m.lat+(c>1?(i-2.5)*1.9:0),-6,6),s1=m.s+(c>1?3+((i*37)%5)*.9:4.5);const p=at(s1,lat);this.jellies.push({o,kind:T0,id:m.id*10+i,x0:m.x,y0:m.y+1.5,z0:m.z,x:p.x,z:p.z,y:ground(((s1%N)+N)%N,lat),s:((s1%N)+N)%N,lat,lat0:lat,s0:s1,by:m.k,t:-.62-i*.07,seed:(m.id%97)+i*1.7})}
-   while(this.jellies.length>34)this.scene.remove(this.jellies.shift().o);if(loud)T0=='chicken'?sfx.cluck(so):sfx.plop(so);k.drop=this.jellies[this.jellies.length-(c>1?4:1)];this.onEvent('drop',k)}}
+   while(this.jellies.length>34)this.scene.remove(this.jellies.shift().o);if(loud)T0=='chicken'?sfx.cluck(so):sfx.plop(so);k.drop=this.jellies[this.jellies.length-(c>1?4:1)];this.onEvent('drop',k)}
+  if(m.b){k.drop=this.shots[this.shots.length-1];this.onEvent('drop',k)}}
  // ett skott framåt. drift = hur det glider i sidled om det inte har något mål
- shoot(m,ty,mesh,lat,tg,wait=0,_,drift=0,c=0){const o=this.M.make(mesh);o.visible=false;this.scene.add(o);this.shots.push({o,ty,x:m.x,z:m.z,y:m.y+.8,s:m.s+2.8,lat,by:m.k,tg:tg??-1,life:SHOT[ty].l,wait,drift,c,hit:new Set()})}
+ shoot(m,ty,mesh,lat,tg,wait=0,_,drift=0,c=0){const o=this.M.make(mesh);o.visible=false;this.scene.add(o);this.shots.push({o,w:m.b?-1:1,ty,x:m.x,z:m.z,y:m.y+.8,s:m.s+(m.b?-2.8:2.8),lat,by:m.k,tg:tg??-1,life:SHOT[ty].l,wait,drift,c,hit:new Set()})}
  // stjärnor och måltavlor: den dator som styr bilen eller skottet avgör träffen och berättar för de andra
  funStep(dt,run){const t=this.time;this.stars.forEach((q,i)=>{if(q.t>0){q.t-=dt;q.k=0}else q.k=Math.min(1,q.k+dt*4);D.position.set(q.x,q.y+Math.sin(t*2.4+q.s*.3)*.12,q.z);D.rotation.set(0,t*2.2+q.s*.12,0);D.scale.setScalar(Math.max(.001,q.k));D.updateMatrix();this.starM.setMatrixAt(i,D.matrix);
    if(run&&q.t<=0)for(const k of this.karts)if(!k.ai&&!k.done&&this.local(k)&&(k.x-q.x)**2+(k.z-q.z)**2<4.4*k.big&&Math.abs(k.y+.8-q.y)<(k.fly>0?4.2:2.6)){this.star(i,k);this.send({t:'star',i,k:k.i});break}});this.starM.instanceMatrix.needsUpdate=true;
@@ -155,16 +162,16 @@ export class Game{
   else if(kind=='horn'){k.fly=0;k.vy=7;k.y+=.1;k.air=true;k.v*=.45;k.spin=.7;me&&sfx.boing()}else if(kind=='chicken'){k.v*=.6;k.spin=.35;me&&sfx.cluck()}else{k.vy=8.5;k.y+=.1;k.air=true;k.v*=.62;k.spin=.45;me&&sfx.boing()}
   this.puff(k,kind);this.send({t:'hit',k:k.i,kind})}
  puff(k,kind){const C={snow:[[.95,.97,1],[.82,.9,1]],sh:[[.5,.85,1],[.8,.95,1]],chicken:[[1,.98,.93],[1,1,1],[1,.9,.7]],flat:[[1,.85,.3],[1,1,1]],torn:[[.8,.84,.9],[.6,.65,.7]],horn:[[1,.8,.2],[1,1,.8]],pie:[[1,.96,.88],[1,.9,.78],[.85,.08,.12]],bubble:[[.6,.9,1],[1,.75,1],[.8,1,.9]],fw:RAIN}[kind]||[[.25,.85,.2],[.5,1,.4]];this.parts.burst(k.x,k.y+1,k.z,kind=='snow'||kind=='chicken'?34:20,7,C,kind=='chicken'?.24:.38,kind=='snow'||kind=='torn'?0:1,kind=='chicken'?2.2:7)}
- shotsStep(dt){this.shots=this.shots.filter(s=>{const tor=s.ty=='tornado',Q=SHOT[s.ty],own=this.karts[s.by],mine=own&&this.local(own);if(s.wait>0){s.wait-=dt;if(s.wait<=0&&s.ty=='fw')sfx.whiz(this.snd(own));return true}s.o.visible=true;s.life-=dt;s.s+=Q.v*dt/DS;const t=this.karts[s.tg];if(t)s.lat+=cl(t.lat-s.lat,-9*dt,9*dt);
+ shotsStep(dt){this.shots=this.shots.filter(s=>{const tor=s.ty=='tornado',Q=SHOT[s.ty],own=this.karts[s.by],mine=own&&this.local(own);if(s.wait>0){s.wait-=dt;if(s.wait<=0&&s.ty=='fw')sfx.whiz(this.snd(own));return true}s.o.visible=true;s.life-=dt;s.s+=(s.w<0?-Q.v*.5:Q.v)*dt/DS;const t=this.karts[s.tg];if(t)s.lat+=cl(t.lat-s.lat,-9*dt,9*dt);
    // utan bil att sikta på söker skottet närmaste måltavla
-   if(!tor&&!t){let b=60,g=null;for(const q of this.targets){const d=wrap(q.s-Math.round(s.s))*DS;if(q.t<=0&&d<b){b=d;g=q}}if(g)s.lat+=cl(g.lat-s.lat,-8*dt,8*dt);else if(s.drift)s.lat=cl(s.lat+s.drift*dt,-6.5,6.5)}
-   if(mine&&!own.ai)for(const[i,q]of this.targets.entries())if(q.t<=0&&(q.x-s.x)**2+(q.z-s.z)**2<5&&Math.abs(q.y-s.y)<3.4){this.pop(i,own);this.send({t:'pop',i,k:own.i});if(!tor){this.scene.remove(s.o);return false}}if(tor){let q=null,b=60;for(const k of this.karts){const d=((k.prog*DS-(s.s0??(s.s0=s.s,s.p0=this.karts[s.by].prog,s.s0),s.p0+s.s-s.s0)*DS));if(k.i!==s.by&&!s.hit.has(k.i)&&d>-2&&d<b){b=d;q=k}}const w=q?q.lat:Math.sin(this.time*1.6)*3.5;s.lat+=cl(w-s.lat,-5*dt,5*dt)}
+   if(!tor&&!t){let b=60,g=null;for(const q of this.targets){const d=wrap(Math.round((q.s-s.s)*s.w))*DS;if(q.t<=0&&d<b){b=d;g=q}}if(g)s.lat+=cl(g.lat-s.lat,-8*dt,8*dt);else if(s.drift)s.lat=cl(s.lat+s.drift*dt,-6.5,6.5)}
+   if(mine&&!own.ai)for(const[i,q]of this.targets.entries())if(q.t<=0&&(q.x-s.x)**2+(q.z-s.z)**2<5&&Math.abs(q.y-s.y)<3.4){this.pop(i,own);this.send({t:'pop',i,k:own.i});if(!tor){this.scene.remove(s.o);return false}}if(tor){let q=null,b=60;for(const k of this.karts){const d=((k.prog*DS-(s.s0??(s.s0=s.s,s.p0=this.karts[s.by].prog,s.s0),s.p0+s.s-s.s0)*DS))*s.w;if(k.i!==s.by&&!s.hit.has(k.i)&&d>-2&&d<b){b=d;q=k}}const w=q?q.lat:Math.sin(this.time*1.6)*3.5;s.lat+=cl(w-s.lat,-5*dt,5*dt)}
    const p=at(s.s,s.lat);s.x=p.x;s.z=p.z;s.y=ground(((s.s%N)+N)%N,s.lat)+Q.y;s.o.position.set(s.x,s.y,s.z);
    if(tor){s.o.userData.m.uniforms.t.value=this.time;s.o.rotation.y=this.time*3;const g=Math.min(1,(8-s.life)*2.5,s.life*2);s.o.scale.setScalar(Math.max(.01,g));if(R()<dt*34){const a=R()*6.28;this.parts.add(s.x+Math.cos(a)*1.3,s.y+.2,s.z+Math.sin(a)*1.3,-Math.sin(a)*5,3+R()*4,Math.cos(a)*5,.9,.55,.62,.58,.52,.45,0,-1)}}
    else if(s.ty=='pie'){s.o.rotation.set(.5,p.h+this.time*9,0,'YXZ');s.o.scale.setScalar(1.35);if(R()<dt*30)this.parts.add(s.x,s.y,s.z,R()*2-1,R(),R()*2-1,.5,.22,1,.96,.88,.9,0,4)}
    else if(s.ty=='bubble'){const g=Math.min(1,(Q.l-s.life)*4),w=Math.sin(this.time*6+s.drift*3)*.07;s.y+=Math.sin(this.time*3+s.drift)*.3;s.o.position.y=s.y;s.o.scale.set(g*(1+w),g*(1-w),g*(1+w))}
-   else if(s.ty=='fw'){s.o.rotation.set(0,p.h,this.time*8,'YXZ');s.o.scale.setScalar(1.6);for(let i=0;i<2;i++)this.parts.add(s.x,s.y,s.z,R()*3-1.5,R()*2,R()*3-1.5,.55,.24,...RAIN[(s.c*2+i)%6],1,2,3)}
-   else{s.o.rotation.set(this.time*14,p.h,0,'YXZ');this.parts.add(s.x,s.y,s.z,0,.4,0,.5,.55,.93,.96,1,.4,0,0)}
+   else if(s.ty=='fw'){s.o.rotation.set(0,p.h+(s.w<0?Math.PI:0),this.time*8,'YXZ');s.o.scale.setScalar(1.6);for(let i=0;i<2;i++)this.parts.add(s.x,s.y,s.z,R()*3-1.5,R()*2,R()*3-1.5,.55,.24,...RAIN[(s.c*2+i)%6],1,2,3)}
+   else{s.o.rotation.set(this.time*14*s.w,p.h,0,'YXZ');this.parts.add(s.x,s.y,s.z,0,.4,0,.5,.55,.93,.96,1,.4,0,0)}
    for(const k of this.karts)if(k.i!==s.by&&!s.hit.has(k.i)&&(k.x-s.x)**2+(k.z-s.z)**2<Q.r*(tor?1:k.big)&&Math.abs(k.y-s.y)<(tor?3:2.4)){s.hit.add(k.i);const kd={tornado:'torn',snowball:'snow'}[s.ty]||s.ty;if(!tor)this.puff(k,kd);if(s.ty=='fw')this.sky(s);if(this.local(k))this.hit(k,kd);if(mine)this.credit(own);if(!tor){this.scene.remove(s.o);return false}}
    if(s.life<0){if(s.ty=='fw')this.sky(s);if(s.ty=='bubble')this.puff({x:s.x,y:s.y-1,z:s.z},'bubble');this.scene.remove(s.o);return false}return true});
   this.rings=(this.rings||[]).filter(r=>{r.t+=dt;const k=r.t/.55,q=1+k*16;r.o.position.set(r.x,r.y,r.z);r.o.scale.set(q,q,q*.35);r.o.material.opacity=Math.max(0,1-k);if(k>=1){this.scene.remove(r.o);r.o.material.dispose();return false}return true});
