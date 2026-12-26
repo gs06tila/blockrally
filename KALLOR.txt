@@ -1,0 +1,5 @@
+Blockrally
+
+Fototexturer och skannade modeller: Poly Haven och ambientCG, CC0
+Instrument: FluidR3 GM av Frank Wen, MIT-licens
+three.js och cannon-es, MIT-licens
