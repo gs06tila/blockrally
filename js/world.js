@@ -106,6 +106,12 @@ function terrainMat(tx){const m=new THREE.MeshStandardMaterial({roughness:.9});c
   .replace('void main() {','uniform vec2 SHC;\nvoid main() {');s.uniforms.SHC=shc};
  m.customProgramCacheKey=()=>'terr3'+TH.sky;return m}
 export const shc={value:new THREE.Vector2()};
+// samma form utan de lösa smådelar som är mindre än min meter
+const slims=new Map();function lean(g,min,M){if(slims.has(g))return slims.get(g);const P=g.attributes.position,I=g.index.array,id=new Map(),up=[],of=[];const root=i=>{while(up[i]!==i)i=up[i]=up[up[i]];return i};
+ for(let i=0;i<P.count;i++){const k=[P.getX(i),P.getY(i),P.getZ(i)].map(v=>Math.round(v*2000)).join();if(!id.has(k)){id.set(k,up.length);up.push(up.length)}of.push(id.get(k))}
+ for(let i=0;i<I.length;i+=3){const a=root(of[I[i]]);up[root(of[I[i+1]])]=a;up[root(of[I[i+2]])]=a}
+ const bx=new Map();for(let i=0;i<P.count;i++){const r=root(of[i]);if(!bx.has(r))bx.set(r,new THREE.Box3());bx.get(r).expandByPoint(new THREE.Vector3().fromBufferAttribute(P,i))}
+ const ix=[];for(let i=0;i<I.length;i+=3){const b=bx.get(root(of[I[i]]));if(b.min.distanceTo(b.max)>=min)ix.push(I[i],I[i+1],I[i+2])}let o=null;if(ix.length){o=new THREE.BufferGeometry();for(const k in g.attributes)o.setAttribute(k,g.attributes[k]);o.setIndex(ix);M.shared.add(o)}slims.set(g,o);return o}
 export function disposeWorld(W,M){W.root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry&&!M.shared.has(o.geometry))o.geometry.dispose()});W.root.removeFromParent();W.sky.geometry.dispose();W.sky.material.dispose();W.sky.removeFromParent();W.envRT.dispose()}
 
 export async function buildWorld(scene,renderer,tx,M,prog){
@@ -252,7 +258,8 @@ export async function buildWorld(scene,renderer,tx,M,prog){
    if(sharp&&mid>.02&&s-last>2){last=s;const p=at(s,out*10.7);ty.push({x:p.x,y:p.y-.16,z:p.z,r:p.h+(out<0?-flat:flat),s:1})}}
   for(const f of[.008,.024,.040,.97,.955,.14,.24,.33,.47,.58,.68,.78,.88]){const s=Math.round(f*N);if(bridge[s]||tunnel[s]||bridge[wrap(s+8)]||tunnel[wrap(s+8)])continue;const sd=f<.05||f>.94?-1:T.CV[s]>0?-1:1,p=at(s,sd*13.2);bo.push({x:p.x,y:Math.max(p.y-.25,hAt(p.x,p.z)-.1),z:p.z,r:p.h+(sd<0?-flat:flat),s:1,b:bo.length%5})}
   for(let k=0;k<14;k++){const p=at(N-8+k*3.2,k%2?-12.6:12.6);poles.push({x:p.x,y:p.y-.3,z:p.z,r:p.h,k})}}
- inst('armco',fA,{cs:50});inst('tyrewall',ty,{cs:50});
+ // räckena: bultar och andra smådelar ritas bara nära kameran, för på håll syns de ändå inte
+ {const parts=M.parts('armco'),slim=parts.map(q=>lean(q.geometry,.30,M));for(const c of cellsOf(fA,50)){const hi=parts.map(q=>instG(q.geometry,q.material,c)),lo=new THREE.Group();parts.forEach((q,i)=>slim[i]&&lo.add(instG(slim[i],q.material,c)));root.add(lo);let x=0,z=0;for(const p of c){x+=p.x;z+=p.z}W.cells.push({hi,lo,x:x/c.length,z:z/c.length,r:46})}}inst('tyrewall',ty,{cs:50});
  for(let b=0;b<5;b++){const l=bo.filter(q=>q.b==b);for(const src of M.parts('board'))if(l.length)instG(src.geometry,src.material.name=='banner'?M.banner(b):src.material,l)}
  inst('pole',poles);{const cs=[0xd8202a,0xf6f4ee,0x1f66d6,0xffc21a,0x2f9e44];const fg=new THREE.PlaneGeometry(1.7,1.05,14,6);fg.translate(.87,4.75,0);const fm=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,roughness:.75});fm.onBeforeCompile=s=>{s.uniforms.time=uni.time;s.vertexShader='uniform float time;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat fx=position.x,ph=instanceMatrix[3].x;transformed.z+=.16*fx*sin(fx*3.6-time*5.5+ph);transformed.y+=.05*fx*sin(fx*2.4-time*4.+ph)-.06*fx*fx;')};fm.customProgramCacheKey=()=>'flag';const m=instG(fg,fm,poles.map(p=>({...p,r:.6})),{tint:p=>col.set(cs[p.k%5])});m.frustumCulled=false}
  {const p=at(1.5);for(const src of M.parts('gantry'))instG(src.geometry,src.material.name=='banner'?M.banner(0,7.7,6.175,1.55):src.material,[{x:p.x,y:p.y-.02,z:p.z,r:p.h+Math.PI,s:1}])}

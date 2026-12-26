@@ -1,6 +1,6 @@
 // Ljudmotorn: inspelad musik, effekter, röster, motorer och omgivning i lager.
 // Musiken görs av ljud/musik.py och ljud/musik_ny.py, effekterna av ljud/effekter.py.
-export const vol={music:.55,fx:.85};
+export const vol={music:.55,fx:.85,all:.92};
 const LEN={meny:71.1111,skog:76.8,vinter:67.6056,vulkan:78.9041,oken:60.95238,rymd:64},THEME=['skog','vinter','vulkan','oken','rymd'],EXT={oken:'.m4a',rymd:'.m4a'};
 // omgivningsljud per bana: [slinga, styrka, tonläge]
 const AMB=[['skog',1,1],['vinter',1,1],['vulkan',1,1],['vind',.55,.8],['vind',.35,.45]];
@@ -9,8 +9,8 @@ let C,master,mus,duck,fx,rev,send,amb,idx=null,bank=null;const songs={},loops={}
 let lite=false;export const setLite=()=>{lite=true};
 const mk=(t,o={})=>{const n=C['create'+t]();for(const k in o)n[k]&&n[k].value!==undefined?n[k].value=o[k]:n[k]=o[k];return n};
 const get=(u,j)=>fetch('assets/ljud/'+u).then(r=>{if(!r.ok)throw Error(u);return j?r.json():r.arrayBuffer()});
-function init(){if(C)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;C=new A({latencyHint:'interactive'});
- const lim=mk('DynamicsCompressor',{threshold:-7,knee:4,ratio:14,attack:.002,release:.16});master=mk('Gain',{gain:.92});master.connect(lim);lim.connect(C.destination);
+function init(){if(C)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;sess();C=new A({latencyHint:'interactive'});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C.state!='running')C.resume().catch(()=>{})});
+ const lim=mk('DynamicsCompressor',{threshold:-7,knee:4,ratio:14,attack:.002,release:.16});master=mk('Gain',{gain:vol.all});master.connect(lim);lim.connect(C.destination);
  duck=mk('Gain');duck.connect(master);mus=mk('Gain',{gain:vol.music});mus.connect(duck);fx=mk('Gain',{gain:vol.fx});fx.connect(master);amb=mk('Gain',{gain:.0001});amb.connect(master);
  // rumsklang: svag utomhus, tydlig i tunnlar
  const n=C.sampleRate*1.9|0,ir=C.createBuffer(2,n,C.sampleRate);for(let c=0;c<2;c++){const q=ir.getChannelData(c);let l=0;for(let i=0;i<n;i++){const k=i/n;l+=((Math.random()*2-1)-l)*(.75-.6*k);q[i]=i<400?0:l*Math.pow(1-k,3.4)}}
@@ -19,7 +19,10 @@ const music=n=>songs[n]=songs[n]||get(n+(EXT[n]||'.mp3')).then(b=>C.decodeAudioD
 // laddar ljuden medan spelet laddar, så att de är klara direkt
 export async function load(prog){init();if(!C)return;const q=[Promise.all([get('effekter.json',1),get('effekter.wav').then(b=>C.decodeAudioData(b))]).then(([j,b])=>{idx=j;bank=b}).catch(e=>console.warn('ljud',e)),music('meny')];q.forEach(p=>p.then(()=>prog&&prog()));await Promise.all(q);if(!lite)THEME.forEach(music);music('seger');C.resume().catch(()=>{});await new Promise(r=>setTimeout(r,60))}
 export const running=()=>!C||C.state=='running';
-export function start(){init();if(C&&C.state!='running')C.resume()}
+export function start(){init();if(C&&C.state!='running')C.resume().catch(()=>{})}
+export const setAll=on=>{vol.all=on?.92:0;sess();if(C)master.gain.setTargetAtTime(vol.all,C.currentTime,.03)};
+// utan 'playback' tystas spelet på iPhone när telefonen står på ljudlöst. Är ljudet avstängt får andra appar spela vidare.
+function sess(){try{if(navigator.audioSession)navigator.audioSession.type=vol.all?'playback':'ambient'}catch{}}
 export const setMusic=v=>{vol.music=v;if(C)mus.gain.setTargetAtTime(v,C.currentTime,.05)};
 // ---- musik ----
 let cur=null,want=null,th=0,tok=0;export const theme=k=>{th=k;ambience(k);if(lite&&C){for(const n of THEME)if(n!=THEME[k]&&!(cur&&cur.name==n))delete songs[n];music(THEME[k])}};
@@ -37,6 +40,7 @@ export const sfx={
  thud:E('duns',.9,.08,2),wood:E('trave',1,.07,3),hit:E('snosmack',1,.05),boing:E('fjader',.7,.05),shield:E('skold',.75),toss:E('kast',.8,.06),plop:E('plopp',.95,.08),land:E('landa',.75,.08),
  lap:E('varv',.7),win:()=>play('jubel',{g:.9}),hop:E('hopp',.55,.06),trick:E('trick',.7),spark:l=>play('gnista'+(l-1),{g:.6}),grow:E('vaxa',.9),balloon:E('ballong',.75),mega:E('tuta',1),wind:E('tromb',.9),cluck:E('hona',.75,.08,3),squash:E('platt',.95),
  star:c=>play('gnista0',{g:.55,r:1+.075*(c||0)}),pop:q=>{const o=at(q);play('poff',{...o,g:.9*(o.g??1),r:1.25});play('gnista2',{...o,g:.6*(o.g??1),d:.07})},splat:q=>{const o=at(q);play('snosmack',{...o,g:.9,r:.72});play('plopp',{...o,g:.8,r:.7,d:.05})},bubble:q=>{const o=at(q);for(let i=0;i<4;i++)play('plopp',{...o,g:.5*(o.g??1),r:1.3+.25*i,d:i*.07})},whiz:E('kast',.8,.08),bang:q=>{const o=at(q);play('poff',{...o,g:1.1*(o.g??1),r:.6});play('gnista1',{...o,g:.7*(o.g??1),d:.05,r:1.4});play('gnista2',{...o,g:.5*(o.g??1),d:.18,r:1.7})},
+ tuta:h=>{if(h==1)play(vary('hona',3),{g:1,r:rr(.06)});else if(h==2){play('tuta',{g:.6,r:.62});play('tuta',{g:.5,r:.62,d:.42})}else if(h==3)[1,1.26,1.5,2].forEach((r,i)=>play('lilltuta',{g:.55,r,d:[0,.13,.26,.42][i]}));else if(h==4){play('fjader',{g:.8,r:1.2});play('fjader',{g:.6,r:1.6,d:.18})}else sfx.horn()},
  click:E('klick',.7,.04),flip:E('bladdra',.7,.05),horn:E('lilltuta',.55,.04),poof:E('poff',.7,.08),cheer:E('jubel',.6)};
 // ---- röster: varje figur har sin egen ----
 const NV={kasta:3,glad:3,aj:2,hej:1,vinst:1},busy={};
