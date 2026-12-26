@@ -1,12 +1,16 @@
 <!DOCTYPE html>
-<html lang="sv"><head><meta charset="utf-8"><meta name="blockrally-webb" content="1"><meta name="blockrally-version" content="26 dec 09:52"><meta name="robots" content="noindex"><title>Blockrally</title>
+<html lang="sv"><head><meta charset="utf-8"><meta name="blockrally-webb" content="1"><meta name="blockrally-version" content="26 dec 10:00"><meta name="robots" content="noindex"><title>Blockrally</title>
 <link rel="icon" href="assets/ikon.png"><link rel="apple-touch-icon" href="assets/ikon.png"><link rel="manifest" href="app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Blockrally"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<script>if(navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches)document.documentElement.classList.add('hem')</script>
 <style>
 @font-face{font-family:Lilita;src:url(assets/font.woff2)}
 *{box-sizing:border-box;margin:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;width:100%;overflow:hidden;background:#7fb4e4;color:#fff;font:400 20px/1.25 Lilita,"Arial Rounded MT Bold",system-ui,sans-serif;touch-action:none}
 body{container-type:size;transform-origin:0 0;--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+/* Från hemskärmen startar iOS sidan ett statusfält för låg. Är sidans rot lika hög som skärmen (100vh) växer den till full höjd.
+   Allt innehåll läggs ändå på den höjd som verkligen ritas (turn() i main.js), så inget kan klippas om iOS låter bli. */
+html.hem{height:100vh;overflow:visible;background:#0b2a48}.hem body{overflow:visible}
 body.rot{position:fixed;left:0;top:0;--sl:calc(env(safe-area-inset-top) + 16px);--sr:env(safe-area-inset-bottom);--st:env(safe-area-inset-right);--sb:env(safe-area-inset-left)}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
@@ -101,6 +105,7 @@ h1{font-weight:400;font-size:clamp(54px,13cqh,128px);line-height:.9;color:#fff;t
 @container (max-height:560px){#tools button{width:44px;height:44px}#tools svg{width:25px}.webb.touch #home .big{font-size:24px;padding:10px 26px;border-radius:20px}.webb.touch #home .big svg{height:40px}.webb.touch #s-home{padding-bottom:88px}#off.ny{padding:5px 6px 5px 20px}#off button{padding:6px 18px}#s-home h1{font-size:54px}#off{font-size:16px;padding:8px 18px;bottom:max(12px,var(--sb))}#off svg{width:24px}
 #ui>#s-track{gap:16px!important;padding-top:10px;padding-bottom:max(14px,var(--sb));padding-left:max(14px,var(--sl));padding-right:max(14px,var(--sr))}#s-track h2{font-size:32px}#tracks{flex-wrap:nowrap;gap:9px;width:auto;max-width:100%}.tcard{width:min(14.4cqw,58cqh,calc((100cqw - var(--sl) - var(--sr) - 80px)/6));aspect-ratio:1.15;border-width:5px;border-radius:18px}.tcard span{font-size:clamp(13px,1.75cqw,20px);padding:24px 2px 7px;line-height:1.05}#dnote{display:none}.cupc em{right:6px;top:6px;gap:3px}.cupc em i{width:9px;height:9px}#s-end .res{font-size:0}#s-end .res div{font-size:19px;padding:4px 4px 5px;border-width:4px}#s-end .res img{width:min(9cqw,13cqh)}#s-end{padding-bottom:10px;gap:8px!important}#gift{padding:3px 16px 3px 6px}#gift.full .sc{font-size:24px}.gb{height:16px}.touch #go,.touch #go2,.touch #again{min-width:170px}}
 @container (max-width:560px) and (orientation:portrait){h1{font-size:19cqw}#s-home{padding-top:92px!important}.webb.touch #s-home{padding-bottom:max(130px,18cqh)}#off{font-size:18px}.pick .cards{gap:5px}#picks:not(:has(.pick+.pick)) .card{width:8.6cqw;border-width:3px;border-radius:11px}#picks:has(.pick+.pick) .cards,#picks:has(.pick+.pick) .rides{flex-wrap:wrap;justify-content:center}#picks:has(.pick+.pick) .card{width:11cqw}#picks:has(.pick+.pick) .rides button{width:13cqw}#picks:has(.pick+.pick) .nm{font-size:26px;text-align:center}#cd{font-size:min(44cqh,60cqw)}#cd span{font-size:min(1em,30cqw)}#dnote{font-size:16px}}
+#ver{pointer-events:auto;padding:12px 16px 12px 0;margin:-12px 0}#mat{position:fixed;inset:0;z-index:30;background:#0b2a48;border:6px solid #ff3bd4;display:grid;place-content:center;font:600 17px/1.6 ui-monospace,Menlo,monospace;white-space:pre;color:#fff}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="huds"></div><canvas id="map" width="340" height="340"></canvas><div id="cd"></div><div id="msg"></div>
