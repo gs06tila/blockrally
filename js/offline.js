@@ -1,4 +1,4 @@
-// Webbversionen: sparar hela spelet på paddan så att det går att spela utan internet, till exempel på flyget
+// Webbversionen: sparar hela spelet på iPaden eller mobilen så att det går att spela utan internet, till exempel på flyget
 export const WEB=!!document.querySelector('meta[name=blockrally-webb]');
 export const STANDALONE=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
 const C='blockrally',BASE=new URL('./',location.href.split(/[?#]/)[0]).href,ACT=BASE+'__aktiv',key=(p,h)=>BASE+p+'?h='+h;
