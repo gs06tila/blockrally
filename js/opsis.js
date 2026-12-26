@@ -185,7 +185,14 @@ function cloneRig(asset) {
 }
 var ray = new THREE.Raycaster();
 var hits = [];
+var known = new Map();
 function hitHead(asset, from, dir) {
+  const key = [...from, ...dir].map((x) => x.toFixed(4)).join();
+  if (!known.has(key)) known.set(key, castHead(asset, from, dir));
+  const k = known.get(key);
+  return k && { point: k.point.clone(), normal: k.normal.clone() };
+}
+function castHead(asset, from, dir) {
   const head = asset.bones.head.getWorldPosition(new THREE.Vector3());
   ray.set(from.clone().add(head), dir.clone().normalize());
   hits.length = 0;
@@ -460,6 +467,7 @@ function seatEye(asset, x, y) {
   return new THREE2.Matrix4().makeBasis(xAxis, yAxis, z).setPosition(apex);
 }
 var FACE = { value: new THREE2.Color(1, 1, 1) };
+var whisk = new Map(), noseGeo = null;
 var Face = class {
   eyeUniforms = { uOpen: { value: 1 }, uSmile: { value: 1 }, uLook: { value: new THREE2.Vector2() } };
   muzzleUniforms = { uOpen: { value: 0.5 } };
@@ -493,7 +501,7 @@ var Face = class {
     const z = tip.normal.clone().lerp(new THREE2.Vector3(0, -0.15, 1).normalize(), 0.5).normalize();
     const x = new THREE2.Vector3(0, 1, 0).cross(z).normalize();
     this.noseRest = new THREE2.Matrix4().makeBasis(x, z.clone().cross(x), z).setPosition(tip.point.addScaledVector(z, 0.18));
-    this.nose = new THREE2.Mesh(noseGeometry(1.05, 0.66, 0.5), noseMat);
+    this.nose = new THREE2.Mesh(noseGeo ??= noseGeometry(1.05, 0.66, 0.5), noseMat);
     this.nose.matrixAutoUpdate = false;
     this.nose.matrix.copy(this.noseRest);
     this.nose.frustumCulled = false;
@@ -506,6 +514,13 @@ var Face = class {
       if (!hit) continue;
       const len = 6.2 - i * 0.5, up = 0.22 - i * 0.17;
       const pts = [0, 0.33, 0.66, 1].map((t) => hit.point.clone().add(new THREE2.Vector3(s * len * t, up * len * t - 1.5 * t * t, -0.3 * len * t * t + 0.5 * t)));
+      const wk = s + "," + i;
+      if (whisk.has(wk)) {
+        const w2 = new THREE2.Mesh(whisk.get(wk), white);
+        w2.frustumCulled = false;
+        head.add(w2);
+        continue;
+      }
       const g = new THREE2.TubeGeometry(new THREE2.CatmullRomCurve3(pts), 10, 0.05, 5);
       const at = g.attributes.position, c = new THREE2.Vector3(), curve = new THREE2.CatmullRomCurve3(pts);
       for (let k = 0; k <= 10; k++) {
@@ -515,6 +530,7 @@ var Face = class {
           at.setXYZ(q2, c.x + (at.getX(q2) - c.x) * r, c.y + (at.getY(q2) - c.y) * r, c.z + (at.getZ(q2) - c.z) * r);
         }
       }
+      whisk.set(wk, g);
       const w = new THREE2.Mesh(g, white);
       w.frustumCulled = false;
       head.add(w);
@@ -544,7 +560,7 @@ var Face = class {
 
 // cat/fur.ts
 import * as THREE3 from "three";
-var SHELLS = 26;
+var SHELLS = 22;
 var DENSITY = 13.5;
 var vertexShader = (
   /* glsl */
@@ -562,12 +578,16 @@ uniform vec3 uLag;
 uniform vec4 uTouch;
 uniform float uScale;
 
-varying vec3 vColor;
 varying vec3 vBind;
-varying vec3 vBindNormal;
-varying vec3 vNormal;
-varying vec3 vView;
-varying float vLen;
+varying vec3 vLit;
+varying vec3 vAdd;
+varying float vVar;
+uniform vec3 uSunCol, uSunDir, uSky, uGround;
+#ifdef ROOT
+varying float vSole;
+varying vec3 vLight;
+varying float vSpec;
+#endif
 
 void main() {
   vec3 objectNormal = normal;
@@ -596,12 +616,25 @@ void main() {
 
   world.xyz += dir * len * h * uScale;
 
-  vColor = aColor;
+  // Lit by the game's sun and sky in linear light: soft wrap, forward scatter through the coat, dark roots.
+  vec3 V = normalize(cameraPosition - world.xyz);
+  float depth = clamp(len * 0.9, 0.0, 1.0);
+  float wrap = pow(clamp((dot(N, uSunDir) + 0.42) / 1.42, 0.0, 1.0), 1.35);
+  float ao = mix(1.0, 0.30 + 0.70 * pow(h, 0.75), 0.35 + 0.55 * depth);
+  vec3 amb = mix(uGround, uSky, 0.5 + 0.5 * N.y);
+  float rim = pow(1.0 - max(dot(N, V), 0.0), 2.6) * h;
+  float back = pow(max(dot(-V, uSunDir), 0.0), 3.0);
+  float strand = pow(max(0.0, 1.0 - abs(dot(normalize(uSunDir + V), normalize(N + vec3(0.0, 0.35, 0.0))) - 0.82) * 5.0), 2.0) * h;
+  vec3 light = amb * ao + uSunCol * (wrap * mix(ao, 1.0, 0.35) + rim * (0.30 + 1.6 * back));
   vBind = position;
-  vBindNormal = normal;
-  vNormal = N;
-  vView = normalize(cameraPosition - world.xyz);
-  vLen = len;
+  vLit = pow(aColor, vec3(2.2)) * light;
+  vAdd = amb * rim * 0.16 + uSunCol * strand * 0.045 * depth;
+  vVar = mix(0.10, 0.34, depth);
+#ifdef ROOT
+  vSole = normal.y;
+  vLight = light;
+  vSpec = pow(max(dot(N, normalize(uSunDir + V)), 0.0), 40.0) * 0.25;
+#endif
   gl_Position = projectionMatrix * viewMatrix * world;
 }
 `
@@ -610,23 +643,29 @@ var fragmentShader = (
   /* glsl */
   `
 uniform float uH;
-uniform vec4 uPads[4];
-uniform vec3 uPadColor;
-
-varying vec3 vColor;
+uniform float uThick;
 varying vec3 vBind;
-varying vec3 vBindNormal;
-varying vec3 vNormal;
-varying vec3 vView;
-varying float vLen;
-uniform vec3 uSunCol, uSunDir, uSky, uGround;
+varying vec3 vLit;
+varying vec3 vAdd;
+varying float vVar;
 
 float hash(vec3 p) {
   p = fract(p * 0.3183099 + 0.1);
   p *= 17.0;
   return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
 }
-
+vec3 hash3(vec3 p) {
+  p = fract(p * vec3(0.1031, 0.1030, 0.0973));
+  p += dot(p, p.yxz + 33.33);
+  return fract((p.xxy + p.yxx) * p.zyx);
+}
+#ifdef ROOT
+uniform vec4 uPads[4];
+uniform vec3 uPadColor;
+uniform vec3 uSunCol;
+varying float vSole;
+varying vec3 vLight;
+varying float vSpec;
 float ellipse(vec2 p, vec2 c, vec2 r) {
   return length((p - c) / r) - 1.0;
 }
@@ -639,51 +678,37 @@ float pad(vec2 q) {
   return d;
 }
 
+#endif
+
 void main() {
   float h = uH;
-
-  // Pink pads on the soles: no fur over them.
+#ifdef ROOT
+  // Skin and the pink pads on the soles.
   float beans = 0.0;
-  if (vBind.y < 0.9 && vBindNormal.y < -0.4) {
+  if (vBind.y < 0.9 && vSole < -0.4) {
     for (int i = 0; i < 4; i++) {
       vec2 q = (vBind.xz - uPads[i].xy) / uPads[i].zw;
       beans = max(beans, 1.0 - smoothstep(-0.06, 0.06, pad(q)));
     }
   }
-  if (h > 0.0 && beans > 0.5) discard;
-
+  float rnd = hash(floor(vBind * ${DENSITY.toFixed(2)}));
+  vec3 col = vLit * (1.0 + (rnd - 0.5) * vVar) + vAdd;
+  gl_FragColor = vec4(mix(col, pow(uPadColor, vec3(2.2)) * vLight + uSunCol * vSpec, beans), 1.0);
+#else
   // Strands lean into clumps as they rise, which gives the sheet's tufted look.
   vec3 clumpCell = floor(vBind * 0.55);
-  vec3 clumpCentre = (clumpCell + 0.5 + (vec3(hash(clumpCell), hash(clumpCell + 7.1), hash(clumpCell + 3.3)) - 0.5) * 0.7) / 0.55;
+  vec3 clumpCentre = (clumpCell + 0.5 + (hash3(clumpCell) - 0.5) * 0.7) / 0.55;
   vec3 q = (vBind + (clumpCentre - vBind) * h * 0.34) * ${DENSITY.toFixed(2)};
-
   vec3 id = floor(q);
   float rnd = hash(id);
+  float t = h / mix(0.45, 1.0, rnd);
+  if (t > 1.0) discard;
   // Each strand leans its own way and tapers to a point, so long fur reads as hair.
-  vec3 lean = vec3(hash(id + 1.3), hash(id + 5.7), hash(id + 9.1)) - 0.5;
-  vec3 f = fract(q) - 0.5 - lean * h * 0.55;
-  if (h > 0.0) {
-    float t = h / mix(0.45, 1.0, rnd);
-    if (t > 1.0) discard;
-    if (length(f) > 0.62 * pow(1.0 - t, 0.7) + 0.04) discard;
-  }
-
-  // Lit by the game's sun and sky in linear light: soft wrap, forward scatter through the coat, dark roots.
-  vec3 N = normalize(vNormal);
-  float depth = clamp(vLen * 0.9, 0.0, 1.0);
-  float nl = dot(N, uSunDir);
-  float wrap = pow(clamp((nl + 0.42) / 1.42, 0.0, 1.0), 1.35);
-  float ao = mix(1.0, 0.30 + 0.70 * pow(h, 0.75), 0.35 + 0.55 * depth);
-  vec3 base = mix(vColor, uPadColor, beans);
-  base = pow(base, vec3(2.2)) * (1.0 + (rnd - 0.5) * mix(0.10, 0.34, depth));
-  vec3 amb = mix(uGround, uSky, 0.5 + 0.5 * N.y);
-  vec3 V = normalize(vView);
-  float rim = pow(1.0 - max(dot(N, V), 0.0), 2.6) * h;
-  float back = pow(max(dot(-V, uSunDir), 0.0), 3.0);
-  float strand = pow(max(0.0, 1.0 - abs(dot(normalize(uSunDir + V), normalize(N + vec3(0.0, 0.35, 0.0))) - 0.82) * 5.0), 2.0) * h;
-  vec3 col = base * (amb * ao + uSunCol * wrap * mix(ao, 1.0, 0.35)) + base * uSunCol * (rim * (0.30 + 1.6 * back)) + amb * rim * 0.16 + uSunCol * strand * 0.045 * depth;
-  if (beans > 0.5) col += uSunCol * pow(max(dot(N, normalize(uSunDir + V)), 0.0), 40.0) * 0.25;
-  gl_FragColor = vec4(col, 1.0);
+  vec3 f = fract(q) - 0.5 - (hash3(id) - 0.5) * h * 0.55;
+  float w = (0.62 * pow(1.0 - t, 0.7) + 0.04) * uThick;
+  if (dot(f, f) > w * w) discard;
+  gl_FragColor = vec4(vLit * (1.0 + (rnd - 0.5) * vVar) + vAdd, 1.0);
+#endif
 }
 `
 );
@@ -693,6 +718,42 @@ var LIGHT = {
   uSky: { value: new THREE3.Color(0.55, 0.65, 0.8) },
   uGround: { value: new THREE3.Color(0.2, 0.19, 0.15) }
 };
+// Kort päls behöver få lager och lång päls många. För varje antal lager S görs en lista per lager med bara de trianglar som behövs där.
+var levels = new WeakMap();
+function furLevel(geometry, S) {
+  let byS = levels.get(geometry);
+  if (!byS) levels.set(geometry, byS = {});
+  if (byS[S]) return byS[S];
+  const ix = geometry.index.array, L = geometry.attributes.aFur.array, P = geometry.attributes.position, N = geometry.attributes.normal, out = Array.from({ length: S }, () => []);
+  for (let t = 0; t < ix.length; t += 3) {
+    const a = ix[t], b = ix[t + 1], c = ix[t + 2], len = Math.max(L[a], L[b], L[c]);
+    out[0].push(a, b, c);
+    if ([a, b, c].every((i) => P.getY(i) < 0.9 && N.getY(i) < -0.4)) continue;
+    const K = Math.max(3, Math.min(S, Math.ceil(2 + S * len / 1.5)));
+    for (let k = 1; k < K; k++) out[Math.round(k * (S - 1) / (K - 1))].push(a, b, c);
+  }
+  return byS[S] = out.map((list, i) => {
+    if (!i) return geometry;
+    const g = new THREE3.BufferGeometry();
+    for (const n in geometry.attributes) g.setAttribute(n, geometry.attributes[n]);
+    g.setIndex(list);
+    g.boundingSphere = geometry.boundingSphere;
+    return g;
+  });
+}
+var furMats = null;
+function furMaterials() {
+  if (furMats) return furMats;
+  const pads = { value: PADS.map(([x, z, w, l]) => new THREE3.Vector4(x, z, w, l)) };
+  const n = parseInt(PALETTE.pink.slice(1), 16);
+  const padColor = { value: new THREE3.Vector3((n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255) };
+  return furMats = Array.from({ length: SHELLS }, (_, i) => new THREE3.ShaderMaterial({
+    defines: i ? {} : { ROOT: 1 },
+    vertexShader,
+    fragmentShader,
+    uniforms: { ...LIGHT, uTime: { value: 0 }, uScale: { value: 1 }, uLag: { value: null }, uTouch: { value: null }, uPads: pads, uPadColor: padColor, uThick: { value: 1 }, uH: { value: 0 } }
+  }));
+}
 var Fur = class {
   group = new THREE3.Group();
   uniforms = {
@@ -704,26 +765,40 @@ var Fur = class {
   };
   meshes = [];
   constructor(geometry, skeleton, bindMatrix) {
-    const pads = { value: PADS.map(([x, z, w, l]) => new THREE3.Vector4(x, z, w, l)) };
-    const n = parseInt(PALETTE.pink.slice(1), 16);
-    const padColor = { value: new THREE3.Vector3((n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255) };
+    this.geometry = geometry;
+    this.thick = 1;
+    this.levels = 2;
+    const mats = furMaterials();
     for (let i = 0; i < SHELLS; i++) {
-      const material2 = new THREE3.ShaderMaterial({
-        vertexShader,
-        fragmentShader,
-        uniforms: { ...this.uniforms, uPads: pads, uPadColor: padColor, uH: { value: i / (SHELLS - 1) } }
-      });
+      const material2 = mats[i];
       const mesh = new THREE3.SkinnedMesh(geometry, material2);
       mesh.frustumCulled = false;
-      mesh.castShadow = i === 0;
+      mesh.castShadow = false;
+      // ytterst först: det som ligger bakom slipper då räknas ut
+      mesh.renderOrder = -1 - i;
+      // alla katter delar material, så att en ny katt i menyn inte kostar något. Varje katts egna värden sätts när den ritas
+      mesh.onBeforeRender = () => {
+        const u = material2.uniforms, v = this.uniforms;
+        for (const n of ["uTime", "uScale", "uLag", "uTouch"]) u[n].value = v[n].value;
+        u.uThick.value = this.thick;
+        u.uH.value = i / (this.levels - 1);
+        material2.uniformsNeedUpdate = true;
+      };
       mesh.bind(skeleton, bindMatrix);
       this.meshes.push(mesh);
       this.group.add(mesh);
     }
   }
-  /** Thins the stack on slow machines; keeps the root layer and the tips. */
-  setQuality(step) {
-    this.meshes.forEach((m2, i) => m2.visible = i % step === 0 || i === SHELLS - 1);
+  /** Antal lager. Färre lager får tjockare strån, så att pälsen ser lika tät ut. */
+  setQuality(S) {
+    S = Math.min(S, SHELLS);
+    const g = furLevel(this.geometry, S);
+    this.levels = S;
+    this.thick = Math.min(1.3, Math.pow(20 / S, 0.28));
+    this.meshes.forEach((m2, i) => {
+      m2.visible = i < S;
+      if (i < S) m2.geometry = g[i];
+    });
   }
 };
 
