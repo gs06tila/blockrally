@@ -1,6 +1,6 @@
 // Världen: naturlig mark av fotoskannade material, skog i flera detaljnivåer, väg, vatten, banutrustning
 import * as THREE from 'three';
-import {Nivaer,Samling,nivaer} from './lod.js';
+import {Nivaer,Samling,nivaer,matta} from './lod.js';
 import * as T from './track.js';
 import {N,X,Y,Z,TX,TZ,bridge,tunnel,WATER,at,wrap} from './track.js';
 import {skyBody} from './sky.js';
@@ -139,7 +139,7 @@ export async function buildWorld(scene,renderer,tx,M,prog){
  await rast();const lc=new THREE.Color(TH.light[0]),fm=Math.max(...FC),SF=[lc.r*lc.r*fm*1.35,lc.g*lc.g*fm*1.35,lc.b*lc.b*fm*1.35];const W={theme:TH,stacks:[],cells:[],flags:[]};const root=W.root=new THREE.Group();scene.add(root);const own=new Set();
  // himmel + omgivningsljus
  await rast();const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{sun:{value:SUN},time:uni.time,disc:{value:1}},vertexShader:'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',fragmentShader:skyG+'uniform float disc;void main(){vec3 d=normalize(vD);vec3 c=sky(d,disc);float fSa=max(dot(d,sun),0.);vec3 fc=mix('+fogS+','+v3(SF)+',.75*pow(fSa,5.)+.25*fSa*fSa);c=mix(c,fc,smoothstep(.10,-.02,d.y)*.9);gl_FragColor=vec4(c,1.);}'});
- await rast();const sky=new THREE.Mesh(new THREE.SphereGeometry(10,48,24),skyMat);sky.frustumCulled=false;sky.renderOrder=-10;scene.add(sky);
+ await rast();const sky=new THREE.Mesh(new THREE.SphereGeometry(10,48,24),skyMat);sky.frustumCulled=false;sky.renderOrder=1.5/* efter allt tätt, se ordna i lod.js */;scene.add(sky);
  await rast();{const es=new THREE.Scene(),em=skyMat.clone();em.uniforms.disc={value:0};em.uniforms.sun={value:SUN};em.uniforms.time={value:3};em.fragmentShader=skyG+'void main(){vec3 d=normalize(vD);vec3 c=sky(d,0.);'+(TH.fill?'c+='+TH.fill+';':'')+'if(d.y<0.)c=mix(c*.8,'+(TH.gnd||(TH.snow?'vec3(.34,.40,.56)':'vec3(.16,.18,.09)'))+',smoothstep(0.,-.12,d.y));gl_FragColor=vec4(c,1.);}';em.vertexShader='varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';es.add(new THREE.Mesh(new THREE.SphereGeometry(10,48,24),em));const pm=new THREE.PMREMGenerator(renderer);W.envRT=pm.fromScene(es,0,.1,100);scene.environment=W.envRT.texture;pm.dispose()}
  await rast();scene.fog=new THREE.FogExp2(new THREE.Color(...FC),TH.fogD);
  // ---------- höjdkarta ----------
@@ -309,5 +309,5 @@ export async function buildWorld(scene,renderer,tx,M,prog){
  // travar att köra sönder
  await rast();for(const[f,l]of T.cur.stacks)W.stacks.push({s:Math.round(f*N),lat:l});
  {const G=new Set();root.updateMatrixWorld(true);root.traverse(o=>{if(o.isInstancedMesh&&o.layers.mask)G.add(o.geometry)});for(const g of G){nivaer(g);await rast()}}
- W.sky=sky;W.sam=new Samling(root);W.niv=new Nivaer(root);prog();return W}
+ W.sky=sky;W.sam=new Samling(root);W.niv=new Nivaer(root);W.sam.ordna(0);if(navigator.maxTouchPoints>0)matta(root);prog();return W}
 const T0N=u=>`vec3 mN=texture2D(normalMap,${u}).xyz*2.-1.;mN.xy*=normalScale;mN.z=sqrt(max(.05,1.-dot(mN.xy,mN.xy)));normal=normalize(tbn*vec3(mN.xy,mN.z));`;
