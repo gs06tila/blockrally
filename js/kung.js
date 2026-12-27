@@ -58,7 +58,7 @@ export class Kung{
  // n skada från riktningen (dx,dz). Han tål hälften så mycket när han är yr
  traffa(n,dx,dz,p,vap){const w=this.w;/* tårta i ansiktet: kungen ser ingenting och blir yr en stund */if(vap=='pie'&&w.vard&&(this.lage=='vila'||this.lage=='radd')&&!(this.krT>w.t)){this.krT=w.t+9;this.byt('yr');this.gradd=1}if(this.lage=='yr')n*=2;if(w.vard)this.hp-=n;this.fl=1;this.vq-=2.2;if(dx||dz){this.lutH=Math.atan2(dx,dz);this.vlut+=1.6}w.ui.kung(Math.max(0,this.hp/this.max));w.bst(this.x,this.y+3,this.z,this.lage=='yr'?16:8,8,[rgb(w.kf,1.2),rgb(w.kl2)],.34,0,12);if(R()<.35)w.stjarna(this.x,this.y+3.5,this.z,false,8);sfx.hit({g:.6,r:this.lage=='yr'?1.05:.75});if(p)w.kombo(p,.34);if(w.vard&&this.hp<=0)w.kungDor()}
  dor(){this.byt('dod');this.w.ma.value.w=0}
- small(){const w=this.w,{x,y,z}=this;sfx.bang();sfx.splat();sfx.cheer();const c=[rgb(w.kf,1.4),rgb(w.kf),rgb(w.kl2),[1,1,1]];
+ small(){const w=this.w,{x,y,z}=this;sfx.bang();sfx.splat();const c=[rgb(w.kf,1.4),rgb(w.kf),rgb(w.kl2),[1,1,1]];
   // geléen far ut åt sidorna, så att man hela tiden ser honom krympa i mitten
   for(let i=0;i<70;i++){const a=R()*TAU,v=9+R()*9,k=c[i%3];w.P.add(w.C.x+x+Math.sin(a)*2.2,w.C.y+y+.4+R()*1.6,w.C.z+z+Math.cos(a)*2.2,Math.sin(a)*v,2+R()*5,Math.cos(a)*v,.7+R()*.4,.5+R()*.35,...k,1,0,14)}
   w.bst(x,y+6,z,70,15,[[1,.2,.15],[1,.75,.1],[.2,.5,1],[.75,.3,.95],[1,1,1]],.34,1,5);w.ring(x,z,'#ffd23a',20,26);w.ring(x,z,w.kl2,13,26);w.kladd(x,z,6.5,w.kf);
