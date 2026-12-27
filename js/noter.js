@@ -129,6 +129,8 @@ export const STICK={
  faller:{bpm:92,nu:1,s(T){[[0,60],[.75,59],[1.5,58]].forEach(([b,m])=>T.n('trombon',b,m,.6,1.1));for(let i=0;i<8;i++)T.n('trombon',2.25+i*.2,57+(i%2?-.35:.15),.22,1.1-.07*i);T.n('tuba',2.25,33,1.4,1);return 4}},
  // han ville bara vara med: vännernas krok, i moll på en ensam speldosa, och den slutar öppet
  ledsen:{bpm:66,nu:1,s(T){[[0,67],[.5,72],[1,75],[2,74],[2.5,70],[3,67]].forEach(([b,m])=>T.n('spel',b,m+12,1.2,.9));for(const m of[55,60,63])T.n('strak',0,m,2,.7);for(const m of[55,58,62])T.n('strak',2,m,2,.6);return 4}},
+ // inte ledsen längre: kroken i dur igen, först ensam och sedan med stråkar och en liten trumvirvel
+ modig:{bpm:120,nu:1,s(T){[[0,67],[.5,72],[1,76],[1.5,79]].forEach(([b,m])=>T.n('horn',b,m-12,b<1.5?.5:1.2,1));[[.5,60],[1,64],[1.5,67]].forEach(([b,m])=>T.n('strak',b,m,1.6,.8));for(let i=0;i<6;i++)T.t('virvel',i*.25,.25+.09*i);T.t('cymbal',1.5,.4);return 2.6}},
  // porten till en värld öppnas, eller är låst
  port:{bpm:110,nu:1,s(T){for(let i=0;i<14;i++)T.n('harpa',i*.09,48+[0,2,4,7,9][i%5]+12*(i/5|0),1.5,.6+.03*i);for(const m of[48,55,60,64])T.n('horn',1.3,m,2,.9);for(const m of[64,67,72])T.n('kor',1.3,m,2.2,1.4);T.n('puka',1.3,48,1,.9);T.t('cymbal',1.3,.6);T.n('klock',1.3,88,1,.8);return 3.4}},
  last:{bpm:130,nu:1,s(T){T.n('marimba',0,55,.3,1.2);T.n('marimba',.5,50,.4,1.2);T.t('block2',0,.8);T.t('block2',.5,.8);return 1}},

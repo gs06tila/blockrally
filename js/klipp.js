@@ -25,7 +25,7 @@ export const KLIPP={
   {T:1.35,vid:'jag',mot:'kung',fran:[.9,1.35,3.6],till:[.7,1.3,3.3],se:[0,1.75,0],fov:44,gor:[[0,'text',''],[0,'nej'],[.2,'prata','jag','aj'],[.3,'bubbla','jag',['utrop'],1.0,1.1]]},
   {T:2.4,vid:'pokal',fran:[-6,2,-12],till:[-7,3.4,-14],se:[0,4,8],se2:[5,13,30],fov:56,gor:[[.1,'ivag'],[.1,'ljud','boing',{r:.7}],[.1,'musik',null,{vid:'nu',ton:.4}],[.1,'stick','flyr'],[.2,'av','k_skratt1',{g:.8}],[1.2,'grat'],[1.2,'av','gratt'],[1.4,'text','']]},
   // först ledsen. Sedan inte ledsen längre
-  {T:2.3,vid:'jag',fran:[.8,1.3,3.5],till:[.5,1.35,3.0],se:[0,1.6,0],fov:42,gor:[[0,'modig'],[1.1,'ljus',.62,1]]},
+  {T:2.3,vid:'jag',fran:[.8,1.3,3.5],till:[.5,1.35,3.0],se:[0,1.6,0],fov:42,gor:[[0,'modig'],[1.0,'stick','modig'],[1.1,'ljus',.62,1]]},
   {T:2.4,vid:'port',fran:[3.4,1.5,12],till:[.6,2.2,8.4],se:[0,1.8,0],se2:[0,2.7,0],fov:48,gor:[[.2,'ljus',.86,1.4],[.4,'skaka',.7],[.5,'tand'],[.5,'stick','port'],[.5,'av','port'],[.7,'text','Rädda vännerna!']]}]},
  // räddade vänner flyttar hem, och färgen med dem
  hemkomst:{alltid:1,bilder:(w,r)=>[...r.nya.map((g,i)=>({T:i?1.9:2.4,vid:'n'+i,mot:'pokal',fran:[2.6,2.2,7.8],till:[1.2,2,6.6],se:[0,1.6,0],fov:46,gor:[[i?.05:.4,'hem',i],[i?.9:1.25,'plask',i],[i?1.0:1.35,'bubbla','n'+i,['hjarta'],.8,1.1]]})),{T:2.3,vid:'pokal',fran:[0,8,-17],till:[0,10,-20],se:[0,1,2],fov:54,gor:[[.2,'ljud','cheer'],[.2,'hurra'],[.2,'text',w.gaster.every(g=>g.lage=='hemma'||r.nya.includes(g))?'Alla är hemma! Eller saknas det någon?':'Välkomna hem!'],[2.2,'text','']]}]},
