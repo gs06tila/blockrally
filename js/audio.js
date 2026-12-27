@@ -1,9 +1,9 @@
 // Ljudmotorn: inspelad musik, effekter, röster, motorer och omgivning i lager.
 // Musiken görs av ljud/musik.py och ljud/musik_ny.py, effekterna av ljud/effekter.py.
 export const vol={music:.55,fx:.85,all:.92};
-const LEN={meny:71.1111,skog:76.8,vinter:67.6056,vulkan:78.9041,oken:60.95238,rymd:64},THEME=['skog','vinter','vulkan','oken','rymd'],EXT={oken:'.m4a',rymd:'.m4a'};
+const LEN={meny:71.1111,skog:76.8,vinter:67.6056,vulkan:78.9041,oken:60.95238,rymd:64,gele:58.18182},THEME=['skog','vinter','vulkan','oken','rymd','gele'],EXT={oken:'.m4a',rymd:'.m4a',gele:'.m4a'};
 // omgivningsljud per bana: [slinga, styrka, tonläge]
-const AMB=[['skog',1,1],['vinter',1,1],['vulkan',1,1],['vind',.55,.8],['vind',.35,.45]];
+const AMB=[['skog',1,1],['vinter',1,1],['vulkan',1,1],['vind',.55,.8],['vind',.35,.45],['skog',.5,1.2]];
 let C,master,mus,duck,fx,rev,send,amb,idx=null,bank=null;const songs={},loops={};
 // lite: paddor har ont om minne, så bara den låt som behövs hålls uppackad
 let lite=false;export const setLite=()=>{lite=true};

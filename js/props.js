@@ -1,12 +1,13 @@
 // Rekvisita för öknen och månen: kaktusar, stenvalv, luftballonger, kupoler, raket, kristaller och tefat
 import * as THREE from 'three';
 import * as T from './track.js';
+import {godis} from './godis.js';
 const V2=(x,y)=>new THREE.Vector2(x,y),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 const white=g=>{if(!g.attributes.color)g.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(1),3));return g};
 const paint=(g,r,gr,b)=>{const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([r,gr,b],i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g};
 const lathe=(p,seg=32)=>new THREE.LatheGeometry(p.map(q=>V2(...q)),seg);
 const hexc=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
-export function buildProps(K){const{W,TH}=K;const upd=[];W.anim=(t,dt)=>{for(const f of upd)f(t,dt)};(TH.space?moon:desert)(K,upd)}
+export function buildProps(K){const{W,TH}=K;const upd=[];W.anim=(t,dt)=>{for(const f of upd)f(t,dt)};(TH.godis?godis:TH.space?moon:desert)(K,upd)}
 
 // ---------- öknen ----------
 // ett räfflat rör längs en kurva med rundad topp
