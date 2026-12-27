@@ -76,9 +76,21 @@ const syns=q=>q.ser&&!(q.hem&&document.querySelector('#tap.on'));
 function matt(q){const r=Math.min(Math.min(devicePixelRatio||1,3)*q.cv.offsetWidth,VB*270)|0;if(r&&Math.abs(q.cv.width-r)>1){q.cv.width=r;q.cv.height=Math.round(r*VH/VB)}return r}
 export const prov={steg,rita,dukar,kung,pok,L,stopp:false};
 function varv(t){igang=requestAnimationFrame(varv);if(prov.stopp)return;const q=dukar.find(syns);if(!q){if(!dukar.some(q=>q.ser)){cancelAnimationFrame(igang);igang=0}last=0;return}
- if(!last&&t-senast>4000||q.tap&&prov.nu!=q)entre();prov.nu=q;const dt=last?Math.min((t-last)/1000,.05):.016;last=senast=t;if(!matt(q))return;if(!LUGN)for(let i=0;i<3;i++)steg(dt/3);rita(q.cv)}
-bild.onload=()=>{const io=new IntersectionObserver(es=>{for(const e of es){const q=dukar.find(q=>q.cv==e.target);q.ser=e.isIntersecting}if(!igang)igang=requestAnimationFrame(varv)});
- for(const e of document.querySelectorAll('.logo')){const cv=document.createElement('canvas');cv.width=2;cv.height=2;cv.setAttribute('aria-hidden','true');e.append(cv);e.classList.add('lev');const q={cv,ser:false,hem:!!e.closest('#s-home'),tap:!!e.closest('#tap')};dukar.push(q);
+ if(!last&&t-senast>4000)entre();prov.nu=q;const dt=last?Math.min((t-last)/1000,.05):.016;last=senast=t;if(!matt(q))return;if(!LUGN)for(let i=0;i<3;i++)steg(dt/3);rita(q.cv)}
+// Medan spelet laddar står loggan som färdiga bilder som studsar med CSS. Den rörelsen sköter skärmen själv, så den hackar inte hur mycket som än laddas.
+const em=v=>v.toFixed(4)+'em';
+function stilla(e){const W=bild.naturalWidth,Hh=bild.naturalHeight,u=(n,k,s=1)=>{const b=B[n],f=s/k;return`width:${em(b[2]*f)};height:${em(b[3]*f)};background-size:${em(W*f)} ${em(Hh*f)};background-position:${em(-b[0]*f)} ${em(-b[1]*f)}`},
+  p=(x,y,r,i,in_)=>`<u style="left:${em(x-VX)};top:${em(y-VY)};transform:rotate(${r}rad)"><b class="${i<0?'s':''}" style="--i:${i};${in_}"></b></u>`;
+ let h=p(.98,-.93,-.05,-1,`left:${em(-B.den[2]/600)};top:${em(-B.den[3]/600)};${u('den',300)}`);
+ for(const lag of'bf')for(const l of L){const b=B[lag+l.i];h+=p(l.x,l.y+l.dy,l.rot,l.i,`left:${em((b[4]-.2*E)/E-l.w/2)};top:${em(-(1.05*E-b[5])/E)};${u(lag+l.i,E)}`)}
+ {const b=B.pokal;h+=p(HEM.x,HEM.y,0,-1,`left:${em(-b[2]/E*SP/2)};top:${em(-b[3]/E*SP)};${u('pokal',E,SP)}`)}
+ const d=document.createElement('div');d.className='still';d.setAttribute('aria-hidden','true');d.innerHTML=h;e.append(d);e.classList.add('lev')}
+// när spelet är klart tar den levande loggan över i menyn
+let laddad,klar=new Promise(r=>laddad=r);
+export async function vakna(){await klar;const io=new IntersectionObserver(es=>{for(const e of es){const q=dukar.find(q=>q.cv==e.target);q.ser=e.isIntersecting}if(!igang)igang=requestAnimationFrame(varv)});
+ if(!document.querySelector('#tap.on'))senast=performance.now()+1e4;
+ for(const e of document.querySelectorAll('#s-home .logo')){e.querySelector('.still')?.remove();const cv=document.createElement('canvas');cv.width=2;cv.height=2;cv.setAttribute('aria-hidden','true');e.append(cv);e.classList.add('lev');const q={cv,ser:false,hem:true};dukar.push(q);
   // offsetX räknas i dukens egna mått, även när spelet är vridet
   cv.addEventListener('pointerdown',v=>{if(!LUGN)peta(VX+v.offsetX/cv.offsetWidth*VB,VY+v.offsetY/cv.offsetHeight*VH)});io.observe(cv)}};
+bild.onload=()=>{document.querySelectorAll('.logo').forEach(stilla);laddad()};
 bild.src='assets/logga.webp';
