@@ -19,6 +19,6 @@ export const HANDER={
  'kungen kommer'(w){w.boss()}};
 
 // ---------- pratbubblor: följer den som pratar (ett ting med x, y, z) ----------
-const hojd=o=>o.kung?5.4:o.bur?5.2:o.T?o.T.s*2+(o.u.hatt||o.u.mossa?1.0:.25):o.van?2.5:2.6*(o.big||1);
+const hojd=o=>o.kung?5.4:o.bur?4.9:o.T?o.T.s*2+(o.u.hatt||o.u.mossa?1.0:.25)+(o.lage=='sov'?0:.85):o.van?2.5:2.6*(o.big||1);
 export function visaBubbla(w,o,l,t=2,h=1.35,liten){for(const b of w.bubblor)if(b.o===o&&!!b.liten===!!liten)b.t=Math.min(b.t,.12);const s=skylt(bubbla(l,w.bild),h);w.root.add(s);w.bubblor.push({o,s,t,t0:t,h,liten})}
 export function bubblor(w,dt){w.bubblor=w.bubblor.filter(b=>{b.t-=dt;if(b.t<=0||b.o.dod&&!b.o.bur&&b.o.T){w.root.remove(b.s);b.s.material.dispose();return false}const a=b.t0-b.t,k=cl(a/.16,0,1)*cl(b.t/.14,0,1),z=k*(1+.18*Math.sin(cl(a/.4,0,1)*Math.PI)),im=b.s.material.map.image;const H=b.h*z;b.s.scale.set(H*im.width/im.height,H,1);b.s.position.set(b.o.x+(b.liten?.7+a*.25:0),b.o.y+hojd(b.o)+H*.5+(b.liten?a*.5:Math.sin(a*3)*.06),b.o.z);return true})}
