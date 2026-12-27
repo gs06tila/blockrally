@@ -235,6 +235,8 @@ export class Aventyr{
   this.prickar=this.prickar.filter(q=>{q.t-=dt;const k=1-q.t/q.T;q.o.scale.setScalar(q.r*(1.7-.7*k));if(q.t<0){this.root.remove(q.o);return false}return true});
   this.ringar=this.ringar.filter(r=>{r.r+=r.v*dt;const k=r.r/r.max;r.o.position.set(r.x,r.y+.35,r.z);r.o.scale.set(r.r,1+5*(1-k),r.r);r.o.material.opacity=Math.max(0,1-k*k);if(r.ond&&run)for(const p of this.egna)if(Math.abs(Math.hypot(p.x-r.x,p.z-r.z)-r.r)<.6&&p.y<r.y+.9&&p.y>r.y-1.5)this.aj(p,r.x,r.z);if(k>=1){this.root.remove(r.o);r.o.material.dispose();return false}return true});
   // guldkronorna: gömda, och svåra att nå. Den som är hittad finns inte kvar
+  // bilarna är de tyngsta sakerna på ön: enklare modell på håll, och ingen alls när man har gått långt
+  for(const b of this.bilar)if(b.klar){const d=Math.min(...this.egna.map(p=>Math.hypot(p.x-b.x,p.z-b.z))),n=d<9?2:d<80?1:0;if(n!==b.niva){b.niva=n;b.c.lod?.(n==2);b.c.g.visible=n>0}}
   for(const q of this.teck)q.steg(dt,run);
   for(const q of this.guldet){if(q.tagen){q.o.visible=false;continue}q.o.position.set(q.x,q.y+Math.sin(this.t*2+q.i)*.15,q.z);q.o.rotation.y=this.t*1.8;if(R()<dt*4)this.P.add(C.x+q.x+R()*2-1,C.y+q.y+R(),C.z+q.z+R()*2-1,0,.5,0,.8,.24,2.6,1.9,.5,1,2,0);if(run)for(const p of this.egna)if(!q.tagen&&(p.x-q.x)**2+(p.z-q.z)**2<2.2*p.big&&q.y>p.y-.8&&q.y<p.y+2.6*p.big){q.tagen=true;this.bst(q.x,q.y+.4,q.z,60,9,[[2.6,1.8,.4],[1,1,1]],.36,1,5);sfx.win();say(p.char,'glad');this.ui.guld(p.i,q.i);this.ui.skak(p.i,.3)}}
   // stjärnorna dras till spelarna
