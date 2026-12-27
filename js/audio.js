@@ -32,7 +32,7 @@ async function begin(name,rate,delay=0,once=false){const id=++tok;if(cur){const 
 let hor=()=>false;export const paLat=f=>{hor=f};
 export function song(m,egen){if(!C||!egen&&hor(m,lite))return;if(want===m&&(cur||!m))return;want=m;if(!m)return begin(null);if(m=='menu')begin('meny',1,cur?.2:0);else if(m=='race')begin(THEME[th],1);else if(m=='last'){play('sista',{g:.9});begin(THEME[th],1.12,1.25)}else if(m=='win')begin('seger',1,0,true)}
 // det bandet och äventyrets effekter behöver av ljudmotorn. lugn: musiken går undan så länge någon pratar
-export const motor=()=>C&&{C,mus,fx,rev};export const lugn=s=>{const t=C.currentTime;duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(.45,t,.05);duck.gain.setTargetAtTime(1,t+s,.25)};
+export const motor=()=>C&&{C,mus,fx,rev};export const lugn=(s,ner=.45)=>{const t=C.currentTime;duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(ner,t,.05);duck.gain.setTargetAtTime(1,t+s,.25)};
 // tutan i lågt tonläge är Kung Gelé. Har äventyret laddat hans röst används den
 let kungR=()=>false;export const kungrost=f=>{kungR=f};
 // ---- effekter ----

@@ -41,10 +41,10 @@ const vanton=(T,c,s,m,l,v=1,hog)=>{const[i,o,g]=VANSPEL[c]||VANSPEL[3];T.n('van'
 export const STAMMOR={
  van:['flojt',.62,0,'mel'],van2:['klar',.42,.25,'mel'],spel:['spel',.60,-.1,'mel'],eko:['celesta',.26,.35,'mel'],klock:['klock',.24,.3,'mel'],
  uke:['uke',.34,-.3,'grund'],bas:['bas',.72,0,'grund'],strak:['strak',.24,.15,'grund'],marimba:['marimba',.40,.3,'grund'],pizz:['pizz',.42,-.2,'grund'],harpa:['harpa',.42,-.35,'grund'],kor:['kor',.26,0,'grund'],
- darr:['darr',.44,-.1,'fara'],hot:['pizz',.50,.1,'fara'],puka:['puka',.70,0,'fara'],
- fagott:['fagott',.50,.2,'kung'],tuba:['tuba',.80,0,'kung'],
+ darr:['darr',.44,-.1,'fara'],hot:['pizz',.50,.1,'fara'],puka:['puka',.55,0,'fara'],
+ fagott:['fagott',.66,.2,'kung'],tuba:['tuba',.55,0,'kung'],
  brass:['brass',.46,.1,'kung'],trombon:['trombon',.46,-.25,'kung'],horn:['horn',.42,.3,'grund'],trumpet:['trumpet',.36,.2,'kung']};
-export const TRUMMOR={kick:[.72,0],virvel:[.42,.05],kant:[.36,.15],klapp:[.40,-.1],hatt:[.18,.3],oppen:[.18,.3],tamb:[.24,-.3],skaka:[.22,.4],triangel:[.16,-.4],block:[.30,.35],block2:[.30,-.35],tom1:[.55,.3],tom2:[.60,0],tom3:[.70,-.3],cymbal:[.38,.1],conga:[.38,.3],conga2:[.42,.15]};
+export const TRUMMOR={kick:[.60,0],virvel:[.42,.05],kant:[.36,.15],klapp:[.40,-.1],hatt:[.18,.3],oppen:[.18,.3],tamb:[.24,-.3],skaka:[.22,.4],triangel:[.16,-.4],block:[.30,.35],block2:[.30,-.35],tom1:[.55,.3],tom2:[.60,0],tom3:[.70,-.3],cymbal:[.38,.1],conga:[.38,.3],conga2:[.42,.15]};
 const RYTM={};const slag=(T,d,m,v=1,lager)=>{const l=RYTM[m]||(RYTM[m]=[...m].flatMap((c,i)=>c=='.'?[]:[[i/4,c=='x'?1:c=='o'?.62:.34]]));for(const[b,s]of l)T.t(d,b,v*s,lager)};
 const fyll=(T,k)=>{if(k%2)for(let i=0;i<4;i++)T.t(['tom1','tom1','tom2','tom3'][i],3+i/4,.55+.12*i);else[2.5,3,3.25,3.5,3.75].forEach((b,i)=>T.t('virvel',b,.4+.12*i))};
 
@@ -92,7 +92,7 @@ function skugga(n,T){T.bpm=84+Math.min(40,n*8);const h=[48,49,50,51][n%4];T.n('d
 
 // ---------- Kung Gelés tema i olika styrka ----------
 function kungen(n,T,{tung=0,fas=0,tr=0}){const tk=n%8,A=b=>vid(KUNGC,tk,b);T.ton=tr;
- KUNG[tk].forEach(([b,m,l])=>{T.n('tuba',b,inom(m-12,29,46),l*.7,1);T.n('fagott',b,m,l*.7,.8);if(tung||fas)T.n('brass',b,m+12,l*.8,.85);if(fas>1)T.n('trumpet',b,m+24,l*.7,.8)});
+ KUNG[tk].forEach(([b,m,l])=>{T.n('tuba',b,inom(m-12,36,53),l*.7,1);T.n('fagott',b,m,l*.7,.8);if(tung||fas)T.n('brass',b,m+12,l*.8,.85);if(fas>1)T.n('trumpet',b,m+24,l*.7,.8)});
  for(const b of tung?[1,3]:[.5,1.5,2.5,3.5])for(const m of lagg(A(b),60,3))T.n(tung?'horn':'pizz',b,m,.3,.7);
  return A}
 // kuppen: han är nöjd med sig själv. Långsamt, brett och lite löjligt
@@ -110,7 +110,7 @@ function boss(n,T){const L=T.lage,f=Math.min(2,L.fas||0),k=n%24,tk=k%8,del=k>>3,
 function seger(n,T){if(n<3){T.bpm=112;const K=[[[0,67],[.5,72],[1,76],[2,79],[3,76]],[[0,69],[.5,72],[1,77],[2,81],[3,84]],[[0,83],[1,79],[2,84]]][n],a=[['C','C'],['F','F'],['G','C']][n].map(ackord);K.forEach(([b,m],i)=>{const l=n==2&&b==2?2:(K[i+1]?.[0]??4)-b;T.n('trumpet',b,m,l*.9,1);T.n('brass',b,under(m,a[b>=2?1:0]),l*.9,1);T.n('klock',b,m+12,1,.9);T.n('horn',b,inom(under(m,a[b>=2?1:0],8),45,66),l*.9,.9)});for(const b of[0,2])T.n('puka',b,inom(a[b/2].r+36,38,49),1,1),T.n('bas',b,inom(a[b/2].r+36,31,45),1.6,1);T.t('cymbal',n==2?2:0,1);slag(T,'virvel',n==1?'o---o---x-x-xxxx':'x...x-x-x...x-x-',.6);slag(T,'kick','x...x...x...x...',.7);return}
  const f=T.lage.fest;T.lage.fest=true;hem(n-3,T);T.lage.fest=f}
 
-export const LATAR={hem:{styrka:1.15,takt:hem},fest:{takt(n,T){T.lage.fest=true;hem(n,T)}},skog:{styrka:1.5,takt:skog,lager:{fara:0,kung:0,ror:0}},skugga:{styrka:1.3,takt:skugga},kupp:{styrka:1.2,takt:kupp},boss:{styrka:1.2,takt:boss},seger:{takt:seger}};
+export const LATAR={hem:{styrka:1.15,takt:hem},fest:{takt(n,T){T.lage.fest=true;hem(n,T)}},skog:{styrka:1.5,takt:skog,lager:{fara:0,kung:0,ror:0}},skugga:{styrka:1.3,takt:skugga},kupp:{styrka:1.2,takt:kupp},boss:{styrka:1.1,takt:boss},seger:{takt:seger}};
 
 // ---------- korta stycken till ögonblicken. De läggs på nästa slag och musiken går undan så länge ----------
 /* s(T, o): skriver tonerna och svarar hur många slag det varar. bpm: egen takt, annars låtens. nu: börja direkt */
