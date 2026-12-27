@@ -1,5 +1,5 @@
 // Ljudmotorn: inspelad musik, effekter, röster, motorer och omgivning i lager.
-// Musiken görs av ljud/musik.py och ljud/musik_ny.py, effekterna av ljud/effekter.py.
+// Musiken görs av ljud/musik.py och ljud/musik_ny.py, effekterna av ljud/effekter.py och packa_effekter.py.
 export const vol={music:.55,fx:.85,all:.92};
 const LEN={meny:71.1111,skog:76.8,vinter:67.6056,vulkan:78.9041,oken:60.95238,rymd:64,gele:58.18182},THEME=['skog','vinter','vulkan','oken','rymd','gele'],EXT={oken:'.m4a',rymd:'.m4a',gele:'.m4a'};
 // omgivningsljud per bana: [slinga, styrka, tonläge]
@@ -17,7 +17,7 @@ function init(){if(C)return;const A=window.AudioContext||window.webkitAudioConte
  rev=mk('Convolver');rev.buffer=ir;send=mk('Gain',{gain:.05});send.connect(rev);rev.connect(master);fx.connect(send)}
 const music=n=>songs[n]=songs[n]||get(n+(EXT[n]||'.mp3')).then(b=>C.decodeAudioData(b)).catch(e=>{console.warn('ljud',n,e);return null});
 // laddar ljuden medan spelet laddar, så att de är klara direkt
-export async function load(prog){init();if(!C)return;const q=[Promise.all([get('effekter.json',1),get('effekter.wav').then(b=>C.decodeAudioData(b))]).then(([j,b])=>{idx=j;bank=b}).catch(e=>console.warn('ljud',e)),music('meny')];q.forEach(p=>p.then(()=>prog&&prog()));await Promise.all(q);if(!lite)THEME.forEach(music);music('seger');C.resume().catch(()=>{});await new Promise(r=>setTimeout(r,60))}
+export async function load(prog){init();if(!C)return;const q=[Promise.all([get('effekter.json',1),get('effekter.mp3').then(b=>C.decodeAudioData(b))]).then(([j,b])=>{/* ett klick 60 ms in visar var ljudet börjar: mp3 lägger till olika mycket tystnad i olika webbläsare */const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.35)i++;const n=i/b.sampleRate+.06;for(const k in j)j[k][0]+=n;idx=j;bank=b}).catch(e=>console.warn('ljud',e)),music('meny')];q.forEach(p=>p.then(()=>prog&&prog()));await Promise.all(q);if(!lite)THEME.forEach(music);music('seger');C.resume().catch(()=>{});await new Promise(r=>setTimeout(r,60))}
 export const running=()=>!C||C.state=='running';
 export function start(){init();if(C&&C.state!='running')C.resume().catch(()=>{})}
 export const setAll=on=>{vol.all=on?.92:0;sess();if(C)master.gain.setTargetAtTime(vol.all,C.currentTime,.03)};

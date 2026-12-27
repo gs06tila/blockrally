@@ -5,6 +5,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {tex} from './resa.js';
 import {tint,FM,R} from './gele.js';
 import {sfx} from './audio.js';
+import {berattar} from './aventyrsljud.js';
 const slump=n=>()=>(n=(n*16807)%2147483647)/2147483647;
 // kritor: varje streck dras två gånger och darrar lite, som när ett barn ritar
 const kritor=(g,r)=>{const d=(n=5)=>(r()-.5)*n,st={
@@ -30,4 +31,4 @@ export const delatStaffli=g=>g===ram;
 export class Teckning{
  constructor(w,x,z,h,namn){Object.assign(this,{w,x,z,h,namn,y:w.led.H(x,z),q:0,vq:0});const o=this.o=new THREE.Group(),s=new THREE.Mesh(stafflig(),FM()),b=new THREE.Mesh(new THREE.PlaneGeometry(2.76,2.07),new THREE.MeshStandardMaterial({map:bild(namn),roughness:.9,emissive:0xffffff,emissiveMap:bild(namn),emissiveIntensity:.22}));b.position.set(0,2.32,.06);s.castShadow=b.castShadow=true;o.add(s,b);o.position.set(x,this.y,z);o.rotation.set(-.06,h,0,'YXZ');o.scale.setScalar(1.35);w.root.add(o);w.hinder.push({x,y:this.y,z,r:1.4,h:4})}
  // första gången någon kommer nära stannar blicken på teckningen, och figuren säger vad den känner
- steg(dt,run){const w=this.w;this.vq+=(-this.q*90-this.vq*5)*dt;this.q+=this.vq*dt;this.o.rotation.z=this.q;if(this.sedd||!run)return;for(const p of w.egna)if(!p.borta&&Math.hypot(p.x-this.x,p.z-this.z)<8.5){this.sedd=1;this.vq=1.2;sfx.pop();w.blick({x:this.x,y:this.y+1.4,z:this.z},1.9);w.senare(.5,()=>w.visaBubbla(p,this.namn=='drom'?['kung','hjarta']:['kung','ledsen'],2.6));for(let i=0;i<3;i++)w.stjarna(this.x+Math.sin(this.h)*1.5,this.y+2.5,this.z+Math.cos(this.h)*1.5,false,3);break}}}
+ steg(dt,run){const w=this.w;this.vq+=(-this.q*90-this.vq*5)*dt;this.q+=this.vq*dt;this.o.rotation.z=this.q;if(this.sedd||!run)return;for(const p of w.egna)if(!p.borta&&Math.hypot(p.x-this.x,p.z-this.z)<8.5){this.sedd=1;this.vq=1.2;sfx.pop();w.blick({x:this.x,y:this.y+1.4,z:this.z},1.9);w.senare(.9,()=>berattar(RITA[this.namn][0]));w.senare(.5,()=>w.visaBubbla(p,this.namn=='drom'?['kung','hjarta']:['kung','ledsen'],2.6));for(let i=0;i<3;i++)w.stjarna(this.x+Math.sin(this.h)*1.5,this.y+2.5,this.z+Math.cos(this.h)*1.5,false,3);break}}}
