@@ -10,7 +10,7 @@ export const vinterForm=n=>F&&F[n];
 // låga: var lågan brinner, i sakens egna mått. mått: hur stor lågan är. glod: hur stor glorian är. krok: var något kan hängas
 export const SORT={lykta:{laga:[0,-.63,0],matt:.105,glod:1.5},islykta:{laga:[0,2.88,0],matt:.27,glod:5,glas:'islykta_glas'},lyktstolpe:{krok:[.613,2.638,0]},
  // släden: fram är +z. en och tva är var man sitter (dynans ovansida), rep är där händerna håller
- slade:{laga:[0,1.245,1.10],matt:.064,glod:1.1,en:[[0,.55,-.25]],tva:[[0,.55,.05],[0,.55,-.66]],rep:[[-.16,.72,.50],[.16,.72,.50]]},
+ slade:{laga:[0,1.245,1.10],matt:.064,glod:1.1,en:[[0,.55,-.25]],tva:[[0,.55,.14],[0,.55,-.70]],rep:[[-.16,.72,.50],[.16,.72,.50]]},
  // palatset: ljus 0 är kallt och mörkt, 1 är varmt i alla fönster. tron: där kungen sitter, port: mitt i porten
  ispalats:{palats:1,laga:[0,5.5,-1],matt:1.5,tron:[0,6.12,.1],port:[0,0,2.6]},
  // kungens egen lykta: hänger i bygeln, y = 0 är där han håller
@@ -57,7 +57,7 @@ function material(S,glas){const hus=S.hus,bit=glas||hus;const m=new THREE.MeshSt
    .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=glo;')};
  m.customProgramCacheKey=()=>'vinter'+(glas?1:hus?2:S.palats?3:0);return m}
 // glorian: ett mjukt sken som alltid vänder sig mot kameran och aldrig blir mindre än några punkter
-const gloria=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{time:uni.time},vertexShader:`attribute vec4 iP,aL;uniform float time;varying vec2 vU;varying float vS;void main(){vU=position.xy*2.;vec4 c=viewMatrix*modelMatrix*vec4(iP.xyz,1.);float d=max(.1,-c.z),r=max(iP.w,d*.030);vS=aL.x*(1.+.05*sin(time*7.3+aL.z*40.))*mix(.16,1.,smoothstep(6.,50.,d));c.xyz*=max(.2,1.-iP.w*.55/d);c.xy+=position.xy*2.*r*step(.001,aL.x);gl_Position=projectionMatrix*c;}`,
+const gloria=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{time:uni.time},vertexShader:`attribute vec4 iP,aL;uniform float time;varying vec2 vU;varying float vS;void main(){vU=position.xy*2.;vec4 c=viewMatrix*modelMatrix*vec4(iP.xyz,1.);float d=max(.1,-c.z),r=max(iP.w,d*.030);vS=aL.x*(1.+.05*sin(time*7.3+aL.z*40.))*mix(.16,1.,smoothstep(6.,50.,d))*mix(1.,smoothstep(18.,60.,d),aL.y);c.xyz*=max(.2,1.-iP.w*.55/d);c.xy+=position.xy*2.*r*step(.001,aL.x);gl_Position=projectionMatrix*c;}`,
  fragmentShader:`varying vec2 vU;varying float vS;void main(){float r=length(vU);if(r>1.)discard;float k=1.-r;vec3 c=vec3(1.,.40,.08)*(k*k*.36+pow(k,6.)*.9)+vec3(1.,.85,.55)*pow(k,18.)*1.2;gl_FragColor=vec4(c*vS,1.);}`});
 const X=new THREE.Matrix4(),Q=new THREE.Quaternion(),UPP=new THREE.Vector3(0,1,0),P=new THREE.Vector3(),SK=new THREE.Vector3();
 /* En sort i många exemplar. lista: [{x,y,z,r,s}] i gruppens mått (y = marken, eller kroken för den hängande lyktan).
@@ -65,14 +65,15 @@ const X=new THREE.Matrix4(),Q=new THREE.Quaternion(),UPP=new THREE.Vector3(0,1,0
 export class Lyktor{constructor(grupp,lista,sort='lykta'){const S=this.S=SORT[sort],n=lista.length;this.grupp=grupp;this.l=lista.map((p,i)=>({...p,s:p.s||1,r:p.r||0,ljus:0,mal:0,brist:0,fro:(i*.618+.13)%1}));this.n=n;this.m=[];
   const G=F[sort],mat=material(S),skapa=(g,m,niv)=>{const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(g.index);const a=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(THREE.DynamicDrawUsage);q.setAttribute('aL',a);const o=new THREE.InstancedMesh(q,m,n);o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);o.frustumCulled=false;o.castShadow=!m.transparent;o.receiveShadow=true;o.count=0;grupp.add(o);this.m.push({o,a,niv,glas:m.transparent});return o};
   this.niv=[{c:0,g:G},...(F[sort+'_l']?[{c:.07,g:F[sort+'_l']}]:nivaer(G))];this.niv.forEach((v,i)=>skapa(v.g,mat,i));if(S.glas){const o=skapa(F[S.glas],material(S,true),-1);o.renderOrder=3}
-  if(S.glod){const g=new THREE.InstancedBufferGeometry(),pl=new THREE.PlaneGeometry(1,1);g.index=pl.index;g.setAttribute('position',pl.attributes.position);this.iP=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4);this.iL=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(THREE.DynamicDrawUsage);this.l.forEach((p,i)=>this.iP.setXYZW(i,p.x,p.y+S.laga[1]*p.s,p.z,S.glod*p.s));g.setAttribute('iP',this.iP);g.setAttribute('aL',this.iL);g.instanceCount=n;const o=this.glo=new THREE.Mesh(g,gloria());o.frustumCulled=false;o.renderOrder=8;grupp.add(o)}
+  if(S.glod){const g=new THREE.InstancedBufferGeometry(),pl=new THREE.PlaneGeometry(1,1);g.index=pl.index;g.setAttribute('position',pl.attributes.position);this.iP=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4);this.iL=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(THREE.DynamicDrawUsage);this.l.forEach((p,i)=>this.glans(i));g.setAttribute('iP',this.iP);g.setAttribute('aL',this.iL);g.instanceCount=n;const o=this.glo=new THREE.Mesh(g,gloria());o.frustumCulled=false;o.renderOrder=8;grupp.add(o)}
   this.steg(0,0)}
  satt(i,ljus,direkt){const p=this.l[i];p.mal=ljus;if(direkt)p.ljus=ljus}
  spracka(i,v){this.l[i].brist=v}
- flytta(i,x,y,z,r=this.l[i].r){Object.assign(this.l[i],{x,y,z,r});if(this.iP){this.iP.setXYZW(i,x,y+this.S.laga[1]*this.l[i].s,z,this.S.glod*this.l[i].s);this.iP.needsUpdate=true}}
+ /* glorian sitter vid lågan, även när saken är vriden */glans(i){const p=this.l[i],[a,h,b]=this.S.laga,r=p.r||0,s=p.s,c=Math.cos(r),d=Math.sin(r);this.iP.setXYZW(i,p.x+(a*c+b*d)*s,p.y+h*s,p.z+(b*c-a*d)*s,this.S.glod*s)}
+ flytta(i,x,y,z,r=this.l[i].r){Object.assign(this.l[i],{x,y,z,r});if(this.iP){this.glans(i);this.iP.needsUpdate=true}}
  steg(dt,t,kam){const h=kam?900/(2*Math.tan(kam.fov*Math.PI/360)):0;for(const q of this.m)q.o.count=0;if(kam)SK.setFromMatrixPosition(this.grupp.matrixWorld);
   this.l.forEach((p,i)=>{p.ljus+=(p.mal-p.ljus)*Math.min(1,dt*3.2);if(Math.abs(p.mal-p.ljus)<.002)p.ljus=p.mal;X.compose(P.set(p.x,p.y,p.z),Q.setFromAxisAngle(UPP,p.r),new THREE.Vector3(p.s,p.s,p.s));let v=0;if(kam){const d=P.add(SK).distanceTo(kam.position)-4*p.s;for(let k=1;k<this.niv.length;k++)if(this.niv[k].c*p.s*h<d)v=k}
-   for(const q of this.m)if(q.glas?p.brist<1:q.niv===v){const j=q.o.count++;q.o.setMatrixAt(j,X);q.a.setXYZW(j,p.ljus,p.brist,p.fro,0)}if(this.iL)this.iL.setXYZW(i,p.ljus,0,p.fro,0)});
+   for(const q of this.m)if(q.glas?p.brist<1:q.niv===v){const j=q.o.count++;q.o.setMatrixAt(j,X);q.a.setXYZW(j,p.ljus,p.brist,p.fro,0)}if(this.iL)this.iL.setXYZW(i,p.ljus,this.S.hus?1:0,p.fro,0)});
   for(const q of this.m)if(q.o.visible=q.o.count>0){q.o.instanceMatrix.needsUpdate=q.a.needsUpdate=true}if(this.iL)this.iL.needsUpdate=true}
  slapp(){for(const{o}of this.m){o.removeFromParent();o.geometry.dispose();o.material.dispose();o.dispose()}if(this.glo){this.glo.removeFromParent();this.glo.geometry.dispose();this.glo.material.dispose()}this.m=[]}}
 /* Kungens isrustning: ett skal av isbitar som följer hans kropp med samma skelett. const r=new Isrustning(kung.u.fig); r.spracka(v): 0 hel, upp till .3 tänds sprickorna,
