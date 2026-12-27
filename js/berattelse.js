@@ -16,13 +16,13 @@ export const HANDER={
  // kungen står på andra sidan bron, kastar klet och smiter när han har kastat klart
  'kungen kastar'(w,s){const k=w.kung;w.senare(.6,()=>{if(w.lage!='kor')return;k.stall(...punkt(w,s));w.visaBubbla(k,['haha'],1.3);sfx.mega({r:.7,g:.5});const kvar=()=>w.lage=='kor'&&k.lage=='skratt'&&!w.klotar;for(let i=0;i<3;i++)w.senare(1.1+i*.95,()=>{if(!kvar())return;k.vq=7;if(w.vard)w.kasta(k,w.narmast(k)[0])});w.senare(4.4,()=>{if(!kvar())return;w.visaBubbla(k,['utrop'],.8);k.ivag([punkt(w,s+9)])})})},
  // kungen ropar på den stora vakten som har nyckeln
- 'kungen väcker'(w,i){const k=w.kung,m=w.mon.find(q=>q.id===i+1);w.klotar=false;if(!m||m.dod)return;k.pts=[];k.stall(...punkt(w,w.led.near(m.x,m.z).s+9));w.visaBubbla(k,['utrop'],1.2);sfx.mega({r:.6,g:.6});w.blick(m,1.8);w.senare(.9,()=>{if(w.vard&&!m.dod&&m.lage=='sov')w.vack(m);w.visaBubbla(m,['nyckel'],2.4)});w.senare(2.6,()=>{if(w.lage=='kor'&&k.lage=='skratt')k.ivag([])})},
- 'fri bro'(w){sfx.win();const v=w.van[0];if(v)w.visaBubbla(v,['stjarna'],1.6)},
+ 'kungen väcker'(w,i){const k=w.kung,m=w.mon.find(q=>q.id===i+1),b=w.bur.find(q=>q.vakt===i+1);w.klotar=false;if(!m||m.dod)return;k.pts=[];k.stall(...punkt(w,w.led.near(m.x,m.z).s+9));sfx.mega({r:.6,g:.6});w.blick(m,1.8);w.senare(.9,()=>{if(w.vard&&!m.dod&&m.lage=='sov')w.vack(m);});w.senare(2.3,()=>{if(b&&!b.dod)w.visaBubbla(w.egna[0],['nyckel','pil','oppen'],3.6)});w.senare(2.6,()=>{if(w.lage=='kor'&&k.lage=='skratt')k.ivag([])})},
+ 'fri bro'(w){sfx.win();const v=w.van[0];if(v){v.glad=1.2;say(v.char,'glad')}},
  // kungen står överst i backen och rullar klot tills man är uppe
  kloten(w){const k=w.kung;k.stall(...punkt(w,w.led.d.klot[1]));w.visaBubbla(k,['haha'],1.5);sfx.mega({r:.7,g:.5});w.klotT=.9;w.klotar=true},
  'kungen kommer'(w){w.boss()}};
 
 // ---------- pratbubblor: följer den som pratar (ett ting med x, y, z) ----------
-const hojd=o=>o.kung?5.4:o.bur?4.9:o.T?o.T.s*2+(o.u.hatt||o.u.mossa?1.0:.25)+(o.lage=='sov'?0:.85):o.van?2.5:2.6*(o.big||1);
-export function visaBubbla(w,o,l,t=2,h=1.35,liten){for(const b of w.bubblor)if(b.o===o&&!!b.liten===!!liten)b.t=Math.min(b.t,.12);const s=skylt(bubbla(l,w.bild),h);w.root.add(s);w.bubblor.push({o,s,t,t0:t,h,liten})}
+const hojd=o=>o.kung?5.4:o.smaltbar?3.4:o.bur?4.9:o.T?o.T.s*2+(o.u.hatt||o.u.mossa?1.0:.25)+(o.lage=='sov'?0:.85):o.van?2.5:2.6*(o.big||1);
+export function visaBubbla(w,o,l,t=2,h=1.35,liten){for(const b of w.bubblor)if(!!b.liten===!!liten&&(b.o===o||!liten&&!o.kung&&!b.o.kung/* en pratar i taget, så att bubblorna inte täcker varandra */))b.t=Math.min(b.t,.12);const s=skylt(bubbla(l,w.bild),h);s.material.depthTest=!!liten/* det som någon säger får inte döljas av träd och väggar */;if(!liten)s.renderOrder=11;w.root.add(s);w.bubblor.push({o,s,t,t0:t,h,liten})}
 export function bubblor(w,dt){w.bubblor=w.bubblor.filter(b=>{b.t-=dt;if(b.t<=0||b.o.dod&&!b.o.bur&&b.o.T){w.root.remove(b.s);b.s.material.dispose();return false}const a=b.t0-b.t,k=cl(a/.16,0,1)*cl(b.t/.14,0,1),z=k*(1+.18*Math.sin(cl(a/.4,0,1)*Math.PI)),im=b.s.material.map.image;const H=b.h*z;b.s.scale.set(H*im.width/im.height,H,1);b.s.position.set(b.o.x+(b.liten?.7+a*.25:0),b.o.y+hojd(b.o)+H*.5+(b.liten?a*.5:Math.sin(a*3)*.06),b.o.z);return true})}
