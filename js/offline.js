@@ -26,7 +26,9 @@ async function save(){if(busy)return;busy=true;clearTimeout(timer);koll=Date.now
 const stada=async(c,behall)=>{const keep=new Set(behall.flatMap(m=>typeof m=='string'?[m]:Object.entries(m.f).map(([p,h])=>new URL(key(p,h[0])).href)));for(const r of await c.keys())if(!keep.has(r.url))await c.delete(r)};
 const sag=async()=>{navigator.serviceWorker.controller?.postMessage('ny');(await navigator.serviceWorker.ready).active?.postMessage('ny')};
 // Stjärnor, presenter och cup ligger i localStorage och rörs inte av en uppdatering.
-export async function uppdatera(){try{const c=await caches.open(C),ny=await las(c,NY);if(ny&&!(await missing(c,ny)).length){await skriv(c,ACT,ny);await c.delete(NY);await sag();try{sessionStorage['blockrally.uppdaterad']='1'}catch{}}}catch(e){console.warn('offline',e)}location.reload()}
+export async function uppdatera(){try{sessionStorage['blockrally.uppfran']=VERSION}catch{}const byt=(async()=>{const c=await caches.open(C),ny=await las(c,NY);if(ny&&!(await missing(c,ny)).length){await skriv(c,ACT,ny);await c.delete(NY);await sag();try{sessionStorage['blockrally.uppdaterad']='1'}catch{}}})().catch(e=>console.warn('offline',e));/* spelet ska starta om även om minnet inte svarar */await Promise.race([byt,new Promise(r=>setTimeout(r,6000))]);location.reload()}
+// gick det inte att byta version nyss? Då ska det gå att spela ändå
+export const missade=()=>{try{return sessionStorage['blockrally.uppfran']===VERSION}catch{return false}};
 export function start(cb,lugnt){if(!WEB)return;on=cb;calm=lugnt||calm;const ios=/iPad|iPhone/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent);
  // i Safari visas bara hur man lägger spelet på hemskärmen. Nedladdningen görs i appen, som kan ha ett eget minne
  if(ios&&!STANDALONE){set('safari');return}
