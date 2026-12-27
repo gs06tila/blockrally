@@ -73,7 +73,7 @@ function valj(run,dt){const L=band.lage,k=w.kung;
  const s=Math.max(...w.sp.filter(p=>!p.borta).map(p=>p.s||0)),nara=cl((s-(w.led.gardS-48))/36,0,1);L.kung=k.lage=='skratt'?1:nara;S.ror=w.egna.some(p=>p.v>1.6)?1.4:(S.ror||0)-dt;
  band.satt('fara',L.fara*.95,L.fara?.18:.7);band.satt('kung',L.kung>.5?.9:L.kung,.6);band.satt('ror',run&&S.ror>0?1:.12,.5)}
 // ---------- en gång per steg ----------
-export function folj(W,dt){if(!bank||!band){w=W;if(!laddar&&Date.now()>igen)ladda();return}if(w!==W||!S){w=W;S=nytt();effekter(.68)}ledig=0;if(tyst())return;S.dt=dt;const film=!!w.film,run=(w.lage=='kor'||w.lage=='boss')&&!film;
+export function folj(W,dt){if(!bank||!band){w=W;if(!laddar&&Date.now()>igen)ladda();return}if(w!==W||!S){w=W;S=nytt();effekter(.6)}ledig=0;if(tyst())return;S.dt=dt;const film=!!w.film,run=(w.lage=='kor'||w.lage=='boss')&&!film;
  valj(run,dt);
  if(!film&&w.lage!='intro'){for(const p of w.sp)if(!p.borta&&!p.lyft)fot(p,.62,dt,p.luft);if(w.van.length)for(const v of w.van)fot(v,.22,dt,v.y>w.led.H(v.x,v.z)+.25);if(w.gaster)for(const g of w.gaster)if(g.lage=='hemma')fot(g,.30,dt,g.vy>0||g.y>w.led.H(g.x,g.z)+.2)}
  if(!film||w.film.namn!='kuppen')for(const m of w.mon)monster(m);for(const[i,q]of S.mon)if(q.m&&(q.m.dod||!w.mon.includes(q.m))){S.mon.delete(i);if(q.m.dod)vid('m_dor',q.m.x,q.m.z,.9,cl((.95/q.m.s)**.5,.7,1.4),16)}
