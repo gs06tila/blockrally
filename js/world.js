@@ -61,8 +61,8 @@ function marks(){for(let i=0;i<N;i++){const h=natural(X[i],Z[i]);bridge[i]=h<Y[i
  for(const a of[bridge,tunnel]){const c=a.slice();let best=[0,0],i0=-1;for(let i=0,gap=99;i<N;i++){if(c[i]){if(gap>30)i0=i;gap=0;if(i-i0>best[1]-best[0])best=[i0,i]}else gap++}a.fill(0);if(best[1]-best[0]>10)for(let i=best[0];i<=best[1];i++)a[i]=1}}
 export const snowU={value:0},tintU={value:new THREE.Color(1,1,1)};
 // lägger snö på allt som pekar uppåt (träd, tak, staket, lådor)
-export function snowify(m){const o=m.onBeforeCompile,leaf=/needle|leaf|frond|fern|grassm/.test(m.name);m.onBeforeCompile=(s,r)=>{o&&o.call(m,s,r);s.uniforms.uSnow=snowU;s.fragmentShader='uniform float uSnow;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-if(uSnow>0.){float up=inverseTransformDirection(normalize(mix(nonPerturbedNormal,normal,.22)),viewMatrix).y;float sk=${leaf?'smoothstep(.45,1.05,up+(diffuseColor.g-.08)*3.4)*.60':'smoothstep(.55,.85,up+.10*(diffuseColor.g-.25))'}*uSnow;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.86,.95),sk);roughnessFactor=mix(roughnessFactor,.75,sk);}`)};m.customProgramCacheKey=()=>'snow'+m.name+(m.map?1:0);return m}
+export function snowify(m){const o=m.onBeforeCompile,egen=o!==THREE.Material.prototype.onBeforeCompile,leaf=/needle|leaf|frond|fern|grassm/.test(m.name);m.onBeforeCompile=(s,r)=>{o&&o.call(m,s,r);s.uniforms.uSnow=snowU;s.fragmentShader='uniform float uSnow;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+if(uSnow>0.){float up=inverseTransformDirection(normalize(mix(nonPerturbedNormal,normal,.22)),viewMatrix).y;float sk=${leaf?'smoothstep(.45,1.05,up+(diffuseColor.g-.08)*3.4)*.60':'smoothstep(.55,.85,up+.10*(diffuseColor.g-.25))'}*uSnow;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.86,.95),sk);roughnessFactor=mix(roughnessFactor,.75,sk);}`)};/* material utan egna tillägg får samma program, så att de inte byggs en gång var i starten */m.customProgramCacheKey=()=>'snow'+(egen?m.name:leaf?'*':'')+(m.map?1:0);return m}
 
 
 export const uni={time:{value:0}};

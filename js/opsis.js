@@ -201,13 +201,34 @@ function castHead(asset, from, dir) {
   const hit = hits.reduce((a, b) => a.distance < b.distance ? a : b);
   return { point: hit.point.clone().sub(head), normal: hit.face.normal.clone() };
 }
+// Högsta punkten på huvudet rakt framifrån. Trianglarna sorteras i ett rutnät en gång, annars tar ansiktet 0,2 sekunder i starten
+function framifran(asset, x, y) {
+  const S = asset.headSurface;
+  if (!asset.rutor) {
+    S.updateWorldMatrix(true, false);
+    const P = S.geometry.attributes.position, I = S.geometry.index, n = I ? I.count : P.count, R = asset.rutor = new Map(), v = new THREE.Vector3(), V = new Float32Array(P.count * 3);
+    for (let i = 0; i < P.count; i++) v.fromBufferAttribute(P, i).applyMatrix4(S.matrixWorld).toArray(V, i * 3);
+    for (let i = 0; i < n; i += 3) {
+      const t = [0, 1, 2].map((k) => (I ? I.getX(i + k) : i + k) * 3), X = t.map((k) => V[k]), Y = t.map((k) => V[k + 1]), T = [X[0], Y[0], V[t[0] + 2], X[1], Y[1], V[t[1] + 2], X[2], Y[2], V[t[2] + 2]];
+      for (let a = Math.floor(Math.min(...X)); a <= Math.max(...X); a++) for (let b = Math.floor(Math.min(...Y)); b <= Math.max(...Y); b++) {
+        const k = a + "," + b;
+        R.has(k) ? R.get(k).push(T) : R.set(k, [T]);
+      }
+    }
+  }
+  let z = -Infinity;
+  for (const [ax, ay, az, bx, by, bz, cx, cy, cz] of asset.rutor.get(Math.floor(x) + "," + Math.floor(y)) || []) {
+    const d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+    if (d <= 1e-9) continue;
+    const u = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / d, w = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / d;
+    if (u >= 0 && w >= 0 && u + w <= 1) z = Math.max(z, u * az + w * bz + (1 - u - w) * cz);
+  }
+  return z;
+}
 function projectOntoHead(asset, x, y, lift) {
   const head = asset.bones.head.getWorldPosition(new THREE.Vector3());
-  ray.set(new THREE.Vector3(head.x + x, head.y + y, 40), new THREE.Vector3(0, 0, -1));
-  hits.length = 0;
-  asset.headSurface.raycast(ray, hits);
-  const z = hits.length ? Math.max(...hits.map((h) => h.point.z)) : head.z + 6;
-  return [x, y, z - head.z + lift];
+  const h = framifran(asset, head.x + x, head.y + y);
+  return [x, y, (h > -Infinity ? h : head.z + 6) - head.z + lift];
 }
 
 // cat/face.ts

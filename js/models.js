@@ -1,4 +1,5 @@
 // Laddar Blender-modellerna och kopplar på texturerna
+import{LAPP}from'./lapp.js';
 import * as OPS from './opsis.js';
 import * as THREE from 'three';
 import {skins} from './present.js';
@@ -70,7 +71,11 @@ export async function loadModels(tx,prog){
  const DJUR={cat:1,fox:1,panda:1,dragon:1};
  // en vän i sitsen: samma figur som till fots, men sittande
  M.forare=(id,klipp)=>{const f=new Figur(M,id),g=new THREE.Group();f.spela(klipp,{mjuk:.001});f.plus={VL:0,HL:0,vrid:0,boj:0,nick:0,y:0};f.g.position.y=-.60;g.add(f.g);f.steg(.01);g.userData.fig=f;return g};
- M.L=(min,hat)=>{const f=new Figur(M,'louisel',{utan:hat?['luva']:[]}),g=f.g;f.min=min;g.userData.fig=f;if(hat){f.fast('topp',M.make('hat_'+hat));if(hat=='prop'){const b=M.make('hat_prop_blade');b.position.set(-.05,1.61,0);f.fast('topp',b);f.blad=b}}return g};
+ /* piratens lapp satt inne i det nya ansiktet. Den gamla tas bort ur hatten, och den nya följer ansiktets form */
+ let lappG=null;const pirat=f=>{const h=M.make('hat_pirate');h.updateMatrixWorld(true);if(!lappG){const v=new THREE.Vector3();h.traverse(m=>{if(!m.isMesh||m.material.name!='h_black')return;const g=m.geometry,P=g.attributes.position,I=g.index,b=[];for(let i=0;i<I.count;i+=3){const k=[I.getX(i),I.getX(i+1),I.getX(i+2)];if(k.some(j=>v.fromBufferAttribute(P,j).applyMatrix4(m.matrixWorld).y>1.12))b.push(...k)}g.setIndex(b)});
+   lappG=new THREE.BufferGeometry();lappG.setAttribute('position',new THREE.BufferAttribute(new Float32Array(LAPP.v).map(x=>x/1e4),3));lappG.setIndex(LAPP.f);lappG.computeVertexNormals();M.shared.add(lappG);M.lappM=new THREE.MeshStandardMaterial({name:'lapp',color:0x1b1c21,roughness:.62,side:THREE.DoubleSide})}
+  const l=new THREE.Mesh(lappG,M.lappM);l.receiveShadow=true;f.fast('topp',h);f.fast(f.b.oga_H.parent.name,l)};
+ M.L=(min,hat)=>{const f=new Figur(M,'louisel',{utan:hat?['luva']:[]}),g=f.g;f.min=min;g.userData.fig=f;if(hat){if(hat=='pirate')pirat(f);else f.fast('topp',M.make('hat_'+hat));if(hat=='prop'){const b=M.make('hat_prop_blade');b.position.set(-.05,1.61,0);f.fast('topp',b);f.blad=b}}return g};
  // ---------- päls: tolv skal med strån ovanpå varje pälsdel ----------
  const SH=12,furM={},ID=new THREE.Matrix4();const isFur=n=>n.startsWith('fur_')&&!/pink|nose|belly/.test(n);
  const furMat=m=>{const n=m.name;if(furM[n])return furM[n];const o=n=='ofur',f=new THREE.MeshStandardMaterial({name:'FUR'+n,color:m.color.clone(),roughness:.92,vertexColors:true});f.onBeforeCompile=s=>{s.uniforms.time=uni.time;s.vertexShader='uniform float time;varying vec3 vFp;varying float vFh,vFl;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
