@@ -4,14 +4,14 @@ export const vol={music:.55,fx:.85,all:.92};
 const LEN={meny:71.1111,skog:76.8,vinter:67.6056,vulkan:78.9041,oken:60.95238,rymd:64,gele:58.18182},THEME=['skog','vinter','vulkan','oken','rymd','gele'],EXT={oken:'.m4a',rymd:'.m4a',gele:'.m4a'};
 // omgivningsljud per bana: [slinga, styrka, tonläge]
 const AMB=[['skog',1,1],['vinter',1,1],['vulkan',1,1],['vind',.55,.8],['vind',.35,.45],['skog',.5,1.2]];
-let C,master,mus,duck,fx,rev,send,amb,idx=null,bank=null;const songs={},loops={};
+let C,master,mus,duck,fx,fxq,rev,send,amb,idx=null,bank=null;const songs={},loops={};
 // lite: paddor har ont om minne, så bara den låt som behövs hålls uppackad
 let lite=false;export const setLite=()=>{lite=true};
 const mk=(t,o={})=>{const n=C['create'+t]();for(const k in o)n[k]&&n[k].value!==undefined?n[k].value=o[k]:n[k]=o[k];return n};
 export const get=(u,j)=>fetch('assets/ljud/'+u).then(r=>{if(!r.ok)throw Error(u);return j?r.json():r.arrayBuffer()});
 function init(){if(C)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;sess();C=new A({latencyHint:'interactive'});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C.state!='running')C.resume().catch(()=>{})});
  const lim=mk('DynamicsCompressor',{threshold:-7,knee:4,ratio:14,attack:.002,release:.16});master=mk('Gain',{gain:vol.all});master.connect(lim);lim.connect(C.destination);
- duck=mk('Gain');duck.connect(master);mus=mk('Gain',{gain:vol.music});mus.connect(duck);fx=mk('Gain',{gain:vol.fx});fx.connect(master);amb=mk('Gain',{gain:.0001});amb.connect(master);
+ duck=mk('Gain');duck.connect(master);mus=mk('Gain',{gain:vol.music});mus.connect(duck);fx=mk('Gain',{gain:vol.fx});fxq=mk('BiquadFilter',{type:'peaking',frequency:1700,Q:.55});fx.connect(fxq);fxq.connect(master);amb=mk('Gain',{gain:.0001});amb.connect(master);
  // rumsklang: svag utomhus, tydlig i tunnlar
  const n=C.sampleRate*1.9|0,ir=C.createBuffer(2,n,C.sampleRate);for(let c=0;c<2;c++){const q=ir.getChannelData(c);let l=0;for(let i=0;i<n;i++){const k=i/n;l+=((Math.random()*2-1)-l)*(.75-.6*k);q[i]=i<400?0:l*Math.pow(1-k,3.4)}}
  rev=mk('Convolver');rev.buffer=ir;send=mk('Gain',{gain:.05});send.connect(rev);rev.connect(master);fx.connect(send)}
@@ -32,7 +32,7 @@ async function begin(name,rate,delay=0,once=false){const id=++tok;if(cur){const 
 let hor=()=>false;export const paLat=f=>{hor=f};
 export function song(m,egen){if(!C||!egen&&hor(m,lite))return;if(want===m&&(cur||!m))return;want=m;if(!m)return begin(null);if(m=='menu')begin('meny',1,cur?.2:0);else if(m=='race')begin(THEME[th],1);else if(m=='last'){play('sista',{g:.9});begin(THEME[th],1.12,1.25)}else if(m=='win')begin('seger',1,0,true)}
 // det bandet och äventyrets effekter behöver av ljudmotorn. lugn: musiken går undan så länge någon pratar
-export const motor=()=>C&&{C,mus,fx,rev,ut:master};export const lugn=(s,ner=.45)=>{const t=C.currentTime;duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(ner,t,.05);duck.gain.setTargetAtTime(1,t+s,.25)};
+export const motor=()=>C&&{C,mus,fx,fxq,rev,ut:master};export const lugn=(s,ner=.45)=>{const t=C.currentTime;duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(ner,t,.05);duck.gain.setTargetAtTime(1,t+s,.25)};
 // tutan i lågt tonläge är Kung Gelé. Har äventyret laddat hans röst används den
 let kungR=()=>false;export const kungrost=f=>{kungR=f};
 // äventyret har egna, varierade kast och träffar eftersom de hörs flera gånger i sekunden
