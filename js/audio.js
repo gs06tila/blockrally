@@ -35,9 +35,11 @@ export function song(m,egen){if(!C||!egen&&hor(m,lite))return;if(want===m&&(cur|
 export const motor=()=>C&&{C,mus,fx,rev};export const lugn=(s,ner=.45)=>{const t=C.currentTime;duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(ner,t,.05);duck.gain.setTargetAtTime(1,t+s,.25)};
 // tutan i lågt tonläge är Kung Gelé. Har äventyret laddat hans röst används den
 let kungR=()=>false;export const kungrost=f=>{kungR=f};
+// äventyret har egna, varierade kast och träffar eftersom de hörs flera gånger i sekunden
+let eget=()=>false;export const egna=f=>{eget=f};
 // ---- effekter ----
 const lastOf={},nyss={};
-export function play(n,{g=1,p=0,r=1,d=0,out}={}){if(!bank||!C||C.state!='running'||!idx[n]||g<.015)return;const t=C.currentTime+d;/* samma ljud flera gånger i samma ögonblick blir bara för starkt */if(Math.abs(t-(nyss[n]??-9))<.03)return;nyss[n]=t;const s=mk('BufferSource'),a=mk('Gain',{gain:g}),[o,l]=idx[n];s.buffer=bank;s.playbackRate.value=r;s.connect(a);let e=a;if(p&&C.createStereoPanner){const q=mk('StereoPanner',{pan:Math.max(-1,Math.min(1,p))});a.connect(q);e=q}e.connect(out||fx);s.start(t,o,l);return s}
+export function play(n,{g=1,p=0,r=1,d=0,out}={}){if(!bank||!C||C.state!='running'||!idx[n]||g<.015)return;const t=C.currentTime+d;/* samma ljud flera gånger i samma ögonblick blir bara för starkt */if(Math.abs(t-(nyss[n]??-9))<.03)return;nyss[n]=t;if(!out&&eget(n,{g,p,r,d}))return;const s=mk('BufferSource'),a=mk('Gain',{gain:g}),[o,l]=idx[n];s.buffer=bank;s.playbackRate.value=r;s.connect(a);let e=a;if(p&&C.createStereoPanner){const q=mk('StereoPanner',{pan:Math.max(-1,Math.min(1,p))});a.connect(q);e=q}e.connect(out||fx);s.start(t,o,l);return s}
 const vary=(n,k)=>{let i=Math.random()*k|0;if(i===lastOf[n])i=(i+1)%k;lastOf[n]=i;return n+i},rr=(a=.05)=>1+(Math.random()*2-1)*a;
 const at=q=>typeof q=='object'&&q?q:{g:q??1};
 const E=(n,g=1,v=0,k=0)=>q=>{const o=at(q);play(k?vary(n,k):n,{...o,g:g*(o.g??1),r:(o.r||1)*rr(v)})};

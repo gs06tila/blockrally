@@ -5,7 +5,7 @@
    stick(namn, {char})  ett kort stycke ovanpå: fri, hemma, landar, tittut, flyr, faller, port, last, krona, nyckel, titel
    ljud(namn, {g, p, r, d})  en effekt ur aventyr.mp3: styrka, sida, tonläge, fördröjning
    replik(namn, figur)   en inspelad replik, när sådana finns (REPLIKER). Annars figurens vanliga läte */
-import {vol,motor,get,say,song,paLat,kungrost,lugn} from './audio.js';
+import {vol,motor,get,say,song,paLat,kungrost,egna,lugn} from './audio.js';
 import {Band} from './musik.js';
 import {CAST} from './models.js';
 const R=Math.random,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),TAU=Math.PI*2;
@@ -51,6 +51,9 @@ export function berattar(t){const n=TEXT[t.toLowerCase().replace(/[!.]/g,'')];if
 // kungen skrattar med sin egen röst i stället för tutan
 const skratta=g=>{if(!(S.kR>w.t)&&!['dod','arg','yr'].includes(w.kung.lage)){S.kR=w.t+1.6;ljud('k_skratt',{g:cl(g*1.5,.6,1)})}};
 kungrost(({g=.6})=>{if(!bank||!w||!S)return false;if((!w.hem||w.fas!='fest')&&!(w.lage=='intro'&&w.t<1))/* på festen vet ingen att han kommer */skratta(g);return true});
+
+// kast och träffar i fyra varianter var, så att det inte är samma ljud om och om igen
+const EGNA={kast:'v_kast',snosmack:'v_traff'};egna((n,o)=>{if(!w||!bank||!EGNA[n])return false;ljud(EGNA[n],o);return true});
 
 // ---------- följa spelet ----------
 const nytt=()=>({fot:new Map(),mon:new Map(),lat:undefined,far:0,rorT:0,kung:'',bur:[],mur:[],guld:[],klot:0,gast:new Map()});
