@@ -9,9 +9,10 @@ export const KLAGE=['tron','skratt','arg','fly','hopp','vila','yr','radd','traff
 /* Den stora kungen är något han blåser upp sig till. Den lilla är den han är: samma färg, samma bryn, samma sneda tand och samma krona, som blir för stor.
    LITEN är hans riktiga storlek. liten 0-1 säger hur mycket av den lilla som syns, och sval() fyller på eller tömmer honom i ett svep utan klipp */
 export const LITEN=.80;/* sekunder efter att han har spruckit */const PLOCK={ledsen:3,stor:7.2};const mj=x=>{x=cl(x,0,1);return x*x*(3-2*x)},lp=(a,b,k)=>a+(b-a)*k;
+const KHP=150;
 export class Kung{
  constructor(w){this.w=w;const o=this.o=kung(w.M,w.kf);this.u=o.userData;this.u.yr=yrStjarnor();this.u.yr.position.y=3.3;this.u.yr.scale.setScalar(1.3);o.add(this.u.yr);w.root.add(o);const p=this.pok=trophy();p.scale.setScalar(1.25);p.position.y=2.35;this.u.topp.add(p);
-  Object.assign(this,{kung:1,r:2.3,s:2.2,q:0,vq:0,lut:0,vlut:0,lutH:0,vy:0,fl:0,hp:0,max:0,h:Math.PI,n:0,steg_:0,vila:0,pts:[]});this.liten=0;this.tillTronen()}
+  Object.assign(this,{kung:1,r:2.3,s:2.2,q:0,vq:0,lut:0,vlut:0,lutH:0,vy:0,fl:0,hp:0,max:0,h:Math.PI,n:0,steg_:0,vila:0,pts:[]});this.liten=0;this.trog=this.lurT=0;this.tillTronen()}
  // han suger i sig gelé i tre klunkar och växer. T: hur lång tid det tar
  sval(till,T=2.2){this.vx={t:0,T,a:this.s,b:till,i:-1};this.u.fig.spela('svaller',{om:1})}
  svalSteg(dt){const v=this.vx,w=this.w;if(!v)return;v.t+=dt;const n=cl(v.t/v.T,0,1)*3,i=Math.min(2,Math.floor(n)),k=(i+mj((n-i-.35)/.5))/3;this.s=lp(v.a,v.b,k);this.liten=1-k;this.u.m.userData.elak.value=k;
@@ -28,10 +29,10 @@ export class Kung{
  ivag(pts){this.pts=pts.concat([null]);this.nasta()}
  nasta(){const p=this.pts.shift(),t=this.w.tron;if(p===undefined){this.tillTronen();return}this.byt('fly');this.fx=this.x;this.fy=this.y;this.fz=this.z;if(p){this.tx=p[0];this.tz=p[1];this.ty=this.w.led.H(...p);this.tt=.62;this.hh=3}else{this.tx=t.x;this.ty=t.y;this.tz=t.z;const d=Math.hypot(t.x-this.x,t.z-this.z);this.tt=cl(d/75,1.1,2.6);this.hh=10+d*.12}this.vq=7;sfx.boing({g:.6,r:.8})}
  // ---- striden ----
- borja(){const n=this.w.sp.filter(p=>!p.borta).length;this.hp=this.max=(80+this.w.niva_*10)*(n>1?1.7:1);this.n=0;this.arga=0;this.pts=[];this.flytt=0;const g=this.w.gard;if(this.w.vard)this.sikta(g.x,g.z+4,1.5);else this.byt('hopp')}
+ borja(){const n=this.w.sp.filter(p=>!p.borta).length;/* fler vänner bredvid sig gör kungen tuffare, och den som har haft det svårt möter en lite mindre seg kung */const L=this.w.sp.filter(p=>!p.borta),hn=L.reduce((a,p)=>a+p.hn,0)/L.length;this.hp=this.max=Math.round((KHP+this.w.niva_*12+this.w.van.length*8)*(1-.25*hn)*(n>1?1.7:1));this.n=0;this.arga=0;this.pts=[];this.flytt=0;const g=this.w.gard;if(this.w.vard)this.sikta(g.x,g.z+4,1.5);else this.byt('hopp')}
  sikta(x,z,tt){const o={x,z,y:0};this.w.fri(o,2.6);this.fx=this.x;this.fy=this.y;this.fz=this.z;this.tx=o.x;this.tz=o.z;this.ty=this.w.led.H(o.x,o.z);this.tt=tt;this.stor=tt>1.1;this.hh=this.stor?9:2.4;this.vq=6;this.byt('hopp')}
  steg(dt){const w=this.w;this.lt+=dt;this.fl*=1-Math.min(1,dt*7);this.vq+=(-this.q*95-this.vq*5)*dt;this.q=cl(this.q+this.vq*dt,-.45,.5);this.vlut+=(-this.lut*90-this.vlut*7)*dt;this.lut=cl(this.lut+this.vlut*dt,-.4,.4);w.ma.value.w*=this.lage=='hopp'&&this.stor?1:1-Math.min(1,dt*9);
-  this.svalSteg(dt);if(this.lage=='borta')return;const[p]=w.narmast(this);
+  this.svalSteg(dt);if(this.lage=='borta')return;let[p]=w.narmast(this);this.trog-=dt;if((this.lurT-=dt)>0)p=this.lur;
   if(this.lage=='tron')this.h=Math.PI+Math.sin(w.t*.8)*.4;
   else if(this.lage=='skratt'&&!this.max){this.h+=ang(Math.atan2(p.x-this.x,p.z-this.z)-this.h)*Math.min(1,dt*5)}
   else if(this.lage=='fly'){const n=cl(this.lt/this.tt,0,1),y0=this.y;this.x=this.fx+(this.tx-this.fx)*n;this.z=this.fz+(this.tz-this.fz)*n;this.y=this.fy+(this.ty-this.fy)*n+Math.sin(n*Math.PI)*this.hh;this.vy=(this.y-y0)/Math.max(dt,.001);this.h+=ang(Math.atan2(this.tx-this.x,this.tz-this.z)-this.h)*Math.min(1,dt*8);if(this.tt>1&&R()<.7)w.P.add(w.C.x+this.x+R()*2-1,w.C.y+this.y,w.C.z+this.z+R()*2-1,0,-2,0,.8,.45,...rgb(w.kf,1.4),1,0,3);if(n>=1){this.vq=-6;if(this.tt<1){sfx.squash({g:.6});w.kladd(this.x,this.z,2.2,w.kf);w.bst(this.x,this.y+.3,this.z,18,7,[rgb(w.kf,1.3)],.4,0,8)}this.nasta()}}
@@ -42,7 +43,7 @@ export class Kung{
   else if(l=='skratt'){this.vand(p,dt);if(!w.film){this.vila=.5;this.byt('vila')}}
   else if(l=='yr'){if(this.lt>2.2){this.vila=.6;this.byt('vila')}}
   else if(l=='arg'){this.vand(p,dt);if(this.lt>1.2){w.kalla(this);this.vila=.4;this.byt('vila')}}
-  else if(l=='vila'||l=='radd'){this.vand(p,dt);this.vila-=dt;if(this.vila<0){const k=this.hp/this.max;
+  else if(l=='vila'||l=='radd'){this.vand(p,dt);this.vila-=dt*(1.1-.4*(p.hn||0))*(this.trog>0?.4:1);if(this.vila<0){const k=this.hp/this.max;
     // han blir arg när två tredjedelar och när en tredjedel är kvar, och rädd på slutet
     if(this.arga<(k<.34?2:k<.67?1:0)){this.arga++;this.byt('arg');sfx.mega({r:.6,g:.6});return}
     const a=Math.atan2(p.x-this.x,p.z-this.z);if(k<.18){const b=a+Math.PI+(R()-.5)*1.6,g=w.gard,d=Math.hypot(this.x-g.x,this.z-g.z),c=d>13?Math.atan2(g.x-this.x,g.z-this.z)+(R()-.5):b;this.sikta(this.x+Math.sin(c)*6.5,this.z+Math.cos(c)*6.5,.62)}

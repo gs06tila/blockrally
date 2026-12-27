@@ -102,15 +102,19 @@ export class Hemma extends Aventyr{
  stigStjarnor(){for(const g of this.gummi)for(let i=1;i<4;i++)this.stjarna(g.x,g.y+1.6+i*1.4,g.z,true)}
  kor(){this.lage='kor';song('menu');const nya=this.gaster.filter(g=>g.lage=='borta'&&this.hem.raddade.includes(g.char)).slice(0,5);if(nya.length)this.klipp('hemkomst',{pokal:this.podie,nya,...Object.fromEntries(nya.map((g,i)=>['n'+i,Object.assign(g,{x:g.t.fx,y:g.t.y,z:g.t.fz})]))},()=>{for(const g of nya)this.flyttaHem(g,true);this.ui.hemma(nya.map(g=>g.char))})}
  flyttaHem(g,tyst){if(g.lage=='hemma')return;g.lage='hemma';g.f.g.visible=true;g.f.g.scale.setScalar(1);g.vy=0;this.placera(g);this.farg();if(tyst)return;this.bst(g.x,g.y+1.2,g.z,50,9,[rgb(CAST[g.char].color,1.4),[1,1,1],[2,1.5,.4]],.4,1,5);this.ring(g.x,g.z,CAST[g.char].color,9,8);sfx.pop();sfx.lap();say(g.char,'vinst')}
- dags(n){return n=='fest'?this.fas=='fest':n=='kuppdags'?this.fas=='fest'&&!this.film&&(this.festT>55||this.halsat.size>=Math.min(4,this.gaster.length)&&this.festT>10&&this.sp.some(p=>!p.borta&&Math.hypot(p.x-MITT[0],p.z-MITT[1])<5.2)):false}
+ dags(n){return n=='fest'?this.fas=='fest':n=='kuppdags'?this.fas=='fest'&&!this.film&&(this.festT>55||this.framme>.75):false}
  handelse(vad){if(vad=='festen'){this.ui.alla('FEST!','cup');this.senare(1.2,()=>{const g=this.gaster[0];this.fas=='fest'&&this.visaBubbla(g,['pokal','hjarta'],3)})}
   else{const v=this.gaster[0];this.fas='kupp';this.klipp('kuppen',{pokal:this.podie,van:v,port:this.portar[this.hem.nu]},()=>{this.hem.kupp=1;this.efterKupp();this.ui.kuppad();for(const p of this.egna){p.vilse=0;p.vx=p.vz=0}this.ljus=this.ljusM;this.senare(.7,()=>this.visaBubbla(this.egna[0],[this.gaster[0].char,'pokal','utrop'],3.2))})}}
- nastaMal(p){if(this.fas=='fest'){let b=null,d=1e9;if(this.halsat.size<4)for(const g of this.gaster)if(!this.halsat.has(g.char)){const q=Math.hypot(g.x-p.x,g.z-p.z);if(q<d){d=q;b=g}}return b||this.podie}return this.portar[this.hem.nu]}
+ nastaMal(p){if(this.fas=='fest')return this.podie;return this.portar[this.hem.nu]}
+ // på festen pekar pilen på pokalen från början
+ pil(p,run){if(this.fas=='fest'&&run&&this.festT>1.5)p.vilse=Math.max(p.vilse,7);super.pil(p,run)}
  introKamera(pos,to){const t=this.t,B=this.intT-2.85;if(t<B&&this.flyg){const n=mjuk(t/B),a=-1.15+n*1.15,r=33-n*7;pos.set(MITT[0]+Math.sin(a)*r,15-n*7,MITT[1]-Math.cos(a)*r);to.set(MITT[0],2.2-n*.4,MITT[1]-n*4)}else if(this.flyg)super.introKamera(pos,to)}
  // Kameran ser alltid in över ön och vrider sig bara lite, så att uppåt på spaken alltid är mot portarna
  kameraVrid(p,dt){const h=this.sidan(p,cl(Math.atan2(MITT[0]-p.x,46-p.z)*.55,-.5,.5),dt,.26),v=cl(ang(h-p.yaw)*1.8,-1,1);p.yv=(p.yv||0)+(v-(p.yv||0))*Math.min(1,dt*3);p.yaw+=p.yv*dt}
  // ---------- ett steg ----------
- steg(dt){super.steg(dt);const L=this.led,run=this.lage=='kor'&&!this.film;if(this.fas=='fest'&&run)this.festT=(this.festT||0)+dt;
+ steg(dt){super.steg(dt);const L=this.led,run=this.lage=='kor'&&!this.film;if(this.fas=='fest'&&run){this.festT=(this.festT||0)+dt;
+   // den som når fram till pokalen sätter igång filmen: pokalen hoppar till, och alla vänner tittar och jublar. Att hälsa på dem först är bara roligt
+   if(this.framme>0)this.framme+=dt;else{const p=this.sp.find(p=>!p.borta&&Math.hypot(p.x-MITT[0],p.z-MITT[1])<3.5);if(p){this.framme=.001;p.siktH=null;this.visaBubbla(p,['pokal','stjarna'],1.2);sfx.win();for(const g of this.gaster)if(g.lage=='fest')g.glad=1.2;for(let i=0;i<6;i++)this.stjarna(MITT[0],this.podie.y+1.2,MITT[1],false,5)}}}
   this.fk+=((this.fkM??1)-this.fk)*Math.min(1,dt*1.6);if(this.fas=='kupp')this.fk=this.fkK??1;FK.value=this.fas=='fest'?1:this.fk;let n=0;for(const t of this.hem_){const m=t.egen?6:this.gaster.some(g=>g.t===t&&g.lage=='hemma')?7:0;t.r+=(m-t.r)*Math.min(1,dt*2.2);if(n<9)FL.value[n++].set(t.x,t.z,t.r<.3?0:t.r,0);t.f.material.opacity=m||this.fas=='fest'?1:.35}
   {const p=this.portar[this.hem.nu],g=FL.value[n];const m=p.tand&&this.fas!='fest'?6.5:0;g.z+=(m-g.z)*Math.min(1,dt*2);g.x=p.x;g.y=p.z}
   this.smygSteg();this.stjb.rotation.y=this.t*.5;for(const g of this.gaster)this.gastSteg(g,dt,run);for(const p of this.portar)this.portSteg(p,dt,run);this.ritaPokal(dt);
@@ -118,7 +122,7 @@ export class Hemma extends Aventyr{
  // portarna finns inte på festen. När kungen har flytt växer de upp ur marken, den som är öppen först
  resPortar(direkt){for(const p of this.portar){if(p.reser)continue;p.reser=1;p.vt=direkt?0:Math.abs(p.i-this.hem.nu)*.22;p.upp=direkt?1:0;this.hinder.push(...p.hin)}}
  portUpp(p,dt){if(p.reser&&p.upp<1){if((p.vt-=dt)<0){if(!p.g.visible){this.bst(p.x,p.y+.3,p.z,p.i==this.hem.nu?40:14,8,[rgb(this.hem.gel[p.i][0],1.4),[.5,.9,.3],[1,1,1]],.4,0,9);sfx.boing({g:p.i==this.hem.nu?.7:.3,r:.8+p.i*.08})}p.upp=Math.min(1,p.upp+dt/1.1)}}const u=p.upp,k=u<=0?0:u>=1?1:1+Math.pow(2,-9*u)*Math.sin((u*9-.75)*2.09);p.g.visible=u>0;p.g.scale.set(1+(1-k)*.35,Math.max(.01,k),1+(1-k)*.35)}
- ritaPokal(dt){const k=this.pokalen,q=this.podie;this.pokT+=dt;if(this.fas=='efter'||this.pokTagen)return;k.position.set(q.x,q.y+.55+Math.sin(this.pokT*2)*.12,q.z);k.rotation.y=this.pokT*.9;if(R()<dt*3)this.P.add(this.C.x+q.x+R()*1.6-.8,this.C.y+q.y+1+R()*1.6,this.C.z+q.z+R()*1.6-.8,0,.4,0,.7,.22,2.6,1.9,.5,1,2,0)}
+ ritaPokal(dt){const k=this.pokalen,q=this.podie;this.pokT+=dt;if(this.fas=='efter'||this.pokTagen)return;const h=this.framme>0&&!this.film?Math.sin(Math.min(1,this.framme/.7)*Math.PI):0;k.position.set(q.x,q.y+.55+Math.sin(this.pokT*2)*.12+h*1.1,q.z);k.rotation.y=this.pokT*.9+h*3;if(R()<dt*3)this.P.add(this.C.x+q.x+R()*1.6-.8,this.C.y+q.y+1+R()*1.6,this.C.z+q.z+R()*1.6-.8,0,.4,0,.7,.22,2.6,1.9,.5,1,2,0)}
  // vännerna: dansar på festen, eller håller till runt sitt tält
  gastSteg(g,dt,run){const f=g.f;if(g.lage=='borta'){return}if(g.lage=='sug'){this.sugSteg(g,dt);return}const[p,d]=this.narmast(g),t=this.t,glad=g.glad>0;g.glad-=dt;let v=0,H=g.h,hopp=0;
   if(g.lage=='fest'){if(glad)f.akt=null;else{const nara=d<4.6&&!this.film&&this.fas=='fest';/* alla dansar på sitt eget sätt. Kommer man fram slutar den, vänder sig om och ser på en */f.fas=g.i*1.5;f.akt=g.re||(nara?null:g.i*7%3?'dansa':'dansa2');g.ser_=g.ser||(nara?p:null);H=g.re||nara?(q=>Math.atan2(q.x-g.x,q.z-g.z))(g.re?g.vand||g.ser||this.podie:p):g.a+Math.PI+Math.sin(t*(.7+g.i*.13)+g.i*2)*.7}

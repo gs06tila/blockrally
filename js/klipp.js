@@ -35,15 +35,15 @@ export const KLIPP={
   {T:1.15,vid:'jag',mot:'van',fran:[2.0,1.7,3.7],till:[1.6,1.6,3.1],se:[0,1.3,0],blick:1,fov:42,gor:[[.05,'prata','jag','vinst'],[.05,'jubla']]}]},
  // kungen står i vägen med pokalen, skrattar och smiter
  flyr:{bilder:[
-  {T:1.6,vid:'kung',mot:'jag',fran:[2.4,1.1,9.6],till:[1.4,1.4,8],se:[0,3,0],fov:46,lut:-5,hand:1},
+  {T:1.6,vid:'kung',mot:'jag',fran:[2.4,1.1,11.8],till:[1.4,1.4,10.4],se:[0,3.2,0],fov:46,lut:-5,hand:1},
   {T:1.5,vid:'kung',mot:'jag',fran:[-5,2.6,9],till:[-5.4,3,10],se:[0,2.6,0],blick:1,fov:50}]},
  // slottsgården: kungen hoppar ner från tronen
  moter:{bilder:[
-  {T:1.45,vid:'gard',mot:'jag',fran:[5,1.0,11],till:[4,1.2,9.5],se:[0,9,0],se2:[0,3.4,0],blick:1,fov:62},
-  {T:3.5,vid:'kung',mot:'jag',fran:[1.6,1.6,10.5],till:[.6,2.2,8.6],se:[0,3,0],fov:46,lut:5,hand:1,gor:[[0,'skaka',1.3],[.2,'ljud','mega',{r:.6}],[.8,'text','Ni bjöd mig aldrig på festen!'],[.2,'bubbla','kung',['haha'],1.3,1.7]]}]},
+  {T:1.6/* han landar vid 1,5: nästa bild mäts från marken */,vid:'gard',mot:'jag',fran:[5,1.0,11],till:[4,1.2,9.5],se:[0,9,0],se2:[0,3.4,0],blick:1,fov:62},
+  {T:3.5,vid:'kung',mot:'jag',fran:[1.6,1.6,11.5],till:[.6,2.0,10.2],se:[0,3.1,0],se2:[0,3.0,0],fov:46,lut:5,hand:1,gor:[[0,'skaka',1.3],[.2,'ljud','mega',{r:.6}],[.8,'text','Ni bjöd mig aldrig på festen!'],[.2,'bubbla','kung',['haha'],1.3,1.7]]}]},
  // kungen sväller, spricker, tappar kronan och smiter
  faller:{alltid:1,bilder:[
   // ett enda svep: stor, för stor, luften går ur, kronan faller ner över ögonen, och där står den lilla från festen
-  {T:4.75,vid:'kung',mot:'jag',fran:[1.8,2.0,9.6],till:[.9,1.25,5.6],se:[0,2.7,0],se2:[0,1.05,0],fov:46,hand:1,gor:[[1.65,'skaka',1.4]]},
-  {T:4.2,vid:'smit',mot:'jag',fran:[1.7,1.05,5.2],till:[1.0,1.0,3.7],se:[-.25,.95,0],fov:44,fov2:40,gor:[[.1,'stick','ledsen'],[.3,'bubbla','smit',['ledsen'],1.1,1.3],[1.4,'text','Jag ville ju bara vara med!']]},
-  {T:3.4,vid:'smit',mot:'jag',fran:[1.0,1.0,4.4],till:[2.6,1.5,10],se:[0,1.0,0],se2:[0,2.4,0],fov:42,fov2:50,gor:[[0,'text',''],[2.4,'av','k_fniss']]}]}};
+  {T:4.75,vid:'kung',mot:'jag',fran:[1.8,2.0,9.6],till:[.9,1.25,5.8],se:[0,3.2,0],se2:[0,1.15,0],fov:50,fov2:46,hand:1,gor:[[1.65,'skaka',1.4]]},
+  {T:4.2,vid:'smit',mot:'jag',fran:[1.9,1.2,6.6],till:[1.2,1.15,5.6],se:[-.25,1.1,0],fov:44,fov2:42,gor:[[.1,'stick','ledsen'],[.3,'bubbla','smit',['ledsen'],1.1,1.3],[1.4,'text','Jag ville ju bara vara med!']]},
+  {T:3.4,vid:'smit',mot:'jag',fran:[1.3,1.2,5.8],till:[2.8,1.8,14],se:[0,1.35,0],se2:[0,3.2,0],fov:46,fov2:52,gor:[[0,'text',''],[2.4,'av','k_fniss']]}]}};

@@ -72,7 +72,7 @@ export function nytt(w,{id,ty,x,z,bet,y}){gradde('monster');gradde('monster',1);
  if(T.skold){const g=u.skold=new THREE.Group(),k=new THREE.Mesh(kaka(),new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.5,clearcoat:.4}));k.castShadow=true;g.add(k);g.scale.setScalar(1.12);o.add(g)}
  u.yr=yrStjarnor();u.yr.position.y=2.5;o.add(u.yr);
  const hj=u.hj=skylt(hjartan(T.hp,T.hp),.62);hj.visible=false;w.root.add(hj);
- const m={id,ty,T,o,u,c,bet,s:T.s,r:T.s*1.05,hp:T.hp,max:T.hp,x,z,y:y??w.led.H(x,z),x0:x,z0:z,h:0,lage:'',lt:0,q:0,vq:0,lut:0,vlut:0,lutH:0,fl:0,kx:0,kz:0,vy:0,hx:0,hz:0,hop:.3,luft:false,cd:1,ph:R()*6,storlek:1,vis:0,puls:0,sb:0,hp0:T.hp};
+ const m={id,ty,T,o,u,c,bet,s:T.s,r:T.s*1.05,hp:T.hp,max:T.hp,x,z,y:y??w.led.H(x,z),x0:x,z0:z,h:0,lage:'',lt:0,q:0,vq:0,lut:0,vlut:0,lutH:0,fl:0,kx:0,kz:0,vy:0,hx:0,hz:0,hop:.3,luft:false,cd:1,ph:R()*6,storlek:1,vis:0,puls:0,sb:0,trog:0,lurT:0,frost:0,hp0:T.hp};
  const g=w.led.at(w.led.near(x,z).s-5);m.h=Math.atan2(g.x-x,g.z-z);o.position.set(x,m.y,z);w.root.add(o);byt(w,m,bet=='sov'?'sov':bet=='gomd'?'gomd':'vila',true);if(bet=='gomd')o.visible=false;return m}
 export function bort(w,m){w.root.remove(m.o,m.u.hj);m.u.m.dispose();m.u.fig.slapp();m.u.hj.material.dispose()}
 
@@ -97,7 +97,7 @@ const TANK={
   if(d<(m.T.kastar?17:12)&&Math.abs(p.y-m.y)<5){byt(w,m,'vakna');return}
   // går vakt i en liten ring runt sin plats
   m.hop-=dt;if(!m.luft){const g=m.x0+Math.sin(m.ph)*2.2,k=m.z0+Math.cos(m.ph)*2.2;vand(m,mot(m,g,k),dt,3);if(m.hop<0){m.hop=1.1+R();if(Math.hypot(g-m.x,k-m.z)<1.2)m.ph+=2.2;else skutt(w,m,mot(m,g,k),2.2,.35)}}},
- ga(w,m,dt,p,d){m.cd-=dt;const T=m.T,a=mot(m,p.x,p.z);if(d>30&&!T.feg){m.hp=Math.max(m.hp,1);byt(w,m,'vila');return}
+ ga(w,m,dt,p,d){m.cd-=dt*(1.15-.6*(p.hn||0))/* den som har det svårt får lite mer tid på sig */;const T=m.T,a=mot(m,p.x,p.z);if(d>30&&!T.feg){m.hp=Math.max(m.hp,1);byt(w,m,'vila');return}
   if(m.luft){vand(m,T.feg?Math.atan2(m.hx,m.hz):a,dt,T.skold?1.5:7);return}m.hop-=dt;
   if(T.feg){if(m.hop<0){m.hop=.1+R()*.15;let b=a+Math.PI+Math.sin(m.lt*2+m.ph)*.8;const n=w.led.near(m.x,m.z);if(n.sd>-2.5)b=mot(m,n.px,n.pz)+Math.sin(m.lt*3)*.9;if(d<16)skutt(w,m,b,T.fart,T.hopp);else m.hop=.5}return}
   vand(m,a,dt,T.skold?1.5:7);
@@ -116,14 +116,14 @@ const TANK={
  bubbla(w,m,dt){m.y+=(w.led.H(m.x,m.z)+.55+Math.sin(m.lt*2.4)*.18-m.y)*Math.min(1,dt*2.2);if(m.lt>7){sfx.pop();w.dor(m,m.bp)}},
  dod(){}};
 const u_kast=m=>m.u.fig.spela('kast');
-export function tank(w,m,dt){const[p,d]=w.narmast(m);m.lt+=dt;TANK[m.lage](w,m,dt,p,d);if(m.dod||m.lage=='bubbla')return;
+export function tank(w,m,dt){let[p,d]=w.narmast(m);m.trog-=dt*2/* dt är halverad medan den är seg */;if((m.lurT-=dt)>0&&m.lage!='sov'){p=m.lur;d=Math.hypot(p.x-m.x,p.z-m.z)}m.lt+=dt;TANK[m.lage](w,m,dt,p,d);if(m.dod||m.lage=='bubbla')return;
  if(m.kx||m.kz){m.x+=m.kx*dt;m.z+=m.kz*dt;const f=1-Math.min(1,dt*7);m.kx*=f;m.kz*=f}
  const g=w.mark(m.x,m.z,m.y);if(m.luft){m.vy-=w.G*dt;m.y+=m.vy*dt;m.x+=m.hx*dt;m.z+=m.hz*dt;if(m.y<=g&&m.vy<=0){m.y=g;m.luft=false;m.vq=-5;if(m.s>1.2){w.bst(m.x,g+.1,m.z,8,4,[rgb(m.c,1.2)],.3,0,4);sfx.squash({g:.3})}}}else if(m.lage!='sov'||Math.abs(m.y-g)>.02)m.y+=(g-m.y)*Math.min(1,dt*18);
  if(m.T.propp)return;for(const o of w.mon)if(o!==m&&!o.dod&&o.lage!='gomd'&&m.lage!='gomd'){const dx=m.x-o.x,dz=m.z-o.z,q=Math.hypot(dx,dz)||.01,r=(m.r+o.r)*.95;if(q<r){m.x+=dx/q*(r-q)*.5;m.z+=dz/q*(r-q)*.5}}if(m.lage!='sov'&&m.lage!='gomd')w.knuff(m,m.r*.9)}
 
 // ---------- rita ----------
-const up=new THREE.Vector3(0,1,0),qA=new THREE.Quaternion(),qB=new THREE.Quaternion(),ax=new THREE.Vector3(),eu=new THREE.Euler();
-export function rita(w,m,dt,nara){const u=m.u,o=m.o;m.fl*=1-Math.min(1,dt*8);m.vis-=dt;m.puls*=1-Math.min(1,dt*7);if(m.lage=='gomd'){u.hj.visible=false;return}
+const FROST=new THREE.Color('#cfeeff'),up=new THREE.Vector3(0,1,0),qA=new THREE.Quaternion(),qB=new THREE.Quaternion(),ax=new THREE.Vector3(),eu=new THREE.Euler();
+export function rita(w,m,dt,nara){const u=m.u,o=m.o;m.fl*=1-Math.min(1,dt*8);m.vis-=dt;/* seg av en väns snöboll: frostig och blek */if(m.trog>0||m.frost>.01){if(!w.vard)m.trog-=dt;m.frost+=((m.trog>0?1:0)-m.frost)*Math.min(1,dt*6);u.m.color.set(m.c).lerp(FROST,.6*m.frost);if(m.trog>0&&R()<dt*14)w.P.add(w.C.x+m.x+(R()-.5)*m.s*2,w.C.y+m.y+m.s*(1+R()),w.C.z+m.z+(R()-.5)*m.s*2,0,-.4,0,.8,.22,.95,1,1.15,.8,0,0)}m.puls*=1-Math.min(1,dt*7);if(m.lage=='gomd'){u.hj.visible=false;return}
  o.visible=nara<95;m.vq+=(-m.q*170-m.vq*9)*dt;m.q=cl(m.q+m.vq*dt,-.5,.55);m.vlut+=(-m.lut*130-m.vlut*9)*dt;m.lut=cl(m.lut+m.vlut*dt,-.7,.7);
  u.m.emissiveIntensity=.08+m.fl*2.4+(m.T.gel<0?.25+.15*Math.sin(w.t*8):0)+(m.lage=='attack'&&m.sats?.35+.35*Math.sin(m.lt*26):0);
  // det krymper lite för varje hjärta det tappar

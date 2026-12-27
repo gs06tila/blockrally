@@ -17,10 +17,15 @@ export const OAR={
  rymd:{c:[6,54,-34],mark:['slate',7,[1.7,1.5,3.2]],trad:[],gel:['#ff4fd0','#3fffc0','#ffb400'],g:11.5}};
 // Kungen rymmer från ö till ö och har en ny smak och ett nytt trick varje gång
 export const SMAK={skog:['#35e020','#7dff4a','KUNG GELÉ!',0],vinter:['#1fa8ff','#8fe0ff','FRUSEN GELÉ!',1],vulkan:['#ff4a12','#ffb02a','HET GELÉ!',2],oken:['#b03cff','#e59bff','STUDSGELÉ!',3],rymd:['#ff3fb4','#ffd23a','REGNBÅGSGELÉ!',4]};
-// Vännerna som kungen tog i kuppen, i den ordning de räddas. Den som barnen själva spelar sitter aldrig i en bur
-export const VANNER=[2,3,4,8,1,5,6,7,0];
-// De som redan är hemma tas bara om det inte finns andra kvar
-export const burade=(n,upptagna,hemma=[])=>{const l=VANNER.filter(c=>!upptagna.includes(c));return[...l.filter(c=>!hemma.includes(c)),...l.filter(c=>hemma.includes(c))].slice(0,n)};
+// Vännerna som kungen tog i kuppen. Varje ö har sina egna, i den ordning burarna kommer. Den som barnen själva spelar sitter aldrig i en bur
+export const HEMO={skog:[2,3,4],vinter:[8,1],vulkan:[5],oken:[6],rymd:[7]},RESERV=[0];
+export const VANNER=[...Object.values(HEMO).flat(),...RESERV];
+/* Vilka som sitter på ön. Spelar någon som en av dem fylls platsen av reserven, och sedan av den som sitter längst bort.
+   Den sista ön kan därför stå utan vän: där är det kungen själv som ska få komma med */
+export function burade(id,upptagna){const l=Object.entries(HEMO).map(([k,v])=>[k,v.map(c=>upptagna.includes(c)?-1:c)]),r=RESERV.filter(c=>!upptagna.includes(c));l.forEach(([,v],i)=>v.forEach((c,j)=>{if(c>=0)return;let n=r.shift();for(let k=l.length-1;n==null&&k>i;k--){const w=l[k][1],q=w.findLastIndex(c=>c>=0);if(q>=0){n=w[q];w[q]=-2}}v[j]=n??-2}));return(l.find(q=>q[0]==id)?.[1]||[]).filter(c=>c>=0)}
+/* Så hjälper vännerna till. Ingen av dem tar några hjärtan: det gör bara barnen.
+   lura: springer runt monstret så att det jagar vännen. broms: en snöboll som gör monstret segt. hopp: hoppar på huvudet så att det blir yrt */
+export const STIL={2:'lura',3:'hopp',4:'broms',8:'lura',1:'hopp',5:'hopp',6:'broms',7:'lura',0:'broms'};
 export const KRAFT={pie:9,bubbles:9,fireworks:7,giant:0,shield:0,chicken:0,horn:0};
 
 // ---------- gelé ----------
