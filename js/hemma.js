@@ -82,11 +82,11 @@ export class Hemma extends Aventyr{
  // vännerna på ön, och hur det ser ut när man kommer: fest, eller efter kuppen
  efterBygg(){const h=this.hem,sp=this.sp.map(p=>p.char);for(const q of this.hem_){q.egen=sp.includes(q.c);if(q.egen)q.r=6}
   this.gaster=VANNER.filter(c=>!sp.includes(c)).map((c,i,l)=>{const f=loper(this.M,c),t=this.hem_.find(q=>q.c==c),a=(i/l.length)*TAU+.4,g={char:c,van:1,i,f,t,x:0,y:0,z:0,h:0,v:0,vy:0,vila:R()*2,a,big:1};f.gun.visible=false;f.update(.01,0,false,false,0);this.root.add(f.g);return g});
-  this.kung.o.visible=false;this.kung.x=0;this.kung.z=80;this.byte=0;this.klubb=0;this.halsat=new Set();this.podieT=0;
+  this.kung.o.visible=false;this.kung.x=0;this.kung.z=80;this.byte=0;this.klubb=0;this.halsat=new Set();
   this.verb=VERB_;
   if(h.forsta){this.fas='fest';FK.value=this.fk=1;this.ljus=this.ljusM=1;for(const g of this.gaster){g.lage='fest';const r=6.3;Object.assign(g,{x:MITT[0]+Math.sin(g.a)*r,z:MITT[1]+Math.cos(g.a)*r});g.y=this.led.H(g.x,g.z);g.h=g.a+Math.PI}}
   else{this.efterKupp(true);for(const b of this.bilar){b.klar=b.land=b.hopp=1;const y=this.led.H(b.x,b.z);b.c.g.position.set(b.x,y,b.z);b.c.g.rotation.y=.5;this.hinder.push({x:b.x,y,z:b.z,r:1.25,h:1.1})}this.flyg=0;this.intT=.05}
-  this.pokT=0;this.ritaPokal(0);if(h.minne){this.flyg=0;this.intT=.05;for(const b of this.bilar)b.klar=b.land=b.hopp=1,b.c.g.visible=false}if(h.forsta)this.smygare()}
+  this.pokT=0;this.ritaPokal(0);if(h.forsta)this.smygare()}
  // På festen står kungen ensam vid sidan av dansen och tittar på. Där är han liten, som han är på riktigt. Går man nära blir han rädd och skuttar undan.
  // När filmen om kuppen börjar står han alltid på sin plats (k.x, k.y, k.z), tills verbet fall flyttar honom
  smygare(){const k=this.kung,a=1.0,r=13.2;this.smygP={x:MITT[0]+Math.sin(a)*r,z:MITT[1]+Math.cos(a)*r,h:a+Math.PI};k.pok.visible=false;this.smygHem()}
@@ -102,9 +102,9 @@ export class Hemma extends Aventyr{
  stigStjarnor(){for(const g of this.gummi)for(let i=1;i<4;i++)this.stjarna(g.x,g.y+1.6+i*1.4,g.z,true)}
  kor(){this.lage='kor';song('menu');const nya=this.gaster.filter(g=>g.lage=='borta'&&this.hem.raddade.includes(g.char)).slice(0,5);if(nya.length)this.klipp('hemkomst',{pokal:this.podie,nya,...Object.fromEntries(nya.map((g,i)=>['n'+i,Object.assign(g,{x:g.t.fx,y:g.t.y,z:g.t.fz})]))},()=>{for(const g of nya)this.flyttaHem(g,true);this.ui.hemma(nya.map(g=>g.char))})}
  flyttaHem(g,tyst){if(g.lage=='hemma')return;g.lage='hemma';g.f.g.visible=true;g.f.g.scale.setScalar(1);g.vy=0;this.placera(g);this.farg();if(tyst)return;this.bst(g.x,g.y+1.2,g.z,50,9,[rgb(CAST[g.char].color,1.4),[1,1,1],[2,1.5,.4]],.4,1,5);this.ring(g.x,g.z,CAST[g.char].color,9,8);sfx.pop();sfx.lap();say(g.char,'vinst')}
- dags(n){return n=='fest'?this.fas=='fest'&&!this.hem.minne:n=='kuppdags'?this.fas=='fest'&&!this.film&&(this.hem.minne||this.festT>55||this.framme>.75):false}
+ dags(n){return n=='fest'?this.fas=='fest':n=='kuppdags'?this.fas=='fest'&&!this.film&&(this.festT>55||this.framme>.75):false}
  handelse(vad){if(vad=='festen'){this.ui.alla('FEST!','cup');this.senare(1.2,()=>{const g=this.gaster[0];this.fas=='fest'&&this.visaBubbla(g,['pokal','hjarta'],3)})}
-  else{const v=this.gaster[0];this.fas='kupp';this.klipp('kuppen',{pokal:this.podie,van:v,port:this.portar[this.hem.nu]},()=>{this.hem.kupp=1;if(this.hem.minne){this.vakna();return}this.efterKupp();this.ui.kuppad();for(const p of this.egna){p.vilse=0;p.vx=p.vz=0}this.ljus=this.ljusM;this.senare(.7,()=>this.visaBubbla(this.egna[0],[this.gaster[0].char,'pokal','utrop'],3.2))})}}
+  else{const v=this.gaster[0];this.fas='kupp';this.klipp('kuppen',{pokal:this.podie,van:v,port:this.portar[this.hem.nu]},()=>{this.hem.kupp=1;this.efterKupp();this.ui.kuppad();for(const p of this.egna){p.vilse=0;p.vx=p.vz=0}this.ljus=this.ljusM;this.senare(.7,()=>this.visaBubbla(this.egna[0],[this.gaster[0].char,'pokal','utrop'],3.2))})}}
  nastaMal(p){if(this.fas=='fest')return this.podie;return this.portar[this.hem.nu]}
  // på festen pekar pilen på pokalen från början
  pil(p,run){if(this.fas=='fest'&&run&&this.festT>1.5)p.vilse=Math.max(p.vilse,7);super.pil(p,run)}
@@ -117,10 +117,7 @@ export class Hemma extends Aventyr{
    if(this.framme>0)this.framme+=dt;else{const p=this.sp.find(p=>!p.borta&&Math.hypot(p.x-MITT[0],p.z-MITT[1])<3.5);if(p){this.framme=.001;p.siktH=null;this.visaBubbla(p,['pokal','stjarna'],1.2);sfx.win();for(const g of this.gaster)if(g.lage=='fest')g.glad=1.2;for(let i=0;i<6;i++)this.stjarna(MITT[0],this.podie.y+1.2,MITT[1],false,5)}}}
   this.fk+=((this.fkM??1)-this.fk)*Math.min(1,dt*1.6);if(this.fas=='kupp')this.fk=this.fkK??1;FK.value=this.fas=='fest'?1:this.fk;let n=0;for(const t of this.hem_){const m=t.egen?6:this.gaster.some(g=>g.t===t&&g.lage=='hemma')?7:0;t.r+=(m-t.r)*Math.min(1,dt*2.2);if(n<9)FL.value[n++].set(t.x,t.z,t.r<.3?0:t.r,0);t.f.material.opacity=m||this.fas=='fest'?1:.35}
   {const p=this.portar[this.hem.nu],g=FL.value[n];const m=p.tand&&this.fas!='fest'?6.5:0;g.z+=(m-g.z)*Math.min(1,dt*2);g.x=p.x;g.y=p.z}
-  this.smygSteg();this.stjb.rotation.y=this.t*.5;for(const g of this.gaster)this.gastSteg(g,dt,run);for(const p of this.portar)this.portSteg(p,dt,run);this.ritaPokal(dt);
-  /* på podiet får man frågan om man vill se filmen om kuppen igen. Inget händer av sig självt */if(this.fas=='efter'&&!this.N){const p=run&&!this.gar&&this.sp.find(p=>Math.hypot(p.x-MITT[0],p.z-MITT[1])<2.2&&p.y>this.podie.y-.4);this.podieT=p?this.podieT+dt:0;if(!p)this.nejT=0;const vis=this.podieT>.5&&!this.nejT;if(vis!==!!this.fragar){this.fragar=vis;this.ui.fraga(vis,()=>{this.nejT=1;this.ui.igen()},()=>{this.nejT=1;this.fragar=false})}}}
- /* filmen var bara ett minne: allt som är räddat är kvar. Bilden tonar tillbaka till i dag, och de som är hemma står runt podiet och hejar */
- vakna(){this.efterKupp(true);this.ui.kuppad();const h=this.gaster.filter(g=>g.lage=='hemma'),n=h.length;h.forEach((g,i)=>{const a=n>1?(i/(n-1)-.5)*Math.min(3.6,n*.75):.4;g.x=MITT[0]+Math.sin(a)*4.3;g.z=MITT[1]+Math.cos(a)*4.3;g.y=this.led.H(g.x,g.z);g.tx=null;g.vila=2.5;g.h=Math.PI+a});this.sp.forEach((p,i)=>{p.x=MITT[0]+(this.sp.length>1?i*2-1:0);p.z=MITT[1]-6.6;p.y=this.led.H(p.x,p.z);p.vx=p.vz=0;p.h=0;p.vilse=0});this.nejT=1;const ljus=this.ljusM;this.ljus=0;this.klipp('minnet',{pokal:this.podie,ljus,alla:h},()=>{this.ljus=this.ljusM=ljus})}
+  this.smygSteg();this.stjb.rotation.y=this.t*.5;for(const g of this.gaster)this.gastSteg(g,dt,run);for(const p of this.portar)this.portSteg(p,dt,run);this.ritaPokal(dt);}
  // portarna finns inte på festen. När kungen har flytt växer de upp ur marken, den som är öppen först
  resPortar(direkt){for(const p of this.portar){if(p.reser)continue;p.reser=1;p.vt=direkt?0:Math.abs(p.i-this.hem.nu)*.22;p.upp=direkt?1:0;this.hinder.push(...p.hin)}}
  portUpp(p,dt){if(p.reser&&p.upp<1){if((p.vt-=dt)<0){if(!p.g.visible){this.bst(p.x,p.y+.3,p.z,p.i==this.hem.nu?40:14,8,[rgb(this.hem.gel[p.i][0],1.4),[.5,.9,.3],[1,1,1]],.4,0,9);sfx.boing({g:p.i==this.hem.nu?.7:.3,r:.8+p.i*.08})}p.upp=Math.min(1,p.upp+dt/1.1)}}const u=p.upp,k=u<=0?0:u>=1?1:1+Math.pow(2,-9*u)*Math.sin((u*9-.75)*2.09);p.g.visible=u>0;p.g.scale.set(1+(1-k)*.35,Math.max(.01,k),1+(1-k)*.35)}
