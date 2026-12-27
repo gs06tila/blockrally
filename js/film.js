@@ -32,7 +32,7 @@ export class Film{
  kamera(v){const b=this.b;if(!b)return;const w=this.w,c=v.cam,k=(b.rak?x=>x:mjuk)(Math.min(1,this.t/b.T)),r=this.ro;if(b.folj){const f=b.folj===true?1:b.folj;this.o.x+=(r.x-this.o.x)*f;this.o.y+=(r.y-this.o.y)*f;this.o.z+=(r.z-this.o.z)*f}
   const a=this.punkt(b.fran),e=this.punkt(b.till||b.fran),p=a.lerp(e,k),s0=b.se||[0,1.4,0],ro=b.blick?{...r,h:this.o.h}:this.o,s=this.punkt(s0,ro).lerp(this.punkt(b.se2||s0,ro),k);
   p.y=Math.max(p.y,w.led.mark(p.x,p.z).mark+.45);const t=this.tot,q=this.sk*this.sk*.3+(b.hand||0)*.02;p.x+=Math.sin(t*(q>.05?61:1.7))*q;p.y+=Math.sin(t*(q>.05?47:2.3)+1)*q;
-  this.rensa(p,s);
+  this.p=p.clone();this.rensa(p,s);
   // på en smal skärm behövs en vidare bild för att samma sak ska rymmas
   const asp=c.aspect,fov=mix(b.fov||42,b.fov2||b.fov||42,k)*(asp<1.35?Math.min(1.7,1+(1.35-asp)*.9):1);if(Math.abs(c.fov-fov)>.01){c.fov=fov;c.updateProjectionMatrix()}
   c.position.copy(p).add(w.C);c.up.set(Math.sin((b.lut||0)*.0174),Math.cos((b.lut||0)*.0174),0);c.lookAt(s.x+w.C.x,s.y+w.C.y,s.z+w.C.z);c.up.set(0,1,0);v.focus.set(s.x+w.C.x,s.y+w.C.y,s.z+w.C.z)}}

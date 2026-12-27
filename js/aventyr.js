@@ -6,6 +6,7 @@ import * as LJUD from './aventyrsljud.js';
 import {sfx,say,song} from './audio.js';
 import {starGeo} from './prylar.js';
 import {trail} from './present.js';
+import {Teckning,delatStaffli} from './teckning.js';
 import {crown,R,cl,ang,V3,TAU,rgb,OAR,SMAK,KRAFT,burade,blob,gelMat,loper,bur,delad} from './gele.js';
 import {RESA,Led,byggResa} from './resa.js';
 import {TYPER,LAGE,nytt,bort,byt,tank,rita,delatMonster} from './monster.js';
@@ -34,6 +35,7 @@ export class Aventyr{
    return{...B,bur:1,nr:i,o,f,char:c,x,y,z,s:1.5,r:1.9,hp,max:hp,k:1,q:0,vq:0,rop:2+i*1.9,hin,hopp:R()*3}});
   // andra gången man kommer har kungen skickat tuffare vakter
   D.mon.forEach(([ty0,x,z,bet],i)=>{const ty=(D.tuffare||[]).find(q=>q[1]==i&&q[0]<=niva)?.[2]??ty0;this.mon.push(nytt(this,{id:i+1,ty,x,z,bet}))});this.kung=new Kung(this);
+  this.teck=(D.teckningar||[]).map(([s,e,n])=>{const p=this.led.at(s),r=p.w*.72*e;return new Teckning(this,p.x+Math.cos(p.h)*r,p.z-Math.sin(p.h)*r,p.h+Math.PI+e*.45,n)});
   this.guldet=(D.guld||[]).map(([x,z,y],i)=>{const g=crown(M);g.scale.setScalar(.85);root.add(g);return{o:g,x,z,y:this.led.H(x,z)+y,i,tagen:!!((o.guld|0)>>i&1)}});
   D.paket.forEach(([x,z,vad],i)=>this.paketNy(x,z,i,vad));this.stigStjarnor();
   // första gången flyger man över hela ön och ser kungen. Sedan går det fort
@@ -42,7 +44,7 @@ export class Aventyr{
  // ett filmklipp (klipp.js). Den som redan har klarat ön slipper dem, utom de som alltid visas. efter: det som gäller när klippet är slut
  klipp(namn,roller,efter){if(!KLIPP[namn].alltid&&this.niva_){efter&&efter();return}if(this.film)this.film.hoppa(),this.filmSlut();this.film=new Film(this,namn,roller);this.film.efter=efter;for(const p of this.egna){p.kombo=0;this.ui.kombo(p.i,0)}this.ui.film(true)}
  filmSlut(){const f=this.film;f.visa();this.film=null;this.ui.film(false);this.ui.filmtext('');this.ljusM=this.fas?this.ljusM:1;f.efter&&f.efter();this.klippt=this.t;for(const p of this.egna)p.inv=Math.max(p.inv,.9)}
- dispose(){LJUD.slut(this);this.film=null;this.scene.remove(this.root);this.root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isMesh&&o.geometry&&!this.M.shared.has(o.geometry)&&!delad(o.geometry)&&!delatMonster(o.geometry))o.geometry.dispose()})}
+ dispose(){LJUD.slut(this);this.film=null;this.scene.remove(this.root);this.root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isMesh&&o.geometry&&!this.M.shared.has(o.geometry)&&!delad(o.geometry)&&!delatMonster(o.geometry)&&!delatStaffli(o.geometry))o.geometry.dispose()})}
  visaVag(){this.ui.vag(this.lage=='boss'?1:0,2,this.bur.map(b=>[b.char,b.dod]))}
  // tryck under introt: hoppa till landningen
  hoppa(){if(!this.N&&this.lage=='intro'&&this.t>.6)this.t=Math.max(this.t,this.intT-LANDA)}
@@ -237,7 +239,7 @@ export class Aventyr{
   // stjärnorna dras till spelarna
   let n=0;for(const s of this.stj){if(s.a){s.t+=dt;const klar=this.lage=='vinst'&&!s.still&&s.t>1.2,[p]=this.narmast(s,this.egna),dx=p.x-s.x,dy=p.y+1-s.y,dz=p.z-s.z,d=Math.hypot(dx,dy,dz);if(s.still&&d<2.6){s.still=false;s.t=1}if(!s.still){if(s.t>.45&&(d<6||klar||s.t>9)){const w=10+s.t*8;s.vx+=(dx/d*w-s.vx)*Math.min(1,dt*9);s.vy+=(dy/d*w-s.vy)*Math.min(1,dt*9);s.vz+=(dz/d*w-s.vz)*Math.min(1,dt*9)}else{s.vy-=22*dt;const f=1-Math.min(1,dt*1.4);s.vx*=f;s.vz*=f}s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;const g=this.mark(s.x,s.z,s.y)+.55;if(s.y<g&&s.vy<0){s.y=g;s.vy*=-.45}if(d>6)this.fri(s,.3)}
     if(d<1.3*p.big+.2&&(s.t>.3||s.still)&&this.lage!='intro'){s.a=0;p.stj++;this.ui.stjarna(p.i,1);p.sk=this.t-(p.sT||0)<1.2?Math.min(12,(p.sk||0)+1):0;p.sT=this.t;sfx.star(p.sk);this.P.burst(C.x+s.x,C.y+s.y,C.z+s.z,5,2,[[2.6,1.7,.3]],.16,2,3)}
-    if(d>120)continue;D.position.set(s.x,s.y+(s.still?Math.sin(this.t*2.4+s.ph)*.12:0),s.z);D.rotation.set(0,this.t*3+s.ph,0);D.scale.setScalar(.86);D.updateMatrix();this.sM.setMatrixAt(n++,D.matrix)}}
+    if(d>120||this.film?.p&&!s.still&&(s.x-this.film.p.x)**2+(s.y-this.film.p.y)**2+(s.z-this.film.p.z)**2<14)continue;D.position.set(s.x,s.y+(s.still?Math.sin(this.t*2.4+s.ph)*.12:0),s.z);D.rotation.set(0,this.t*3+s.ph,0);D.scale.setScalar(.86);D.updateMatrix();this.sM.setMatrixAt(n++,D.matrix)}}
   {const k=this.tron;for(let i=0;i<this.byte;i++){const a=i*2.39996+this.t*(.5+i%3*.12),r=5.6+(i%5)*.8;D.position.set(k.x+Math.cos(a)*r,k.y+5+Math.sin(i*1.7+this.t*1.1)*1.9+(i%4)*.5,k.z+Math.sin(a)*r*.75);D.rotation.set(0,this.t*2+i,0);D.scale.setScalar(1.6);D.updateMatrix();this.sM.setMatrixAt(n++,D.matrix)}}this.sM.count=n;this.sM.instanceMatrix.needsUpdate=true;
   let kn=0;for(const[i,k]of this.kl.entries()){if(k.t>0)k.t-=dt;const s=k.t>0?k.s*Math.min(1,k.t*.8)*Math.min(1,(9-k.t)*9+.2):.001;D.position.set(k.x||0,(k.y||0)+.03+i*.0011,k.z||0);if(k.q)D.quaternion.copy(k.q);D.scale.set(s,1,s);D.updateMatrix();this.kM.setMatrixAt(i,D.matrix);if(k.t>0)kn++}this.kM.visible=kn>0;this.kM.instanceMatrix.needsUpdate=true}
  // ---------- två paddor ----------
