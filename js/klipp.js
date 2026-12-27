@@ -29,6 +29,10 @@ export const KLIPP={
   {T:2.4,vid:'port',fran:[3.4,1.5,12],till:[.6,2.2,8.4],se:[0,1.8,0],se2:[0,2.7,0],fov:48,gor:[[.2,'ljus',.86,1.4],[.4,'skaka',.7],[.5,'tand'],[.5,'stick','port'],[.5,'av','port'],[.7,'text','Rädda vännerna!']]}]},
  // räddade vänner flyttar hem, och färgen med dem
  hemkomst:{alltid:1,bilder:(w,r)=>[...r.nya.map((g,i)=>({T:i?1.9:2.4,vid:'n'+i,mot:'pokal',fran:[2.6,2.2,7.8],till:[1.2,2,6.6],se:[0,1.6,0],fov:46,gor:[[i?.05:.4,'hem',i],[i?.9:1.25,'plask',i],[i?1.0:1.35,'bubbla','n'+i,['hjarta'],.8,1.1]]})),{T:2.3,vid:'pokal',fran:[0,8,-17],till:[0,10,-20],se:[0,1,2],fov:54,gor:[[.2,'ljud','cheer'],[.2,'hurra'],[.2,'text',w.gaster.every(g=>g.lage=='hemma'||r.nya.includes(g))?'Alla är hemma! Eller saknas det någon?':'Välkomna hem!'],[2.2,'text','']]}]},
+ // filmen om kuppen var ett minne. Nu är det i dag igen
+ minnet:{alltid:1,bilder:(w,r)=>[
+  {T:2.0,vid:'jag',mot:'pokal',fran:[1.2,1.5,3.9],till:[.8,1.45,3.3],se:[0,1.5,0],fov:44,gor:[[0,'text',''],[0,'dov',0],[.05,'ljus',r.ljus,1.1],[.4,'bubbla','jag',['kung','pokal'],1.5,1.2]]},
+  {T:2.6,vid:'pokal',fran:[-6.8,4.4,-8.4],till:[-5.6,3.8,-7.6],se:[0,1.4,.5],fov:50,gor:[[.1,'ljud','cheer',{g:.7}],[.1,'hurra'],[.2,'svar','glad',3,.5],...r.alla.slice(0,1).map(()=>[.2,'text','Välkomna hem!']),[2.5,'text','']]}]},
  // en vän blir fri
  fri:{bilder:[
   {T:1.15,vid:'van',mot:'jag',fran:[1.8,1.0,5.6],till:[1.2,1.2,4.6],se:[0,2,0],blick:1,fov:46,gor:[[.35,'bubbla','van',['hjarta'],.9,1.1]]},

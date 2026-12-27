@@ -8,12 +8,12 @@ import {GRADDE} from './gradde.js';
 /* hp: hjärtan. s: storlek. gel: färg ur öns tre (-1 = guld). min: ansikte när det är lugnt. stj: stjärnor man får.
    fart, hopp: hur det skuttar. nara: så nära måste det vara för att ta sats. ryck: farten i anfallet */
 export const TYPER=[
- {namn:'vanlig',hp:3,s:.85,gel:0,min:0,stj:3,fart:4.2,hopp:1.0,nara:5,ryck:8},
+ {namn:'vanlig',hp:3,s:.85,gel:0,min:0,stj:3,fart:4.2,hopp:1.0,nara:5,ryck:7.2},
  {namn:'stor',hp:6,s:1.4,gel:1,min:0,stj:5,fart:3.4,hopp:1.3,nara:6,ryck:7,delar:3},
  {namn:'kastare',hp:3,s:.98,gel:2,min:0,stj:4,fart:3.2,hopp:.8,nara:19,kastar:1},
- {namn:'guld',hp:3,s:.68,gel:-1,min:2,stj:12,fart:7.2,hopp:1.0,nara:0,feg:1},
+ {namn:'guld',hp:3,s:.68,gel:-1,min:2,stj:12,fart:6.2,hopp:1.0,nara:0,feg:1},
  {namn:'liten',hp:1,s:.54,gel:1,min:0,stj:1,fart:5.6,hopp:.8,nara:3.4,ryck:7},
- {namn:'sköld',hp:4,s:1.08,gel:2,min:1,stj:5,fart:3.0,hopp:.35,nara:9,ryck:10.5,skold:1},
+ {namn:'sköld',hp:4,s:1.08,gel:2,min:1,stj:5,fart:3.0,hopp:.35,nara:9,ryck:9.4,skold:1},
  {namn:'propp',hp:3,s:1.35,bred:1.7,gel:1,min:0,stj:7,fart:0,hopp:0,nara:0,propp:1}];
 /* Lägen. Namnen är desamma som klippen från Blender ska ha: sov, vakna, ga, hopp, traff, radd, attack, dod.
    vila (står och tittar), yr (snurrig), gomd (i busken), bubbla (i en såpbubbla) och kladd (tårta i ansiktet, ser ingenting) finns bara här. */
