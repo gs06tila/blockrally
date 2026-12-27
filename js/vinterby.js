@@ -91,18 +91,18 @@ export const VINTERVERB={
  svall(f){f.w.kung.sval(2.2,2.2)},
  fram(f){const w=f.w,k=w.kung,g=w.oppn.k[0],x=g.x-1,z=g.z-9;k.vq=6;Object.assign(k,{fx:k.x,fy:k.y,fz:k.z,tx:x,tz:z,ty:w.led.H(x,z),tt:.9,hh:7,pts:[]});k.stanna=true;k.byt('fly');sfx.boing({g:.6,r:.7})},
  // han drar in luft och blåser: vinden går genom byn och tar lyktorna i tur och ordning
- blas(f){const w=f.w,k=w.kung,o=w.oppn,g=w.gran;k.byt('arg');k.vq=7;sfx.toss({g:.9,r:.35});sfx.boost({g:.5});const D=q=>Math.hypot(q.x-k.x,q.z-k.z);for(const l of w.lyktor.l)if(!l.start&&!l.kung)w.senare(f.hoppad?0:D(l)*.055,()=>w.lyktor.slack(l));for(const q of w.husen)w.senare(D(q)*.06,()=>{tandHus(w,q,false);sfx.thud(.12)});w.senare(D(g)*.055,()=>{g.on=0;g.pol.tand=0});
+ blas(f){const w=f.w,k=w.kung,o=w.oppn,g=w.gran;k.byt('arg');k.vq=7;LJUD.ljud('pust');const D=q=>Math.hypot(q.x-k.x,q.z-k.z);for(const l of w.lyktor.l)if(!l.start&&!l.kung)w.senare(f.hoppad?0:D(l)*.055,()=>w.lyktor.slack(l));for(const q of w.husen)w.senare(D(q)*.06,()=>{tandHus(w,q,false);sfx.thud(.12)});w.senare(D(g)*.055,()=>{g.on=0;g.pol.tand=0});
   for(let i=0;i<90;i++)w.senare(R()*1.3,()=>{const a=Math.atan2(g.x-k.x,g.z-k.z)+(R()-.5)*1.5,v=16+R()*14;w.P.add(w.C.x+k.x,w.C.y+k.y+2.6+R(),w.C.z+k.z,Math.sin(a)*v,1+R()*3,Math.cos(a)*v,1.2+R()*.8,.35+R()*.4,.85,.93,1.15,.7,1,1)})},
  radda(f){for(const g of f.w.oppn.k)g.dans=0},
  // isen växer upp runt dem
- frys(f,i){const w=f.w,g=w.oppn.k[i];if(!g)return;g.dans=0;g.is=(o=>{o.p.visible=false;w.root.add(o.g);g.o=o;return o.g})(isbur(w,g.x,g.y,g.z));g.iT=0;w.bst(g.x,g.y+1.4,g.z,50,9,[[.7,.95,1.4],[1,1.05,1.3]],.4,1,6);sfx.wood({g:.6,r:1.6});say(g.char,'aj',{g:.7})},
+ frys(f,i){const w=f.w,g=w.oppn.k[i];if(!g)return;g.dans=0;g.is=(o=>{o.p.visible=false;w.root.add(o.g);g.o=o;return o.g})(isbur(w,g.x,g.y,g.z));g.iT=0;w.bst(g.x,g.y+1.4,g.z,50,9,[[.7,.95,1.4],[1,1.05,1.3]],.4,1,6);LJUD.ljud('fryser');say(g.char,'aj',{g:.7})},
  dagen(f){f.w.oppn.visaAllt()},
  ta(f){for(const g of f.w.oppn.k)g.tar=1},
  ivag(f){const w=f.w,k=w.kung;k.pts=[];k.stanna=false;const t=w.tron;k.ivag([])},
  gnista(f){const w=f.w;w.oppn.los={t:0,x0:.8,z0:9,x:.8,y:0,z:9,s:0}},
  // slutet: han kikar fram bakom sin lykta, blåser ut den och flyr över isen
  kika(f){const w=f.w,l=f.roller.l,k=w.kung,p=w.egna[0];k.pts=[];k.stanna=false;const x=l.x+2.6,z=l.z+3.4;k.stall(x,z);k.h=Math.atan2(l.x-x,l.z-z);k.byt('vila');k.vila=99;k.u.fig.spela('langta');k.u.m.userData.elak.value=0},
- slack(f){const w=f.w,k=w.kung;k.byt('arg');k.vq=7;sfx.toss({g:.9,r:.4});w.lyktor.slack(f.roller.l)},
+ slack(f){const w=f.w,k=w.kung;k.byt('arg');k.vq=7;LJUD.ljud('pust',{g:.7,r:1.15});w.lyktor.slack(f.roller.l)},
  tand(f){const l=f.roller.l;if(!l.tand)f.w.lyktor.tand(l,null,false)},
  stallJag(f){const w=f.w,l=f.roller.l;w.sp.forEach((p,i)=>{p.x=l.x-1.7-(i?1.6:0);p.z=l.z-1.9-i*.6;p.y=w.led.H(p.x,p.z);p.vx=p.vz=p.vy=0;p.h=Math.atan2(l.x-p.x,l.z-p.z);p.luft=false});w.van.forEach((v,i)=>{v.x=l.x+1.9;v.z=l.z-2.4;v.y=w.led.H(v.x,v.z);v.h=Math.atan2(l.x-v.x,l.z-v.z)})},
  mjau(f){const w=f.w;if(w.annan!=null&&!f.hoppad){say(w.annan,'aj',{g:.3});w.senare(.8,()=>say(w.annan,'hej',{g:.22}))}}};

@@ -38,9 +38,9 @@ export class Lyktor{
  // släckta lyktor som går att sikta på när man står i ljuset
  mal(p){return this.ljus(p)?this.l.filter(l=>!l.tand&&!l.kung):[]}
  tand(l,p,skicka=true){if(l.tand)return;const w=this.w;l.tand=2;l.fl=1;this.n++;if(p){p.vilse=0;if(p.hj)p.hj=Math.max(0,p.hj-.03);if(!l.hog)p.gnT=.35}
-  const y=l.y+.7;w.bst(l.x,y,l.z,34,7,[[2.6,1.7,.5],[2.2,1.1,.3],[1.4,1.3,1.1]],.30,2,3);w.ring(l.x,l.z,'#ffb347',9,l.r0);sfx.star(Math.min(12,2+this.n));LJUD.stick('lykta',{n:this.n});for(let i=0;i<3;i++)w.stjarna(l.x,y,l.z,false,4);if(skicka&&w.N)w.N.send({t:'g',e:'ly',i:l.i})}
+  const y=l.y+.7;w.bst(l.x,y,l.z,34,7,[[2.6,1.7,.5],[2.2,1.1,.3],[1.4,1.3,1.1]],.30,2,3);w.ring(l.x,l.z,'#ffb347',9,l.r0);sfx.star(Math.min(12,2+this.n));LJUD.stick('lykta',{n:this.n});LJUD.ljud('laga',{g:.8});for(let i=0;i<3;i++)w.stjarna(l.x,y,l.z,false,4);if(skicka&&w.N)w.N.send({t:'g',e:'ly',i:l.i})}
  // kungen blåser ut en lykta
- slack(l){if(!l.tand)return;l.tand=0;l.fl=0;const w=this.w,y=l.y+.7;for(let i=0;i<14;i++)w.P.add(w.C.x+l.x+R()*.5-.25,w.C.y+y,w.C.z+l.z+R()*.5-.25,(R()-.5)*3,1+R()*2,(R()-.5)*3,1.1+R()*.6,.4+R()*.3,.5,.56,.68,.5,1,-1);w.bst(l.x,y,l.z,16,8,[[.9,.95,1.1]],.3,0,2);sfx.toss({g:.5,r:.5})}
+ slack(l){if(!l.tand)return;l.tand=0;l.fl=0;const w=this.w,y=l.y+.7;for(let i=0;i<14;i++)w.P.add(w.C.x+l.x+R()*.5-.25,w.C.y+y,w.C.z+l.z+R()*.5-.25,(R()-.5)*3,1+R()*2,(R()-.5)*3,1.1+R()*.6,.4+R()*.3,.5,.56,.68,.5,1,-1);w.bst(l.x,y,l.z,16,8,[[.9,.95,1.1]],.3,0,2);LJUD.ljud('slocknar',{g:.6})}
  // en skottsteg: snöbollen tar eld när den flyger genom ljuset, och tänder den lykta den träffar. Svarar true när skottet är slut
  skott(s){if(!s.glod){for(const l of this.l)if(l.k>.5&&Math.hypot(l.x-s.x,l.z-s.z)<2.4){this.glod(s);break}if(!s.glod)return false}
   const w=this.w;if(R()<.8)w.P.add(w.C.x+s.x,w.C.y+s.y,w.C.z+s.z,R()-.5,.6,R()-.5,.5,.26,2.4,1.4,.4,1,2,0);
@@ -49,10 +49,10 @@ export class Lyktor{
  // ---------- is runt monstren ----------
  // skalet är tjockt i mörkret och smälter i ljuset. Ett hopp på huvudet spräcker det också
  skal(m){const o=m.skal=new THREE.Mesh(blob(5,4.2),this.isM||(this.isM=isMat()));o.scale.set(1.24,1.22,1.24);o.position.y=-.16;o.renderOrder=4;m.o.add(o);m.is=1}
- sprack(m){if(!m.is)return;m.is=0;m.o.remove(m.skal);m.skal=null;const w=this.w;w.bst(m.x,m.y+m.s,m.z,34,9,[[.75,.95,1.3],[.95,1.05,1.3],[.5,.8,1.2]],.32,1,11);sfx.wood({g:.5,r:1.9});sfx.pop();LJUD.ljud('isknak',{g:.9});m.vq+=4;m.vis=4}
+ sprack(m){if(!m.is)return;m.is=0;m.o.remove(m.skal);m.skal=null;const w=this.w;w.bst(m.x,m.y+m.s,m.z,34,9,[[.75,.95,1.3],[.95,1.05,1.3],[.5,.8,1.2]],.32,1,11);LJUD.ljud('isknak',{g:.9});m.vq+=4;m.vis=4}
  isSteg(m,dt){if(!m.is||m.dod)return;const v=this.w.vard;if(this.vid(m.x,m.z)>.35){m.tina=(m.tina||0)+dt;if(R()<dt*20){const w=this.w;w.P.add(w.C.x+m.x+(R()-.5)*m.s*2,w.C.y+m.y+m.s*(.5+R()),w.C.z+m.z+(R()-.5)*m.s*2,0,-1.5,0,.6,.14,.7,.9,1.3,.9,0,6)}if(v&&m.tina>.9)this.sprack(m)}else m.tina=Math.max(0,(m.tina||0)-dt);if(m.skal){const k=1-.16*Math.min(1,(m.tina||0)/.9);m.skal.scale.set(1.24*k,1.22*k,1.24*k)}}
  // snöbollen studsar på isen. Var tredje gång får man veta vad som behövs
- studs(m,dx,dz){const w=this.w;m.vq-=1.2;m.vis=3;w.bst(m.x-dx*m.s,m.y+m.s,m.z-dz*m.s,9,6,[[.8,.95,1.2],[1,1,1]],.2,0,7);sfx.wood({g:.35,r:2.2+R()*.3});LJUD.ljud('isping',{g:.7});m.blockT=(m.blockT||0)+1;if(m.blockT%3==2)w.visaBubbla(w.narmast(m,w.egna)[0],['gnista','pil','lykta'],2.6)}
+ studs(m,dx,dz){const w=this.w;m.vq-=1.2;m.vis=3;w.bst(m.x-dx*m.s,m.y+m.s,m.z-dz*m.s,9,6,[[.8,.95,1.2],[1,1,1]],.2,0,7);LJUD.ljud('isping',{g:.7});m.blockT=(m.blockT||0)+1;if(m.blockT%3==2)w.visaBubbla(w.narmast(m,w.egna)[0],['gnista','pil','lykta'],2.6)}
  // ---------- ett steg ----------
  steg(dt,run){const w=this.w;let nytt=false;this.vanl.forEach((l,i)=>this.form.satt(i,l.tand?1:0));this.form.steg(dt,w.t,w.kam);this.stolpar.steg(dt,w.t,w.kam);
   if(run)for(const p of w.egna)if(!p.lyft&&!p.borta)for(const l of this.l)if(!l.tand&&!l.hog&&(l.x-p.x)**2+(l.z-p.z)**2<9.6)this.tand(l,p);
