@@ -108,7 +108,7 @@ export class Hemma extends Aventyr{
  nastaMal(p){if(this.fas=='fest'){let b=null,d=1e9;if(this.halsat.size<4)for(const g of this.gaster)if(!this.halsat.has(g.char)){const q=Math.hypot(g.x-p.x,g.z-p.z);if(q<d){d=q;b=g}}return b||this.podie}return this.portar[this.hem.nu]}
  introKamera(pos,to){const t=this.t,B=this.intT-2.85;if(t<B&&this.flyg){const n=mjuk(t/B),a=-1.15+n*1.15,r=33-n*7;pos.set(MITT[0]+Math.sin(a)*r,15-n*7,MITT[1]-Math.cos(a)*r);to.set(MITT[0],2.2-n*.4,MITT[1]-n*4)}else if(this.flyg)super.introKamera(pos,to)}
  // Kameran ser alltid in över ön och vrider sig bara lite, så att uppåt på spaken alltid är mot portarna
- kameraVrid(p,dt){const h=cl(Math.atan2(MITT[0]-p.x,46-p.z)*.55,-.5,.5),v=cl(ang(h-p.yaw)*1.8,-1,1);p.yv=(p.yv||0)+(v-(p.yv||0))*Math.min(1,dt*3);p.yaw+=p.yv*dt}
+ kameraVrid(p,dt){const h=this.sidan(p,cl(Math.atan2(MITT[0]-p.x,46-p.z)*.55,-.5,.5),dt,.26),v=cl(ang(h-p.yaw)*1.8,-1,1);p.yv=(p.yv||0)+(v-(p.yv||0))*Math.min(1,dt*3);p.yaw+=p.yv*dt}
  // ---------- ett steg ----------
  steg(dt){super.steg(dt);const L=this.led,run=this.lage=='kor'&&!this.film;if(this.fas=='fest'&&run)this.festT=(this.festT||0)+dt;
   this.fk+=((this.fkM??1)-this.fk)*Math.min(1,dt*1.6);if(this.fas=='kupp')this.fk=this.fkK??1;FK.value=this.fas=='fest'?1:this.fk;let n=0;for(const t of this.hem_){const m=t.egen?6:this.gaster.some(g=>g.t===t&&g.lage=='hemma')?7:0;t.r+=(m-t.r)*Math.min(1,dt*2.2);if(n<9)FL.value[n++].set(t.x,t.z,t.r<.3?0:t.r,0);t.f.material.opacity=m||this.fas=='fest'?1:.35}
