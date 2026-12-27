@@ -12,7 +12,9 @@ const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),TAU=Math.PI*2,sm=(a,b,x)=>{x=cl((x-a
  bur     burarna med vänner, i den ordning man kommer till dem: [x, z, hur den öppnas]. skjut (låset av gelé), ballong (buren svävar) eller nyckel och numret på monstret som har den
  mur     geléväggar tvärs över stigen, och vilken bur som måste vara öppnad för att de ska smälta
  mon     monster: [sort (se TYPER i monster.js), x, z, beteende]. sov, vakt, gomd (i en buske), kast eller propp (spärrar en bro)
- gummi, plat, paket   studsmattor, svävande öar [x, z, höjd över marken] och paket
+ teckningar [hur långt in på stigen, sida, bild ur teckning.js]
+ tuffare [från vilket besök, numret på monstret, ny sort]
+ gummi, plat, paket   studsmattor, svävande öar [x, z, höjd över marken] och paket [x, z, vapnet första gången]
  guld    gömda guldkronor [x, z, höjd över marken]
  klot    backen där kungen rullar geléklot: från och till (meter längs stigen)
  mal     vart pilen pekar, i ordning
@@ -25,9 +27,11 @@ export const RESA={
   bur:[[-21,83,'skjut'],[37,160,'ballong'],[-24.5,235,'nyckel',15]],
   mur:[{p:[-6.8,92],v:0},{p:[21.6,173],v:1},{p:[-17,248],v:2}],
   mon:[[0,0,37,'sov'],[4,-10.2,50,'gomd'],[4,-.6,57,'gomd'],[0,-16,82,'vakt'],[0,-6,73,'sov'],[4,-22.5,74,'gomd'],[6,10.6,123.6,'propp'],[5,32,156,'vakt'],[2,31,168,'kast'],[0,19,163,'sov'],[3,14.6,153,'sov'],[4,12.8,186.5,'gomd'],[0,-3,207,'vakt'],[5,-20,230,'vakt'],[2,-24,243,'kast'],[1,-17.5,238,'sov']],
+  tuffare:[[1,3,5],[1,9,2],[1,13,1],[2,1,2],[2,7,1],[2,15,5]],
   gummi:[[-18,69.5],[18.5,146.5],[-30,271],[-7,271]],plat:[[-23.5,69.5,4.4],[14.6,153,4.4],[-34,277,4.6],[-2,277,4.6]],
-  paket:[[2.4,21],[-9,67],[21,152],[14,186],[-11,221],[-17,257]],
+  paket:[[2.4,21,'pie'],[-9,67,'bubbles'],[21,152,'fireworks'],[14,186,'pie'],[-11,221,'bubbles'],[-17,257,'fireworks']],
   guld:[[0,-9.4,.4],[-23.5,69.5,7.7],[18.5,146.5,6.4],[-34,277,7.9],[-18,300.2,.5]],
+  teckningar:[[66,1,'utanfor'],[180,1,'brev'],[262,1,'drom']],
   klot:[196,228],
   mal:[['mon',0],['bur',0],['mon',6],['bur',1],['bur',2],['kung']],
   hander:[['borjan','valkommen'],['s15','kungen flyr',46],['dog0','ropet'],['bur0','tack',0],['s118','proppen'],['dog6','fri bro'],['dog6','kungen kastar',152],['bur1','tack',1],['klot','kloten'],['s244','kungen väcker',15],['bur2','tack',2],['slott','kungen kommer']]}};
@@ -140,6 +144,7 @@ const RIT={hjarta:g=>{g.fillStyle='#ff2f55';g.fill(new Path2D(HJ))},stjarna:g=>{
  las:g=>{g.strokeStyle='#17406f';g.lineWidth=12;g.beginPath();g.arc(50,38,20,Math.PI,0);g.lineTo(70,52);g.moveTo(30,38);g.lineTo(30,52);g.stroke();g.fillStyle='#17406f';g.beginPath();g.roundRect(14,46,72,48,11);g.fill();g.fillStyle='#ffc21a';g.beginPath();g.arc(50,69,8,0,7);g.fill()},
  nyckel:g=>{g.strokeStyle='#e09a00';g.lineWidth=13;g.lineCap='round';g.beginPath();g.arc(28,50,19,0,7);g.moveTo(48,50);g.lineTo(94,50);g.moveTo(74,50);g.lineTo(74,72);g.moveTo(90,50);g.lineTo(90,68);g.stroke()},
  pokal:g=>{g.fillStyle='#ffb400';g.beginPath();g.moveTo(24,8);g.lineTo(76,8);g.quadraticCurveTo(76,52,56,58);g.lineTo(58,76);g.lineTo(72,80);g.lineTo(72,92);g.lineTo(28,92);g.lineTo(28,80);g.lineTo(42,76);g.lineTo(44,58);g.quadraticCurveTo(24,52,24,8);g.fill();g.strokeStyle='#ffb400';g.lineWidth=8;for(const s of[-1,1]){g.beginPath();g.ellipse(50+s*30,26,14,16,0,0,7);g.stroke()}},
+ ledsen:g=>{g.fillStyle='#ffc93a';g.beginPath();g.arc(50,50,44,0,7);g.fill();g.fillStyle='#10131c';for(const x of[34,66]){g.beginPath();g.arc(x,42,6,0,7);g.fill()}g.strokeStyle='#10131c';g.lineWidth=7;g.lineCap='round';g.beginPath();g.arc(50,82,20,Math.PI*1.18,Math.PI*1.82);g.stroke();g.fillStyle='#2f9bff';g.beginPath();g.ellipse(70,62,7,11,0,0,7);g.fill()},
  haha:g=>{g.fillStyle='#17800a';g.font='700 46px Lilita,sans-serif';g.fillText('HA',2,46);g.fillText('HA!',22,92)}};
 // bilder: namn ur RIT, eller numret på en figur
 export function bubbla(l,bild){return tex('b'+l.join('_'),150*l.length+50,210,(g,t)=>{const W=150*l.length+50;const bas=()=>{g.clearRect(0,0,W,210);g.fillStyle='#fff';g.strokeStyle='#17406f';g.lineWidth=8;g.beginPath();g.roundRect(6,6,W-12,158,52);g.fill();g.stroke();g.beginPath();g.moveTo(W/2-22,160);g.lineTo(W/2,202);g.lineTo(W/2+22,160);g.fill();g.stroke();g.fillRect(W/2-22,148,44,14)};bas();l.forEach((n,i)=>{const x=25+i*150+15;if(typeof n=='number'){const m=new Image();m.onload=()=>{g.save();g.beginPath();g.arc(x+60,85,62,0,7);g.clip();g.drawImage(m,x-2,23,124,124);g.restore();t.needsUpdate=true};m.src=bild(n)}else{g.save();g.translate(x+5,30);g.scale(1.1,1.1);RIT[n](g);g.restore()}})})}

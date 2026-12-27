@@ -18,7 +18,8 @@ export const OAR={
 export const SMAK={skog:['#35e020','#7dff4a','KUNG GELÉ!',0],vinter:['#1fa8ff','#8fe0ff','FRUSEN GELÉ!',1],vulkan:['#ff4a12','#ffb02a','HET GELÉ!',2],oken:['#b03cff','#e59bff','STUDSGELÉ!',3],rymd:['#ff3fb4','#ffd23a','REGNBÅGSGELÉ!',4]};
 // Vännerna som kungen tog i kuppen, i den ordning de räddas. Den som barnen själva spelar sitter aldrig i en bur
 export const VANNER=[2,3,4,8,1,5,6,7,0];
-export const burade=(n,upptagna)=>VANNER.filter(c=>!upptagna.includes(c)).slice(0,n);
+// De som redan är hemma tas bara om det inte finns andra kvar
+export const burade=(n,upptagna,hemma=[])=>{const l=VANNER.filter(c=>!upptagna.includes(c));return[...l.filter(c=>!hemma.includes(c)),...l.filter(c=>hemma.includes(c))].slice(0,n)};
 export const KRAFT={pie:9,bubbles:9,fireworks:7,giant:0,shield:0,chicken:0,horn:0};
 
 // ---------- gelé ----------

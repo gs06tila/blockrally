@@ -15,9 +15,9 @@ export const TYPER=[
  {namn:'sköld',hp:4,s:1.08,gel:2,min:1,stj:5,fart:3.0,hopp:.35,nara:9,ryck:10.5,skold:1},
  {namn:'propp',hp:3,s:1.35,bred:1.7,gel:1,min:0,stj:7,fart:0,hopp:0,nara:0,propp:1}];
 /* Lägen. Namnen är desamma som klippen från Blender ska ha: sov, vakna, ga, hopp, traff, radd, attack, dod.
-   vila (står och tittar), yr (snurrig), gomd (i busken) och bubbla (i en såpbubbla) finns bara här. */
-export const LAGE=['sov','vakna','ga','hopp','traff','radd','attack','dod','vila','yr','gomd','bubbla'];
-const MIN={sov:5,gomd:5,vakna:6,ga:1,hopp:1,traff:4,radd:4,attack:1,dod:7,yr:7,bubbla:6};
+   vila (står och tittar), yr (snurrig), gomd (i busken), bubbla (i en såpbubbla) och kladd (tårta i ansiktet, ser ingenting) finns bara här. */
+export const LAGE=['sov','vakna','ga','hopp','traff','radd','attack','dod','vila','yr','gomd','bubbla','kladd'];
+const MIN={sov:5,gomd:5,vakna:6,ga:1,hopp:1,traff:4,radd:4,attack:1,dod:7,yr:7,bubbla:6,kladd:4};
 /* Så ser varje läge ut tills de riktiga klippen finns. m.lt är tiden i läget.
    Svaret är tillägg ovanpå fjädringen: q = ihoptryckt (minus) eller utdragen (plus), y = lyft, rx = framåt, rz = åt sidan, sx = darr i sidled.
    När Blender-klippen kommer byts raden för läget mot klippet med samma namn (träffens riktning finns i m.lutH). */
@@ -33,6 +33,7 @@ const RORELSE={
  attack:m=>m.sats?{q:-.34*cl(m.lt/.35,0,1),rx:-.30*cl(m.lt/.35,0,1),sx:m.lt>.3?.035*Math.sin(m.lt*60):0}:{q:.16,rx:.34},
  yr:m=>({q:-.08+.05*Math.sin(m.lt*6),rz:.24*Math.sin(m.lt*5),rx:.14*Math.cos(m.lt*5)}),
  bubbla:m=>({q:.03*Math.sin(m.lt*8),rx:Math.sin(m.lt*3)*.5,rz:Math.cos(m.lt*2.4)*.35}),
+ kladd:m=>({q:m.luft?.1:-.05+.05*Math.sin(m.lt*11),rz:.20*Math.sin(m.lt*7),rx:-.10+.08*Math.sin(m.lt*13)}),
  dod:()=>({q:0})};
 // ---------- sakerna de har på sig ----------
 let G={};const phy=o=>new THREE.MeshPhysicalMaterial(o);
@@ -42,6 +43,9 @@ const mossa=()=>sak('mossa',()=>{const L=[],n=7;for(let i=0;i<n;i++){const a=i/n
 const gryta=()=>sak('gryta',()=>mergeGeometries([tint(new THREE.SphereGeometry(.80,24,12,0,TAU,0,Math.PI/2).scale(1,.82,1),'#8fa3b5'),tint(new THREE.TorusGeometry(.80,.075,10,30).rotateX(Math.PI/2),'#dfe8f0'),tint(new THREE.CylinderGeometry(.055,.055,.5,8).translate(0,.85,0),'#dfe8f0'),tint(new THREE.SphereGeometry(.15,12,10).translate(0,1.12,0),'#ff2f55')]));
 const strut=()=>sak('strut',()=>mergeGeometries([tint(new THREE.ConeGeometry(.52,1.0,20).translate(0,.5,0),'#e0a050'),tint(new THREE.TorusGeometry(.50,.10,10,26).rotateX(Math.PI/2),'#fff4dd'),...[.25,.5].map(y=>tint(new THREE.TorusGeometry(.52*(1-y)+.01,.025,6,22).rotateX(Math.PI/2).translate(0,y,0),'#a8682c'))]));
 const kaka=()=>sak('kaka',()=>{const L=[tint(new THREE.CylinderGeometry(1.0,1.0,.22,32).rotateX(Math.PI/2),'#d9954e'),tint(new THREE.TorusGeometry(1.0,.13,10,36),'#b8712f')];[[.0,.05],[.45,.35],[-.5,.4],[-.35,-.45],[.5,-.35],[.05,.68],[.02,-.72],[-.72,-.05],[.74,.02]].forEach(([x,y],i)=>L.push(tint(new THREE.SphereGeometry(.13,10,8).scale(1,1,.6).translate(x,y,.13),i%3?'#4a230f':'#ff4f9a')));return mergeGeometries(L)});
+// grädden som hamnar i ansiktet, med ett körsbär
+const gradde=()=>sak('gradde',()=>{const L=[];for(const[x,y,r]of[[0,1.15,.42],[-.40,1.32,.31],[.42,1.30,.33],[-.32,.88,.30],[.34,.90,.28],[0,1.55,.26],[.02,.66,.2]])L.push(tint(new THREE.SphereGeometry(r,14,10).scale(1,1,.55).translate(x,y,1.02),'#fff6e6'));L.push(tint(new THREE.SphereGeometry(.15,12,10).translate(.08,1.28,1.34),'#e0102e'),tint(new THREE.SphereGeometry(.12,8,6).scale(1,1.9,.7).translate(.30,.52,1.04),'#fff6e6'));return mergeGeometries(L)});
+export const graddeMesh=()=>{const q=new THREE.Mesh(gradde(),FM());q.renderOrder=3;return q};
 const yrG=()=>sak('yr',()=>mergeGeometries([0,1,2,3].map(i=>{const a=i*TAU/4,s=new THREE.Shape();for(let k=0;k<10;k++){const b=k*Math.PI/5+Math.PI/2,q=k%2?.10:.20;k?s.lineTo(Math.cos(b)*q,Math.sin(b)*q):s.moveTo(Math.cos(b)*q,Math.sin(b)*q)}return tint(new THREE.ExtrudeGeometry(s,{depth:.06,bevelEnabled:false}).rotateY(a).translate(Math.sin(a)*.95,0,Math.cos(a)*.95),i%2?'#ffffff':'#ffd23a')})));
 let yrM=null;export function yrStjarnor(){const o=new THREE.Mesh(yrG(),yrM||(yrM=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,color:0xdddddd})));o.visible=false;return o}
 
@@ -57,7 +61,7 @@ export function nytt(w,{id,ty,x,z,bet,y}){const T=TYPER[ty],c=T.gel<0?'#ffc21a':
 export function bort(w,m){w.root.remove(m.o,m.u.hj);m.u.m.dispose();m.u.hj.material.dispose()}
 
 // ---------- byta läge. Körs på båda paddorna, så allt som syns och hörs när läget byts hör hemma här ----------
-export function byt(w,m,l,tyst){const f=m.lage;if(f===l&&l!='traff'&&l!='attack')return;m.lage=l;m.lt=0;m.sats=l=='attack';const T=m.T;let a=l=='vila'?T.min:l=='ga'&&(T.feg||m.ty==4&&m.hp<=0)?T.min:MIN[l];if(m.hp<=1&&m.max>2&&(l=='ga'||l=='vila'))a=4;if(T.propp&&l=='traff')a=6;m.u.f.geometry=face(a);m.u.yr.visible=l=='yr';
+export function byt(w,m,l,tyst){const f=m.lage;if(f===l&&l!='traff'&&l!='attack')return;m.lage=l;m.lt=0;m.sats=l=='attack';const T=m.T;let a=l=='vila'?T.min:l=='ga'&&(T.feg||m.ty==4&&m.hp<=0)?T.min:MIN[l];if(m.hp<=1&&m.max>2&&(l=='ga'||l=='vila'))a=4;if(T.propp&&l=='traff')a=6;m.u.f.geometry=face(a);m.u.yr.visible=l=='yr';if(l=='kladd'&&!m.u.gr)m.o.add(m.u.gr=graddeMesh());if(m.u.gr)m.u.gr.visible=l=='kladd';
  if(tyst)return;
  if(f=='gomd'){m.o.visible=true;sfx.plop();w.bst(m.x,m.y+1,m.z,26,6,[[.25,.55,.15],[.4,.75,.2],rgb(m.c,1.2)],.3,1,7);const b=w.buskar.find(q=>q.i===m.id-1);if(b)b.sk=1.2}
  if(l=='vakna'){m.vis=4;m.vq=6;w.visaBubbla(m,['utrop'],.8,.8);sfx.boing({g:.45,r:1.3});if(m.u.mossa){w.slang(m.u.mossa,m);m.u.mossa=null}}
@@ -90,7 +94,10 @@ const TANK={
   else if(T.skold){m.x+=m.hx*dt;m.z+=m.hz*dt;if(m.lt>.95){m.cd=1.5;byt(w,m,'yr')}}
   else if(!m.luft){m.cd=1.5+R()*.8;m.hop=.75;byt(w,m,'ga');m.vq=-6}},
  yr(w,m){if(m.lt>2.3)byt(w,m,'ga')},
- bubbla(w,m,dt){m.y+=dt*1.6;if(m.lt>1.7){sfx.pop();w.dor(m,m.bp)}},
+ // tårta i ansiktet: det ser ingenting och skuttar omkring på måfå
+ kladd(w,m,dt){if(!m.luft){m.hop-=dt;if(m.hop<0){m.hop=.15+R()*.3;m.hx0=(m.hx0??m.h)+(R()-.5)*3.4;skutt(w,m,m.hx0,2.6,.4)}vand(m,m.hx0??m.h,dt,6)}if(m.lt>3.6){m.cd=1;byt(w,m,'ga')}},
+ // bubblan svävar i hopphöjd: hoppa på den och man studsar högt, annars spricker den till slut
+ bubbla(w,m,dt){m.y+=(w.led.H(m.x,m.z)+.55+Math.sin(m.lt*2.4)*.18-m.y)*Math.min(1,dt*2.2);if(m.lt>7){sfx.pop();w.dor(m,m.bp)}},
  dod(){}};
 export function tank(w,m,dt){const[p,d]=w.narmast(m);m.lt+=dt;TANK[m.lage](w,m,dt,p,d);if(m.dod||m.lage=='bubbla')return;
  if(m.kx||m.kz){m.x+=m.kx*dt;m.z+=m.kz*dt;const f=1-Math.min(1,dt*7);m.kx*=f;m.kz*=f}
@@ -106,6 +113,7 @@ export function rita(w,m,dt,nara){const u=m.u,o=m.o;m.fl*=1-Math.min(1,dt*8);m.v
  m.storlek+=((.78+.22*m.hp/m.max)-m.storlek)*Math.min(1,dt*7);const k=RORELSE[m.lage](m),s=m.s*m.storlek,q=cl(m.q+(k.q||0),-.55,.6);
  const sx=(k.sx||0)*m.s,ch=Math.cos(m.h),sh=Math.sin(m.h);o.position.set(m.x+ch*sx,m.y+(k.y||0),m.z-sh*sx);qA.setFromEuler(eu.set(k.rx||0,m.h,k.rz||0,'YXZ'));ax.set(Math.cos(m.lutH),0,-Math.sin(m.lutH));o.quaternion.copy(qB.setFromAxisAngle(ax,m.lut)).multiply(qA);o.scale.set(s*(1-q*.55)*(m.T.bred||1),s*(1+q),s*(1-q*.55));
  if(u.yr.visible)u.yr.rotation.y=m.lt*4;
+ if(u.skold&&m.utan){w.slang(u.skold,m);u.skold=null;w.bst(m.x,m.y+m.s,m.z,30,9,[[.75,.45,.2],[.95,.65,.35],[.3,.14,.06]],.32,0,9);sfx.wood({g:.8});sfx.bang({g:.3})}
  if(u.skold){const ner=m.lage=='yr'||m.lage=='sov'?1:m.lage=='attack'&&m.sats?-.35:0;m.sk=(m.sk||0)+(ner-(m.sk||0))*Math.min(1,dt*9);u.skold.position.set((m.sk>0?m.sk*1.2:0),.95-Math.max(0,m.sk)*.72,1.35+m.sk*.1-(m.stot=(m.stot||0)*(1-Math.min(1,dt*10)))*.4);u.skold.rotation.set(-Math.max(0,m.sk)*1.35+Math.sin(w.t*40)*m.stot*.25,0,0)}
  if(m.lage=='bubbla'){if(!u.bo){u.bo=w.M.make('bubble');u.bo.scale.setScalar(1.75);u.bo.position.y=1;o.add(u.bo)}}else if(u.bo){o.remove(u.bo);u.bo=null}
  if(m.lage=='sov'&&nara<32&&(m.zz=(m.zz||0)-dt)<0){m.zz=1.7;w.visaBubbla(m,['zzz'],1.5,.62,true)}

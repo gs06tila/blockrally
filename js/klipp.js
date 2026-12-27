@@ -13,28 +13,28 @@ export const KLIPP={
   {T:2.2,vid:'pokal',fran:[.9,2.5,-3.4],till:[.3,2.7,-2.5],se:[0,2.5,0],fov:34,gor:[[.2,'ljud','spark',4],[.9,'musik','skugga',{vid:'nu'}],[.9,'ljus',.34,.9],[1,'skugga']]},
   {T:1.5,vid:'van',mot:'pokal',fran:[1,1.7,5],till:[.6,1.7,4],se:[0,1.55,0],fov:36,gor:[[.15,'titta'],[.4,'bubbla','van',['utrop'],1.0,1.1],[.4,'prata','van','aj',{g:.7}]]},
   {T:1.7,vid:'pokal',fran:[-6,.8,-7],till:[-5.4,.9,-6.4],se:[0,8,3],se2:[0,2.6,3],fov:58,gor:[[0,'text',''],[.0,'av','fallljud'],[.05,'fall'],[.7,'landa'],[.7,'av','landning'],[.7,'musik',null,{vid:'nu',ton:.1}],[.7,'stick','landar'],[.7,'skaka',1.6]]},
-  {T:2.4,vid:'kung',mot:'jag',fran:[5.4,2.2,6.4],till:[4,2.5,5],se:[0,2.9,0],fov:46,lut:-5,hand:1,gor:[[.1,'stall','kung','skratt'],[.2,'av','k_skratt0'],[.9,'musik','kupp',{vid:'nu'}],[.3,'bubbla','kung',['haha'],1.9,1.7],[.3,'text','Kung Gelé!']]},
-  {T:1.8,vid:'kung',mot:'jag',fran:[-6.5,2.4,7],till:[-5.6,3,8],se:[0,2.6,0],se2:[0,5,0],fov:50,gor:[[.2,'ta'],[.2,'av','k_mm'],[.2,'ljud','boing'],[1.0,'ljud','lap'],[1.0,'text','Han tar guldpokalen!']]},
+  {T:2.4,vid:'kung',mot:'jag',fran:[5.4,2.2,6.4],till:[4,2.5,5],se:[0,2.9,0],fov:46,lut:-5,hand:1,gor:[[.1,'stall','kung','skratt'],[.2,'av','k_hej'],[.9,'musik','kupp',{vid:'nu'}],[.3,'bubbla','kung',['haha'],1.9,1.7],[.3,'text','Kung Gelé!']]},
+  {T:1.8,vid:'kung',mot:'jag',fran:[-6.5,2.4,7],till:[-5.6,3,8],se:[0,2.6,0],se2:[0,5,0],fov:50,gor:[[.2,'ta'],[.2,'ljud','boing'],[1.0,'ljud','lap'],[1.0,'av','k_min'],[1.0,'text','Han tar guldpokalen!']]},
   {T:3.2,vid:'kung',mot:'jag',fran:[5,3.4,14],till:[-3,4.6,14.5],se:[0,3.8,0],fov:56,gor:[[.1,'sug'],[.1,'av','sug'],[1.6,'av','k_fniss'],[.2,'text','Och alla vännerna!'],[.2,'ljud','bubble'],[.9,'ljud','bubble',{r:1.2}],[1.5,'ljud','bubble',{r:.8}],[2.2,'plums','kung',7]]},
   {T:1.5,vid:'jag',mot:'kung',fran:[1,1.7,4.8],till:[.7,1.6,3.9],se:[0,1.45,0],fov:38,gor:[[0,'text',''],[.2,'prata','jag','aj'],[.3,'bubbla','jag',['utrop'],1.0,1.1]]},
   {T:3,vid:'pokal',fran:[-6,2,-12],till:[-7,3.4,-14],se:[0,4,8],se2:[5,13,30],fov:56,gor:[[.1,'stall','kung','skratt'],[.35,'ivag'],[.35,'ljud','boing',{r:.7}],[.35,'musik',null,{vid:'nu',ton:.4}],[.35,'stick','flyr'],[.5,'av','k_skratt1',{g:.8}],[1.2,'grat'],[1.2,'av','gratt'],[1.4,'text','']]},
   {T:3,vid:'port',fran:[2,2.4,11],till:[.5,2.2,8],se:[0,2.6,0],fov:46,gor:[[.2,'ljus',.86,1.4],[.5,'tand'],[.5,'stick','port'],[.5,'av','port'],[.7,'text','Rädda vännerna!']]}]},
  // räddade vänner flyttar hem, och färgen med dem
- hemkomst:{alltid:1,bilder:(w,r)=>[...r.nya.map((g,i)=>({T:i?1.9:2.4,vid:'n'+i,mot:'pokal',fran:[2.6,2.2,7.8],till:[1.2,2,6.6],se:[0,1.6,0],fov:46,gor:[[i?.05:.4,'hem',i],[i?.9:1.25,'plask',i],[i?1.0:1.35,'bubbla','n'+i,['hjarta'],.8,1.1]]})),{T:2.3,vid:'pokal',fran:[0,8,-17],till:[0,10,-20],se:[0,1,2],fov:54,gor:[[.2,'ljud','cheer'],[.2,'hurra'],[.2,'text','Välkomna hem!'],[2.2,'text','']]}]},
+ hemkomst:{alltid:1,bilder:(w,r)=>[...r.nya.map((g,i)=>({T:i?1.9:2.4,vid:'n'+i,mot:'pokal',fran:[2.6,2.2,7.8],till:[1.2,2,6.6],se:[0,1.6,0],fov:46,gor:[[i?.05:.4,'hem',i],[i?.9:1.25,'plask',i],[i?1.0:1.35,'bubbla','n'+i,['hjarta'],.8,1.1]]})),{T:2.3,vid:'pokal',fran:[0,8,-17],till:[0,10,-20],se:[0,1,2],fov:54,gor:[[.2,'ljud','cheer'],[.2,'hurra'],[.2,'text',w.gaster.every(g=>g.lage=='hemma'||r.nya.includes(g))?'Alla är hemma! Eller saknas det någon?':'Välkomna hem!'],[2.2,'text','']]}]},
  // en vän blir fri
  fri:{bilder:[
   {T:1.15,vid:'van',mot:'jag',fran:[1.8,1.0,5.6],till:[1.2,1.2,4.6],se:[0,2,0],blick:1,fov:46,gor:[[.35,'bubbla','van',['hjarta'],.9,1.1]]},
   {T:1.15,vid:'jag',mot:'van',fran:[-1.6,1.6,3.6],till:[-1.1,1.5,3],se:[0,1.3,0],blick:1,fov:42,gor:[[.05,'prata','jag','vinst'],[.05,'jubla']]}]},
  // kungen står i vägen med pokalen, skrattar och smiter
  flyr:{bilder:[
-  {T:1.6,vid:'kung',mot:'jag',fran:[2,1.1,7.6],till:[1,1.4,6],se:[0,3,0],fov:46,lut:-5,hand:1},
+  {T:1.6,vid:'kung',mot:'jag',fran:[2.4,1.1,9.6],till:[1.4,1.4,8],se:[0,3,0],fov:46,lut:-5,hand:1},
   {T:1.5,vid:'kung',mot:'jag',fran:[-5,2.6,9],till:[-5.4,3,10],se:[0,2.6,0],blick:1,fov:50}]},
  // slottsgården: kungen hoppar ner från tronen
  moter:{bilder:[
   {T:1.45,vid:'gard',mot:'jag',fran:[5,1.0,11],till:[4,1.2,9.5],se:[0,9,0],se2:[0,3.4,0],blick:1,fov:62},
-  {T:1.7,vid:'kung',mot:'jag',fran:[1.6,1.6,10.5],till:[.6,2.2,8.6],se:[0,3,0],fov:46,lut:5,hand:1,gor:[[0,'skaka',1.3],[.2,'ljud','mega',{r:.6}],[.2,'bubbla','kung',['haha'],1.3,1.7]]}]},
+  {T:2.6,vid:'kung',mot:'jag',fran:[1.6,1.6,10.5],till:[.6,2.2,8.6],se:[0,3,0],fov:46,lut:5,hand:1,gor:[[0,'skaka',1.3],[.2,'ljud','mega',{r:.6}],[1.0,'text','Jag blev aldrig bjuden på festen!'],[.2,'bubbla','kung',['haha'],1.3,1.7]]}]},
  // kungen sväller, spricker, tappar kronan och smiter
  faller:{alltid:1,bilder:[
   {T:1.7,vid:'kung',mot:'jag',fran:[1.4,2.2,8.4],till:[.3,2.6,6.4],se:[0,2.8,0],fov:46,lut:4,hand:1},
   {T:1.3,vid:'kung',mot:'jag',fran:[-5,3.4,12],till:[-5.6,4.2,13.5],se:[0,3,0],fov:54,gor:[[0,'skaka',1.6]]},
-  {T:2.4,vid:'smit',mot:'jag',fran:[3.6,1.5,8],till:[4.6,2.2,10],se:[0,1.4,0],blick:1,fov:50,fov2:40,gor:[[.3,'stick','faller'],[.3,'bubbla','smit',['utrop'],1.2,1.2]]}]}};
+  {T:3,vid:'smit',mot:'jag',fran:[-1.6,1.3,6.4],till:[-1.1,1.6,5.2],se:[0,1.0,0],blick:1,fov:50,fov2:40,gor:[[.3,'stick','faller'],[.3,'bubbla','smit',['ledsen'],2.2,1.3],[.4,'text','Jag ville ju bara vara med!']]}]}};
