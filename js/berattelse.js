@@ -24,6 +24,6 @@ export const HANDER={
  'kungen kommer'(w){w.boss()}};
 
 // ---------- pratbubblor: följer den som pratar (ett ting med x, y, z) ----------
-const hojd=o=>o.kung?5.4:o.smaltbar?3.4:o.bur?4.9:o.T?o.T.s*2+(o.u.hatt||o.u.mossa?1.0:.25)+(o.lage=='sov'?0:.85):o.van?2.5:2.6*(o.big||1);
+const hojd=o=>o.kung?Math.max(2.2,o.s*2.45):o.smaltbar?3.4:o.bur?4.9:o.T?o.T.s*2+(o.u.hatt||o.u.mossa?1.0:.25)+(o.lage=='sov'?0:.85):o.van?2.5:2.6*(o.big||1);
 export function visaBubbla(w,o,l,t=2,h=1.35,liten){if(!liten)tala(o,l);for(const b of w.bubblor)if(!!b.liten===!!liten&&(b.o===o||!liten&&!o.kung&&!b.o.kung/* en pratar i taget, så att bubblorna inte täcker varandra */))b.t=Math.min(b.t,.12);const s=skylt(bubbla(l,w.bild),h);s.material.depthTest=!!liten/* det som någon säger får inte döljas av träd och väggar */;if(!liten)s.renderOrder=11;w.root.add(s);w.bubblor.push({o,s,t,t0:t,h,liten})}
 export function bubblor(w,dt){w.bubblor=w.bubblor.filter(b=>{b.t-=dt;if(b.t<=0||b.o.dod&&!b.o.bur&&b.o.T){w.root.remove(b.s);b.s.material.dispose();return false}const a=b.t0-b.t,k=cl(a/.16,0,1)*cl(b.t/.14,0,1),z=k*(1+.18*Math.sin(cl(a/.4,0,1)*Math.PI)),im=b.s.material.map.image;const H=b.h*z;b.s.scale.set(H*im.width/im.height,H,1);b.s.visible=!(b.liten&&w.film);b.s.position.set(b.o.x+(b.liten?.7+a*.25:0),b.o.y+hojd(b.o)+(w.film&&!b.o.kung?.75:0)/* i klippen får den inte täcka ansiktet */+H*.5+(b.liten?a*.5:Math.sin(a*3)*.06),b.o.z);return true})}
