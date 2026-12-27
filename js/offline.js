@@ -7,7 +7,7 @@ export const state={s:'kollar',k:0};let on=()=>{},calm=()=>true,busy=false,timer
 const set=(s,k=0)=>{state.s=s;state.k=k;on(state)};
 const hex=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);
 // en fil sparas bara om innehållet stämmer med listan, så att en avbruten nedladdning aldrig räknas som klar
-async function one(c,p,[h]){for(let n=0;n<3;n++){const r=await fetch(n?BASE+p+'?h='+h+'&n='+n:BASE+p+'?h='+h,{cache:n?'reload':'default'});if(!r.ok)throw Error(p+' '+r.status);const b=await r.arrayBuffer();if(await hex(b)===h){await c.put(key(p,h),new Response(b,{headers:{'content-type':r.headers.get('content-type')||'application/octet-stream','content-length':String(b.byteLength)}}));return b.byteLength}}throw Error('fel innehåll '+p)}
+async function one(c,p,[h],forst){for(let n=0;n<3;n++){/* första gången har spelet nyss hämtat filen: ta den ur webbläsarens förråd i stället för att ladda ner den igen */const r=await fetch(forst&&!n?BASE+p:n?BASE+p+'?h='+h+'&n='+n:BASE+p+'?h='+h,{cache:forst&&!n?'force-cache':n?'reload':'default'});if(!r.ok)throw Error(p+' '+r.status);const b=await r.arrayBuffer();if(await hex(b)===h){await c.put(key(p,h),new Response(b,{headers:{'content-type':r.headers.get('content-type')||'application/octet-stream','content-length':String(b.byteLength)}}));return b.byteLength}}throw Error('fel innehåll '+p)}
 const missing=async(c,m)=>{const have=new Set((await c.keys()).map(r=>r.url));return Object.entries(m.f).filter(([p,h])=>!have.has(new URL(key(p,h[0])).href))};
 const las=async(c,u)=>(await c.match(u))?.json(),skriv=(c,u,m)=>c.put(u,new Response(JSON.stringify(m),{headers:{'content-type':'application/json'}}));
 // Den gamla versionen går att spela hela tiden. En ny laddas ner bredvid och ligger sedan i vänteläge (NY).
@@ -18,7 +18,7 @@ async function save(){if(busy)return;busy=true;clearTimeout(timer);koll=Date.now
   if(ok&&old.v===m.v){if(ny){await c.delete(NY);vantar=false;klart()}return}
   if(vantar&&ny.v===m.v)return;
   const list=await missing(c,m),tot=ok?Math.max(1,list.reduce((a,[,h])=>a+h[1],0)):Object.values(m.f).reduce((a,h)=>a+h[1],0),visa=()=>set(ok?'hamtar':'sparar',done/tot);let done=ok?0:tot-list.reduce((a,[,h])=>a+h[1],0);visa();
-  const q=list.sort((a,b)=>a[1][1]-b[1][1]);await Promise.all([0,1,2].map(async()=>{for(let f;f=q.shift();){while(ok&&!calm())await new Promise(r=>setTimeout(r,1000));done+=await one(c,...f);visa()}}));
+  const q=list.sort((a,b)=>a[1][1]-b[1][1]);await Promise.all([0,1,2].map(async()=>{for(let f;f=q.shift();){while(ok&&!calm())await new Promise(r=>setTimeout(r,1000));done+=await one(c,...f,!ok);visa()}}));
   if((await missing(c,m)).length)throw Error('ofullständig');
   await navigator.serviceWorker.ready;const behall=[ACT,m];if(ok){await skriv(c,NY,m);behall.push(NY,old);vantar=true}else{await skriv(c,ACT,m);await c.delete(NY)}
   await stada(c,behall);await sag();klart()
