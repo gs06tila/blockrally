@@ -26,7 +26,7 @@ export const okRide=r=>Number.isInteger(r)&&r>0&&r<RIDES.length?r:0;
 const MC=[null,{k:'D',eld:[[-.212,1.13,-1.36],[.212,1.13,-1.36]]},{k:'R',eld:[[-.225,.80,-1.40],[.225,.80,-1.40]]},{k:'X',eld:[[.225,.94,-1.40]]},{k:'C',fw:.56,bak:1.35,dy:.90,dz:-.30,arm:-1.92,eld:[[-.22,.34,-1.55]]},{k:'P',eld:[[-.225,.56,-1.35],[.225,.56,-1.35]]}];
 export async function loadModels(tx,prog){
  const gl=new GLTFLoader();const catP=OPS.loadCat();const G=await Promise.all(['modeller','bilar','bana','natur','opsis','mc'].map(n=>gl.loadAsync(`assets/${n}.glb`)));prog();
- const catA=await catP;const FIG=await Promise.all(['louisel','kung','cat','fox','panda','dragon'].map(n=>gl.loadAsync(`assets/${n}.glb`).then(q=>[n,mall(q)])));
+ const catA=await catP;const FIG=await Promise.all(['louisel','kung','cat','fox','panda','dragon','monster'].map(n=>gl.loadAsync(`assets/${n}.glb`).then(q=>[n,mall(q)])));
  const mats={},nodes={};const flat=t=>{const c=t.clone();c.needsUpdate=true;return c};
  const std=(n,o)=>new THREE.MeshStandardMaterial({name:n,vertexColors:true,...o});const sunV={value:new THREE.Vector3()};
  // löv och barr: mjuka normaler från kronans form och ljus som lyser igenom

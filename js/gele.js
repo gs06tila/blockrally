@@ -62,6 +62,9 @@ export function monster(M,c,k=0){const g=new THREE.Group(),m=gelMat(c),b=new THR
 // kungen: figuren från Blender, med kronan fast på huvudet så att den svänger efter. topp är gruppen för sådant han bär på huvudet
 export function kung(M,c='#35e020'){const m=figurMat({gel:1,elak:1,color:c,emissive:c,emissiveIntensity:.08,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.5}),fig=new Figur(M,'kung',{mat:m}),q=crown(M),g=fig.g;q.position.set(0,2.10,0);q.rotation.z=.07;q.scale.setScalar(1.12);const topp=fig.fast('krona',q);fig.plus={q:0,VU:0,HU:0,VB:0,HB:0,boj:0,huv:0,nick:0};g.userData={m,fig,crown:q,topp};return g}
 
+// monstren på öarna: samma släkt som kungen, från Blender. Ett enda svep var
+export function gelemonster(M,c){const m=figurMat({gel:1,color:c,emissive:c,emissiveIntensity:.08,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.5}),fig=new Figur(M,'monster',{mat:m}),g=fig.g;g.userData={m,fig};return g}
+
 // ---------- figurerna till fots ----------
 function blaster(col){const g=new THREE.Group(),L=[],a=(q,c)=>L.push(tint(q,c));a(new THREE.CylinderGeometry(.13,.15,.62,20).rotateX(Math.PI/2).translate(0,0,.30),col);a(new THREE.CylinderGeometry(.215,.15,.20,20).rotateX(Math.PI/2).translate(0,0,.66),'#ffc21a');a(new THREE.CylinderGeometry(.13,.13,.03,20).rotateX(Math.PI/2).translate(0,0,.765),'#1a1a22');a(new THREE.TorusGeometry(.15,.035,8,20).translate(0,0,.18),'#ffffff');a(new THREE.SphereGeometry(.21,18,14).translate(0,.13,-.02),'#ffffff');a(new THREE.BoxGeometry(.10,.24,.13).rotateX(.25).translate(0,-.18,.02),'#1d3b57');return[g,L]}
 // en glad figur snurrar ett varv och vänder sedan ansiktet framåt igen, så att man ser att den är glad

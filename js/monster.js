@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {sfx} from './audio.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {R,cl,ang,rgb,TAU,tint,FM,face,monster} from './gele.js';
+import {R,cl,ang,rgb,TAU,tint,FM,gelemonster} from './gele.js';
 import {hjartan,skylt} from './resa.js';
 /* hp: hjärtan. s: storlek. gel: färg ur öns tre (-1 = guld). min: ansikte när det är lugnt. stj: stjärnor man får.
    fart, hopp: hur det skuttar. nara: så nära måste det vara för att ta sats. ryck: farten i anfallet */
@@ -17,14 +17,15 @@ export const TYPER=[
 /* Lägen. Namnen är desamma som klippen från Blender ska ha: sov, vakna, ga, hopp, traff, radd, attack, dod.
    vila (står och tittar), yr (snurrig), gomd (i busken), bubbla (i en såpbubbla) och kladd (tårta i ansiktet, ser ingenting) finns bara här. */
 export const LAGE=['sov','vakna','ga','hopp','traff','radd','attack','dod','vila','yr','gomd','bubbla','kladd'];
-const MIN={sov:5,gomd:5,vakna:6,ga:1,hopp:1,traff:4,radd:4,attack:1,dod:7,yr:7,bubbla:6,kladd:4};
+// vilket klipp i rorelser.js som hör till läget
+const klippFor=m=>{const l=m.lage,T=m.T,svag=m.hp<=1&&m.max>2;if(l=='vila')return svag?'galedsen':T.min==1||m.bet=='vakt'?'vakt':'vila';if(l=='ga')return T.feg?'gafeg':svag?'galedsen':'ga';if(l=='attack')return m.sats?'sats':'attack';return l=='hopp'?'ga':l};
 /* Så ser varje läge ut tills de riktiga klippen finns. m.lt är tiden i läget.
    Svaret är tillägg ovanpå fjädringen: q = ihoptryckt (minus) eller utdragen (plus), y = lyft, rx = framåt, rz = åt sidan, sx = darr i sidled.
    När Blender-klippen kommer byts raden för läget mot klippet med samma namn (träffens riktning finns i m.lutH). */
 const RORELSE={
  sov:m=>({q:-.16+.07*Math.sin(m.lt*2.1+m.ph),rx:.10,rz:.07*Math.sin(m.lt*1.05+m.ph)}),
  gomd:m=>({q:-.2}),
- vakna:m=>{const k=cl(m.lt/.5,0,1);return{q:.34*Math.sin(k*Math.PI)-.1*Math.sin(k*TAU),y:Math.sin(k*Math.PI)*.75,rx:-.22*Math.sin(k*Math.PI)}},
+ vakna:m=>{const k=cl((m.lt-.16)/.5,0,1);return{q:.34*Math.sin(k*Math.PI)-.1*Math.sin(k*TAU),y:Math.sin(k*Math.PI)*.75,rx:-.22*Math.sin(k*Math.PI)}},
  vila:m=>({q:.045*Math.sin(m.lt*3+m.ph),rz:.05*Math.sin(m.lt*1.4+m.ph)}),
  ga:m=>({q:m.luft?cl(m.vy*.03,-.14,.2):m.hop<.2?-.22*(1-m.hop/.2):0,rx:m.luft?cl(-m.vy*.03,-.2,.2):0}),
  hopp:m=>({q:cl(m.vy*.03,-.14,.24),rx:cl(-m.vy*.035,-.25,.3)}),
@@ -50,18 +51,18 @@ const yrG=()=>sak('yr',()=>mergeGeometries([0,1,2,3].map(i=>{const a=i*TAU/4,s=n
 let yrM=null;export function yrStjarnor(){const o=new THREE.Mesh(yrG(),yrM||(yrM=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,color:0xdddddd})));o.visible=false;return o}
 
 // ---------- skapa ----------
-export function nytt(w,{id,ty,x,z,bet,y}){const T=TYPER[ty],c=T.gel<0?'#ffc21a':w.O.gel[T.gel],o=monster(w.M,c,T.min),u=o.userData;if(T.gel<0){u.m.metalness=.5;u.m.opacity=1}
- const satt=(g,px,py,s=1)=>{const q=new THREE.Mesh(g,FM());q.position.set(px,py,0);q.scale.setScalar(s);q.castShadow=true;o.add(q);return q};
+export function nytt(w,{id,ty,x,z,bet,y}){const T=TYPER[ty],c=T.gel<0?'#ffc21a':w.O.gel[T.gel],o=gelemonster(w.M,c),u=o.userData;if(T.gel<0)u.m.metalness=.5
+ const satt=(g,px,py,s=1)=>{const q=new THREE.Mesh(g,FM());q.position.set(px,py,0);q.scale.setScalar(s);q.castShadow=true;u.fig.fast('topp',q);return q};
  if(bet=='sov')u.mossa=satt(mossa(),0,1.93,1);else if(T.kastar)u.hatt=satt(strut(),0,1.93,1);else if(bet=='vakt'&&!T.skold)u.hatt=satt(gryta(),0,1.72,1.02);
  if(T.skold){const g=u.skold=new THREE.Group(),k=new THREE.Mesh(kaka(),new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.5,clearcoat:.4}));k.castShadow=true;g.add(k);g.scale.setScalar(1.12);o.add(g)}
  u.yr=yrStjarnor();u.yr.position.y=2.5;o.add(u.yr);
  const hj=u.hj=skylt(hjartan(T.hp,T.hp),.62);hj.visible=false;w.root.add(hj);
  const m={id,ty,T,o,u,c,bet,s:T.s,r:T.s*1.05,hp:T.hp,max:T.hp,x,z,y:y??w.led.H(x,z),x0:x,z0:z,h:0,lage:'',lt:0,q:0,vq:0,lut:0,vlut:0,lutH:0,fl:0,kx:0,kz:0,vy:0,hx:0,hz:0,hop:.3,luft:false,cd:1,ph:R()*6,storlek:1,vis:0,puls:0,sb:0,hp0:T.hp};
  const g=w.led.at(w.led.near(x,z).s-5);m.h=Math.atan2(g.x-x,g.z-z);o.position.set(x,m.y,z);w.root.add(o);byt(w,m,bet=='sov'?'sov':bet=='gomd'?'gomd':'vila',true);if(bet=='gomd')o.visible=false;return m}
-export function bort(w,m){w.root.remove(m.o,m.u.hj);m.u.m.dispose();m.u.hj.material.dispose()}
+export function bort(w,m){w.root.remove(m.o,m.u.hj);m.u.m.dispose();m.u.fig.slapp();m.u.hj.material.dispose()}
 
 // ---------- byta läge. Körs på båda paddorna, så allt som syns och hörs när läget byts hör hemma här ----------
-export function byt(w,m,l,tyst){const f=m.lage;if(f===l&&l!='traff'&&l!='attack')return;m.lage=l;m.lt=0;m.sats=l=='attack';const T=m.T;let a=l=='vila'?T.min:l=='ga'&&(T.feg||m.ty==4&&m.hp<=0)?T.min:MIN[l];if(m.hp<=1&&m.max>2&&(l=='ga'||l=='vila'))a=4;if(T.propp&&l=='traff')a=6;m.u.f.geometry=face(a);m.u.yr.visible=l=='yr';if(l=='kladd'&&!m.u.gr)m.o.add(m.u.gr=graddeMesh());if(m.u.gr)m.u.gr.visible=l=='kladd';
+export function byt(w,m,l,tyst){const f=m.lage;if(f===l&&l!='traff'&&l!='attack')return;m.lage=l;m.lt=0;m.sats=l=='attack';const T=m.T;m.u.fig.spela(klippFor(m),{om:l=='traff',mjuk:tyst?.001:undefined});m.u.yr.visible=l=='yr';if(l=='kladd'&&!m.u.gr){m.u.fig.fast('mitt',m.u.gr=graddeMesh());m.u.gr.scale.set(1.18,1.05,1.1)};if(m.u.gr)m.u.gr.visible=l=='kladd';
  if(tyst)return;
  if(f=='gomd'){m.o.visible=true;sfx.plop();w.bst(m.x,m.y+1,m.z,26,6,[[.25,.55,.15],[.4,.75,.2],rgb(m.c,1.2)],.3,1,7);const b=w.buskar.find(q=>q.i===m.id-1);if(b)b.sk=1.2}
  if(l=='vakna'){m.vis=4;m.vq=6;w.visaBubbla(m,['utrop'],.8,.8);sfx.boing({g:.45,r:1.3});if(m.u.mossa){w.slang(m.u.mossa,m);m.u.mossa=null}}
@@ -76,7 +77,7 @@ function skutt(w,m,a,fart,hojd){m.luft=true;m.vy=Math.sqrt(2*w.G*hojd);m.hx=Math
 const TANK={
  sov(w,m,dt,p,d){if(d<(m.T.feg?4.5:7)&&Math.abs(p.y-m.y)<4)byt(w,m,'vakna')},
  gomd(w,m,dt,p,d){const b=w.buskar.find(q=>q.i===m.id-1);if(d<12&&b&&(m.sb-=dt)<0){m.sb=.7+R()*.8;b.sk=.5}if(d<6.2)byt(w,m,'vakna')},
- vakna(w,m,dt,p){vand(m,mot(m,p.x,p.z),dt,9);if(m.lt>.7)byt(w,m,'ga')},
+ vakna(w,m,dt,p){vand(m,mot(m,p.x,p.z),dt,9);if(m.lt>.85)byt(w,m,'ga')},
  vila(w,m,dt,p,d){if(m.T.propp){vand(m,mot(m,p.x,p.z),dt,3);if(d>12)m.nara=0;else m.nara=(m.nara||0)+dt;return}
   if(d<(m.T.kastar?17:12)&&Math.abs(p.y-m.y)<5){byt(w,m,'vakna');return}
   // går vakt i en liten ring runt sin plats
@@ -90,7 +91,7 @@ const TANK={
  traff(w,m){if(m.lt>.3)byt(w,m,m.T.propp?'vila':m.hp<=1&&m.max>2&&!m.varRadd?(m.varRadd=1,'radd'):'ga')},
  // ett hjärta kvar: det flyr en stund innan det vågar igen
  radd(w,m,dt,p){const a=mot(m,p.x,p.z)+Math.PI;if(!m.luft){vand(m,a,dt,9);m.hop-=dt;if(m.hop<0){m.hop=.08;skutt(w,m,a+Math.sin(m.lt*4)*.5,m.T.fart*1.15,.5)}}if(m.lt>1.8){m.cd=1.2;byt(w,m,'ga')}},
- attack(w,m,dt,p,d){const T=m.T;if(m.sats){vand(m,mot(m,p.x,p.z),dt,T.skold?2:8);if(m.lt>(T.skold?.65:.55)){m.sats=false;m.lt=0;if(T.kastar){w.kasta(m,p);m.cd=2.4+R()*1.2;m.hop=.5;byt(w,m,'ga');m.vq=6;return}if(T.skold){m.hx=Math.sin(m.h)*T.ryck;m.hz=Math.cos(m.h)*T.ryck}else{const v=Math.min(T.ryck,Math.max(3,d*1.5));skutt(w,m,mot(m,p.x,p.z),v,1.5)}}}
+ attack(w,m,dt,p,d){const T=m.T;if(m.sats){vand(m,mot(m,p.x,p.z),dt,T.skold?2:8);if(m.lt>(T.skold?.65:.55)){m.sats=false;m.lt=0;if(T.kastar){w.kasta(m,p);m.cd=2.4+R()*1.2;m.hop=.5;byt(w,m,'ga');u_kast(m);m.vq=6;return}if(T.skold){m.hx=Math.sin(m.h)*T.ryck;m.hz=Math.cos(m.h)*T.ryck}else{const v=Math.min(T.ryck,Math.max(3,d*1.5));skutt(w,m,mot(m,p.x,p.z),v,1.5)}}}
   else if(T.skold){m.x+=m.hx*dt;m.z+=m.hz*dt;if(m.lt>.95){m.cd=1.5;byt(w,m,'yr')}}
   else if(!m.luft){m.cd=1.5+R()*.8;m.hop=.75;byt(w,m,'ga');m.vq=-6}},
  yr(w,m){if(m.lt>2.3)byt(w,m,'ga')},
@@ -99,6 +100,7 @@ const TANK={
  // bubblan svävar i hopphöjd: hoppa på den och man studsar högt, annars spricker den till slut
  bubbla(w,m,dt){m.y+=(w.led.H(m.x,m.z)+.55+Math.sin(m.lt*2.4)*.18-m.y)*Math.min(1,dt*2.2);if(m.lt>7){sfx.pop();w.dor(m,m.bp)}},
  dod(){}};
+const u_kast=m=>m.u.fig.spela('kast');
 export function tank(w,m,dt){const[p,d]=w.narmast(m);m.lt+=dt;TANK[m.lage](w,m,dt,p,d);if(m.dod||m.lage=='bubbla')return;
  if(m.kx||m.kz){m.x+=m.kx*dt;m.z+=m.kz*dt;const f=1-Math.min(1,dt*7);m.kx*=f;m.kz*=f}
  const g=w.mark(m.x,m.z,m.y);if(m.luft){m.vy-=w.G*dt;m.y+=m.vy*dt;m.x+=m.hx*dt;m.z+=m.hz*dt;if(m.y<=g&&m.vy<=0){m.y=g;m.luft=false;m.vq=-5;if(m.s>1.2){w.bst(m.x,g+.1,m.z,8,4,[rgb(m.c,1.2)],.3,0,4);sfx.squash({g:.3})}}}else if(m.lage!='sov'||Math.abs(m.y-g)>.02)m.y+=(g-m.y)*Math.min(1,dt*18);
@@ -108,10 +110,11 @@ export function tank(w,m,dt){const[p,d]=w.narmast(m);m.lt+=dt;TANK[m.lage](w,m,d
 const up=new THREE.Vector3(0,1,0),qA=new THREE.Quaternion(),qB=new THREE.Quaternion(),ax=new THREE.Vector3(),eu=new THREE.Euler();
 export function rita(w,m,dt,nara){const u=m.u,o=m.o;m.fl*=1-Math.min(1,dt*8);m.vis-=dt;m.puls*=1-Math.min(1,dt*7);if(m.lage=='gomd'){u.hj.visible=false;return}
  o.visible=nara<95;m.vq+=(-m.q*170-m.vq*9)*dt;m.q=cl(m.q+m.vq*dt,-.5,.55);m.vlut+=(-m.lut*130-m.vlut*9)*dt;m.lut=cl(m.lut+m.vlut*dt,-.7,.7);
- u.m.emissiveIntensity=.20+m.fl*2.4+(m.T.gel<0?.25+.15*Math.sin(w.t*8):0)+(m.lage=='attack'&&m.sats?.35+.35*Math.sin(m.lt*26):0);
+ u.m.emissiveIntensity=.08+m.fl*2.4+(m.T.gel<0?.25+.15*Math.sin(w.t*8):0)+(m.lage=='attack'&&m.sats?.35+.35*Math.sin(m.lt*26):0);
  // det krymper lite för varje hjärta det tappar
  m.storlek+=((.78+.22*m.hp/m.max)-m.storlek)*Math.min(1,dt*7);const k=RORELSE[m.lage](m),s=m.s*m.storlek,q=cl(m.q+(k.q||0),-.55,.6);
  const sx=(k.sx||0)*m.s,ch=Math.cos(m.h),sh=Math.sin(m.h);o.position.set(m.x+ch*sx,m.y+(k.y||0),m.z-sh*sx);qA.setFromEuler(eu.set(k.rx||0,m.h,k.rz||0,'YXZ'));ax.set(Math.cos(m.lutH),0,-Math.sin(m.lutH));o.quaternion.copy(qB.setFromAxisAngle(ax,m.lut)).multiply(qA);o.scale.set(s*(1-q*.55)*(m.T.bred||1),s*(1+q),s*(1-q*.55));
+ if(o.visible){/* ser på den närmaste, och rör sig glesare långt bort */const f=u.fig,kn=klippFor(m);if(f.regi.namn!=kn&&f.regi.namn!='kast'&&!(f.regi.namn=='vakna'||f.regi.namn=='traff'))f.spela(kn);m.ack=(m.ack||0)+dt;const L=m.lage;if(L=='sov'||L=='yr'||L=='kladd'||L=='gomd'||nara>18)f.mot(0,0);else{const p=w.narmast(m)[0],v=ang(mot(m,p.x,p.z)-m.h-(L=='radd'&&m.lt<.5?Math.PI:0));f.mot(Math.abs(v)<1.6?v:0,Math.atan2(p.y+1-m.y-m.s,Math.max(1,nara)))}if(nara<13||m.ack>(nara<30?.030:.066)){f.steg(m.ack);m.ack=0}}
  if(u.yr.visible)u.yr.rotation.y=m.lt*4;
  if(u.skold&&m.utan){w.slang(u.skold,m);u.skold=null;w.bst(m.x,m.y+m.s,m.z,30,9,[[.75,.45,.2],[.95,.65,.35],[.3,.14,.06]],.32,0,9);sfx.wood({g:.8});sfx.bang({g:.3})}
  if(u.skold){const ner=m.lage=='yr'||m.lage=='sov'?1:m.lage=='attack'&&m.sats?-.35:0;m.sk=(m.sk||0)+(ner-(m.sk||0))*Math.min(1,dt*9);u.skold.position.set((m.sk>0?m.sk*1.2:0),.95-Math.max(0,m.sk)*.72,1.35+m.sk*.1-(m.stot=(m.stot||0)*(1-Math.min(1,dt*10)))*.4);u.skold.rotation.set(-Math.max(0,m.sk)*1.35+Math.sin(w.t*40)*m.stot*.25,0,0)}

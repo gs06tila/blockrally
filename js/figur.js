@@ -16,7 +16,7 @@ export function figurMat(o={}){const{gel,elak,...q}=o,elk={value:elak||0};const 
     // gelé: himlen och marken lyser igenom kroppen, brutna som i ett glas saft, och kanterna glöder
     vec3 ig=vec3(.6);
     #ifdef ENVMAP_TYPE_CUBE_UV
-    ig=textureCubeUV(envMap,envMapRotation*inverseTransformDirection(refract(-vd,nn,.74),viewMatrix),.32).rgb;ig=ig/(1.+ig*.55);
+    ig=textureCubeUV(envMap,envMapRotation*inverseTransformDirection(refract(-vd,nn,.74),viewMatrix),.62).rgb;ig=ig/(1.+ig*.55);
     #endif
     totalEmissiveRadiance=totalEmissiveRadiance*gm+gc*(gm*(ig*ig*.42+.85*pow(fr,2.4)+(.26+.40*elak)*smoothstep(1.,.0,vPo.y))+max(vY.z,0.))+.10*gm*(1.-.7*elak)*pow(fr,2.2);diffuseColor.rgb*=mix(1.,.62,gm);`
     :'float fr=1.-abs(dot(normalize(normal),normalize(vViewPosition)));totalEmissiveRadiance+=diffuseColor.rgb*(max(vY.z,0.)+(1.-clamp(-vY.z,0.,1.))*(vec3(.24,.175,.125)+vec3(.42,.30,.22)*pow(fr,3.)*(1.-vY.y)));'))};
