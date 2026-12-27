@@ -13,7 +13,7 @@ export const TYPER=[
  {namn:'guld',hp:3,s:.68,gel:-1,min:2,stj:12,fart:7.2,hopp:1.0,nara:0,feg:1},
  {namn:'liten',hp:1,s:.54,gel:1,min:0,stj:1,fart:5.6,hopp:.8,nara:3.4,ryck:7},
  {namn:'sköld',hp:4,s:1.08,gel:2,min:1,stj:5,fart:3.0,hopp:.35,nara:9,ryck:10.5,skold:1},
- {namn:'propp',hp:3,s:1.95,gel:1,min:0,stj:7,fart:0,hopp:0,nara:0,propp:1}];
+ {namn:'propp',hp:3,s:1.35,bred:1.7,gel:1,min:0,stj:7,fart:0,hopp:0,nara:0,propp:1}];
 /* Lägen. Namnen är desamma som klippen från Blender ska ha: sov, vakna, ga, hopp, traff, radd, attack, dod.
    vila (står och tittar), yr (snurrig), gomd (i busken) och bubbla (i en såpbubbla) finns bara här. */
 export const LAGE=['sov','vakna','ga','hopp','traff','radd','attack','dod','vila','yr','gomd','bubbla'];
@@ -104,7 +104,7 @@ export function rita(w,m,dt,nara){const u=m.u,o=m.o;m.fl*=1-Math.min(1,dt*8);m.v
  u.m.emissiveIntensity=.20+m.fl*2.4+(m.T.gel<0?.25+.15*Math.sin(w.t*8):0)+(m.lage=='attack'&&m.sats?.35+.35*Math.sin(m.lt*26):0);
  // det krymper lite för varje hjärta det tappar
  m.storlek+=((.78+.22*m.hp/m.max)-m.storlek)*Math.min(1,dt*7);const k=RORELSE[m.lage](m),s=m.s*m.storlek,q=cl(m.q+(k.q||0),-.55,.6);
- const sx=(k.sx||0)*m.s,ch=Math.cos(m.h),sh=Math.sin(m.h);o.position.set(m.x+ch*sx,m.y+(k.y||0),m.z-sh*sx);qA.setFromEuler(eu.set(k.rx||0,m.h,k.rz||0,'YXZ'));ax.set(Math.cos(m.lutH),0,-Math.sin(m.lutH));o.quaternion.copy(qB.setFromAxisAngle(ax,m.lut)).multiply(qA);o.scale.set(s*(1-q*.55),s*(1+q),s*(1-q*.55));
+ const sx=(k.sx||0)*m.s,ch=Math.cos(m.h),sh=Math.sin(m.h);o.position.set(m.x+ch*sx,m.y+(k.y||0),m.z-sh*sx);qA.setFromEuler(eu.set(k.rx||0,m.h,k.rz||0,'YXZ'));ax.set(Math.cos(m.lutH),0,-Math.sin(m.lutH));o.quaternion.copy(qB.setFromAxisAngle(ax,m.lut)).multiply(qA);o.scale.set(s*(1-q*.55)*(m.T.bred||1),s*(1+q),s*(1-q*.55));
  if(u.yr.visible)u.yr.rotation.y=m.lt*4;
  if(u.skold){const ner=m.lage=='yr'||m.lage=='sov'?1:m.lage=='attack'&&m.sats?-.35:0;m.sk=(m.sk||0)+(ner-(m.sk||0))*Math.min(1,dt*9);u.skold.position.set((m.sk>0?m.sk*1.2:0),.95-Math.max(0,m.sk)*.72,1.35+m.sk*.1-(m.stot=(m.stot||0)*(1-Math.min(1,dt*10)))*.4);u.skold.rotation.set(-Math.max(0,m.sk)*1.35+Math.sin(w.t*40)*m.stot*.25,0,0)}
  if(m.lage=='bubbla'){if(!u.bo){u.bo=w.M.make('bubble');u.bo.scale.setScalar(1.75);u.bo.position.y=1;o.add(u.bo)}}else if(u.bo){o.remove(u.bo);u.bo=null}
