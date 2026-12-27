@@ -2,7 +2,7 @@
 // Klarar den inte ett högre steg dröjer det längre innan steget provas igen, så att den varken fastnar eller vippar fram och tillbaka.
 // Höj KOST när spelet har blivit tydligt lättare eller tyngre att rita: då glöms det gamla och nivån hittas på nytt.
 const KOST=2,VIKT=[1,.97,.92,.84,.75,.70,.65,.62];
-const TOM={w:0,sum:0,k:0,jamna:0};
+const TOM={w:0,sum:0,k:0,jamna:0,kort:0};
 export class Niva{
  constructor(las,spara,forsta,max=7,nu=()=>Date.now()){const s=las();Object.assign(this,{spara,max,nu,tak:16.7,jamn:false,lopp:null});
   this.s=s&&s.k===KOST?s:{k:KOST,q:forsta,basta:null,miss:{},vanta:{},hist:[],sen:0};this.q=this.s.q;
@@ -20,13 +20,13 @@ export class Niva{
  // under loppet, varje bild. Svarar med ny nivå, -1 för ingen ändring eller -2 för att hoppa över att rita just nu
  bild(ms,namn){if(ms>400)return-1;const L=this.lopp||(this.lopp={t:0,sen:0,n:0,ner:0,q0:this.q,prov:0,p:[],nasta:0,spar:[],last:this.s.las?.[1]>0&&this.q<=this.s.las[0]+1,...TOM});L.t+=ms;
   // skärmen provas i fem bilder utan att något ritas: är det ändå 30 är det lågeffektläge eller värme, och då hjälper det inte att rita enklare
-  if(L.prov>0){L.p.push(ms);if(--L.prov)return-2;const m=L.p.slice(2).sort((a,b)=>a-b)[1];if(m>25){this.tak=33.3;this.logg('skärmen ger bara 30')}Object.assign(L,TOM);return-1}
+  if(L.prov>0){L.p.push(ms);if(--L.prov)return-2;const m=Math.min(...L.p.slice(2));if(m>25){this.tak=33.3;this.logg('skärmen ger bara 30')}Object.assign(L,TOM);return-1}
   L.n++;if(ms>Math.max(25,this.tak*1.45))L.sen++;
   // en och en halv sekund i taget. Det första efter ett byte räknas inte
-  if((L.w+=ms)<350)return-1;L.sum+=ms;L.k++;if(ms>30&&ms<37)L.jamna++;if(L.sum<1500)return-1;
-  const m=L.sum/L.k,j30=L.jamna>L.k*.9;Object.assign(L,TOM,{w:350});if(L.last)return-1;
+  if((L.w+=ms)<350)return-1;L.sum+=ms;L.k++;if(ms>30&&ms<37)L.jamna++;if(ms<22)L.kort=(L.kort||0)+1;if(L.sum<1500)return-1;
+  /* kommer många bilder tätare än 30 i sekunden finns inget tak */if(this.sparlage&&L.kort>L.k*.2){this.tak=16.7;this.logg('inget tak')}const m=L.sum/L.k,j30=L.jamna>L.k*.9;Object.assign(L,TOM,{w:350});if(L.last)return-1;
   if(j30&&!this.sparlage&&L.t>L.nasta){L.nasta=L.t+6e4;L.prov=5;L.p=[];return-2}
-  const trog=this.sparlage?m>42:m>23&&!(j30&&this.q>=5&&!L.spar.length);
+  const trog=this.sparlage?m>38:m>23&&!(j30&&this.q>=5&&!L.spar.length);
   if(!trog){if(L.spar.length&&L.ner)L.spar=[];return-1}
   // blev det bättre av de förra stegen? Annars är det något annat än grafiken som tar tid, och då ska den inte offras
   const S=L.spar,hjalpte=!S.length||m<S[0][1]*.92;S.push([this.q,m]);
