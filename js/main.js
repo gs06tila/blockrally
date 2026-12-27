@@ -5,7 +5,7 @@ import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import * as T from './track.js';
-import {loadTextures,buildWorld,disposeWorld,uni,SUN,shc,slappFram,rast} from './world.js';import * as Tid from './tider.js';import {vakna} from './logga.js';
+import {loadTextures,buildWorld,disposeWorld,uni,SUN,shc,slappFram,rast} from './world.js';import * as Tid from './tider.js';import {Niva} from './niva.js';import {vakna} from './logga.js';
 import {loadModels,CAST,RIDES,okRide} from './models.js';
 import {Game,ITEMS,INFO,DROPS,SKOTT,tornadoMesh} from './game.js';
 import {Net} from './net.js';
@@ -32,7 +32,7 @@ function turn(){vw=innerWidth;vh=innerHeight;const up=vh>vw,b=document.body,hem=
  rot=PHONE&&up;b.classList.toggle('rot',rot);b.style.cssText=rot?`width:${vh}px;height:${vw}px;transform:translateX(${vw}px) rotate(90deg)`:hem?`position:fixed;left:0;top:0;width:${vw}px;height:${vh}px`:''}turn();
 // Mätsidan: tryck på versionsnumret i menyn. En skärmbild visar hur mycket av skärmen iOS låter spelet använda.
 function matt(){const d=document.createElement('div'),u=s=>{const p=document.createElement('i');p.style.cssText='position:fixed;visibility:hidden;width:0;height:'+s;document.documentElement.append(p);const v=p.getBoundingClientRect().height;p.remove();return Math.round(v)},e=n=>u(`env(safe-area-inset-${n})`),S=window.screen;d.id='mat';
- d.textContent=[`Version ${VERSION||'Mac'}`,`Ruta ${innerWidth} x ${innerHeight}`,`Skärm ${S.width} x ${S.height}`,`vh ${u('100vh')}  dvh ${u('100dvh')}  svh ${u('100svh')}`,`Kanter ${e('top')} ${e('right')} ${e('bottom')} ${e('left')}`,`Hemskärm ${STANDALONE?'ja':'nej'}  vriden ${rot?'ja':'nej'}`,`iOS ${(navigator.userAgent.match(/(?:OS|Version)[ /]([\d_.]+)/)||[])[1]||'?'}`,`Bild ${renderer.domElement.width} x ${renderer.domElement.height}  nivå ${qual}`,'',Tid.text(),'','Tryck för att stänga'].join('\n');d.onclick=()=>d.remove();document.body.append(d)}
+ d.textContent=[`Version ${VERSION||'Mac'}`,`Ruta ${innerWidth} x ${innerHeight}`,`Skärm ${S.width} x ${S.height}`,`vh ${u('100vh')}  dvh ${u('100dvh')}  svh ${u('100svh')}`,`Kanter ${e('top')} ${e('right')} ${e('bottom')} ${e('left')}`,`Hemskärm ${STANDALONE?'ja':'nej'}  vriden ${rot?'ja':'nej'}`,`iOS ${(navigator.userAgent.match(/(?:OS|Version)[ /]([\d_.]+)/)||[])[1]||'?'}`,`Bild ${renderer.domElement.width} x ${renderer.domElement.height}  nivå ${qual}`,'',niva.text(),Tid.text(),'','Tryck för att stänga'].join('\n');d.onclick=()=>d.remove();document.body.append(d)}
 const WARM=!TEST||Q.has('warm');
 const renderer=new THREE.WebGLRenderer({canvas:$('#c'),powerPreference:'high-performance',antialias:false});renderer.debug.checkShaderErrors=Q.has('felsok');
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.80;
@@ -179,8 +179,7 @@ async function provrita(){const L=new Map();scene.traverse(o=>{if(!(o.isMesh||o.
   try{comp.render(1/60)}finally{for(const[o,n,v]of ater.reverse())o[n]=v}await nap(0)}}
 async function warm(bid){if(!WARM)return;busy=true;try{const gl=renderer.getContext(),px=new Uint8Array(4),one=()=>{const t=performance.now();comp.render(1/60);renderer.setRenderTarget(null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-t};
   msg('Gör i ordning banan …',9e4);await nap(30);renderer.setRenderTarget(comp.renderTarget2);try{await Promise.race([ready(p=>{msg(p<99?`Gör i ordning banan … ${p} %`:"Gör i ordning banan …",9e4)},[scene]),nap(45000)])}catch{}renderer.setRenderTarget(null);if(bid===beginId)await provrita();
-  const t0=performance.now();for(let up=0;bid===beginId;){one();await nap(0);one();const m=[];for(let i=0;i<3;i++){await nap(0);m.push(one())}const ms=m.sort((a,b)=>a-b)[1];
-   if(ms>26&&qual<QMAX&&performance.now()-t0<15000){setQ(qual+(ms>90?3:ms>50?2:1));up=1}else if(ms<8&&qual>0&&!up){setQ(qual-1)}else break}
+  if(!TEST){const tak=await takt();for(let n=0;n<4&&bid===beginId;n++){one();await nap(0);one();const m=[];for(let i=0;i<3;i++){await nap(0);m.push(one())}const f=qual,q=niva.fore(tak,m.sort((a,b)=>a-b)[1],n);if(q===f)break;setQ(q);if(q<f)break}}
  }finally{if(bid===beginId){busy=false;last=0;msg('',0)}}}
 let waitT=0;const goIfReady=()=>{if(net&&net.host&&cdT>1e6&&(waitT>60||[...owners()].every(i=>!net.peers.includes(i)||left.has(i)||readyN.has(i)))){goAt=netNow()+5000;net.send({t:'cd',at:goAt});msg('',0)}};
 // varför kan loppet inte starta än? tom text = klart att köra
@@ -455,7 +454,7 @@ async function shots(only=-1,ride=-1,skin=0,vila=null,klara=null){const r=256,s=
  renderer.setPixelRatio(ps);renderer.setSize(rr.x,rr.y,false);t.dispose()}
 
 // ---------- loop ----------
-let endM=false,last=0,ft=16,slow=0,qual=0;
+let endM=false,last=0,qual=0;
 // en långsam dator räknar flera små steg per bild, så att spelet alltid går i rätt fart
 function frame(dt){tick++;uni.time.value+=dt;W.anim&&W.anim(uni.time.value,dt);if(strid){stridBild(dt);sound();comp.render(dt);return}if(screen=='race'||screen=='end'){if(game.state=='grid')count(dt);input()}const n=Math.max(1,Math.ceil(dt/.034)),h=dt/n;for(let i=0;i<n;i++){game.step(h);if(game.state!='show')for(const v of views)chase(v,h)}
  if(game.state=='show')menuCam(uni.time.value,Math.min(dt,.05));else{for(const v of views)if(v.mir>0)v.mir-=dt;const mine=views.map(v=>v.kart);hud();
@@ -465,13 +464,14 @@ function frame(dt){tick++;uni.time.value+=dt;W.anim&&W.anim(uni.time.value,dt);i
 // sänker kvaliteten stegvis om datorn inte hinner med
 // nivå 0 är bäst. Varje dator väljer sin egen nivå, och den sparas till nästa gång.
 const QMAX=7,PR0=pr,SH0=sun.shadow.mapSize.x;
-function setQ(q){qual=q=Math.max(0,Math.min(QMAX,q));pr=PR0*(TOUCH?[1,.95,.9,.86,.8,.72,.64,.56]:[1,.8,.8,.8,.75,.62,.5,.4])[q];const s=q<2?SH0:q<5?Math.min(SH0,1536):1024;if(sun.shadow.mapSize.x!==s){sun.shadow.mapSize.set(s,s);sun.shadow.map?.dispose();sun.shadow.map=null}fx.on=q<3;bloom.enabled=q<4;grassR=q<4?78:q<6?42:28;const ms=TOUCH||q<5?4:0;{const t=comp.renderTarget2;if(t.samples!==ms){t.samples=ms;t.dispose()}}store.set('niva4',q);resize()}
-let capd=false,q30=-1;function adapt(ms){/* bara loppet får avgöra: i menyn och medan spelet sparas ner är det annat som tar tid */if(ms>400||screen!='race'&&screen!='strid'||/sparar|hamtar/.test(offl.s)){slow=0;return}ft+=(ms-ft)*.08;const lim=qual<5&&!capd?23:36;if(ft>lim)slow+=ms;else slow=Math.max(0,slow-ms);if(slow>1200&&qual<QMAX){slow=0;
- // står bildtakten kvar på exakt 30 trots två steg enklare grafik är det mobilens lågeffektläge som bestämmer: ta tillbaka den fina grafiken
- if(!capd&&ft>31.5&&ft<35.5){if(q30<0)q30=qual;else if(qual>=q30+2){capd=true;ft=16;setQ(q30);return}}
- setQ(qual+(ft>70?2:1));ft=16}}
+function setQ(q){qual=q=Math.max(0,Math.min(QMAX,q));pr=PR0*(TOUCH?[1,.95,.9,.86,.8,.72,.64,.56]:[1,.8,.8,.8,.75,.62,.5,.4])[q];const s=q<2?SH0:q<5?Math.min(SH0,1536):1024;if(sun.shadow.mapSize.x!==s){sun.shadow.mapSize.set(s,s);sun.shadow.map?.dispose();sun.shadow.map=null}fx.on=q<3;bloom.enabled=q<4;grassR=q<4?78:q<6?42:28;const ms=TOUCH||q<5?4:0;{const t=comp.renderTarget2;if(t.samples!==ms){t.samples=ms;t.dispose()}}resize()}
+// bara loppet får avgöra: i menyn och medan spelet sparas ner är det annat som tar tid
+const niva=new Niva(()=>store.get('niva5',null),q=>store.set('niva5',q),TOUCH?3:0,QMAX);try{localStorage.removeItem('blockrally.niva4')}catch{}
+function adapt(ms){if(screen!='race'&&screen!='strid'){if(niva.lopp)niva.efter();return}if(/sparar|hamtar/.test(offl.s))return;const q=niva.bild(ms,screen=='race'?'Bana '+(T.id+1):'Äventyr');if(q>=0&&q!==qual)setQ(q);return q==-2}
+// hur tätt skärmen lämnar ut bilder när inget ritas
+async function takt(){const L=[];let a=0;for(let i=0;i<13;i++){const t=await Promise.race([new Promise(r=>requestAnimationFrame(r)),nap(200).then(()=>0)]);if(t&&a&&i>2)L.push(t-a);a=t}L.sort((x,y)=>x-y);return L.length>5?L[L.length>>1]:16.7}
 document.addEventListener('visibilitychange',()=>{last=0});
-function loop(t){requestAnimationFrame(loop);if(busy||!last){last=t;return}const ms=t-last;last=t;if(ms<=0)return;adapt(ms);frame(Math.min(ms/1000,.4));menybild(ms);Tid.bild(ms,screen=='race'?'Bana '+(T.id+1):screen=='strid'?'Äventyr':'',qual)}
+function loop(t){requestAnimationFrame(loop);if(busy||!last){last=t;return}const ms=t-last;last=t;if(ms<=0)return;if(adapt(ms))return;frame(Math.min(ms/1000,.4));menybild(ms);Tid.bild(ms,screen=='race'?'Bana '+(T.id+1):screen=='strid'?'Äventyr':'',qual)}
 // Starten: menyn syns direkt ovanpå en bild av sig själv, och spelet görs klart bakom den i små bitar.
 // Den som väljer något innan allt är klart får se laddstrecket en stund och kommer sedan dit hen ville.
 let klar=false,vantar=null;const sida=s=>{document.body.dataset.s=s;document.querySelectorAll('#ui>section').forEach(e=>e.classList.toggle('on',e.id=='s-'+s))};
@@ -491,7 +491,7 @@ let bildK='',bildT=0;function menybild(ms){if(screen!='home'||TEST||!stage.home)
    // hur många som ritas på en gång följer hur lång tid de förra tog
    try{let k=2;losa=scene.children.filter(o=>o.visible&&!o.isLight&&o!==W.root&&o!==all);/* rutorna som Samlingen ritar åt finns i tusental. De tänds alla på en gång, och Samlingen tar några sorter i taget */const rut=varld.filter(o=>!o.layers.mask&&!o.children.length),D=[...losa,...del,...varld.filter(o=>o.layers.mask||o.children.length)];vis(losa,false);Tid.nu('första bilden');W.sam.max=0;comp.render(1/60);await vila();Tid.nu('ritar');vis(rut,true);for(let n=W.sam.gr().length;W.sam.max<n;){W.sam.max+=3;comp.render(1/60);await vila()}vis(rut,false);
     for(let i=0;i<D.length;){const G=D.slice(i,i+k),t=performance.now();vis(G,true);comp.render(1/60);vis(G,false);i+=G.length;const ms=performance.now()-t;k=Math.max(1,Math.min(40,Math.round(ms<16?k*2:ms>40?k/2:k)));strecket.glid(i/D.length);await vila()}}catch(e){console.warn('förvärmning',e)}
-   vis(losa,true);W.sam.max=1/0;vis(varld,true);vis(del,true);cu.forEach(o=>o.frustumCulled=true);scene.remove(all);klara=all.userData;views=[];Tid.steget('ritat')}Tid.nu('små bilder');await shots(-1,-1,0,vila,klara);await snd;A.theme(t0);lan=WEB?null:await Net.available();{const q=store.get('niva4',TOUCH?3:0);if(!TEST&&q)setQ(q)}
+   vis(losa,true);W.sam.max=1/0;vis(varld,true);vis(del,true);cu.forEach(o=>o.frustumCulled=true);scene.remove(all);klara=all.userData;views=[];Tid.steget('ritat')}Tid.nu('små bilder');await shots(-1,-1,0,vila,klara);await snd;A.theme(t0);lan=WEB?null:await Net.available();if(!TEST&&niva.q)setQ(niva.q);
   if(TOUCH&&lan&&!Q.has('meny'))await openPad();else{menuStage();if(!TEST){screen='home';for(let i=0;i<4;i++){frame(1/60);await new Promise(r=>requestAnimationFrame(r))}}show('home')}
   await strecket.fyll();klar=true;Tid.startKlar(VERSION);A.song('menu');$('#bild').classList.add('bort');setTimeout(()=>$('#bild').remove(),900);vakna();if(vantar)vantar.click();if(!TEST)setTimeout(()=>offline(offUI,()=>screen!='race'&&screen!='strid'),1500);else offline(offUI,()=>screen!='race'&&screen!='strid');try{if(sessionStorage['blockrally.uppdaterad']){delete sessionStorage['blockrally.uppdaterad'];msg('Uppdaterat! Nu kör du den senaste versionen',4000)}}catch{}
   if(TEST)window.B={valjO,lobby_:()=>lobby,store,get strid(){return strid},borja,openAven,openHem,tch,get av(){return av},set aven(v){aven=v},set track(v){track=v},Direkt,get net(){return net},time:uni.time,gava,ut,level,podium,openGift,get game(){return game},get W(){return W},useTrack,ITEMS,frame,T,get views(){return views},scene,renderer,comp,begin,roster,show,pickTrack,get cfg(){return cfg},get racing(){return[...racing]},get lobby(){return lobby},icons,thumbs,setQ,get qual(){return qual},get screen(){return screen},get net(){return net},home,openChar,set players(v){players=v},sun};else requestAnimationFrame(loop)}
