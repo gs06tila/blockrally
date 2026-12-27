@@ -9,10 +9,10 @@ import {vol,motor,get,say,song,paLat,kungrost,egna,lugn} from './audio.js';
 import {Band} from './musik.js';
 import {CAST} from './models.js';
 const R=Math.random,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),TAU=Math.PI*2;
-let band=null,bank=null,idx=null,nolla=0,laddar=null,igen=0,w=null,vill=null,S=null,hall=null,botten=null,prat=null,klocka=0,ledig=0;const fil={};const sist={},sling={};
+let band=null,bank=null,idx=null,nolla=0,laddar=null,igen=0,w=null,vill=null,S=null,hall=null,mun=null,botten=null,prat=null,klocka=0,ledig=0;const fil={};const sist={},sling={};
 // ---------- ladda ----------
 const packa=async(M,n)=>[await M.C.decodeAudioData(await get(n+'.mp3')),await get(n+'.json',1)];
-export function ladda(){const M=motor();if(!M)return Promise.resolve();ledig=0;return laddar||(laddar=(async()=>{const[[b,I],[e,J]]=await Promise.all([packa(M,'band'),packa(M,'aventyr')]);bank=e;idx=J;const d=e.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.35)i++;nolla=i<d.length*.02?i/e.sampleRate:.06;hall||(hall=M.C.createGain(),hall.gain.value=0,M.mus.connect(hall),hall.connect(M.rev));botten=M.C.createBiquadFilter();botten.type='highpass';botten.frequency.value=140;botten.Q.value=.7;botten.connect(M.mus);band=new Band(M.C,botten,b,I);if(vill&&w){const v=vill;vill=null;musik(v)}})().catch(e=>{console.warn('ljud',e);laddar=null;igen=Date.now()+20000}))}
+export function ladda(){const M=motor();if(!M)return Promise.resolve();ledig=0;return laddar||(laddar=(async()=>{const[[b,I],[e,J]]=await Promise.all([packa(M,'band'),packa(M,'aventyr')]);bank=e;idx=J;const d=e.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.35)i++;nolla=i<d.length*.02?i/e.sampleRate:.06;hall||(hall=M.C.createGain(),hall.gain.value=0,M.mus.connect(hall),hall.connect(M.rev));mun||(mun=M.C.createGain(),mun.connect(M.ut));botten=M.C.createBiquadFilter();botten.type='highpass';botten.frequency.value=140;botten.Q.value=.7;botten.connect(M.mus);band=new Band(M.C,botten,b,I);if(vill&&w){const v=vill;vill=null;musik(v)}})().catch(e=>{console.warn('ljud',e);laddar=null;igen=Date.now()+20000}))}
 // på paddor med ont om minne släpps instrumenten när man har lämnat äventyret
 function slapp(){tysta();band=bank=idx=laddar=null}
 // ---------- musik ----------
@@ -26,29 +26,25 @@ function tysta(){if(band)band.spela(null,{vid:'nu',ton:.3});if(hall)hall.gain.se
 // spelets vanliga låtar: utanför äventyret tystnar bandet, och inne i äventyret väljer folj() musiken i stället
 paLat((m,minne)=>{if(!w){if(band){if(minne)slapp();else tysta()}return false}return!!band});
 // ---------- effekter ----------
-export function ljud(n,{g=1,p=0,r=1,d=0}={}){const M=motor();if(!bank||tyst()||g<.02)return;let q=idx[n];if(!q){let k=0;while(idx[n+k])k++;if(!k)return;let i=R()*k|0;if(k>1&&i===sist[n])i=(i+1)%k;sist[n]=i;q=idx[n+i]}const C=M.C,s=C.createBufferSource(),a=C.createGain(),t=C.currentTime+d;s.buffer=bank;s.playbackRate.value=r*(1+(R()-.5)*.07);a.gain.value=g;s.connect(a);if(PRAT.test(n)){a.gain.value=g*1.3;pratar(n,a,t,q[1]/r)}let e=a;if(p&&C.createStereoPanner){e=C.createStereoPanner();e.pan.value=cl(p,-.8,.8);a.connect(e)}e.connect(M.fx);s.start(t,nolla+q[0],q[1]);s.onended=()=>e.disconnect();return s}
-// en pratar i taget, och musiken går undan så att orden hörs. Kungen får avbryta, de andra väntar på sin tur (tala)
-const PRAT=/^[kbp]_/;
-function pratar(n,a,t,l){const C=motor().C;if(prat&&prat.slut>t){if(/^k_(aj|mm)/.test(n)){a.gain.value=0;return}prat.a.gain.setTargetAtTime(0,t,.02)}prat={a,slut:t+l};if(!n.startsWith('k_aj'))lugn(t-C.currentTime+l,.3)}
+export function ljud(n,{g=1,p=0,r=1,d=0}={}){const M=motor();if(!bank||tyst()||g<.02)return;let q=idx[n];if(!q){let k=0;while(idx[n+k])k++;if(!k)return;let i=R()*k|0;if(k>1&&i===sist[n])i=(i+1)%k;sist[n]=i;q=idx[n+i]}const C=M.C,s=C.createBufferSource(),a=C.createGain(),t=C.currentTime+d;s.buffer=bank;s.playbackRate.value=PRAT.test(n)?r:r*(1+(R()-.5)*.07);a.gain.value=g;s.connect(a);if(PRAT.test(n)){a.gain.value=g*1.3;pratar(n,a,t,q[1]/r)}const tal=PRAT.test(n);let e=a;if(p&&C.createStereoPanner){e=C.createStereoPanner();e.pan.value=cl(p,-.8,.8);a.connect(e)}e.connect(tal?mun:M.fx);s.start(t,nolla+q[0],q[1]);s.onended=()=>e.disconnect();return s}
+// en pratar i taget, och musiken går undan så att orden hörs. Kungens ord får avbryta, men inte hans läten (LATE), och han avbryter inte sig själv i onödan. De andra väntar på sin tur (saga)
+const PRAT=/^[kbp]_/,LATE=/^k_(aj|mm|skratt|fniss|suck)/;
+function pratar(n,a,t,l){const C=motor().C;if(prat&&prat.slut>t){if(LATE.test(n)||/^k_(arg|va|yr|radd)/.test(n)&&/^k_/.test(prat.n)&&!LATE.test(prat.n)){a.gain.value=0;return}prat.a.gain.setTargetAtTime(0,t,.02)}prat={a,n,slut:t+l};if(!n.startsWith('k_aj')){const s=t-C.currentTime+l,f=motor().fx.gain;lugn(s,.16);mun.gain.value=vol.fx*.86;/* rösterna går förbi effekterna, som också sänks så länge */f.cancelScheduledValues(C.currentTime);f.setTargetAtTime(vol.fx*.46*.28,C.currentTime,.05);f.setTargetAtTime(vol.fx*(w?.46:1),t+l,.2)}}
 // en slinga som hörs olika starkt beroende på var man är
 function slinga(n,g){if(!bank)return;const M=motor(),C=M.C;let q=sling[n];if(!q||q.bank!==bank){if(g<.01)return;const s=C.createBufferSource(),a=C.createGain(),[o,l]=idx[n];s.buffer=bank;s.loop=true;s.loopStart=nolla+o;s.loopEnd=nolla+o+l;a.gain.value=0;s.connect(a);a.connect(M.fx);s.start(0,nolla+o+R()*l*.9);q=sling[n]={g:a,s,bank,v:0}}if(Math.abs(q.v-g)>.004||!g&&q.v){q.v=g;q.g.gain.setTargetAtTime(g,C.currentTime,.25)}}
 // ---------- röster ----------
 /* Inspelade repliker läggs i assets/ljud/roster/ och skrivs in här: namn: 'fil.mp3'. Musiken går undan medan någon pratar */
 export const REPLIKER={};
 export async function replik(namn,char,annars='hej'){const M=motor(),f=REPLIKER[namn];if(!f||!M){if(char!=null)say(char,annars);return}try{const b=await(fil[f]||(fil[f]=get('roster/'+f).then(b=>M.C.decodeAudioData(b)))),s=M.C.createBufferSource(),t=M.C.currentTime;s.buffer=b;s.connect(M.fx);s.start();lugn(b.duration)}catch(e){console.warn('replik',e);if(char!=null)say(char,annars)}}
-/* Det som bilderna i pratbubblorna och texterna på skärmen betyder, för den som inte kan läsa. Rösterna är gjorda av datorn.
-   En inspelad replik går före: REPLIKER['hjalp2'] är Räven (figur 2) som ropar på hjälp, REPLIKER['b_radda'] är berättaren */
-// figurens röst: l = lägre, h = högre, och hur fort den spelas
-const ROST=[['l',1.06],['h',1.06],['l',1.16],['l',.94],['l',.88],['h',1.12],['l',.99],['h',.97],['h',1.0]];
-// de inspelade vännerna har fyra röster: a stor, b mellan, c ljus och d minst. De används så snart de finns i banken
-const INSPELAD=[['b',1],['d',1],['c',1],['a',1.03],['a',.96],['c',1.05],['b',.96],['b',1.05],['c',.95]];
+/* Det som bilderna i pratbubblorna och texterna på skärmen betyder, för den som inte kan läsa. Rösterna är inspelade av en person och gjorda till figurer.
+   De heter p_a_hjalp (vännerna), b_radda (berättaren) och k_hej (kungen) i aventyr.json. REPLIKER['hjalp2'] går före, om Räven (figur 2) ska få en egen */
+// vännerna har fyra röster: a stor, b mellan, c ljus och d minst, och hur fort den spelas
+const ROST=[['b',1],['d',1],['c',1],['a',1.03],['a',.96],['c',1.05],['b',.96],['b',1.05],['c',.95]];
 const BUBBLA=[[/^\d+,bur,utrop$/,'hjalp'],[/^\d+,bur$/,'fler'],[/^nyckel,pil/,'nyckel'],[/^\d+,oppen,pil,mur$/,'b_buren'],[/^\d+,pokal,utrop$/,'hjalpa'],[/^pokal,utrop$/,'kungen'],[/^kung,pokal$/,'pokal'],[/^las$/,'last'],[/^hopp$/,'b_hoppa']];
 const TEXT={'i morgon är det final':'b_final','men någon står utanför':'b_nagon','kung gelé':'b_kung','han tar guldpokalen':'b_tar','och alla vännerna':'b_alla2','rädda vännerna':'b_radda','välkomna hem':'b_valkomna','alla är hemma eller saknas det någon':'b_saknas','jag blev aldrig bjuden på festen':'b_bjuden','ni bjöd mig aldrig på festen':'b_bjuden','jag ville ju bara vara med':'b_med','alla är på festen':'b_utanfor','inget brev till mig':'b_brev','min dröm':'b_drom','du vann':'b_duvann','ni vann':'b_nivann','vännerna är fria':'b_alla','tårtor':'b_v_pie','bubblor':'b_v_bubbles','raketer':'b_v_fireworks','jättestor':'b_v_giant','sköld':'b_v_shield','hönsattack':'b_v_chicken','megatuta':'b_v_horn'};
 const senast={};
-// Tim tycker att datorrösterna låter konstlade. De är tysta tills de inspelade rösterna finns: sätt true för att höra dem igen
-const DATORROST=false;
-function saga(n,char,g=1,d=0){const M=motor();if(!bank||tyst())return;const t=M.C.currentTime,k=n+(char??'');if(senast[n]>t)return;const vanta=prat&&n[0]!='k'?prat.slut-t:0;if(vanta>(n[2]=='v'&&n[3]=='_'?.1:1.6))return;/* vapnens namn är minst viktiga */d=Math.max(d,vanta+.12);senast[n]=t+(n[0]=='b'?6:14);
- if(REPLIKER[k])return setTimeout(()=>replik(k),d*1000);if(n[0]!='b'&&n[0]!='k'){let[s,r]=INSPELAD[char]||INSPELAD[0];if(!idx['p_'+s+'_'+n]){if(!DATORROST)return;[s,r]=ROST[char]||ROST[0]}return ljud('p_'+s+'_'+n,{g:.95*g,r,d})}if(n[0]=='b'&&!DATORROST)return;ljud(n,{g:.95*g,d})}
+function saga(n,char,g=1,d=0){const M=motor();if(!bank||tyst())return;const t=M.C.currentTime,k=n+(char??'');if(senast[n]>t)return;const vanta=prat&&n[0]!='k'&&!LATE.test(prat.n)?prat.slut-t:0;if(vanta>(n[2]=='v'&&n[3]=='_'?.1:1.6))return;/* vapnens namn är minst viktiga */d=Math.max(d,vanta+.12);senast[n]=t+(n[0]=='b'?6:14);
+ if(REPLIKER[k])return setTimeout(()=>replik(k),d*1000);if(n[0]!='b'&&n[0]!='k'){const[s,r]=ROST[char]||ROST[0];return ljud('p_'+s+'_'+n,{g:.95*g,r,d})}ljud(n,{g:.95*g,d})}
 // en pratbubbla visas: o är den som pratar och l är bilderna
 export function tala(o,l){if(!w)return;/* ensam bakom porten på festen: bara en suck */if(l[0]=='ledsen'){if(o.kung&&w.hem&&!(senast.suck>motor()?.C.currentTime)){senast.suck=motor()?.C.currentTime+12;ljud('k_suck',{g:.5*rum(o.x,o.z,14).g})}return}const s=l.join(),q=BUBBLA.find(q=>q[0].test(s));if(s=='hjarta'&&o.van&&!(o.tackat>w.t)){o.tackat=1e9;return saga('tack',o.char,1,.1)}if(q)saga(q[1],o.char??l[0],o.x==null||w.film?1:cl(rum(o.x,o.z,22).g,.35,1),.35)}
 export function berattar(t){const n=TEXT[t.toLowerCase().replace(/[!.?]/g,'')];/* har kungen en egen röst säger han det själv */if((n=='b_kung'||n=='b_tar')&&w?.film&&idx?.k_hej)return;if(n)saga(/^b_(bjuden|med)$/.test(n)&&idx?.['k'+n.slice(1)]?'k'+n.slice(1):n,null,1,.15)}
@@ -79,7 +75,7 @@ function monster(m){let q=S.mon.get(m.id);const l=m.lage,tl=cl((.95/m.s)**.5,.72
 function kungen(k){const l=k.lage;if(l!==S.kung){const f=S.kung;S.kung=l;
   if(l=='skratt'&&!k.max&&!w.film?.k?.alltid){skratta(.65);if(w.lage=='kor'&&glesa('tit',20))stick('tittut')}
   if(l=='fly'&&f=='skratt'&&w.lage=='kor'&&!w.hem){ljud('k_va',{g:.8});stick('flyr')}
-  if(l=='arg')ljud('k_arg',{g:.95});if(l=='yr')ljud('k_yr',{g:.8});if(l=='radd'&&glesa('kr',2.5))ljud('k_radd',{g:.8});if(l=='dod')ljud('k_nej',{g:1});
+  if(l=='arg')ljud('k_arg',{g:.95});if(l=='yr')ljud('k_yr',{g:.8});if(l=='radd'&&glesa('kr',2.5))ljud('k_radd',{g:.8});if(l=='dod')ljud('k_nej',{g:1,d:.4});
   if(l=='borta'&&f=='dod'){ljud('kladdvagg',{g:.8});ljud('k_pys',{g:.8,d:.08})}}
  // han suger i sig gelé och blir stor, en klunk i taget (sval i kung.js)
  if(k.vx){const i=Math.min(2,Math.floor(k.vx.t/k.vx.T*3));if(i!==S.klunk){S.klunk=i;ljud('klunk'+i,{g:.95})}}else S.klunk=null;
