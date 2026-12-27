@@ -26,9 +26,13 @@ export class Film{
  steg(dt){if(this.slut)return;this.tot+=dt;this.t+=dt;this.sk*=1-Math.min(1,dt*3.2);while(this.i<this.g.length&&this.g[this.i][0]<=this.t)this.gor(this.g[this.i++]);if(this.t>=this.b.T)this.nasta()}
  // hoppa över: allt som skulle ha hänt händer, men utan att man ser det
  hoppa(){this.hoppad=true;for(let i=0;i<99&&!this.slut;i++)this.nasta()}
+ // den som står i vägen för kameran syns inte i den bilden
+ rensa(p,s){this.visa();const dx=s.x-p.x,dy=s.y-p.y,dz=s.z-p.z,l=Math.hypot(dx,dy,dz)||1,ro=this.ro,w=this.w,prova=(q,o,h,r)=>{if(!o||!o.visible||q===ro||Math.hypot(q.x-ro.x,q.z-ro.z)<.6)return;const ax=q.x-p.x,ay=q.y+h-p.y,az=q.z-p.z,t=Math.min(l*.8,Math.max(0,(ax*dx+ay*dy+az*dz)/l)),d=Math.hypot(ax-dx/l*t,(ay-dy/l*t)*.6,az-dz/l*t);if(d<r+.25+(t<2.5?.5:0)){o.visible=false;this.dolda.push(o)}};for(const q of[...w.sp,...w.van,...(w.gaster||[])])if(q.lage!='sug')prova(q,q.f.g,1.1,.75);for(const q of w.mon)prova(q,q.o,q.s,q.s);if(w.kung.o!==ro)prova(w.kung,w.kung.o,2.2,2)}
+ visa(){for(const o of this.dolda||[])o.visible=true;this.dolda=[]}
  kamera(v){const b=this.b;if(!b)return;const w=this.w,c=v.cam,k=(b.rak?x=>x:mjuk)(Math.min(1,this.t/b.T)),r=this.ro;if(b.folj){const f=b.folj===true?1:b.folj;this.o.x+=(r.x-this.o.x)*f;this.o.y+=(r.y-this.o.y)*f;this.o.z+=(r.z-this.o.z)*f}
   const a=this.punkt(b.fran),e=this.punkt(b.till||b.fran),p=a.lerp(e,k),s0=b.se||[0,1.4,0],ro=b.blick?{...r,h:this.o.h}:this.o,s=this.punkt(s0,ro).lerp(this.punkt(b.se2||s0,ro),k);
   p.y=Math.max(p.y,w.led.mark(p.x,p.z).mark+.45);const t=this.tot,q=this.sk*this.sk*.3+(b.hand||0)*.02;p.x+=Math.sin(t*(q>.05?61:1.7))*q;p.y+=Math.sin(t*(q>.05?47:2.3)+1)*q;
+  this.rensa(p,s);
   // på en smal skärm behövs en vidare bild för att samma sak ska rymmas
   const asp=c.aspect,fov=mix(b.fov||42,b.fov2||b.fov||42,k)*(asp<1.35?Math.min(1.7,1+(1.35-asp)*.9):1);if(Math.abs(c.fov-fov)>.01){c.fov=fov;c.updateProjectionMatrix()}
   c.position.copy(p).add(w.C);c.up.set(Math.sin((b.lut||0)*.0174),Math.cos((b.lut||0)*.0174),0);c.lookAt(s.x+w.C.x,s.y+w.C.y,s.z+w.C.z);c.up.set(0,1,0);v.focus.set(s.x+w.C.x,s.y+w.C.y,s.z+w.C.z)}}

@@ -12,7 +12,8 @@ const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),TAU=Math.PI*2,sm=(a,b,x)=>{x=cl((x-a
  bur     burarna med vänner, i den ordning man kommer till dem: [x, z, hur den öppnas]. skjut (låset av gelé), ballong (buren svävar) eller nyckel och numret på monstret som har den
  mur     geléväggar tvärs över stigen, och vilken bur som måste vara öppnad för att de ska smälta
  mon     monster: [sort (se TYPER i monster.js), x, z, beteende]. sov, vakt, gomd (i en buske), kast eller propp (spärrar en bro)
- gummi, plat, paket   studsmattor, svävande öar [x, z, höjd över marken] och paket
+ tuffare [från vilket besök, numret på monstret, ny sort]
+ gummi, plat, paket   studsmattor, svävande öar [x, z, höjd över marken] och paket [x, z, vapnet första gången]
  guld    gömda guldkronor [x, z, höjd över marken]
  klot    backen där kungen rullar geléklot: från och till (meter längs stigen)
  mal     vart pilen pekar, i ordning
@@ -25,8 +26,9 @@ export const RESA={
   bur:[[-21,83,'skjut'],[37,160,'ballong'],[-24.5,235,'nyckel',15]],
   mur:[{p:[-6.8,92],v:0},{p:[21.6,173],v:1},{p:[-17,248],v:2}],
   mon:[[0,0,37,'sov'],[4,-10.2,50,'gomd'],[4,-.6,57,'gomd'],[0,-16,82,'vakt'],[0,-6,73,'sov'],[4,-22.5,74,'gomd'],[6,10.6,123.6,'propp'],[5,32,156,'vakt'],[2,31,168,'kast'],[0,19,163,'sov'],[3,14.6,153,'sov'],[4,12.8,186.5,'gomd'],[0,-3,207,'vakt'],[5,-20,230,'vakt'],[2,-24,243,'kast'],[1,-17.5,238,'sov']],
+  tuffare:[[1,3,5],[1,9,2],[1,13,1],[2,1,2],[2,7,1],[2,15,5]],
   gummi:[[-18,69.5],[18.5,146.5],[-30,271],[-7,271]],plat:[[-23.5,69.5,4.4],[14.6,153,4.4],[-34,277,4.6],[-2,277,4.6]],
-  paket:[[2.4,21],[-9,67],[21,152],[14,186],[-11,221],[-17,257]],
+  paket:[[2.4,21,'pie'],[-9,67,'bubbles'],[21,152,'fireworks'],[14,186,'pie'],[-11,221,'bubbles'],[-17,257,'fireworks']],
   guld:[[0,-9.4,.4],[-23.5,69.5,7.7],[18.5,146.5,6.4],[-34,277,7.9],[-18,300.2,.5]],
   klot:[196,228],
   mal:[['mon',0],['bur',0],['mon',6],['bur',1],['bur',2],['kung']],
