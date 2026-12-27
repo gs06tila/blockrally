@@ -10,7 +10,7 @@ const punkt=(w,s)=>{const p=w.led.at(s);return[p.x,p.z]};
 export const HANDER={
  valkommen(w){w.ui.alla('RÄDDA VÄNNERNA!','cup');const b=w.bur[0];if(b)w.visaBubbla(w.sp[0],[b.char,'bur'],3)},
  // kungen står längre fram på stigen med pokalen, skrattar, blir förvånad och hoppar iväg
- 'kungen flyr'(w,s){const k=w.kung;k.stall(...punkt(w,s));w.klipp('flyr');w.visaBubbla(k,['haha'],1.3);sfx.mega({r:.7,g:.5});w.senare(1.7,()=>{if(w.lage!='kor'||k.lage!='skratt')return;w.visaBubbla(k,['utrop'],.8);k.ivag([punkt(w,s+9),punkt(w,s+17)])})},
+ 'kungen flyr'(w,s){const k=w.kung;k.stall(...punkt(w,s));w.klipp('flyr');w.visaBubbla(k,['haha'],1.3);sfx.mega({r:.7,g:.5});w.senare(1.7,()=>{if(k.lage!='skratt')return;w.visaBubbla(k,['utrop'],.8);k.u.fig.spela('upptackt')});w.senare(2.6,()=>k.lage=='skratt'&&k.u.fig.spela('sats'));w.senare(2.95,()=>{if(w.lage!='kor'||k.lage!='skratt')return;k.ivag([punkt(w,s+9),punkt(w,s+17)])})},
  ropet(w){const b=w.bur[0];if(!b||b.dod)return;w.senare(.7,()=>{if(b.dod)return;say(b.char,'hej');w.visaBubbla(b,[b.char,'bur','utrop'],3.4);w.blick(b,1.7)})},
  tack(w,i){const b=w.bur[i],v=()=>w.van.find(q=>q.char===b.char);w.senare(.5,()=>v()&&w.visaBubbla(v(),['hjarta'],1.8));const m=w.murar.find(q=>q.v===i);if(m)w.senare(1.5,()=>w.blick(m,1.5));w.senare(4,()=>v()&&w.visaBubbla(v(),i==w.bur.length-1?['pokal','utrop']:[w.bur[i+1].char,'bur'],2.6))},
  proppen(w){const m=w.mon.find(q=>q.T.propp);if(m)w.visaBubbla(m,['haha'],2)},
