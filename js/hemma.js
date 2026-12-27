@@ -6,7 +6,7 @@ import {sfx,say,song} from './audio.js';
 import {starGeo} from './prylar.js';
 import {trophy} from './present.js';
 import {CAST} from './models.js';
-import {R,cl,ang,V3,TAU,rgb,blob,tint,FM,loper,VANNER,OAR,SMAK} from './gele.js';
+import {R,cl,ang,V3,TAU,rgb,blob,tint,FM,loper,VANNER,OAR,SMAK,face} from './gele.js';
 import {RESA,inst,tex,skylt} from './resa.js';
 import {Aventyr} from './aventyr.js';
 const MITT=[0,18],PORT=19,NP=5,mjuk=x=>{x=cl(x,0,1);return x*x*(3-2*x)};
@@ -85,7 +85,10 @@ export class Hemma extends Aventyr{
   this.verb=VERB_;
   if(h.forsta){this.fas='fest';FK.value=this.fk=1;this.ljus=this.ljusM=1;for(const g of this.gaster){g.lage='fest';const r=6.3;Object.assign(g,{x:MITT[0]+Math.sin(g.a)*r,z:MITT[1]+Math.cos(g.a)*r});g.y=this.led.H(g.x,g.z);g.h=g.a+Math.PI}}
   else{this.efterKupp(true);for(const b of this.bilar){b.klar=b.land=b.hopp=1;const y=this.led.H(b.x,b.z);b.c.g.position.set(b.x,y,b.z);b.c.g.rotation.y=.5;this.hinder.push({x:b.x,y,z:b.z,r:1.25,h:1.1})}this.flyg=0;this.intT=.05}
-  this.pokT=0;this.ritaPokal(0)}
+  this.pokT=0;this.ritaPokal(0);if(h.forsta)this.smygare()}
+ // På festen står kungen ensam bakom portarna och tittar på. Går man nära blir han rädd och gömmer sig. Det är samma bild som han har ritat på Skogssjön
+ smygare(){const k=this.kung,a=.315,r=26.5;k.x=MITT[0]+Math.sin(a)*r;k.z=MITT[1]+Math.cos(a)*r;k.y=this.led.H(k.x,k.z);k.h=a+Math.PI;k.s=1.5;k.pok.visible=false;k.o.visible=true;k.byt('vila');k.vila=9;k.u.f.geometry=face(8);this.smyg=1}
+ smygSteg(){const k=this.kung;if(!this.smyg)return;if(this.fas!='fest'||this.film){this.smyg=0;k.s=2.2;k.o.visible=false;return}k.vila=9;if(this.sp.some(p=>!p.borta&&Math.hypot(p.x-k.x,p.z-k.z)<8)){this.smyg=0;const s=k.s;this.visaBubbla(k,['utrop'],.7);k.vq=6;const a=Math.atan2(k.x-MITT[0],k.z-MITT[1]);Object.assign(k,{fx:k.x,fy:k.y,fz:k.z,tx:k.x+Math.sin(a)*16,ty:k.y-16,tz:k.z+Math.cos(a)*16,tt:1.15,hh:12,pts:[]});k.nasta=()=>{k.o.visible=false;k.s=2.2;k.byt('borta')};k.byt('fly');sfx.boing({g:.6})}else if(this.lage=='kor'&&!(this.smT>this.t)){this.smT=this.t+8;this.visaBubbla(k,['ledsen'],2.4,1.7)}}
  efterKupp(direkt){const h=this.hem;this.fas='efter';this.kung.o.visible=false;this.pokalen.visible=false;for(const g of this.gaster){const hemma=h.hemma.includes(g.char);g.lage=hemma?'hemma':'borta';g.f.g.visible=hemma;g.f.g.scale.setScalar(1);if(hemma)this.placera(g)}for(const p of this.portar)p.tand=p.oppen;this.farg(direkt)}
  placera(g){const t=g.t;g.x=t.fx;g.z=t.fz;g.y=this.led.H(t.fx,t.fz);g.h=t.h;g.tx=null;t.r=Math.max(t.r,.1)}
  // hur mycket färg ön har: mer för varje vän som är hemma
@@ -105,7 +108,7 @@ export class Hemma extends Aventyr{
  steg(dt){super.steg(dt);const L=this.led,run=this.lage=='kor'&&!this.film;if(this.fas=='fest'&&run)this.festT=(this.festT||0)+dt;
   this.fk+=((this.fkM??1)-this.fk)*Math.min(1,dt*1.6);if(this.fas=='kupp')this.fk=this.fkK??1;FK.value=this.fas=='fest'?1:this.fk;let n=0;for(const t of this.hem_){const m=t.egen?6:this.gaster.some(g=>g.t===t&&g.lage=='hemma')?7:0;t.r+=(m-t.r)*Math.min(1,dt*2.2);if(n<9)FL.value[n++].set(t.x,t.z,t.r<.3?0:t.r,0);t.f.material.opacity=m||this.fas=='fest'?1:.35}
   {const p=this.portar[this.hem.nu],g=FL.value[n];const m=p.tand&&this.fas!='fest'?6.5:0;g.z+=(m-g.z)*Math.min(1,dt*2);g.x=p.x;g.y=p.z}
-  this.stjb.rotation.y=this.t*.5;for(const g of this.gaster)this.gastSteg(g,dt,run);for(const p of this.portar)this.portSteg(p,dt,run);this.ritaPokal(dt);
+  this.smygSteg();this.stjb.rotation.y=this.t*.5;for(const g of this.gaster)this.gastSteg(g,dt,run);for(const p of this.portar)this.portSteg(p,dt,run);this.ritaPokal(dt);
   if(this.fas=='efter'&&run&&!this.N){const p=this.sp.find(p=>Math.hypot(p.x-MITT[0],p.z-MITT[1])<2.2&&p.y>this.podie.y-.4);this.podieT=p?this.podieT+dt:0;if(p&&!this.minne&&this.podieT>.35){this.minne=1;this.visaBubbla(p,['kung','pokal'],1.8)}if(!p)this.minne=0;if(this.podieT>2.2){this.podieT=-99;this.ui.igen()}}}
  ritaPokal(dt){const k=this.pokalen,q=this.podie;this.pokT+=dt;if(this.fas=='efter'||this.pokTagen)return;k.position.set(q.x,q.y+.55+Math.sin(this.pokT*2)*.12,q.z);k.rotation.y=this.pokT*.9;if(R()<dt*3)this.P.add(this.C.x+q.x+R()*1.6-.8,this.C.y+q.y+1+R()*1.6,this.C.z+q.z+R()*1.6-.8,0,.4,0,.7,.22,2.6,1.9,.5,1,2,0)}
  // vännerna: dansar på festen, eller håller till runt sitt tält
@@ -134,7 +137,7 @@ const VERB_={
  hurra(f){for(const g of f.w.gaster)if(g.lage!='borta'){g.vy=5+R()*3;if(R()<.5)say(g.char,'glad',{d:R()*.5,g:.6})}},
  titta(f){for(const g of f.w.gaster)g.glad=0},
  skugga(f){const w=f.w,q=w.podie;w.prick(q.x,q.z-.01,2.6,5)},
- fall(f){const w=f.w,k=w.kung,q=w.podie;k.o.visible=true;k.pok.visible=false;k.x=q.x;k.z=q.z+5;k.y=30;k.h=Math.PI;till(w,q.x,w.led.H(q.x,q.z+5),q.z+5,.66,0)},
+ fall(f){const w=f.w,k=w.kung,q=w.podie;w.smyg=0;k.s=2.2;k.o.visible=true;k.pok.visible=false;k.x=q.x;k.z=q.z+5;k.y=30;k.h=Math.PI;till(w,q.x,w.led.H(q.x,q.z+5),q.z+5,.66,0)},
  landa(f){const w=f.w,k=w.kung;k.y=w.led.H(k.x,k.z);k.byt('skratt');k.vq=-9;sfx.squash();sfx.thud(1);sfx.splat();w.bst(k.x,k.y+.5,k.z,80,13,[rgb(w.kf,1.4),rgb(w.kl2),[1,1,1]],.5,0,9);w.kladd(k.x,k.z,5,w.kf);w.ring(k.x,k.z,w.kl2,16,14);for(const g of w.gaster){g.vy=7+R()*3;say(g.char,'aj',{d:R()*.35,g:.5})}for(const p of w.sp){p.vy=7;p.luft=true;p.y+=.05}},
  ta(f){const w=f.w,k=w.kung;w.pokTagen=1;k.vq=7;const p=w.pokalen,a=p.position.clone(),s=w.t;const flyg=()=>{const n=mjuk((w.t-s)/.75),y=k.y+5.2;p.position.set(a.x+(k.x-a.x)*n,a.y+(y-a.y)*n+Math.sin(n*Math.PI)*2.4,a.z+(k.z-a.z)*n);p.rotation.y+=.25;if(n<1&&w.fas=='kupp')w.senare(.001,flyg);else{p.visible=false;k.pok.visible=true;k.vq=-4}};flyg()},
  sug(f){const w=f.w;for(const g of w.gaster){const b=w.M.make('bubble');b.traverse(m=>{if(m.isMesh)m.castShadow=false});b.scale.setScalar(.01);w.root.add(b);Object.assign(g,{lage:'sug',st:0,sx:g.x,sy:g.y,sz:g.z,b,glad:0});say(g.char,'aj',{d:g.i*.16+.2,g:.7})}},
