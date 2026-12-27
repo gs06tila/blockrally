@@ -47,13 +47,13 @@ export const KLIPP={
   radd:{slinga:1,T:1.8,mjuk:.05,m:'radd',k:{ry:[0,3.1,.42,3.1,.62,0,1.8,0],vrid:[0,0,.70,0,.92,2.9,1.32,2.9,1.52,0,1.8,0],nick:[0,-.14,.45,-.10,.7,.12,1.8,.12],VU:t=>1.05+.3*s(t*31),HU:t=>1.05+.3*s(t*31+2),VL:.2,HL:.2,dar:1}},
   // tar sats med hela kroppen bakåt och morrar, och slungar sig fram
   sats:{T:.6,mjuk:.08,m:'arg',k:{nick:[0,0,.35,-.24,.6,-.28],VU:[0,0,.35,.75,.6,.85],HU:[0,0,.35,.75,.6,.85],VL:[0,0,.35,-.6,.6,-.7],HL:[0,0,.35,-.6,.6,-.7]}},
-  attack:{slinga:1,T:1,mjuk:.05,m:'elakskratt',k:{nick:.22,VL:1.1,HL:1.1,VU:.2,HU:.2}},
+  attack:{slinga:1,T:1,mjuk:.05,m:'elakskratt',k:{nick:.22,VL:.6,HL:.6,VU:.5,HU:.5}},
   kast:{T:.5,mjuk:.03,sen:'ga',m:[[0,'arg'],[.2,'lurig']],k:{nick:[0,-.25,.12,.3,.5,0],vrid:[0,-.4,.12,.4,.5,0],HU:[0,1.3,.12,.4,.5,0],HL:[0,-.5,.12,1.2,.5,.2]}},
   yr:{slinga:1,T:4,m:'yr',k:{boj:t=>.22*s(t*5-.8),huv:t=>.28*s(t*5-1.5),VU:t=>.1+.5*s(t*5),HU:t=>.1-.5*s(t*5)}},
   // i bubblan: trycker sig mot väggen, tittar ut och ner
-  bubbla:{slinga:1,T:2.6,m:[[0,'forvanad'],[1.1,'orolig'],[1.8,'forvanad']],k:{VL:t=>.9+.25*s(t*9),HL:t=>.9-.25*s(t*9),VU:.4,HU:.4,by:[0,0,1.1,-.7,1.8,-.7,2.6,0],vrid:t=>.4*s(t*2.4)}},
+  bubbla:{slinga:1,T:2.6,m:[[0,'forvanad'],[1.1,'orolig'],[1.8,'forvanad']],k:{VL:t=>.55+.2*s(t*9),HL:t=>.55-.2*s(t*9),VU:.4,HU:.4,by:[0,0,1.1,-.7,1.8,-.7,2.6,0],vrid:t=>.4*s(t*2.4)}},
   // tårta i ansiktet: skakar på huvudet och torkar sig med korta armar som inte når fram
-  kladd:{slinga:1,T:1.7,m:'ont',k:{huv:[0,0,.12,.4,.26,-.4,.40,.36,.54,-.3,.7,0,1.7,0],vrid:[0,0,.12,-.5,.26,.5,.40,-.45,.54,.35,.7,0,1.7,0],VL:t=>t%1.7>.7?1.1+.3*s(t*19):.1,HL:t=>t%1.7>.7?1.1-.3*s(t*19):.1,VU:t=>t%1.7>.7?.35:.9,HU:t=>t%1.7>.7?.35:.9}},
+  kladd:{slinga:1,T:1.7,m:'ont',k:{huv:[0,0,.12,.4,.26,-.4,.40,.36,.54,-.3,.7,0,1.7,0],vrid:[0,0,.12,-.5,.26,.5,.40,-.45,.54,.35,.7,0,1.7,0],VL:t=>t%1.7>.7?.62+.2*s(t*19):.1,HL:t=>t%1.7>.7?.62-.2*s(t*19):.1,VU:t=>t%1.7>.7?.35:.9,HU:t=>t%1.7>.7?.35:.9}},
   dod:{T:.5,mjuk:.03,m:'forvanad',k:{VU:1.2,HU:1.2}}},
  kung:{
   // står och väntar, redo: studsar lätt och har näven klar
