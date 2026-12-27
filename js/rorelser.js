@@ -44,7 +44,7 @@ export const KLIPP={
   // träffen: blundar, viker sig runt stället där det gjorde ont, och armarna far ut
   traff:{T:.34,mjuk:.03,sen:'ga',m:'ont',k:{nick:[0,.34,.12,.2,.34,0],huv:[0,.3,.1,-.22,.22,.12,.34,0],VU:[0,1.2,.16,.7,.34,0],HU:[0,1.2,.16,.7,.34,0],VL:[0,-.4,.34,.2],HL:[0,-.4,.34,.2]}},
   // ett hjärta kvar: stelnar med blicken på den som sköt, flyr med armarna i luften och ser sig om över axeln
-  radd:{slinga:1,T:1.8,mjuk:.05,m:'radd',k:{ry:[0,3.1,.42,3.1,.62,0,1.8,0],vrid:[0,0,.75,0,.95,1.5,1.25,1.5,1.4,0,1.8,0],nick:[0,-.14,.45,-.10,.7,.12,1.8,.12],VU:t=>1.05+.3*s(t*31),HU:t=>1.05+.3*s(t*31+2),VL:.2,HL:.2,dar:1}},
+  radd:{slinga:1,T:1.8,mjuk:.05,m:'radd',k:{ry:[0,3.1,.42,3.1,.62,0,1.8,0],vrid:[0,0,.70,0,.92,2.9,1.32,2.9,1.52,0,1.8,0],nick:[0,-.14,.45,-.10,.7,.12,1.8,.12],VU:t=>1.05+.3*s(t*31),HU:t=>1.05+.3*s(t*31+2),VL:.2,HL:.2,dar:1}},
   // tar sats med hela kroppen bakåt och morrar, och slungar sig fram
   sats:{T:.6,mjuk:.08,m:'arg',k:{nick:[0,0,.35,-.24,.6,-.28],VU:[0,0,.35,.75,.6,.85],HU:[0,0,.35,.75,.6,.85],VL:[0,0,.35,-.6,.6,-.7],HL:[0,0,.35,-.6,.6,-.7]}},
   attack:{slinga:1,T:1,mjuk:.05,m:'elakskratt',k:{nick:.22,VL:1.1,HL:1.1,VU:.2,HU:.2}},
