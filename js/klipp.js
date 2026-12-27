@@ -9,20 +9,24 @@
 export const KLIPP={
  // festen kvällen före finalen, och kuppen
  kuppen:{alltid:1,bilder:[
-  {T:2.2,vid:'pokal',fran:[-9,5.5,-11],till:[-4,3.2,-9],se:[0,1.8,0],fov:48,gor:[[2.15,'utanfor'],[0,'samla'],[.1,'text','I morgon är det final!'],[.4,'ljud','cheer'],[.8,'hurra']]},
+  {T:2.2,vid:'pokal',fran:[-7.5,3.9,-10],till:[-3.2,2.5,-8.6],se:[0,1.6,0],fov:46,gor:[[2.15,'utanfor'],[0,'samla'],[.1,'text','I morgon är det final!'],[.4,'ljud','cheer'],[.8,'hurra']]},
   // någon står utanför och ser på. Han är liten, och ingen ser honom
-  {T:1.9,vid:'kung',mot:'pokal',fran:[1.7,2.3,-4.6],till:[1.2,2.0,-3.6],se:[0,1.2,7],fov:42,gor:[[0,'spela','kung','langta',{mjuk:.01}],[.1,'text','Men någon står utanför.'],[.1,'musik',null,{vid:'nu',ton:.8}]]},
-  {T:2.2,vid:'kung',mot:'pokal',fran:[-1.0,1.75,4.9],till:[-.6,1.55,3.8],se:[0,1.05,0],fov:40,gor:[[0,'spela','kung','langta',{mjuk:.01,t:2.4}],[.2,'stick','ledsen']]},
+  {T:1.9,vid:'kung',mot:'pokal',fran:[-.5,3.0,-5.7],till:[-.6,2.7,-5.1],se:[-1.0,.5,3],fov:54,gor:[[0,'spela','kung','langta',{mjuk:.01}],[.1,'text','Men någon står utanför.'],[.1,'musik',null,{vid:'nu',ton:.8}]]},
+  {T:2.0,vid:'kung',mot:'pokal',fran:[-1.1,1.6,5.6],till:[-.7,1.45,4.6],se:[0,.95,0],fov:42,gor:[[0,'spela','kung','langta',{mjuk:.01,t:2.4}],[.2,'stick','ledsen']]},
   // då blir han arg, suger i sig gelé och blir stor. Hela vägen i en bild, så att man ser att det är samma kung
-  {T:3.1,vid:'kung',mot:'pokal',fran:[-.6,1.55,3.8],till:[-2.2,1.6,10.5],se:[0,.98,0],se2:[0,2.6,0],fov:40,fov2:46,gor:[[.1,'svall'],[0,'text',''],[.2,'ljus',.55,1.4],[.2,'musik','skugga',{vid:'nu'}],[2.2,'skaka',.6],[2.55,'upp'],[2.55,'ljus',.34,.9]]},
-  {T:1.25,vid:'van',mot:'pokal',fran:[1,1.7,5],till:[.6,1.7,4],se:[0,1.55,0],fov:36,gor:[[0,'skugga'],[.1,'titta'],[.3,'bubbla','van',['utrop'],.9,1.1],[.3,'prata','van','aj',{g:.7}]]},
+  {T:3.1,vid:'kung',mot:'pokal',fran:[-.7,1.45,4.6],till:[-2.2,1.6,11.5],se:[0,.95,0],se2:[0,2.6,0],fov:42,fov2:48,gor:[[.1,'svall'],[0,'text',''],[.2,'ljus',.55,1.4],[.2,'musik','skugga',{vid:'nu'}],[2.2,'skaka',.6],[2.55,'upp'],[2.55,'ljus',.34,.9]]},
+  {T:1.7,vid:'van',mot:'pokal',fran:[-2.4,1.2,5.8],till:[-1.9,1.1,4.9],se:[-.5,2.1,0],fov:50,gor:[[0,'skugga'],[.1,'titta'],[.3,'bubbla','van',['utrop'],.9,1.1],[.3,'prata','van','aj',{g:.7}]]},
   {T:1.7,vid:'pokal',fran:[-6,.8,-7],till:[-5.4,.9,-6.4],se:[0,8,3],se2:[0,2.6,3],fov:58,gor:[[0,'text',''],[.0,'av','fallljud'],[.05,'fall'],[.7,'landa'],[.7,'av','landning'],[.7,'musik',null,{vid:'nu',ton:.1}],[.7,'stick','landar'],[.7,'skaka',1.6],[.7,'ljus',.3,.35]]},
-  {T:2.5,vid:'kung',mot:'jag',fran:[4.4,.8,8.2],till:[3.2,.9,7],se:[0,2.9,0],fov:46,lut:-5,hand:1,gor:[[.1,'stall','kung','skratt'],[.2,'av','k_hej'],[.9,'musik','kupp',{vid:'nu'}],[.3,'bubbla','kung',['haha'],1.9,1.7],[.3,'text','Kung Gelé!']]},
-  {T:1.8,vid:'kung',mot:'jag',fran:[-6.5,2.4,7],till:[-5.6,3,8],se:[0,2.6,0],se2:[0,5,0],fov:50,gor:[[.2,'ta'],[.2,'ljud','boing'],[1.0,'ljud','lap'],[1.0,'av','k_min'],[1.0,'text','Han tar guldpokalen!']]},
-  {T:2.6,vid:'kung',mot:'jag',fran:[5,3.4,14],till:[-3,4.6,14.5],se:[0,3.8,0],fov:56,gor:[[.1,'sug'],[.1,'av','sug'],[1.6,'av','k_fniss'],[.2,'text','Och alla vännerna!'],[.2,'ljud','bubble'],[.9,'ljud','bubble',{r:1.2}],[1.5,'ljud','bubble',{r:.8}],[2.2,'plums','kung',7]]},
-  {T:1.35,vid:'jag',mot:'kung',fran:[1.5,1.7,-4.4],till:[1.1,1.5,-3.8],se:[0,2.2,3],se2:[0,3.6,4],fov:54,gor:[[0,'text',''],[.25,'jubla'],[.2,'prata','jag','aj'],[.3,'bubbla','jag',['utrop'],1.0,1.1]]},
-  {T:2.6,vid:'pokal',fran:[-6,2,-12],till:[-7,3.4,-14],se:[0,4,8],se2:[5,13,30],fov:56,gor:[[.1,'ivag'],[.1,'ljud','boing',{r:.7}],[.1,'musik',null,{vid:'nu',ton:.4}],[.1,'stick','flyr'],[1.2,'grat'],[1.2,'av','gratt'],[1.4,'text','']]},
-  {T:2.7,vid:'port',fran:[3.4,1.5,12],till:[.6,2.2,8.4],se:[0,1.8,0],se2:[0,2.7,0],fov:48,gor:[[.2,'ljus',.86,1.4],[.4,'skaka',.7],[.5,'tand'],[.5,'stick','port'],[.5,'av','port'],[.7,'text','Rädda vännerna!']]}]},
+  // de ryggar ihop, håller andan och ser upp på honom
+  {T:1.6,vid:'van',mot:'kung',fran:[1.5,2.6,5.4],till:[1.0,2.3,4.4],se:[-.4,1.3,0],fov:44,hand:1,gor:[[0,'skaka',.5]]},
+  {T:2.2,vid:'kung',mot:'jag',fran:[4.6,.8,8.9],till:[3.7,.9,8.2],se:[0,3.3,0],fov:52,lut:-5,hand:1,gor:[[.1,'stall','kung','skratt'],[.2,'av','k_hej'],[.9,'musik','kupp',{vid:'nu'}],[.3,'bubbla','kung',['haha'],1.9,1.7],[.3,'text','Kung Gelé!']]},
+  {T:1.8,vid:'kung',mot:'jag',fran:[-6.5,2.4,7.6],till:[-5.9,3,9.4],se:[0,2.8,0],se2:[0,4.4,0],fov:52,gor:[[.2,'ta'],[.2,'ljud','boing'],[1.0,'ljud','lap'],[1.0,'av','k_min'],[1.0,'text','Han tar guldpokalen!']]},
+  {T:2.6,vid:'kung',mot:'jag',fran:[4.2,3.0,11.5],till:[-2.6,4.0,12],se:[0,3.8,0],fov:56,gor:[[0,'ljus',.55,.8],[.1,'sug'],[.1,'av','sug'],[1.6,'av','k_fniss'],[.2,'text','Och alla vännerna!'],[.2,'ljud','bubble'],[.9,'ljud','bubble',{r:1.2}],[1.5,'ljud','bubble',{r:.8}],[2.2,'plums','kung',7]]},
+  {T:1.35,vid:'jag',mot:'kung',fran:[.9,1.35,3.6],till:[.7,1.3,3.3],se:[0,1.75,0],fov:44,gor:[[0,'text',''],[0,'nej'],[.2,'prata','jag','aj'],[.3,'bubbla','jag',['utrop'],1.0,1.1]]},
+  {T:2.4,vid:'pokal',fran:[-6,2,-12],till:[-7,3.4,-14],se:[0,4,8],se2:[5,13,30],fov:56,gor:[[.1,'ivag'],[.1,'ljud','boing',{r:.7}],[.1,'musik',null,{vid:'nu',ton:.4}],[.1,'stick','flyr'],[1.2,'grat'],[1.2,'av','gratt'],[1.4,'text','']]},
+  // först ledsen. Sedan inte ledsen längre
+  {T:2.3,vid:'jag',fran:[.8,1.3,3.5],till:[.5,1.35,3.0],se:[0,1.6,0],fov:42,gor:[[0,'modig'],[1.1,'ljus',.62,1]]},
+  {T:2.4,vid:'port',fran:[3.4,1.5,12],till:[.6,2.2,8.4],se:[0,1.8,0],se2:[0,2.7,0],fov:48,gor:[[.2,'ljus',.86,1.4],[.4,'skaka',.7],[.5,'tand'],[.5,'stick','port'],[.5,'av','port'],[.7,'text','Rädda vännerna!']]}]},
  // räddade vänner flyttar hem, och färgen med dem
  hemkomst:{alltid:1,bilder:(w,r)=>[...r.nya.map((g,i)=>({T:i?1.9:2.4,vid:'n'+i,mot:'pokal',fran:[2.6,2.2,7.8],till:[1.2,2,6.6],se:[0,1.6,0],fov:46,gor:[[i?.05:.4,'hem',i],[i?.9:1.25,'plask',i],[i?1.0:1.35,'bubbla','n'+i,['hjarta'],.8,1.1]]})),{T:2.3,vid:'pokal',fran:[0,8,-17],till:[0,10,-20],se:[0,1,2],fov:54,gor:[[.2,'ljud','cheer'],[.2,'hurra'],[.2,'text',w.gaster.every(g=>g.lage=='hemma'||r.nya.includes(g))?'Alla är hemma! Eller saknas det någon?':'Välkomna hem!'],[2.2,'text','']]}]},
  // en vän blir fri

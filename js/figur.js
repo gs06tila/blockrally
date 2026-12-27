@@ -69,7 +69,7 @@ export class Figur{
  constructor(M,sort,o={}){const ma=this.ma=M.mallar[sort],s=this.sort=sort;this.djur=DJUR.has(sort);this.M=M;this.g=new THREE.Group();this.bas=new THREE.Group();this.g.add(this.bas);const mat=o.mat||(matC[s]||(matC[s]=figurMat()));
   const B=this.b={},L=ma.ben.map(b=>{const q=new THREE.Bone();q.name=b.n;q.position.copy(b.pos);q.quaternion.copy(b.q);q.userData=b;return B[b.n]=q});ma.ben.forEach((b,i)=>(b.p<0?this.bas:L[b.p]).add(L[i]));this.vila=ma.ben.map(b=>b.pos);
   const sk=this.sk=new THREE.Skeleton(L,ma.inv);poola(M,sk);this.nat=ma.delar.filter(d=>!(o.utan||[]).includes(d.namn)).map(d=>{const m=new THREE.SkinnedMesh(d.pals?d.pals[0]:d.g,d.pals?furMat(NARA):mat);if(d.pals){m.userData.pals=d.pals;m.userData.fur=1;this.pm=m}m.bindMode='attached';m.castShadow=m.receiveShadow=true;m.boundingSphere=d.sf.clone();m.boundingSphere.radius*=1.7;m.boundingBox=d.bx.clone();this.bas.add(m);m.bind(sk,d.bind);m.userData.fig=1;if(d.pals){m.castShadow=false;m.morphTargetInfluences=undefined}return m});this.mat=mat;
-  this.regi=new Regi(o.klipp||(this.djur?'djur':sort));this.ans=new Ansikte(ma.delar[0].nyckel);this.min=null;this.led=LED[this.djur?'djur':sort]||LED.gele;this.hi=this.djur?1:this.led.length-2;this.nara=true;this.sf=0;this.sl=[0,0];this.x=this.led.map(()=>[0,0,0]);this.sv=[0,0,0,0];this.lp=new THREE.Vector3();this.lv=new THREE.Vector3();this.extra={bx:0,by:0};this.regi.spela('vila');this.steg(.001)}
+  this.regi=new Regi(o.klipp||(this.djur?'djur':sort));this.ans=new Ansikte(ma.delar[0].nyckel);this.min=null;this.led=LED[this.djur?'djur':sort]||LED.gele;this.hi=this.djur?1:this.led.length-2;this.nara=true;this.mv=this.mn=this.mv1=this.mn1=0;this.mf=5+R()*4;this.sf=0;this.sl=[0,0];this.x=this.led.map(()=>[0,0,0]);this.sv=[0,0,0,0];this.lp=new THREE.Vector3();this.lv=new THREE.Vector3();this.extra={bx:0,by:0};this.regi.spela('vila');this.steg(.001)}
  // päls på nära håll, kortare och glesare längre bort
  pals(k){if(!this.pm||this.nara===k)return;this.nara=k;this.pm.geometry=this.pm.userData.pals[k?0:1];this.pm.material=furMat(k?NARA:LANGT)}
  spela(n,o){this.regi.spela(n,o);return this}
@@ -77,7 +77,7 @@ export class Figur{
  fast(ben,...o){const b=this.b[ben],u=b.userData,g=new THREE.Group();g.quaternion.copy(u.Wi);g.position.copy(u.h).negate().applyQuaternion(u.Wi);g.add(...o);b.add(g);return g}
  // vrid ett ben i figurens egna riktningar: rx framåt, ry runt, rz åt sidan
  vrid(n,rx,ry,rz){const b=this.b[n];if(!b)return;const u=b.userData;Q.setFromEuler(E.set(rx,ry,rz));b.quaternion.copy(u.pv||(u.pv=(u.p<0?new THREE.Quaternion():this.ma.ben[u.p].Wi.clone()))).multiply(Q).multiply(u.W)}
- steg(dt){dt=Math.min(dt,.05);const k=this.regi.steg(dt),pl=this.plus,B=this.b,o=this.bas;if(pl)for(const n in pl)k[n]+=pl[n];const q=cl(k.q,-.6,.7);const cs=x=>1-Math.cos(x);o.position.set(k.x,k.y-(this.djur?.44*cs(k.huk)*(1+q):0),k.z);o.rotation.set(k.rx,k.ry,k.rz,'YXZ');const br=1-q*.5;if(B.kropp)B.kropp.scale.set(br*(1+k.bred),1+q,br*(1+k.bred));
+ steg(dt){dt=Math.min(dt,.05);const k=this.regi.steg(dt),pl=this.plus,B=this.b,o=this.bas;if(pl)for(const n in pl)k[n]+=pl[n];{/* vänder sig mot det den ser på: först ögonen, sedan huvudet */const a=1-Math.exp(-dt*this.mf);this.mv+=(this.mv1-this.mv)*a;this.mn+=(this.mn1-this.mn)*a;k.vrid+=this.mv*.8;k.nick-=this.mn*.24;k.hals-=this.mn*.24;k.bx+=cl((this.mv1-this.mv)*1.6+this.mv*.25,-1,1);k.by+=cl(this.mn1*.8,-1,1)}const q=cl(k.q,-.6,.7);const cs=x=>1-Math.cos(x);o.position.set(k.x,k.y-(this.djur?.44*cs(k.huk)*(1+q):0),k.z);o.rotation.set(k.rx,k.ry,k.rz,'YXZ');const br=1-q*.5;if(B.kropp)B.kropp.scale.set(br*(1+k.bred),1+q,br*(1+k.bred));
   // kroppen följer med i leder, den ena efter den andra, så att toppen kommer lite efter
   this.led.forEach(([n,w,f],i)=>{const x=this.x[i],a=1-Math.exp(-dt*f);x[0]+=(k.nick*w+k.hals*(i==this.hi?1:0)-x[0])*a;x[1]+=(k.vrid*w-x[1])*a;x[2]+=(-k.boj*w-k.huv*(i==this.hi?1:0)-x[2])*a;this.vrid(n,x[0],x[1],x[2])});if(B.ta)this.vrid('ta',0,0,k.ta);
   // tofsen, kronan och annat löst svänger efter
@@ -90,6 +90,8 @@ export class Figur{
    const o=this.ans.ora,s=this.sl;this.sf+=dt*(5+7*Math.min(1.5,k.sv));const vy=(k.y+(this.vy||0)-(this.sy0??0))/Math.max(dt,.004);this.sy0=k.y+(this.vy||0);s[1]+=(cl(vy,-7,7)-s[1])*Math.min(1,dt*8);const a=k.sv*.62;this.vrid('svans1',.18+o*.35-s[1]*.04,Math.sin(this.sf)*a,0);this.vrid('svans2',.1+o*.4-s[1]*.06,Math.sin(this.sf-.9)*a*1.15,0)}
   else if(B.arm_V)for(const s of'VH'){const t=s=='V'?1:-1;this.vrid('arm_'+s,0,t*k[s+'L'],-t*k[s+'U']);this.vrid('hand_'+s,0,t*k[s+'X'],-t*k[s+'B'])}
   const mi=this.min||k&&this.regi.min||'vila',A=this.ans;const e=this.extra;if(e.bx||e.by){k.bx+=e.bx;k.by+=e.by}A.steg(dt,k,mi);for(const m of this.nat)if(m.morphTargetInfluences)A.skriv(m.morphTargetInfluences);if(B.oga_V)for(const s of'VH')this.vrid('oga_'+s,-A.by*.5,A.bx*.6,0)}
+ /* se åt ett håll: v åt sidan och n uppåt, i radianer. Huvudet hinner efter i sin egen takt */
+ mot(v,n){this.mv1=cl(v,-1.2,1.2);this.mn1=cl(n,-.6,1)}
  /* titta mot en punkt i figurens egna riktningar, -1 till 1 */
  titta(x,y){this.extra.bx=cl(x,-1,1);this.extra.by=cl(y,-1,1)}
  slapp(){this.sk.dispose()}}

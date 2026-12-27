@@ -14,7 +14,7 @@ const VERB={
  ljus:(f,m,t=1)=>{f.w.ljusM=m;f.w.ljusT=t},
  plums:(f,r,a=5)=>{const q=f.roll(r);if(q)q.vq=a},
  // spela en rörelse ur rorelser.js. Den som inte får någon ny fortsätter tills klippet är slut
- spela:(f,r,n,o)=>{for(const q of r=='alla'?f.w.gaster||f.w.van:[f.roll(r)])if(q){const g=q.u?.fig;if(g)g.spela(n,{om:1,...o});else if(q.f)q.f.akt=n}},
+ spela:(f,r,n,o)=>{for(const q of r=='alla'?f.w.gaster||f.w.van:[f.roll(r)])if(q){const g=q.u?.fig;if(g)g.spela(n,{om:1,...o});else if(q.f){q.f.akt=n;q.re=n}}},
  stall:(f,r,l)=>{const q=f.roll(r);q&&q.byt&&q.byt(l)}};
 export class Film{
  // roller: vilka klippet handlar om, {namn: ett ting med x, y, z och h}
