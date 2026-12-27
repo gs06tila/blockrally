@@ -87,6 +87,20 @@ function skog(n,T){const L=T.lage,varv=n/28|0,k=n%28,del=k<8?0:k<12?1:k<20?2:k<2
  // kungen: hans motiv tassar i bakgrunden
  if(!kung)return;if(tk%4<2)KUNG[tk%4].forEach(([b,m,l])=>T.n('fagott',b,m,l*.6,.8));else T.n('tuba',0,inom(a0.r+24,29,40),.6,.5)}
 
+// ---------- vinterkvällen: vännernas tema som en vaggvisa i tretakt ----------
+// Den börjar med en ensam speldosa i mörkret. För var fjärdedel av lyktorna som lyser kommer fler med (T.lage.ljus), tills hela byn spelar
+function vinter(n,T){const L=T.lage,j=L.ljus||0,k=n%32,del=k>>3,tk=k%8,B=del==2,M=B?VAN_B:VAN_A,C=B?VAN_BC:VAN_AC,far=L.fara>.5,van=L.van||[],moll_=far||j<.12&&del!=3;T.bpm=88+j*14+(far?8:0);
+ const A=b=>{const q=vid(C,tk,b);return moll_?ackord(MOLL[q.s]||q.s):q},mo=(m,a)=>moll_?moll(m,a):m,a0=A(0),tva=C[tk].includes(':');
+ if(j>.05||del%2==0)for(const[b,m,l]of M[tk])T.n('spel',b,mo(m,A(b))+12,l,j>.3?.62:.8);
+ if(j>.3&&del!=1){const c=van[0]??3;for(const[b,m,l]of M[tk])if(van.length)vanton(T,c,b,mo(m,A(b)),l*.92,.7,B);else T.n('van',b,mo(m,A(b))+(B?0:12),l*.92,.55,'flojt')}
+ for(const h of tva?[0,2]:[0])for(const m of lagg(A(h),52,3))T.n('strak',h,m,tva?2:4,.35+.45*j);
+ T.n('harpa',0,a0.r+48,2,.55);T.n('harpa',1,lagg(a0,55,3)[1],1.5,.35);T.n('harpa',2,lagg(A(2),55,3)[2],1.5,.4);T.n('harpa',3,lagg(A(2),55,3)[1],1,.3);
+ if(j>.18){const r=inom(a0.r+36,31,45);T.n('bas',0,r,1.5,.7);T.n('bas',2,tva?inom(A(2).r+36,31,45):inom(r+7,31,47),1.4,.55)}
+ // bjällror när man springer, och fler ju ljusare det är
+ slag(T,'triangel','x...x...x...x...',.45,'ror');if(j>.2)slag(T,'tamb','x.o.x.o.x.o.x.oo',.5,'ror');if(j>.4){slag(T,'kick','x.......o.......',.5,'ror');slag(T,'kant','....x.......x...',.45,'ror')}if(j>.5&&tk%2)lagg(a0,72,3).forEach((m,i)=>T.n('klock',i*.5+2,m,1,.6));if(j>.7&&del==3)for(const m of lagg(a0,55,3))T.n('kor',0,m,4,.8);
+ const h=inom(a0.r+36,41,52);for(let i=0;i<8;i++)if(i%4!=3)T.n('hot',i/2,h+(i==6?7:0),.2,i%2?.5:.85);T.n('darr',0,h+12,4,.7);T.n('puka',0,inom(h,38,49),1,.6);T.n('puka',2.5,inom(h,38,49),.5,.4);
+ if(L.kung>.5&&tk%4<2)KUNG[tk%4].forEach(([b,m,l])=>T.n('fagott',b,m,l*.6,.8))}
+
 // ---------- skuggan före kuppen: ett hjärta som slår och något som närmar sig ----------
 function skugga(n,T){T.bpm=84+Math.min(40,n*8);const h=[48,49,50,51][n%4];T.n('darr',0,h,4,.7+.05*Math.min(6,n));T.n('darr',0,h+6,4,.5);T.n('puka',0,38,.5,.9);T.n('puka',.5,38,.5,.6);T.n('puka',2,38,.5,.9);T.n('puka',2.5,38,.5,.6);if(n%2)T.n('fagott',2,h-12,.5,.8),T.n('fagott',3,h-11,.5,.8);T.n('eko',1.5,h+42,1,.6);T.n('eko',3.5,h+41,1,.5)}
 
@@ -110,13 +124,15 @@ function boss(n,T){const L=T.lage,f=Math.min(2,L.fas||0),k=n%24,tk=k%8,del=k>>3,
 function seger(n,T){if(n<3){T.bpm=112;const K=[[[0,67],[.5,72],[1,76],[2,79],[3,76]],[[0,69],[.5,72],[1,77],[2,81],[3,84]],[[0,83],[1,79],[2,84]]][n],a=[['C','C'],['F','F'],['G','C']][n].map(ackord);K.forEach(([b,m],i)=>{const l=n==2&&b==2?2:(K[i+1]?.[0]??4)-b;T.n('trumpet',b,m,l*.9,1);T.n('brass',b,under(m,a[b>=2?1:0]),l*.9,1);T.n('klock',b,m+12,1,.9);T.n('horn',b,inom(under(m,a[b>=2?1:0],8),45,66),l*.9,.9)});for(const b of[0,2])T.n('puka',b,inom(a[b/2].r+36,38,49),1,1),T.n('bas',b,inom(a[b/2].r+36,31,45),1.6,1);T.t('cymbal',n==2?2:0,1);slag(T,'virvel',n==1?'o---o---x-x-xxxx':'x...x-x-x...x-x-',.6);slag(T,'kick','x...x...x...x...',.7);return}
  const f=T.lage.fest;T.lage.fest=true;hem(n-3,T);T.lage.fest=f}
 
-export const LATAR={hem:{styrka:1.15,takt:hem},fest:{takt(n,T){T.lage.fest=true;hem(n,T)}},skog:{styrka:1.5,takt:skog,lager:{fara:0,kung:0,ror:0}},skugga:{styrka:1.3,takt:skugga},kupp:{styrka:1.2,takt:kupp},boss:{styrka:1.1,takt:boss},seger:{takt:seger}};
+export const LATAR={hem:{styrka:1.15,takt:hem},fest:{takt(n,T){T.lage.fest=true;hem(n,T)}},skog:{styrka:1.5,takt:skog,lager:{fara:0,kung:0,ror:0}},vinter:{styrka:1.45,takt:vinter,lager:{fara:0,kung:0,ror:0}},skugga:{styrka:1.3,takt:skugga},kupp:{styrka:1.2,takt:kupp},boss:{styrka:1.1,takt:boss},seger:{takt:seger}};
 
 // ---------- korta stycken till ögonblicken. De läggs på nästa slag och musiken går undan så länge ----------
 /* s(T, o): skriver tonerna och svarar hur många slag det varar. bpm: egen takt, annars låtens. nu: börja direkt */
 export const STICK={
  // en vän är fri: kroken på vännens eget instrument
  fri:{bpm:120,nu:1,s(T,{char=3}){[[0,67],[.5,72],[1,76]].forEach(([b,m])=>vanton(T,char,b,m,.5,1.1));vanton(T,char,1.5,79,2,1.2);[60,64,67,72].forEach((m,i)=>T.n('harpa',1.5+i*.06,m,2,1));for(const m of[60,64,67])T.n('strak',1.5,m,2.2,1.4);[84,88,91].forEach((m,i)=>T.n('klock',1.5+i*.25,m,1,.9));T.n('bas',1.5,36,2,1);T.t('cymbal',1.5,.7);return 3.5}},
+ // en lykta tänds: tre toner uppåt, och varje lykta börjar lite högre än den förra
+ lykta:{bpm:120,nu:1,s(T,{n=1}){const S=[0,2,4,7,9],t=i=>72+S[(n+i)%5]+12*Math.floor(((n%5)+i)/5);[0,1,2].forEach(i=>{T.n('klock',i*.2,t(i),1.2,.9);T.n('spel',i*.2,t(i)-(i?0:12),1.2,.7)});for(const m of[60,64,67])T.n('strak',.2,m,1.4,.6);return 1.6}},
  // en vän flyttar hem
  hemma:{bpm:112,s(T,{char=3}){vanton(T,char,0,67,.5);vanton(T,char,.5,72,.5);vanton(T,char,1,76,1.4,1.1);[72,76,79,84].forEach((m,i)=>T.n('spel',1+i*.125,m+12,1,.7));return 2.5}},
  // kungen slår ner

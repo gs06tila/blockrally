@@ -1,11 +1,11 @@
 // Berättelsen medan man spelar. Varje ö har en lista, RESA.hander, med när något händer och vad.
 // Allt berättas med figurerna, ljud och bilder i pratbubblor, så att den som inte kan läsa förstår.
 import {sfx,say} from './audio.js';
-import {tala} from './aventyrsljud.js';
+import {tala,stick} from './aventyrsljud.js';
 import {bubbla,skylt} from './resa.js';
 import {cl} from './gele.js';
 // när: borjan, s15 (någon har kommit 15 meter), dog0 (monster 0 är borta), bur1 (bur 1 är öppnad), klot (nära klotbacken), slott (inne på gården)
-export function dags(w,n){if(n=='borjan')return true;const s=Math.max(...w.sp.filter(p=>!p.borta).map(p=>p.s||0)),k=+n.replace(/\D/g,'');if(n=='klot')return s>w.led.d.klot[0]-6;if(n=='slott')return s>w.led.gardS+9;if(n[0]=='s')return s>k;if(n.startsWith('dog'))return w.doda.has(k+1);if(n.startsWith('bur'))return !!w.bur[k]?.dod;return false}
+export function dags(w,n){if(n=='borjan')return true;if(n.startsWith('lyg:')){const g=n.slice(4);return isNaN(g)?w.lyktor.klar(g):w.lyktor.l[+g].tand==2}const s=Math.max(...w.sp.filter(p=>!p.borta).map(p=>p.s||0)),k=+n.replace(/\D/g,'');if(n=='klot')return s>w.led.d.klot[0]-6;if(n=='slott')return s>w.led.gardS+9;if(n[0]=='s')return s>k;if(n.startsWith('dog'))return w.doda.has(k+1);if(n.startsWith('bur'))return !!w.bur[k]?.dod;return false}
 const punkt=(w,s)=>{const p=w.led.at(s);return[p.x,p.z]};
 export const HANDER={
  valkommen(w){w.ui.alla('RÄDDA VÄNNERNA!','cup');const b=w.bur[0];if(b)w.visaBubbla(w.sp[0],[b.char,'bur'],3)},
@@ -21,7 +21,18 @@ export const HANDER={
  'fri bro'(w){sfx.win();const v=w.van[0];if(v){v.glad=1.2;say(v.char,'glad')}},
  // kungen står överst i backen och rullar klot tills man är uppe
  kloten(w){const k=w.kung;k.stall(...punkt(w,w.led.d.klot[1]));w.visaBubbla(k,['haha'],1.5);sfx.mega({r:.7,g:.5});w.klotT=.9;w.klotar=true},
- 'kungen kommer'(w){w.boss()}};
+ 'kungen kommer'(w){w.boss()},
+ // ---- vinterön ----
+ gnistan(w){w.ui.alla('TÄND LYKTORNA!','cup');w.visaBubbla(w.sp[0],['gnista','pil','lykta'],3.6)},
+ // första huset vaknar: då förstår man vad ljuset gör
+ 'huset vaknar'(w){w.senare(.55,()=>w.blick(w.husen[0],1.7))},
+ granen(w){w.senare(.7,()=>{const g=w.gran;w.blick({x:g.x,y:g.y+2,z:g.z},2.4);w.senare(.5,()=>{g.on=1;g.pol.tand=1;stick('port');sfx.cheer({g:.6});w.bst(g.x,g.y+g.H,g.z,60,9,[[2.4,1.7,.4],[1.8,.5,1],[.4,1.4,2]],.32,1,4)})})},
+ // kungen hoppar från lykta till lykta och blåser ut dem en i taget, precis framför näsan på en
+ 'kungen blåser'(w,L){const k=w.kung,l=L.map(i=>w.lyktor.l[i]),pt=q=>{const n=w.led.near(q.x,q.z),d=Math.hypot(n.px-q.x,n.pz-q.z)||1;return[q.x+(n.px-q.x)/d*2.6,q.z+(n.pz-q.z)/d*2.6]};k.stall(...pt(l[0]));w.blick(l[0],2.2);w.visaBubbla(k,['haha'],1.2);sfx.mega({r:.7,g:.5});l.forEach((q,i)=>{w.senare(1.1+i*1.15,()=>{if(w.lage!='kor')return;k.vq=6;w.lyktor.slack(q)});w.senare(1.5+i*1.15,()=>{if(w.lage!='kor')return;const n=l[i+1];k.ivag(n?[pt(n)]:[]);k.stanna=!!n})});w.senare(3.2,()=>w.visaBubbla(w.sp[0],['kung','lykta','utrop'],2.6))},
+ 'vännen ropar'(w){const b=w.bur[0];if(!b||b.dod)return;say(b.char,'hej');w.visaBubbla(b,[b.char,'is','utrop'],3);w.blick({x:b.x,y:b.y,z:b.z},2);w.senare(3.4,()=>!b.dod&&w.visaBubbla(w.sp[0],['lykta','snoboll','pil',b.char],3.6))},
+ // den som blev fri hör att någon fattas
+ 'vännen fri'(w){const v=()=>w.van[0];w.senare(.5,()=>v()&&w.visaBubbla(v(),['hjarta'],1.6));const m=w.murar.find(q=>q.v===0);if(m)w.senare(1.5,()=>w.blick(m,1.5));if(w.annan!=null)w.senare(4,()=>{say(w.annan,'hej',{g:.22});v()&&w.visaBubbla(v(),[w.annan,'jam'],3)})},
+ 'inte den'(w){const l=w.lyktor.l.find(l=>l.kung);w.klipp('inteden',{lykta:{x:l.x,y:l.y0,z:l.z,h:Math.PI},sjo:{x:w.led.d.slott[0],y:l.y0,z:w.led.d.slott[1]-60,h:Math.PI},van:w.van[0]||w.sp[1]||w.sp[0],l},()=>w.delSlut())}};
 
 // ---------- pratbubblor: följer den som pratar (ett ting med x, y, z) ----------
 const hojd=o=>o.kung?Math.max(2.2,o.s*2.45):o.smaltbar?3.4:o.bur?4.9:o.T?o.T.s*2+(o.u.hatt||o.u.mossa?1.0:.25)+(o.lage=='sov'?0:.85):o.van?2.5:2.6*(o.big||1);

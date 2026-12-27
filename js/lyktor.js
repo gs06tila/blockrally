@@ -1,0 +1,86 @@
+// Lyktorna på vinterön. Man går fram med gnistan och lyktan tänds. Då smälter snön runt den och färgerna kommer tillbaka.
+// Den som står i ljuset kastar glödande snöbollar: de tänder lyktor långt bort, tar hål på is och biter på monstren.
+// Skenet målas på marken med en liten ljuskarta och är inga riktiga lampor. Därför kostar tjugo lyktor lika lite som en.
+import * as THREE from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {sfx} from './audio.js';
+import * as LJUD from './aventyrsljud.js';
+import {R,cl,TAU,tint,blob,crown,V3} from './gele.js';
+import {inst} from './resa.js';
+const mj=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},DO=new THREE.Object3D(),FK=new THREE.Color();
+const VARM=[2.5,1.55,.5],KALL=[.10,.16,.30];
+/* Lägen: 0 släckt, 1 lyser från början, 2 tänd av någon som spelar. Bara 2 skickas till den andra paddan, så det kungen blåser ut kommer inte tillbaka av sig självt.
+   l i RESA: [x, z, grupp, {h stolpens höjd, r hur långt skenet når, tand: lyser från början, hog: för högt upp för att nå, kung: hans egen}] */
+export class Lyktor{
+ constructor(w){this.w=w;const D=w.led.d,P=D.led;this.l=D.lyktor.map(([x,z,g,o={}],i)=>{const h=o.h||2.75,y=w.led.mark(x,z).mark-.05;return{lykta:1,i,x,z,g,h,y0:y,/* sikte: y är foten och s halva höjden, som på ett monster */y:y+h-.75,s:.75,r0:o.r||(o.hog?7:8.5),hog:!!o.hog,kung:!!o.kung,tand:o.tand?1:0,k:o.tand?1:0,m:o.tand?1:0,fl:0,start:!!o.tand,get dod(){return this.tand>0}}});
+  // hus som vaknar lyser också på snön
+  this.pol=[];
+  const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]);this.x0=Math.min(...xs)-44;this.z0=Math.min(...zs)-24;const b=Math.max(...xs)+44-this.x0,d=Math.max(...zs)+34-this.z0;this.q=.8;this.W=Math.ceil(b/this.q/4)*4;this.H=Math.ceil(d/this.q);this.data=new Uint8Array(this.W*this.H*2);const t=this.karta=new THREE.DataTexture(this.data,this.W,this.H,THREE.RGFormat,THREE.UnsignedByteType);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;
+  this.u={lk:{value:t},lm:{value:new THREE.Vector4(this.x0,this.z0,1/(this.W*this.q),1/(this.H*this.q))},gn:{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,1,0))}};this.n=0;this.tonT=0}
+ // stolparna, glasen och skenet. Bytas mot Blenderlyktorna när de finns
+ bygg(){const w=this.w,n=this.l.length,b=(x,y,z,X,Y,Z,c,rz=0)=>tint(new THREE.BoxGeometry(x,y,z).rotateZ(rz).translate(X,Y,Z),c),jarn='#27324a',sno='#eef4ff';
+  const hus=mergeGeometries([...[-1,1].flatMap(a=>[-1,1].map(c=>b(.07,.74,.07,a*.27,.40,c*.27,jarn))),b(.70,.09,.70,0,.0,0,jarn),tint(new THREE.CylinderGeometry(.10,.56,.32,4).rotateY(Math.PI/4).translate(0,.92,0),jarn),tint(new THREE.SphereGeometry(.42,14,8,0,TAU,0,Math.PI/2).scale(1,.42,1).translate(0,.98,0),sno),tint(new THREE.TorusGeometry(.10,.03,6,14).translate(0,1.22,0),'#ffc24a')]);
+  const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7}),L=this.l,vanl=L.filter(l=>!l.kung);
+  const stam=tint(new THREE.CylinderGeometry(.10,.15,1,10).translate(0,.5,0),'#8a2430'),fot=mergeGeometries([tint(new THREE.CylinderGeometry(.24,.34,.30,10).translate(0,.15,0),jarn),tint(new THREE.SphereGeometry(.62,14,7,0,TAU,0,Math.PI/2).scale(1,.42,1).translate(0,.02,0),sno)]);
+  inst(w,[{geometry:hus,material:m}],vanl.map(l=>({x:l.x,y:l.y0+l.h-.75,z:l.z,s:l.hog?1.35:1.15,r:.4})));inst(w,[{geometry:fot,material:m}],L.map(l=>({x:l.x,y:l.y0,z:l.z,s:1,r:0})));
+  {const s=new THREE.InstancedMesh(stam,m,n);L.forEach((l,i)=>{DO.position.set(l.x,l.y0,l.z);DO.rotation.set(0,0,l.kung?.12:0);DO.scale.set(1,l.h-.7,1);DO.updateMatrix();s.setMatrixAt(i,DO.matrix)});s.castShadow=true;w.root.add(s);DO.rotation.set(0,0,0)}
+  // kungens egen lykta är liten, sned och hopsnickrad, med en krona av papper
+  const K=L.find(l=>l.kung);if(K){const g=this.kungG=new THREE.Group(),h=new THREE.Mesh(hus,m),c=crown(w.M);h.scale.setScalar(.95);h.rotation.z=.10;c.scale.setScalar(.40);c.position.set(-.10,1.12,0);c.rotation.z=.2;g.add(h,c);g.position.set(K.x-.18,K.y0+K.h-.75,K.z);w.root.add(g)}
+  const gl=this.glas=new THREE.InstancedMesh(blob(6,5),new THREE.MeshBasicMaterial(),n);gl.frustumCulled=false;L.forEach((l,i)=>{DO.position.set(l.x-(l.kung?.18:0),l.y0+l.h-.68,l.z);DO.scale.set(.27,.36,.27).multiplyScalar(l.hog?1.3:1.08);DO.rotation.set(0,.4,0);DO.updateMatrix();gl.setMatrixAt(i,DO.matrix);gl.setColorAt(i,FK.setRGB(...KALL))});w.root.add(gl);DO.rotation.set(0,0,0);
+  // skenet: en mjuk rund fläck som alltid vänder sig mot kameran. Syns långt ifrån
+  const sk=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:'varying vec2 u;varying vec3 c;void main(){u=uv*2.-1.;c=instanceColor;vec4 p=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);float s=length(instanceMatrix[0].xyz);p.xy+=position.xy*s;p.z+=.4;gl_Position=projectionMatrix*p;}',fragmentShader:'varying vec2 u;varying vec3 c;void main(){float d=length(u),a=max(0.,1.-d);gl_FragColor=vec4(c*(a*a*.55+pow(a,6.)*1.1),1.);}'});
+  const skM=sk();this.sken=new THREE.InstancedMesh(new THREE.PlaneGeometry(2,2),skM,n+8);this.sken.frustumCulled=false;this.sken.renderOrder=8;for(let i=0;i<n+8;i++)this.sken.setColorAt(i,FK.setRGB(0,0,0));w.root.add(this.sken);
+  this.gM=new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshBasicMaterial({color:new THREE.Color(3,2.1,.8)}),8);this.gM.frustumCulled=false;w.root.add(this.gM);this.gnistor=[];this.rita(true)}
+ // hur mycket ljus det är på en plats, 0 till 1
+ vid(x,z){let k=0;for(const l of this.l)if(l.k>.05)k=Math.max(k,l.k*mj(l.r0,l.r0*.55,Math.hypot(l.x-x,l.z-z)));return k}
+ ljus(o){return this.vid(o.x,o.z)>.25}
+ klar(g){return this.l.every(l=>l.g!=g||l.tand==2)}
+ // hur många av byns lyktor som lyser: musiken lägger till ett instrument för varje
+ andel(){const l=this.l.filter(l=>!l.kung);return l.filter(q=>q.tand).length/l.length}
+ // släckta lyktor som går att sikta på när man står i ljuset
+ mal(p){return this.ljus(p)?this.l.filter(l=>!l.tand&&!l.kung):[]}
+ tand(l,p,skicka=true){if(l.tand)return;const w=this.w;l.tand=2;l.fl=1;this.n++;if(p){p.vilse=0;if(p.hj)p.hj=Math.max(0,p.hj-.03);if(!l.hog)p.gnT=.35}
+  const y=l.y+.7;w.bst(l.x,y,l.z,34,7,[[2.6,1.7,.5],[2.2,1.1,.3],[1.4,1.3,1.1]],.30,2,3);w.ring(l.x,l.z,'#ffb347',9,l.r0);sfx.star(Math.min(12,2+this.n));LJUD.stick('lykta',{n:this.n});for(let i=0;i<3;i++)w.stjarna(l.x,y,l.z,false,4);if(skicka&&w.N)w.N.send({t:'g',e:'ly',i:l.i})}
+ // kungen blåser ut en lykta
+ slack(l){if(!l.tand)return;l.tand=0;l.fl=0;const w=this.w,y=l.y+.7;for(let i=0;i<14;i++)w.P.add(w.C.x+l.x+R()*.5-.25,w.C.y+y,w.C.z+l.z+R()*.5-.25,(R()-.5)*3,1+R()*2,(R()-.5)*3,1.1+R()*.6,.4+R()*.3,.5,.56,.68,.5,1,-1);w.bst(l.x,y,l.z,16,8,[[.9,.95,1.1]],.3,0,2);sfx.toss({g:.5,r:.5})}
+ // en skottsteg: snöbollen tar eld när den flyger genom ljuset, och tänder den lykta den träffar. Svarar true när skottet är slut
+ skott(s){if(!s.glod){for(const l of this.l)if(l.k>.5&&Math.hypot(l.x-s.x,l.z-s.z)<2.4){this.glod(s);break}if(!s.glod)return false}
+  const w=this.w;if(R()<.8)w.P.add(w.C.x+s.x,w.C.y+s.y,w.C.z+s.z,R()-.5,.6,R()-.5,.5,.26,2.4,1.4,.4,1,2,0);
+  for(const l of this.l)if(!l.tand&&!l.kung&&(l.x-s.x)**2+(l.z-s.z)**2<1.7&&Math.abs(l.y+.7-s.y)<1.6){if(s.p.egen||s.p.van)this.tand(l,s.p.egen?s.p:null);return true}return false}
+ glod(s){s.glod=1;const m=this.glM||(this.glM=new THREE.MeshBasicMaterial({color:new THREE.Color(2.6,1.55,.45)}));s.o.traverse(o=>{if(o.isMesh)o.material=m});sfx.star(3)}
+ // ---------- is runt monstren ----------
+ // skalet är tjockt i mörkret och smälter i ljuset. Ett hopp på huvudet spräcker det också
+ skal(m){const o=m.skal=new THREE.Mesh(blob(5,4.2),this.isM||(this.isM=isMat()));o.scale.set(1.24,1.22,1.24);o.position.y=-.16;o.renderOrder=4;m.o.add(o);m.is=1}
+ sprack(m){if(!m.is)return;m.is=0;m.o.remove(m.skal);m.skal=null;const w=this.w;w.bst(m.x,m.y+m.s,m.z,34,9,[[.75,.95,1.3],[.95,1.05,1.3],[.5,.8,1.2]],.32,1,11);sfx.wood({g:.5,r:1.9});sfx.pop();LJUD.ljud('isknak',{g:.9});m.vq+=4;m.vis=4}
+ isSteg(m,dt){if(!m.is||m.dod)return;const v=this.w.vard;if(this.vid(m.x,m.z)>.35){m.tina=(m.tina||0)+dt;if(R()<dt*20){const w=this.w;w.P.add(w.C.x+m.x+(R()-.5)*m.s*2,w.C.y+m.y+m.s*(.5+R()),w.C.z+m.z+(R()-.5)*m.s*2,0,-1.5,0,.6,.14,.7,.9,1.3,.9,0,6)}if(v&&m.tina>.9)this.sprack(m)}else m.tina=Math.max(0,(m.tina||0)-dt);if(m.skal){const k=1-.16*Math.min(1,(m.tina||0)/.9);m.skal.scale.set(1.24*k,1.22*k,1.24*k)}}
+ // snöbollen studsar på isen. Var tredje gång får man veta vad som behövs
+ studs(m,dx,dz){const w=this.w;m.vq-=1.2;m.vis=3;w.bst(m.x-dx*m.s,m.y+m.s,m.z-dz*m.s,9,6,[[.8,.95,1.2],[1,1,1]],.2,0,7);sfx.wood({g:.35,r:2.2+R()*.3});LJUD.ljud('isping',{g:.7});m.blockT=(m.blockT||0)+1;if(m.blockT%3==2)w.visaBubbla(w.narmast(m,w.egna)[0],['gnista','pil','lykta'],2.6)}
+ // ---------- ett steg ----------
+ steg(dt,run){const w=this.w;let nytt=false;
+  if(run)for(const p of w.egna)if(!p.lyft&&!p.borta)for(const l of this.l)if(!l.tand&&!l.hog&&(l.x-p.x)**2+(l.z-p.z)**2<9.6)this.tand(l,p);
+  for(const l of[...this.l,...this.pol]){const a=l.k,b=l.m;l.k+=(l.tand?1:-1)*dt/(l.tand?.9:.35);l.k=cl(l.k,0,1);l.m=cl(l.m+(l.tand?dt/2.6:-dt/1.2),0,1);if(a!==l.k||b!==l.m)nytt=true;l.fl*=1-Math.min(1,dt*2.5)}
+  if(nytt)this.mala();this.gnistSteg(dt);this.rita()}
+ mala(){const{W,H,q,x0,z0,data}=this;data.fill(0);for(const l of[...this.l,...this.pol]){if(l.k<=0&&l.m<=0)continue;const r=l.r0*(.35+.65*mj(0,1,l.k)),rm=l.r0*.86*mj(0,1,l.m),i0=Math.max(0,Math.floor((l.x-r-x0)/q)),i1=Math.min(W-1,Math.ceil((l.x+r-x0)/q)),j0=Math.max(0,Math.floor((l.z-r-z0)/q)),j1=Math.min(H-1,Math.ceil((l.z+r-z0)/q));
+   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=Math.hypot((i+.5)*q+x0-l.x,(j+.5)*q+z0-l.z),o=(j*W+i)*2,a=l.k*mj(r,r*.12,d)*255,b=l.utan?0:mj(rm,rm*.45,d)*255;if(a>data[o])data[o]=a;if(rm>0&&b>data[o+1])data[o+1]=b}}this.karta.needsUpdate=true}
+ // gnistan flyger runt den som bär den och slår ner i lyktan när den tänds
+ gnistSteg(dt){const w=this.w,G=this.gnistor;w.sp.forEach((p,i)=>{const g=G[i]||(G[i]={x:p.x,y:p.y+2,z:p.z,a:i*3,s:0});g.a+=dt*(2.6+(p.ljus?3.5:0));p.ljus=!p.borta&&this.ljus(p);const syns=!p.borta&&p.f.g.visible&&w.lage!='intro';g.s+=((syns?1:0)-g.s)*Math.min(1,dt*4);if(p.gnT>0)p.gnT-=dt;const tx=p.x+Math.cos(g.a)*.95*p.big,ty=p.y+(1.75+.35*Math.sin(g.a*1.7))*p.big,tz=p.z+Math.sin(g.a)*.95*p.big,k=Math.min(1,dt*11);if(Math.hypot(tx-g.x,tz-g.z)>9){g.x=tx;g.y=ty;g.z=tz}g.x+=(tx-g.x)*k;g.y+=(ty-g.y)*k;g.z+=(tz-g.z)*k;if(syns&&R()<dt*16)w.P.add(w.C.x+g.x,w.C.y+g.y,w.C.z+g.z,(R()-.5)*.6,.3,(R()-.5)*.6,.6,.12,2.4,1.5,.5,1,2,1)});if(this.los){const g=G[2]||(G[2]={});Object.assign(g,this.los)}else if(G[2])G[2].s=0}
+ rita(allt){const T=this.w.t,L=this.l;L.forEach((l,i)=>{if(!allt&&l.rk===l.k&&!l.k&&l.fl<.02)return;l.rk=l.k;const f=l.k*(1+.10*Math.sin(T*9+i*2.1)*Math.sin(T*5.3+i)+l.fl*.8);this.glas.setColorAt(i,FK.setRGB(...VARM.map((v,j)=>KALL[j]+(v-KALL[j])*f)));DO.position.set(l.x,l.y0+l.h-.68,l.z);DO.scale.setScalar(.01+(l.hog?4.4:3.4)*(.4+.6*l.k)*(1+l.fl*.6));DO.updateMatrix();this.sken.setMatrixAt(i,DO.matrix);this.sken.setColorAt(i,FK.setRGB(1.0*f,.58*f,.18*f))});
+  const n=L.length,gn=this.u.gn.value;let k=0;for(let i=0;i<8;i++){let x=0,y=-99,z=0,s=0,q=0;if(i<3){const g=this.gnistor[i];if(g){x=g.x;y=g.y;z=g.z;s=g.s||0}q=.75}else{const o=this.w.skott.filter(s=>s.glod)[i-3];if(o){x=o.x;y=o.y;z=o.z;s=1}q=1.1}const f=s*(1+.15*Math.sin(T*13+i));DO.position.set(x,y,z);DO.scale.setScalar(.001+(i<3?.10:.02)*f);DO.updateMatrix();this.gM.setMatrixAt(i,DO.matrix);DO.scale.setScalar(.001+q*f*1.5);DO.updateMatrix();this.sken.setMatrixAt(n+i,DO.matrix);this.sken.setColorAt(n+i,FK.setRGB(1.1*f,.66*f,.22*f));if(s>.01&&k<4)gn[k++].set(x,z,i<3?4.2:5,.62*f)}for(;k<4;k++)gn[k].w=0;
+  this.glas.instanceColor.needsUpdate=this.sken.instanceColor.needsUpdate=this.sken.instanceMatrix.needsUpdate=this.gM.instanceMatrix.needsUpdate=true}
+ // ---------- två paddor ----------
+ snap(){let a=0;for(const l of this.l)if(l.tand==2)a|=1<<l.i;return a}
+ ta(a){if(Number.isInteger(a))for(const l of this.l)if(a>>l.i&1&&l.tand!=2){l.tand=0;this.tand(l,null,false)}}
+ slapp(){this.karta.dispose()}}
+// ljuset i en skuggare: k.r är sken och k.g är smält snö
+export const LYST='uniform sampler2D lk;uniform vec4 lm,gn[4];vec2 lyst(vec2 p){vec2 k=texture2D(lk,(p-lm.xy)*lm.zw).rg;for(int i=0;i<4;i++)k.r=max(k.r,gn[i].w*smoothstep(gn[i].z,0.,length(p-gn[i].xy)));return k;}\n';
+export const isMat=(o={})=>{const m=new THREE.MeshPhysicalMaterial({color:0xa9dcff,roughness:.08,clearcoat:1,transparent:true,opacity:.42,depthWrite:false,emissive:0x3f8fd8,emissiveIntensity:.25,envMapIntensity:1.6,...o});m.onBeforeCompile=s=>{s.vertexShader='varying vec3 vI;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvI=position;');s.fragmentShader='varying vec3 vI;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat fr=1.-abs(dot(normalize(normal),normalize(vViewPosition)));float sp=smoothstep(.93,1.,abs(sin(vI.x*3.1+vI.y*2.3+sin(vI.z*2.7)*1.2)))+smoothstep(.95,1.,abs(sin(vI.z*2.9-vI.y*3.3+vI.x)));totalEmissiveRadiance+=vec3(.55,.85,1.2)*(pow(fr,2.)*.8+sp*.28);diffuseColor.a=min(1.,diffuseColor.a+pow(fr,1.6)*.5+sp*.2);')};m.customProgramCacheKey=()=>'is';return m};
+/* En vän i en islykta. Den hänger i en stor polkagriskrok, och varje glödande träff gör att den tinar och sänks en bit. Samma delar som bur() i gele.js svarar med */
+export function isbur(w,x,y,z){const g=new THREE.Group(),jarn=new THREE.MeshStandardMaterial({color:0x35486e,metalness:.5,roughness:.35}),b=new THREE.Group(),S=(q,m,...p)=>{const o=new THREE.Mesh(q,m);o.position.set(...p);o.castShadow=true;b.add(o);return o};
+ const sno=new THREE.MeshStandardMaterial({color:0xeaf2ff,roughness:.85});S(new THREE.CylinderGeometry(1.62,1.5,.26,6),jarn,0,.05,0);S(new THREE.CylinderGeometry(.35,1.78,.75,6),jarn,0,3.35,0);S(new THREE.SphereGeometry(1.45,18,8,0,TAU,0,Math.PI/2).scale(1,.42,1),sno,0,3.45,0);S(new THREE.TorusGeometry(.26,.08,10,24),jarn,0,4.25,0);for(let i=0;i<6;i++){const a=i/6*TAU;S(new THREE.CylinderGeometry(.075,.075,2.95,8),jarn,Math.sin(a)*1.5,1.55,Math.cos(a)*1.5)}for(let i=0;i<10;i++){const a=i/10*TAU,o=S(new THREE.ConeGeometry(.10,.5+.3*(i%3),6).rotateX(Math.PI),isMat({opacity:.75}),Math.sin(a)*1.55,2.80-.15*(i%3),Math.cos(a)*1.55);o.castShadow=false}
+ const m=isMat({opacity:.30}),l=new THREE.Mesh(new THREE.CylinderGeometry(1.42,1.42,2.8,6,1),m);l.position.y=1.5;l.renderOrder=3;const p=new THREE.Mesh(new THREE.ConeGeometry(.55,1.0,4).rotateX(Math.PI),new THREE.MeshBasicMaterial({color:new THREE.Color('#ffc21a').multiplyScalar(1.25)}));g.add(b,l,p);return{g,b,l,m,p}}
+export const ISH=[0,1.5,3.0,4.5,6.0];
+export const krok=(w,x,y,z,sida=1)=>{const H=ISH[4]+7.2,r=2.6,c=new THREE.CatmullRomCurve3([V3(0,-1,0),V3(0,3,0),V3(0,H-r,0),V3(-.35*r,H-.3*r,0),V3(-r,H,0),V3(-1.7*r,H-.35*r,0),V3(-2*r,H-r,0)]),g=new THREE.TubeGeometry(c,60,.42,12),t=w.krokT||(w.krokT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,64,64);g.fillStyle='#d8142f';for(const x of[-64,0,64]){g.beginPath();g.moveTo(x,0);g.lineTo(x+30,0);g.lineTo(x+94,64);g.lineTo(x+64,64);g.fill()}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(14,1);return t})()),o=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({map:t,roughness:.25,clearcoat:1}));o.castShadow=true;/* spetsen hänger rakt över lyktan */o.position.set(x+2*r*sida,y,z);if(sida<0)o.rotation.y=Math.PI;w.root.add(o);w.hinder.push({x:o.position.x,y,z,r:.8,h:H});return{x,y:y+H-r,z}};
+// varje steg: kedjan sänks en bit för varje glödande träff, och den sista gången slår lyktan i marken
+export function isburSteg(w,b,dt){const n=Math.max(0,Math.ceil(b.hp-.001));if(b.kvar_==null)b.kvar_=n;while(b.kvar_>n){b.kvar_--;b.vq-=4;b.fl=1;w.bst(b.x,b.y+2,b.z,44,10,[[.75,.95,1.35],[1,1.05,1.3],[2.2,1.4,.5]],.42,1,11);sfx.wood({g:.6,r:1.7});sfx.squash({g:.4})}
+ const mal=b.y0+ISH[n];b.vy+=((mal-b.y)*30-b.vy*4.2)*dt;b.y+=b.vy*dt;b.s=1.7;const g=b.o.g,t=w.t;g.position.y=b.y;g.rotation.z=.05*Math.sin(t*1.1)+b.q*.35;g.rotation.x=.04*Math.sin(t*.8+1);b.hin.y=b.y0;b.hin.h=b.y-b.y0<1.6?4:.01;b.o.p.position.y=5.6+Math.abs(Math.sin(t*4))*.8;b.o.p.rotation.y=t*2.5;b.o.p.visible=!w.bubblor.some(q=>q.o===b)&&!w.film;b.o.m.opacity=.14+.16*b.hp/b.max;b.o.m.emissiveIntensity=.2+(b.fl=(b.fl||0)*(1-Math.min(1,dt*6)))*1.6;
+ if(!b.ked){b.ked=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1,6).translate(0,.5,0),new THREE.MeshStandardMaterial({color:0xffc24a,metalness:.6,roughness:.3}));w.root.add(b.ked)}const y1=b.y+4.45;b.ked.position.set(b.x,y1,b.z);b.ked.scale.y=Math.max(.01,w.krok.y-y1);b.ked.visible=g.visible}

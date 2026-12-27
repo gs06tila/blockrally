@@ -18,7 +18,8 @@ const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),TAU=Math.PI*2,sm=(a,b,x)=>{x=cl((x-a
  guld    gömda guldkronor [x, z, höjd över marken]
  klot    backen där kungen rullar geléklot: från och till (meter längs stigen)
  mal     vart pilen pekar, i ordning
- hander  berättelsen: [när, vad som händer]. Skrivs i berattelse.js */
+ hander  berättelsen: [när, vad som händer]. Skrivs i berattelse.js
+ lyktor  bara på vinterön, se lyktor.js. del: ön är inte färdig, så den slutar med en fortsättning och räknas inte som klar */
 export const RESA={
  // Skogssjön: stranden, skogsstigen, gläntan, bron, vattenfallet, backen, utsikten och slottsgården
  skog:{c:[8,74,-146],
@@ -34,7 +35,24 @@ export const RESA={
   teckningar:[[66,1,'utanfor'],[178,-1,'brev'],[262,1,'drom']],
   klot:[196,228],
   mal:[['mon',0],['bur',0],['mon',6],['bur',1],['bur',2],['kung']],
-  hander:[['borjan','valkommen'],['s15','kungen flyr',46],['dog0','ropet'],['bur0','tack',0],['s118','proppen'],['dog6','fri bro'],['dog6','kungen kastar',152],['bur1','tack',1],['klot','kloten'],['s244','kungen väcker',15],['bur2','tack',2],['slott','kungen kommer']]}};
+  hander:[['borjan','valkommen'],['s15','kungen flyr',46],['dog0','ropet'],['bur0','tack',0],['s118','proppen'],['dog6','fri bro'],['dog6','kungen kastar',152],['bur1','tack',1],['klot','kloten'],['s244','kungen väcker',15],['bur2','tack',2],['slott','kungen kommer']]},
+ // Vinterkvällen, del ett: byn, granskogen och gläntan, fram till isen. Kungen har blåst ut alla ljus för att inget var tänt för honom
+ vinter:{c:[0,78,-140],del:1,lat:'vinter',oppning:'slacker',
+  led:[[0,0,9,0,0,0],[0,13,9,.2,1.5,1.5],[1,28,13,.6,4,4],[1,44,15,1,5,5],[5,62,7,1.6,5,5],[5,74,5.5,2.2,5,5],[-4,94,8,3,6,6],[-14,114,7.5,4.2,6,5],[-8,134,7,5.2,4,4],[-4,143,5,5.7,0,0],[-2,147.5,2.8,5.9,0,0],[5,168,2.8,6.9,0,0],[7,172.5,6,7,0,0],[12,192,15,7.6,6,6],[8,212,10,8.6,5,5],[2,230,6.5,9.2,3,3],[0,246,9,9,2,2],[0,262,15,8.8,0,0]],
+  bro:[10],sand:0,gard:16,slott:[0,352],
+  bur:[[12,199,'is']],
+  mur:[{p:[5,70],v:'byn'},{p:[-5.5,139.5],v:'bron'},{p:[6.5,216.5],v:0}],
+  // de tänds när man går fram. hog: sitter för högt och måste träffas av en glödande snöboll. tand: lyser tills kungen blåser ut dem
+  lyktor:[[2.6,11,'byn'],[-8.5,25,'byn'],[10.5,31,'byn'],[-10,45,'byn'],[11.5,50,'byn'],[9.6,79,'stig'],[-10.5,97,'stig',{tand:1}],[-19.5,113,'stig',{tand:1}],[-3.2,124,'stig',{tand:1}],[-2.6,136,'bron'],[-13.6,137,'bron',{hog:1,h:7}],[2.4,176,'glanta'],[22.5,186,'glanta'],[1.6,198,'glanta'],[14,210.5,'glanta'],[-2.8,232,'slut'],[0,267.5,'kung',{kung:1,h:2.2,r:7}]],
+  mon:[[0,4,87,'vakt'],[4,-8,93,'sov'],[4,-4,101,'sov'],[0,-16,120,'vakt'],[4,-10,118,'sov'],[0,-7,129,'vakt'],[1,15,186,'vakt'],[2,21,200,'kast'],[0,5,189,'sov'],[4,17,178,'sov'],[4,7,204,'sov'],[3,4,226,'sov']],
+  tuffare:[[1,1,0],[1,8,5],[2,3,5],[2,0,1]],
+  gummi:[[-11,34],[23.5,194]],plat:[[-14.5,38.5,4.4],[26,199,4.4]],
+  paket:[[-4,19,'pie'],[-12,107,'bubbles'],[8,178,'fireworks'],[4,234,'pie']],
+  guld:[[0,-7.4,.4],[-14.5,38.5,7.7],[26,199,7.9]],
+  teckningar:[[53,1,'fonster'],[112,1,'fodelsedag'],[243,-1,'slocknat']],
+  klot:[9998,9999],
+  mal:[['lyg','byn'],['mon',0],['lyg','bron'],['lyg','glanta'],['bur',0],['lyg','kung']],
+  hander:[['borjan','gnistan'],['lyg:0','huset vaknar'],['lyg:byn','granen'],['s84','kungen blåser',[6,7,8]],['lyg:bron','fri bro'],['s176','vännen ropar'],['bur0','vännen fri'],['lyg:kung','inte den']]}};
 // stigen: avstånd till kanten, höjd och hur långt man har kommit
 export class Led{
  constructor(d){this.d=d;const p=d.led;this.seg=[];let s=0;for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);this.seg.push({i,x:a[0],z:a[1],dx:dx/l,dz:dz/l,l,a,b,w0:a[2],w1:b[2],y0:a[3],y1:b[3],s,bro:d.bro.includes(i)});s+=l}this.L=s;this.gardS=this.seg[d.gard].s}
@@ -87,12 +105,6 @@ export function byggResa(st){const{M,tx,root,led,jm,O}=st,D=led.d,P=D.led,rnd=(s
   L.forEach((l,i)=>inst(st,[{geometry:g,material:new THREE.MeshPhysicalMaterial({vertexColors:true,color:O.gel[i],roughness:.14,clearcoat:1,emissive:O.gel[i],emissiveIntensity:.16})}],l,{r:95}))}
  // stenar och stubbar vid kanterna
  {const T={};for(let s=5;s<led.L-26;s+=6)for(const e of[-1,1]){if(rnd()<.45)continue;const p=led.at(s);if(p.g.bro)continue;const o=.1+rnd()*.8,x=p.x+Math.cos(p.h)*e*(p.w+o),z=p.z-Math.sin(p.h)*e*(p.w+o),q=led.mark(x,z);if(q.sd<0||!ledigt(x,z))continue;const n=['rock1','rock3','rock4','rock5','stump'][rnd()*5|0];(T[n]||(T[n]=[])).push({x,y:q.mark-.3,z,s:.8+rnd()*.7})}for(const n in T)make(n,T[n])}
- // polkagrisstolpar överallt där det är ett stup bredvid
- {const L=[],lagg=(x,y,z)=>{if(Math.hypot(x-D.slott[0],z-D.slott[1])>18&&!L.some(q=>(q.x-x)**2+(q.z-z)**2<3.4))L.push({x,y:y+.45,z})};
-  for(let s=0;s<=led.L;s+=.5){const p=led.at(s);for(const e of[-1,1]){const o=p.g.bro?.35:.55,x=p.x+Math.cos(p.h)*e*(p.w+o),z=p.z-Math.sin(p.h)*e*(p.w+o),n=led.near(x,z);if(p.g.bro?n.sd>.2:n.sd>.3&&n.r<1)lagg(x,n.y,z)}}
-  for(const q of[P[0],P[P.length-1]])for(let a=0;a<TAU;a+=.03){const x=q[0]+Math.sin(a)*(q[2]+.55),z=q[1]+Math.cos(a)*(q[2]+.55),n=led.near(x,z);if(n.sd>.45)lagg(x,n.y,z)}
-  const cg=new THREE.CylinderGeometry(.13,.15,1.15,12,8),p=cg.attributes.position,c=[];for(let i=0;i<p.count;i++)c.push(...(Math.sin(Math.atan2(p.getZ(i),p.getX(i))+p.getY(i)*9)>0?[1,1,1]:[.79,.015,.05]));cg.setAttribute('color',new THREE.Float32BufferAttribute(c,3));inst(st,[{geometry:cg,material:new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.25,clearcoat:1})}],L,{r:110});
-  inst(st,[{geometry:new THREE.SphereGeometry(.27,16,12),material:new THREE.MeshPhysicalMaterial({roughness:.12,clearcoat:1,emissive:0xffffff,emissiveIntensity:.06})}],L.map((q,i)=>({...q,y:q.y+.73,s:1,c:['#ff3f9e','#ffc21a','#22c7ff','#5fe03a','#a55bff'][i%5]})),{r:110});for(const q of L)q.s=1}
  // randiga parasoller på stranden
  {const g=new THREE.ConeGeometry(2.1,.95,16,1,true).toNonIndexed(),t=g.attributes.position,c=[];for(let i=0;i<t.count;i+=3){let a=0;for(let k=0;k<3;k++)a=Math.max(a,Math.abs(t.getX(i+k))+Math.abs(t.getZ(i+k))>.1?((Math.atan2((t.getZ(i)+t.getZ(i+1)+t.getZ(i+2)),(t.getX(i)+t.getX(i+1)+t.getX(i+2)))+Math.PI)/TAU*16|0)%2+1:0);for(let k=0;k<3;k++)c.push(...(a==1?[1,1,1]:[.9,.05,.18]))}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,side:THREE.DoubleSide}),pg=new THREE.CylinderGeometry(.06,.06,3,8);for(const[x,z,r]of[[-7.2,6,.12],[7.6,11.5,-.14],[-6.8,14.5,.1]]){const o=new THREE.Group(),a=new THREE.Mesh(g,m),b=new THREE.Mesh(pg,st.vit),k=new THREE.Mesh(new THREE.SphereGeometry(.42,20,14),jm[x>0?0:1]);a.position.y=2.75;b.position.y=1.5;k.position.set(x>0?-1.4:1.3,.4,-1);a.castShadow=k.castShadow=true;o.add(a,b,k);o.position.set(x,led.H(x,z),z);o.rotation.z=r;root.add(o);st.hinder.push({x,z,y:led.H(x,z),r:.35,h:3})}}
  // sandslottet, och bollarna som går att sparka på
@@ -106,17 +118,10 @@ export function byggResa(st){const{M,tx,root,led,jm,O}=st,D=led.d,P=D.led,rnd=(s
  // porten där stigen börjar: en regnbåge av polkagris med gelékulor
  {const p=led.at(D.sand+3),R0=p.w*.82,g=new THREE.Group();g.position.set(p.x,p.y-.4,p.z);g.rotation.y=p.h;root.add(g);for(const[r,t,a,n]of[[R0,.42,'#e0102e',14],[R0-.8,.3,'#22a7ff',14]]){const k=tex('rand'+a,64,64,g=>{g.fillStyle='#fff';g.fillRect(0,0,64,64);g.fillStyle=a;for(const x of[-64,0,64]){g.beginPath();g.moveTo(x,0);g.lineTo(x+32,0);g.lineTo(x+96,64);g.lineTo(x+64,64);g.fill()}});k.wrapS=k.wrapT=THREE.RepeatWrapping;k.repeat.set(n,1);k.anisotropy=4;const o=new THREE.Mesh(new THREE.TorusGeometry(r,t,14,90,Math.PI),new THREE.MeshPhysicalMaterial({map:k,roughness:.22,clearcoat:1}));o.castShadow=true;g.add(o)}
   for(let i=0;i<7;i++){const a=Math.PI*(i+.5)/7,o=new THREE.Mesh(new THREE.SphereGeometry(.42,20,14),jm[i%3]);o.position.set(Math.cos(a)*(R0+.62),Math.sin(a)*(R0+.62),0);o.castShadow=true;g.add(o)}for(const s of[-1,1])st.hinder.push({x:p.x+Math.cos(p.h)*s*R0,z:p.z-Math.sin(p.h)*s*R0,y:p.y,r:.7,h:5})}
- // broarna: plankor av polkagris och kaka
- for(const g of led.seg.filter(g=>g.bro)){const n=Math.floor((g.l+3)/.72),m=new THREE.InstancedMesh(new THREE.BoxGeometry(g.w0*2+.9,.26,.62),new THREE.MeshPhysicalMaterial({roughness:.45,clearcoat:.6}),n);for(let i=0;i<n;i++){const t=-1.5+i*.72,y=g.y0+(g.y1-g.y0)*cl(t/g.l,0,1);DO.position.set(g.x+g.dx*t,y-.13-(i%2)*.02,g.z+g.dz*t);DO.rotation.set(0,Math.atan2(g.dx,g.dz),(rnd()-.5)*.03);DO.scale.setScalar(1);DO.updateMatrix();m.setMatrixAt(i,DO.matrix);m.setColorAt(i,FK.set(['#c98046','#ffd9a0','#b56a35'][i%3]))}m.castShadow=m.receiveShadow=true;root.add(m)}
  // vattenfallet av gelé, i backen bakom den andra buren
  {const p=D.bur[1],n=led.near(p[0],p[1]),dx=p[0]-n.px,dz=p[1]-n.pz,l=Math.hypot(dx,dz)||1,x=n.px+dx/l*(n.w+3.4),z=n.pz+dz/l*(n.w+3.4),h=Math.atan2(-dx,-dz);for(const[a,b,s,y]of[[-3.4,-.6,4.2,1],[3.6,-.8,4.6,.5],[0,-2.2,5,3.4]]){const r=M.make('rock'+(3+(s|0)%3));r.scale.setScalar(s);r.position.set(x+Math.cos(h)*a+Math.sin(h)*b,n.y-3+y,z-Math.sin(h)*a+Math.cos(h)*b);r.rotation.y=a;root.add(r)}
   const m=new THREE.MeshPhysicalMaterial({color:O.gel[1],roughness:.06,clearcoat:1,transparent:true,opacity:.9,emissive:O.gel[1],emissiveIntensity:.25});m.onBeforeCompile=s=>{s.uniforms.time=uni.time;s.vertexShader='varying vec2 vF;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvF=uv;');s.fragmentShader='uniform float time;varying vec2 vF;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','float w=sin(vF.x*34.+sin(vF.y*5.+time*2.)*1.4)*.5+.5,f=sin(vF.y*16.+time*7.+w*3.)*.5+.5;totalEmissiveRadiance+=vec3(1.)*pow(w*f,3.)*.7;')};
   const c=new THREE.CatmullRomCurve3([[0,7.6,-2.4],[0,7.7,-1],[0,6.6,.4],[0,3,.9],[0,.2,1.5]].map(q=>new THREE.Vector3(...q))),f=new THREE.Mesh(new THREE.TubeGeometry(c,30,1.5,14).scale(1.25,1,1),m);f.position.set(x,n.y-.2,z);f.rotation.y=h;root.add(f);const pond=new THREE.Mesh(blob(14),jm[1]);pond.scale.set(3.4,.22,2.1);pond.rotation.y=h;pond.position.set(x+Math.sin(h)*2.4,n.y-.12,z+Math.cos(h)*2.4);root.add(pond);st.fall={x:x+Math.sin(h)*1.6,y:n.y+.3,z:z+Math.cos(h)*1.6}}
- // studsmattorna och de svävande öarna
- st.gummi=D.gummi.map(([x,z])=>{const y=led.H(x,z),o=new THREE.Mesh(blob(12),jm[1]);o.scale.set(1.75,.34,1.75);o.position.set(x,y,z);o.receiveShadow=true;const p=new THREE.Mesh(new THREE.TorusGeometry(1.95,.17,10,36).rotateX(Math.PI/2),st.vit);p.position.set(x,y+.12,z);p.castShadow=true;root.add(o,p);return{x,y,z,o,k:0}});
- st.plat=D.plat.map(([x,z,dy],i)=>{const r=2.5,y=led.H(x,z)+dy,o=new THREE.Group(),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.82,.5,36).translate(0,-.25,0),[jm[2],new THREE.MeshStandardMaterial({map:tx[O.mark[0]],normalMap:tx[O.mark[0]+'N'],color:new THREE.Color(...O.mark[2]),roughness:.9}),jm[2]]),k=new THREE.Mesh(new THREE.SphereGeometry(r*.82,24,12).scale(1,.42,1).translate(0,-.45,0),jm[2]);m.castShadow=m.receiveShadow=true;o.add(m,k);o.position.set(x,y,z);root.add(o);return{x,y,z,y0:y,r,ph:i*2,o}});
- // murarna av gelé
- st.murar=D.mur.map(({p:[x,z],v})=>{const n=led.near(x,z),h=Math.atan2(n.g.dx,n.g.dz),g=new THREE.Group(),b=[],w=n.w+1.6,k=Math.ceil(w*2/2.5);g.position.set(n.px,n.y,n.pz);g.rotation.y=h;for(let i=0;i<k;i++){const m=new THREE.Mesh(blob(12),jm[i%3]),X=(i-(k-1)/2)*2.5;m.position.x=X;m.scale.set(1.5,1.9+.5*Math.sin(i*2.1),1.1);m.castShadow=true;g.add(m);b.push(m);st.hinder.push({x:n.px+Math.cos(h)*X,z:n.pz-Math.sin(h)*X,y:n.y,r:1.55,h:20,mur:v})}root.add(g);return{x:n.px,y:n.y,z:n.pz,h,v,o:g,b,s:n.s,k:1}});
  // slottet: Geléfabriken
  {const[x0,z0]=D.slott,y0=led.H(...D.slott),g=new THREE.Group();g.position.set(x0,y0,z0);root.add(g);const tow=(x,z,s,h,m)=>{const b=new THREE.Mesh(blob(14),m);b.scale.set(s,h/2,s);b.position.set(x,0,z);b.castShadow=b.receiveShadow=true;g.add(b);for(let i=0;i<4;i++){const a=i*Math.PI/2+.785,t=new THREE.Mesh(blob(12),m);t.scale.setScalar(s*.27);t.position.set(x+Math.cos(a)*s*.72,h*.97,z+Math.sin(a)*s*.72);g.add(t)}},tak=(x,y,z,r)=>{const f=new THREE.Mesh(new THREE.ConeGeometry(r,r*1.8,24),st.guld);f.position.set(x,y+r*.8,z);f.castShadow=true;g.add(f)};
   tow(0,1,5.4,14,jm[3]);for(const s of[-1,1]){tow(s*8.6,0,2.9,18,jm[0]);tak(s*8.6,18,0,2.6);tow(s*14.2,-3.2,2.2,11,jm[1]);tak(s*14.2,11,-3.2,2);tow(s*4.6,7,2.6,21,jm[2]);tak(s*4.6,21,7,2.4)}
@@ -124,6 +129,22 @@ export function byggResa(st){const{M,tx,root,led,jm,O}=st,D=led.d,P=D.led,rnd=(s
   st.hinder.push({x:x0,z:z0+1,y:y0,r:6.4,h:14});for(const s of[-1,1])st.hinder.push({x:x0+s*8.6,z:z0,y:y0,r:3.6,h:18},{x:x0+s*14.2,z:z0-3.2,y:y0,r:2.7,h:11});st.tron={x:x0,y:y0+13.6,z:z0+1};
   // girlander av lyktor från tornen ut över gården
   const L=[],top=new THREE.Vector3(x0,y0+17,z0-1),e=P[P.length-1];for(const a of[-1.9,-1.25,1.25,1.9])for(let i=1;i<13;i++){const k=i/13,b=top.clone().lerp(new THREE.Vector3(e[0]+Math.sin(a+Math.PI)*e[2]*1.02,y0+3,e[1]+Math.cos(a+Math.PI)*e[2]*1.02),k);b.y-=Math.sin(k*Math.PI)*3;L.push(b)}const im=new THREE.InstancedMesh(new THREE.SphereGeometry(.2,12,10),new THREE.MeshBasicMaterial(),L.length);L.forEach((p,i)=>{DO.position.copy(p);DO.rotation.set(0,0,0);DO.scale.setScalar(1);DO.updateMatrix();im.setMatrixAt(i,DO.matrix);im.setColorAt(i,FK.set(['#ff4f8f','#ffc83a','#3fc8ff','#7dff5a'][i%4]).multiplyScalar(2.1))});root.add(im)}
+ byggDelat(st)}
+// det som ser likadant ut på alla öar: broar, studsmattor, svävande öar, murar och buskar
+export function byggDelat(st){const{M,tx,root,led,jm,O}=st,D=led.d,P=D.led,rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(17);
+ // polkagrisstolpar överallt där det är ett stup bredvid
+ {const L=[],lagg=(x,y,z)=>{if(Math.hypot(x-D.slott[0],z-D.slott[1])>18&&!L.some(q=>(q.x-x)**2+(q.z-z)**2<3.4))L.push({x,y:y+.45,z})};
+  for(let s=0;s<=led.L;s+=.5){const p=led.at(s);for(const e of[-1,1]){const o=p.g.bro?.35:.55,x=p.x+Math.cos(p.h)*e*(p.w+o),z=p.z-Math.sin(p.h)*e*(p.w+o),n=led.near(x,z);if(p.g.bro?n.sd>.2:n.sd>.3&&n.r<1)lagg(x,n.y,z)}}
+  for(const q of[P[0],P[P.length-1]])for(let a=0;a<TAU;a+=.03){const x=q[0]+Math.sin(a)*(q[2]+.55),z=q[1]+Math.cos(a)*(q[2]+.55),n=led.near(x,z);if(n.sd>.45)lagg(x,n.y,z)}
+  const cg=new THREE.CylinderGeometry(.13,.15,1.15,12,8),p=cg.attributes.position,c=[];for(let i=0;i<p.count;i++)c.push(...(Math.sin(Math.atan2(p.getZ(i),p.getX(i))+p.getY(i)*9)>0?[1,1,1]:[.79,.015,.05]));cg.setAttribute('color',new THREE.Float32BufferAttribute(c,3));inst(st,[{geometry:cg,material:new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.25,clearcoat:1})}],L,{r:110});
+  inst(st,[{geometry:new THREE.SphereGeometry(.27,16,12),material:new THREE.MeshPhysicalMaterial({roughness:.12,clearcoat:1,emissive:0xffffff,emissiveIntensity:.06})}],L.map((q,i)=>({...q,y:q.y+.73,s:1,c:['#ff3f9e','#ffc21a','#22c7ff','#5fe03a','#a55bff'][i%5]})),{r:110});for(const q of L)q.s=1}
+ // broarna: plankor av polkagris och kaka
+ for(const g of led.seg.filter(g=>g.bro)){const n=Math.floor((g.l+3)/.72),m=new THREE.InstancedMesh(new THREE.BoxGeometry(g.w0*2+.9,.26,.62),new THREE.MeshPhysicalMaterial({roughness:.45,clearcoat:.6}),n);for(let i=0;i<n;i++){const t=-1.5+i*.72,y=g.y0+(g.y1-g.y0)*cl(t/g.l,0,1);DO.position.set(g.x+g.dx*t,y-.13-(i%2)*.02,g.z+g.dz*t);DO.rotation.set(0,Math.atan2(g.dx,g.dz),(rnd()-.5)*.03);DO.scale.setScalar(1);DO.updateMatrix();m.setMatrixAt(i,DO.matrix);m.setColorAt(i,FK.set(['#c98046','#ffd9a0','#b56a35'][i%3]))}m.castShadow=m.receiveShadow=true;root.add(m)}
+ // studsmattorna och de svävande öarna
+ st.gummi=D.gummi.map(([x,z])=>{const y=led.H(x,z),o=new THREE.Mesh(blob(12),jm[1]);o.scale.set(1.75,.34,1.75);o.position.set(x,y,z);o.receiveShadow=true;const p=new THREE.Mesh(new THREE.TorusGeometry(1.95,.17,10,36).rotateX(Math.PI/2),st.vit);p.position.set(x,y+.12,z);p.castShadow=true;root.add(o,p);return{x,y,z,o,k:0}});
+ st.plat=D.plat.map(([x,z,dy],i)=>{const r=2.5,y=led.H(x,z)+dy,o=new THREE.Group(),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.82,.5,36).translate(0,-.25,0),[jm[2],new THREE.MeshStandardMaterial({map:tx[O.mark[0]],normalMap:tx[O.mark[0]+'N'],color:new THREE.Color(...O.mark[2]),roughness:.9}),jm[2]]),k=new THREE.Mesh(new THREE.SphereGeometry(r*.82,24,12).scale(1,.42,1).translate(0,-.45,0),jm[2]);m.castShadow=m.receiveShadow=true;o.add(m,k);o.position.set(x,y,z);root.add(o);return{x,y,z,y0:y,r,ph:i*2,o}});
+ // murarna av gelé
+ st.murar=D.mur.map(({p:[x,z],v})=>{const n=led.near(x,z),h=Math.atan2(n.g.dx,n.g.dz),g=new THREE.Group(),b=[],w=n.w+1.6,k=Math.ceil(w*2/2.5);g.position.set(n.px,n.y,n.pz);g.rotation.y=h;for(let i=0;i<k;i++){const m=new THREE.Mesh(blob(12),jm[i%3]),X=(i-(k-1)/2)*2.5;m.position.x=X;m.scale.set(1.5,1.9+.5*Math.sin(i*2.1),1.1);m.castShadow=true;g.add(m);b.push(m);st.hinder.push({x:n.px+Math.cos(h)*X,z:n.pz-Math.sin(h)*X,y:n.y,r:1.55,h:20,mur:v})}root.add(g);return{x:n.px,y:n.y,z:n.pz,h,v,o:g,b,s:n.s,k:1}});
  // buskarna där något gömmer sig
  st.buskar=D.mon.map(([,x,z,b],i)=>b=='gomd'?[i,x,z]:null).filter(Boolean).map(([i,x,z])=>{const o=M.make('bush1');o.scale.set(1.25,.95,1.25);o.position.set(x,led.H(x,z)-.1,z);root.add(o);return{o,x,z,i,sk:0}})}
 // ---------- bilder i pratbubblor och hjärtan ----------
@@ -145,6 +166,13 @@ const RIT={hjarta:g=>{g.fillStyle='#ff2f55';g.fill(new Path2D(HJ))},stjarna:g=>{
  nyckel:g=>{g.strokeStyle='#e09a00';g.lineWidth=13;g.lineCap='round';g.beginPath();g.arc(28,50,19,0,7);g.moveTo(48,50);g.lineTo(94,50);g.moveTo(74,50);g.lineTo(74,72);g.moveTo(90,50);g.lineTo(90,68);g.stroke()},
  pokal:g=>{g.fillStyle='#ffb400';g.beginPath();g.moveTo(24,8);g.lineTo(76,8);g.quadraticCurveTo(76,52,56,58);g.lineTo(58,76);g.lineTo(72,80);g.lineTo(72,92);g.lineTo(28,92);g.lineTo(28,80);g.lineTo(42,76);g.lineTo(44,58);g.quadraticCurveTo(24,52,24,8);g.fill();g.strokeStyle='#ffb400';g.lineWidth=8;for(const s of[-1,1]){g.beginPath();g.ellipse(50+s*30,26,14,16,0,0,7);g.stroke()}},
  ledsen:g=>{g.fillStyle='#ffc93a';g.beginPath();g.arc(50,50,44,0,7);g.fill();g.fillStyle='#10131c';for(const x of[34,66]){g.beginPath();g.arc(x,42,6,0,7);g.fill()}g.strokeStyle='#10131c';g.lineWidth=7;g.lineCap='round';g.beginPath();g.arc(50,82,20,Math.PI*1.18,Math.PI*1.82);g.stroke();g.fillStyle='#2f9bff';g.beginPath();g.ellipse(70,62,7,11,0,0,7);g.fill()},
+ // vinterön: lykta med låga, gnistan och ett fönster som lyser
+ lykta:g=>{g.fillStyle='#27324a';g.beginPath();g.moveTo(24,28);g.lineTo(50,6);g.lineTo(76,28);g.fill();g.fillRect(22,84,56,10);g.fillStyle='#ffd23a';g.fillRect(28,30,44,54);g.fillStyle='#ff7a1a';g.beginPath();g.moveTo(50,38);g.quadraticCurveTo(68,60,50,78);g.quadraticCurveTo(32,60,50,38);g.fill();g.strokeStyle='#27324a';g.lineWidth=7;g.strokeRect(28,30,44,54)},
+ gnista:g=>{for(const[r,c]of[[42,'#ffe9a8'],[29,'#ffc21a'],[15,'#fff']]){g.fillStyle=c;g.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,q=i%2?r*.5:r;g.lineTo(50+Math.cos(a)*q,50+Math.sin(a)*q)}g.fill()}},
+ snoboll:g=>{g.fillStyle='#ffb02e';g.beginPath();g.arc(54,50,40,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(54,50,26,0,7);g.fill();g.strokeStyle='#ffb02e';g.lineWidth=8;g.lineCap='round';for(const y of[30,50,70]){g.beginPath();g.moveTo(2,y);g.lineTo(y==50?6:14,y);g.stroke()}},
+ is:g=>{g.strokeStyle='#2f9bff';g.lineWidth=9;g.lineCap='round';for(let i=0;i<3;i++){g.save();g.translate(50,50);g.rotate(i*Math.PI/3);g.beginPath();g.moveTo(0,-42);g.lineTo(0,42);for(const s of[-1,1]){g.moveTo(-13,s*36);g.lineTo(0,s*23);g.lineTo(13,s*36)}g.stroke();g.restore()}},
+ fonster:g=>{g.fillStyle='#ffd23a';g.fillRect(12,12,76,76);g.strokeStyle='#7a2f1c';g.lineWidth=11;g.strokeRect(12,12,76,76);g.lineWidth=7;g.beginPath();g.moveTo(50,12);g.lineTo(50,88);g.moveTo(12,50);g.lineTo(88,50);g.stroke()},
+ jam:g=>{g.fillStyle='#17406f';g.font='700 40px Lilita,sans-serif';g.fillText('MJAU',0,64)},
  haha:g=>{g.fillStyle='#17800a';g.font='700 46px Lilita,sans-serif';g.fillText('HA',2,46);g.fillText('HA!',22,92)}};
 // bilder: namn ur RIT, eller numret på en figur
 export function bubbla(l,bild){return tex('b'+l.join('_'),150*l.length+50,210,(g,t)=>{const W=150*l.length+50;const bas=()=>{g.clearRect(0,0,W,210);g.fillStyle='#fff';g.strokeStyle='#17406f';g.lineWidth=8;g.beginPath();g.roundRect(6,6,W-12,158,52);g.fill();g.stroke();g.beginPath();g.moveTo(W/2-22,160);g.lineTo(W/2,202);g.lineTo(W/2+22,160);g.fill();g.stroke();g.fillRect(W/2-22,148,44,14)};bas();l.forEach((n,i)=>{const x=25+i*150+15;if(typeof n=='number'){const m=new Image();m.onload=()=>{g.save();g.beginPath();g.arc(x+60,85,62,0,7);g.clip();g.drawImage(m,x-2,23,124,124);g.restore();t.needsUpdate=true};m.src=bild(n)}else{g.save();g.translate(x+5,30);g.scale(1.1,1.1);RIT[n](g);g.restore()}})})}

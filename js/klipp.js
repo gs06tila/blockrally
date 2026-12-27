@@ -37,6 +37,31 @@ export const KLIPP={
  fri:{bilder:[
   {T:1.15,vid:'van',mot:'jag',fran:[1.8,1.0,5.6],till:[1.2,1.2,4.6],se:[0,2,0],blick:1,fov:46,gor:[[.35,'bubbla','van',['hjarta'],.9,1.1]]},
   {T:1.15,vid:'jag',mot:'van',fran:[2.0,1.7,3.7],till:[1.6,1.6,3.1],se:[0,1.3,0],blick:1,fov:42,gor:[[.05,'prata','jag','vinst'],[.05,'jubla']]}]},
+ // vinterön börjar: byn lyser, men ingen har tänt för kungen. Då blåser han ut allt och fryser in katterna. En gnista blir kvar
+ slacker:{bilder:(w,r)=>[
+  {T:3.4,vid:'torg',fran:[-10,7.2,31],till:[-5,5.2,21],se:[0,2.8,0],fov:50,gor:[[0,'musik','vinter',{vid:'nu'}],[0,'miljo',{vind:.25}],[.3,'text','I byn lyser det i alla fönster.']]},
+  {T:2.4,vid:'par',fran:[1.7,1.5,6.6],till:[.6,1.4,5.6],se:[0,1.4,0],fov:46,gor:[[.2,'prata','missan','glad',{g:.6}],[.5,'bubbla','opsis',['lykta','hjarta'],1.5,1.1],[.9,'prata','opsis','glad',{g:.6}]]},
+  // bakom hans rygg, och där inne är det varmt
+  {T:2.8,vid:'kung',mot:'fonster',fran:[2.2,1.9,-4.6],till:[1.5,1.6,-3.6],se:[-.3,1.25,2.5],fov:46,gor:[[.1,'text','Men ingen har tänt för honom.'],[0,'dov',1],[0,'miljo',{vind:.6}]]},
+  {T:2.4,vid:'kung',mot:'fonster',fran:[1.2,1.1,3.4],till:[.8,1.0,2.7],se:[0,.88,0],fov:42,gor:[[0,'musik',null,{vid:'nu',ton:.5}],[.1,'stick','ledsen'],[1.2,'av','k_suck',{g:.8}]]},
+  {T:3.1,vid:'kung',mot:'torg',fran:[-.8,1.4,4.8],till:[-2.4,1.7,11.8],se:[0,.95,0],se2:[0,2.6,0],fov:42,fov2:48,gor:[[0,'vand'],[0,'dov',0],[.1,'svall'],[.2,'musik','skugga',{vid:'nu'}],[.4,'text','Får inte jag vara med …'],[2.3,'skaka',.6]]},
+  {T:1.5,vid:'par',mot:'kung',fran:[-2.2,1.6,6.2],till:[-1.8,1.5,5.4],se:[0,1.4,0],fov:46,gor:[[0,'radda'],[.1,'fram'],[.2,'prata','opsis','aj',{g:.6}],[.3,'bubbla','missan',['utrop'],.9,1.1]]},
+  {T:3.6,vid:'torg',fran:[13,8.4,27],till:[8,10.5,31],se:[0,2.2,2],fov:54,gor:[[.1,'text','… ska ingen ha ljus!'],[.45,'blas'],[.45,'skaka',.9],[.6,'ljus',.78,1.6],[.6,'miljo',{vind:1}]]},
+  {T:2.5,vid:'par',mot:'kung',fran:[1.9,1.5,6.8],till:[1.3,1.6,7.8],se:[0,1.5,0],fov:48,gor:[[0,'text',''],[.35,'frys',0],[1.05,'frys',1],[1.9,'av','k_elak',{g:.8}]]},
+  {T:2.3,vid:'torg',fran:[-9,3.2,24],till:[-9,4.6,26],se:[0,2.6,8],se2:[0,9,-6],fov:52,gor:[[.1,'ta'],[.25,'ivag'],[.25,'stick','flyr'],[.4,'av','k_skratt1',{g:.8}]]},
+  // mörkt och tyst. Men något glimmar i snön
+  {T:3.4,vid:'start',fran:[1.8,1.5,7.5],till:[.6,1.7,6.2],se:[.4,.7,-3],se2:[0,1.5,0],fov:46,gor:[[0,'miljo',{vind:.35}],[0,'musik',null,{vid:'nu',ton:.5}],[.1,'ljus',1,1.2],[.5,'gnista'],[.7,'stick','modig'],[.9,'text','En liten gnista finns kvar.'],[3.3,'text','']]}]},
+ // slutet på första delen: hans egen lykta. Någon har tänt den, och han vet inte vad han ska göra
+ inteden:{alltid:1,bilder:(w,r)=>[
+  {T:2.6,vid:'lykta',fran:[-1.6,1.9,-6.4],till:[-1.0,1.9,-5.2],se:[.2,1.5,0],fov:44,gor:[[0,'stallJag'],[0,'musik',null,{vid:'nu',ton:.8}],[.2,'text','Vems lykta är det här?'],[.5,'bubbla','jag',['lykta','kung'],1.8,1.1]]},
+  {T:3.0,vid:'lykta',fran:[-3.8,1.7,-5.6],till:[-3.0,1.8,-4.8],se:[1.6,2.2,2.4],fov:50,gor:[[0,'text',''],[.05,'kika'],[.2,'stick','ledsen'],[1.3,'av','k_suck',{g:.7}]]},
+  {T:2.0,vid:'kung',mot:'lykta',fran:[-.9,2.7,6.0],till:[-.5,2.8,5.2],se:[0,2.9,0],fov:40},
+  {T:2.6,vid:'kung',mot:'jag',fran:[2.6,1.9,9.4],till:[2.0,2.0,8.6],se:[0,2.6,0],fov:48,lut:-4,hand:1,gor:[[.05,'bubbla','kung',['utrop'],.8,1.5],[.5,'text','Jag behöver inget ljus!'],[1.1,'slack'],[1.1,'skaka',.7],[1.1,'ljus',.8,.5]]},
+  {T:2.6,vid:'lykta',fran:[-2.4,2.6,-8],till:[-2.0,3.6,-9.5],se:[0,1.8,6],se2:[0,9,40],fov:54,gor:[[0,'text',''],[.1,'ivag'],[.1,'stick','flyr'],[.4,'miljo',{vind:.8}]]},
+  // barnet tänder den igen, ifall han kommer tillbaka
+  {T:3.0,vid:'lykta',fran:[1.5,1.7,-5.6],till:[.9,1.7,-4.6],se:[-.5,1.4,0],fov:42,gor:[[.7,'tand'],[.7,'ljus',1,1],[1.5,'bubbla','jag',['hjarta'],1.2,1.1]]},
+  {T:3.2,vid:'van',mot:'sjo',fran:[1.8,1.5,4.8],till:[1.3,1.6,4.1],se:[0,1.4,0],fov:44,gor:[[.2,'mjau'],[.9,'text','Hör du? Någon jamar där borta.'],[.9,'bubbla','van',w.annan!=null?[w.annan,'jam']:['utrop'],2,1.2]]},
+  {T:3.0,vid:'lykta',fran:[0,4.2,-9],till:[0,6.5,-6],se:[0,3,10],se2:[0,7,60],fov:52,gor:[[0,'text',''],[.3,'mjau'],[.3,'stick','modig']]}]},
  // kungen står i vägen med pokalen, skrattar och smiter
  flyr:{bilder:[
   {T:1.6,vid:'kung',mot:'jag',fran:[2.4,1.1,11.8],till:[1.4,1.4,10.4],se:[0,3.2,0],fov:46,lut:-5,hand:1},
