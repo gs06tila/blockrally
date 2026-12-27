@@ -5,7 +5,7 @@ import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import * as T from './track.js';
-import {loadTextures,buildWorld,disposeWorld,uni,SUN,shc,slappFram,rast} from './world.js';import * as Tid from './tider.js';import {Niva} from './niva.js';import {Samling,Klump,skuggpass,solrikt,egnaNivaer} from './lod.js';import {vakna} from './logga.js';
+import {loadTextures,buildWorld,disposeWorld,uni,SUN,shc,slappFram,rast} from './world.js';import * as Tid from './tider.js';import {Niva} from './niva.js';import {Samling,Klump,fyllEgna,skuggpass,solrikt,egnaNivaer} from './lod.js';import {vakna} from './logga.js';
 import {loadModels,CAST,RIDES,okRide} from './models.js';
 import {Game,ITEMS,INFO,DROPS,SKOTT,tornadoMesh} from './game.js';
 import {Net} from './net.js';
@@ -91,7 +91,7 @@ function prep(v){const f=v.focus,ts=124/sun.shadow.mapSize.x;right.crossVectors(
  // skugg- och ljusdata som världens material behöver för just den här vyn
  shc.value.set(sun.target.position.x,sun.target.position.z);v.cam.updateMatrixWorld();M.sunV.value.copy(SUN).transformDirection(v.cam.matrixWorldInverse);
  const cp=v.cam.position,q=grassR/78*(views.length>1?.8:1);if(strid)strid.syns(cp,q);for(const c of W.cells){const d=Math.hypot(c.x-cp.x,c.z-cp.z)+(strid?45:0);if(TOUCH||strid||c.s===false){/* på långt håll syns skuggorna knappt, och de är dyra att rita */const s=!strid&&(!TOUCH||Math.hypot(c.x-f.x,c.z-f.z)<(qual<3?62:qual<5?46:32));if(c.s!==s){c.s=s;for(const m of c.m?[c.m]:[...c.hi,...(c.lo.isMesh?[c.lo]:c.lo.children)]){m.userData.cs??=m.castShadow;m.castShadow=s&&m.userData.cs}}}if(c.m)c.m.visible=d<c.r*q;else{const h=d<c.r*q;for(const m of c.hi)m.visible=h;c.lo.visible=!h}}
- const hoj=renderer.getDrawingBufferSize(dbs).y;sun.updateMatrixWorld();sun.shadow.updateMatrices(sun);const sf=sun.shadow.getFrustum();solrikt(SUN);W.niv?.valj(v.cam,hoj);W.sam?.fyll(v.cam,hoj,sf);if(strid?.sam){strid.root.updateMatrixWorld();strid.sam.fyll(v.cam,hoj,sf);strid.klump.fyll(v.cam,hoj,sf)}for(const k in game.svep)game.svep[k].fyll(v.cam,hoj,sf);
+ const hoj=renderer.getDrawingBufferSize(dbs).y;sun.updateMatrixWorld();sun.shadow.updateMatrices(sun);const sf=sun.shadow.getFrustum();solrikt(SUN);W.niv?.valj(v.cam,hoj);W.sam?.fyll(v.cam,hoj,sf);if(strid?.sam){strid.root.updateMatrixWorld();strid.sam.fyll(v.cam,hoj,sf);strid.klump.fyll(v.cam,hoj,sf)}fyllEgna(v.cam,hoj,sf);for(const k in game.svep)game.svep[k].fyll(v.cam,hoj,sf);
  // en bil som hamnar precis framför kameran döljs i just den vyn, så att den inte täcker hela bilden
  if(v.kart)for(const k of game.karts){const n=(v.kart.done?5:2.3)*Math.max(1,k.big||1);k.v3.g.visible=k===v.kart||(k.x-cp.x)**2+(k.z-cp.z)**2>n*n}
  if(game.karts)for(const k of game.karts)if(k.v3&&k.v3.lod)k.v3.lod(v.kart==k||(k.x-cp.x)**2+(k.z-cp.z)**2<15*15,v.kart==k);
