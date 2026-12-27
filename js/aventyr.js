@@ -35,7 +35,7 @@ export class Aventyr{
    return{...B,bur:1,nr:i,o,f,char:c,x,y,z,s:1.5,r:1.9,hp,max:hp,k:1,q:0,vq:0,rop:2+i*1.9,hin,hopp:R()*3}});
   // andra gången man kommer har kungen skickat tuffare vakter
   D.mon.forEach(([ty0,x,z,bet],i)=>{const ty=(D.tuffare||[]).find(q=>q[1]==i&&q[0]<=niva)?.[2]??ty0;this.mon.push(nytt(this,{id:i+1,ty,x,z,bet}))});this.kung=new Kung(this);
-  this.teck=(D.teckningar||[]).map(([s,e,n])=>{const p=this.led.at(s),r=p.w*.72*e;return new Teckning(this,p.x+Math.cos(p.h)*r,p.z-Math.sin(p.h)*r,p.h+Math.PI+e*.45,n)});
+  this.teck=(D.teckningar||[]).map(([s,e,n])=>{const p=this.led.at(s),r=Math.min(p.w*.72,5.6)*e;return new Teckning(this,p.x+Math.cos(p.h)*r,p.z-Math.sin(p.h)*r,p.h+Math.PI+e*.45,n)});
   this.guldet=(D.guld||[]).map(([x,z,y],i)=>{const g=crown(M);g.scale.setScalar(.85);root.add(g);return{o:g,x,z,y:this.led.H(x,z)+y,i,tagen:!!((o.guld|0)>>i&1)}});
   D.paket.forEach(([x,z,vad],i)=>this.paketNy(x,z,i,vad));this.stigStjarnor();
   // första gången flyger man över hela ön och ser kungen. Sedan går det fort
@@ -235,6 +235,7 @@ export class Aventyr{
   this.prickar=this.prickar.filter(q=>{q.t-=dt;const k=1-q.t/q.T;q.o.scale.setScalar(q.r*(1.7-.7*k));if(q.t<0){this.root.remove(q.o);return false}return true});
   this.ringar=this.ringar.filter(r=>{r.r+=r.v*dt;const k=r.r/r.max;r.o.position.set(r.x,r.y+.35,r.z);r.o.scale.set(r.r,1+5*(1-k),r.r);r.o.material.opacity=Math.max(0,1-k*k);if(r.ond&&run)for(const p of this.egna)if(Math.abs(Math.hypot(p.x-r.x,p.z-r.z)-r.r)<.6&&p.y<r.y+.9&&p.y>r.y-1.5)this.aj(p,r.x,r.z);if(k>=1){this.root.remove(r.o);r.o.material.dispose();return false}return true});
   // guldkronorna: gömda, och svåra att nå. Den som är hittad finns inte kvar
+  for(const q of this.teck)q.steg(dt,run);
   for(const q of this.guldet){if(q.tagen){q.o.visible=false;continue}q.o.position.set(q.x,q.y+Math.sin(this.t*2+q.i)*.15,q.z);q.o.rotation.y=this.t*1.8;if(R()<dt*4)this.P.add(C.x+q.x+R()*2-1,C.y+q.y+R(),C.z+q.z+R()*2-1,0,.5,0,.8,.24,2.6,1.9,.5,1,2,0);if(run)for(const p of this.egna)if(!q.tagen&&(p.x-q.x)**2+(p.z-q.z)**2<2.2*p.big&&q.y>p.y-.8&&q.y<p.y+2.6*p.big){q.tagen=true;this.bst(q.x,q.y+.4,q.z,60,9,[[2.6,1.8,.4],[1,1,1]],.36,1,5);sfx.win();say(p.char,'glad');this.ui.guld(p.i,q.i);this.ui.skak(p.i,.3)}}
   // stjärnorna dras till spelarna
   let n=0;for(const s of this.stj){if(s.a){s.t+=dt;const klar=this.lage=='vinst'&&!s.still&&s.t>1.2,[p]=this.narmast(s,this.egna),dx=p.x-s.x,dy=p.y+1-s.y,dz=p.z-s.z,d=Math.hypot(dx,dy,dz);if(s.still&&d<2.6){s.still=false;s.t=1}if(!s.still){if(s.t>.45&&(d<6||klar||s.t>9)){const w=10+s.t*8;s.vx+=(dx/d*w-s.vx)*Math.min(1,dt*9);s.vy+=(dy/d*w-s.vy)*Math.min(1,dt*9);s.vz+=(dz/d*w-s.vz)*Math.min(1,dt*9)}else{s.vy-=22*dt;const f=1-Math.min(1,dt*1.4);s.vx*=f;s.vz*=f}s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;const g=this.mark(s.x,s.z,s.y)+.55;if(s.y<g&&s.vy<0){s.y=g;s.vy*=-.45}if(d>6)this.fri(s,.3)}

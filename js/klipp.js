@@ -27,14 +27,14 @@ export const KLIPP={
   {T:1.15,vid:'jag',mot:'van',fran:[-1.6,1.6,3.6],till:[-1.1,1.5,3],se:[0,1.3,0],blick:1,fov:42,gor:[[.05,'prata','jag','vinst'],[.05,'jubla']]}]},
  // kungen står i vägen med pokalen, skrattar och smiter
  flyr:{bilder:[
-  {T:1.6,vid:'kung',mot:'jag',fran:[2,1.1,7.6],till:[1,1.4,6],se:[0,3,0],fov:46,lut:-5,hand:1},
+  {T:1.6,vid:'kung',mot:'jag',fran:[2.4,1.1,9.6],till:[1.4,1.4,8],se:[0,3,0],fov:46,lut:-5,hand:1},
   {T:1.5,vid:'kung',mot:'jag',fran:[-5,2.6,9],till:[-5.4,3,10],se:[0,2.6,0],blick:1,fov:50}]},
  // slottsgården: kungen hoppar ner från tronen
  moter:{bilder:[
   {T:1.45,vid:'gard',mot:'jag',fran:[5,1.0,11],till:[4,1.2,9.5],se:[0,9,0],se2:[0,3.4,0],blick:1,fov:62},
-  {T:2.6,vid:'kung',mot:'jag',fran:[1.6,1.6,10.5],till:[.6,2.2,8.6],se:[0,3,0],fov:46,lut:5,hand:1,gor:[[0,'skaka',1.3],[.2,'ljud','mega',{r:.6}],[.2,'text','Jag blev aldrig bjuden på festen!'],[.2,'bubbla','kung',['haha'],1.3,1.7]]}]},
+  {T:2.6,vid:'kung',mot:'jag',fran:[1.6,1.6,10.5],till:[.6,2.2,8.6],se:[0,3,0],fov:46,lut:5,hand:1,gor:[[0,'skaka',1.3],[.2,'ljud','mega',{r:.6}],[1.0,'text','Jag blev aldrig bjuden på festen!'],[.2,'bubbla','kung',['haha'],1.3,1.7]]}]},
  // kungen sväller, spricker, tappar kronan och smiter
  faller:{alltid:1,bilder:[
   {T:1.7,vid:'kung',mot:'jag',fran:[1.4,2.2,8.4],till:[.3,2.6,6.4],se:[0,2.8,0],fov:46,lut:4,hand:1},
   {T:1.3,vid:'kung',mot:'jag',fran:[-5,3.4,12],till:[-5.6,4.2,13.5],se:[0,3,0],fov:54,gor:[[0,'skaka',1.6]]},
-  {T:3,vid:'smit',mot:'jag',fran:[3.6,1.5,8],till:[4.6,2.2,10],se:[0,1.4,0],blick:1,fov:50,fov2:40,gor:[[.3,'stick','faller'],[.3,'bubbla','smit',['ledsen'],2.2,1.3],[.4,'text','Jag ville ju bara vara med!']]}]}};
+  {T:3,vid:'smit',mot:'jag',fran:[-1.6,1.3,6.4],till:[-1.1,1.6,5.2],se:[0,1.0,0],blick:1,fov:50,fov2:40,gor:[[.3,'stick','faller'],[.3,'bubbla','smit',['ledsen'],2.2,1.3],[.4,'text','Jag ville ju bara vara med!']]}]}};

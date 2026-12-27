@@ -31,7 +31,7 @@ export const RESA={
   gummi:[[-18,69.5],[18.5,146.5],[-30,271],[-7,271]],plat:[[-23.5,69.5,4.4],[14.6,153,4.4],[-34,277,4.6],[-2,277,4.6]],
   paket:[[2.4,21,'pie'],[-9,67,'bubbles'],[21,152,'fireworks'],[14,186,'pie'],[-11,221,'bubbles'],[-17,257,'fireworks']],
   guld:[[0,-9.4,.4],[-23.5,69.5,7.7],[18.5,146.5,6.4],[-34,277,7.9],[-18,300.2,.5]],
-  teckningar:[[66,1,'utanfor'],[186,-1,'brev'],[262,1,'drom']],
+  teckningar:[[66,1,'utanfor'],[180,1,'brev'],[262,1,'drom']],
   klot:[196,228],
   mal:[['mon',0],['bur',0],['mon',6],['bur',1],['bur',2],['kung']],
   hander:[['borjan','valkommen'],['s15','kungen flyr',46],['dog0','ropet'],['bur0','tack',0],['s118','proppen'],['dog6','fri bro'],['dog6','kungen kastar',152],['bur1','tack',1],['klot','kloten'],['s244','kungen väcker',15],['bur2','tack',2],['slott','kungen kommer']]}};
