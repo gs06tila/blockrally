@@ -15,7 +15,7 @@ import {Film} from './film.js';
 import {KLIPP} from './klipp.js';
 import {HANDER,dags,visaBubbla,bubblor} from './berattelse.js';
 export {RESA};
-const mjuk=x=>{x=cl(x,0,1);return x*x*(3-2*x)},FART=8.4,STJ=230,LANDA=2.85;
+const mjuk=x=>{x=cl(x,0,1);return x*x*(3-2*x)},FART=7.1,STJ=230,LANDA=2.85;
 export class Aventyr{
  // sp: [{char,x}] spelare. ui: det som visas på skärmen. bild: ger en bild på en figur. nat: kopplingen till den andra paddan
  constructor(o){const{scene,M,tx,parts,sky,varld,niva=0,sp,ui,bild,nat=null}=o;this.o=o;this.N=nat;this.vard=!nat||nat.vard;Object.assign(this,{scene,M,tx,P:parts,skyF:sky,ui,varld,bild});this.niva_=Math.min(5,niva);const id=o.hem?'hem':T.TRACKS[varld].id,D=RESA[id],O=this.O=OAR[id];[this.kf,this.kl2,this.kn2,this.kt]=SMAK[id];this.led=new Led(D);this.C=V3(...D.c);this.G=O.g;const root=this.root=new THREE.Group();root.position.copy(this.C);scene.add(root);
@@ -199,7 +199,7 @@ export class Aventyr{
   if(this.blickar){if((i.hopp||i.skjut&&!p.hollS)&&this.blickar.t>.4)this.blickar.t=Math.max(this.blickar.t,this.blickar.T-.45);i.x=i.y=0;i.hopp=false}p.hollS=i.skjut;
   let mx=i.x,my=i.y,l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l;l=1}if(!run)mx=my=l=0;p.ror=l>.035;if(p.ror)p.akt=this.t;
   // uppåt på spaken är alltid inåt i bilden. Kameran följer stigen, så håller man uppåt går man längs den
-  const s=Math.sin(p.yaw),c=Math.cos(p.yaw),wx=s*my-c*mx,wz=c*my+s*mx,V=p.jatte>0?10.4:FART;
+  const s=Math.sin(p.yaw),c=Math.cos(p.yaw),wx=s*my-c*mx,wz=c*my+s*mx,V=p.jatte>0?8.9:FART;
   const g=this.mark(p.x,p.z,p.y),fram=p.ror?(wx*p.vx+wz*p.vz>0&&l*V>Math.hypot(p.vx,p.vz)):false,ak=p.stel>0?2:p.luft?5:fram?11:p.ror?11:14;p.vx+=(wx*V-p.vx)*Math.min(1,dt*ak);p.vz+=(wz*V-p.vz)*Math.min(1,dt*ak);const x0=p.x,z0=p.z;p.x+=p.vx*dt;p.z+=p.vz*dt;for(const o of this.sp)if(o!==p&&!o.borta&&!o.lyft&&Math.abs(o.y-p.y)<1.5){const dx=p.x-o.x,dz=p.z-o.z,d=Math.hypot(dx,dz)||.01,r=.5*(p.big+o.big);if(d<r){p.x+=(dx||p.i-.5)/d*(r-d)*.5;p.z+=dz/d*(r-d)*.5}}this.knuff(p,.55*p.big);
   for(const m of this.mon)if(m.T.propp&&!m.dod&&p.y<m.y+m.s){const dx=(p.x-m.x),dz=(p.z-m.z),n=this.led.near(m.x,m.z).g,f=dx*n.dx+dz*n.dz,r=m.r+.5*p.big;if(Math.abs(f)<r&&Math.hypot(dx,dz)<r+3){const q=(f<0?-r:r)-f;p.x+=n.dx*q;p.z+=n.dz*q;if(l>.5){m.vq+=dt*30;if(!(m.knT>this.t)){m.knT=this.t+.7;sfx.boing({g:.4,r:.8});m.blockT=(m.blockT||0)+1;if(m.blockT%3==2)this.visaBubbla(m,['hopp'],2.4)}}}}
   p.v=Math.min(Math.hypot(p.vx,p.vz),Math.hypot(p.x-x0,p.z-z0)/Math.max(dt,.001)*1.02+1);p.s=this.led.near(p.x,p.z).s;
@@ -282,7 +282,7 @@ export class Aventyr{
  // småsaker långt från kameran ritas inte (q: hur långt den här maskinen orkar)
  syns(c,q){const x=c.x-this.C.x,z=c.z-this.C.z;for(const d of this.delar){const e=(d.x-x)**2+(d.z-z)**2;d.m.visible=e<(d.r*q+22)**2;d.m.castShadow=d.skugga&&e<62*62}}
  // ---------- kamera ----------
- kamera(v,i,dt,delad){if(this.film){this.film.kamera(v);return}if(v.cam.fov!=60){v.cam.fov=60;v.cam.updateProjectionMatrix()}const p=this.egna[i],C=this.C,c=v.cam,L=this.led,boss=this.lage=='boss'?1:0;v.bo=(v.bo||0)+(boss-(v.bo||0))*Math.min(1,dt*1.5);let yaw=p.yaw,D=(delad?8.6:8.2)+(p.big-1)*4.2+v.bo*1.6,h=(delad?4.3:3.9)+(p.big-1)*2.4+v.bo*.9;const my=p.luft&&p.vy>0?p.y*.4+(v.my??p.y)*.6:p.y;{const r=p.luft?4:8,e=Math.exp(-dt*r),m0=v.my??my;v.y=v.y==null?p.y:my-(m0-v.y)*e-(my-m0)*(1-e)/(r*Math.max(dt,1e-4));v.my=my}
+ kamera(v,i,dt,delad){if(this.film){this.film.kamera(v);return}if(v.cam.fov!=60){v.cam.fov=60;v.cam.updateProjectionMatrix()}const p=this.egna[i],C=this.C,c=v.cam,L=this.led,boss=this.lage=='boss'?1:0;v.bo=(v.bo||0)+(boss-(v.bo||0))*Math.min(1,dt*1.5);let yaw=p.yaw,D=(delad?9.0:8.8)+(p.big-1)*4.2+v.bo*1.6,h=(delad?4.5:4.2)+(p.big-1)*2.4+v.bo*.9;const my=p.luft&&p.vy>0?p.y*.4+(v.my??p.y)*.6:p.y;{const r=p.luft?4:8,e=Math.exp(-dt*r),m0=v.my??my;v.y=v.y==null?p.y:my-(m0-v.y)*e-(my-m0)*(1-e)/(r*Math.max(dt,1e-4));v.my=my}
   // figuren rör sig jämnt mellan bilderna och kameran räknar med det. Annars hoppar figuren i bilden så fort två bilder tar olika lång tid
   {const e=Math.exp(-dt*17),q=(1-e)/(17*Math.max(dt,1e-4));if(v.fx==null||Math.hypot(p.x-v.fx,p.z-v.fz)>9){v.fx=v.px=p.x;v.fz=v.pz=p.z;v.y=p.y}v.fx=p.x-(v.px-v.fx)*e-(p.x-v.px)*q;v.fz=p.z-(v.pz-v.fz)*e-(p.z-v.pz)*q;v.px=p.x;v.pz=p.z}
   // träd mellan kameran och figuren: kameran går närmare i stället för att skymmas
