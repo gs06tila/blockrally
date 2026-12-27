@@ -85,21 +85,23 @@ export function granSteg(st,dt){const g=st.gran;if(g.on&&g.k<1.35||!g.on&&g.k>0)
 const GRON=new THREE.Color('#35e020');
 /* Det som bara finns medan filmen går: katterna på torget, deras islyktor och den ensamma gnistan. Kungen är liten och grön, som när han lämnade Skogssjön, och blir blå av kylan */
 export class Oppning{
- constructor(w){this.w=w;const c=w.bur[0].char,d=w.annan,f=w.husen[6],s=Math.sin(f.h),k=Math.cos(f.h),K=this.K={x:f.x+s*5.4,z:f.z+k*5.4};K.y=w.led.H(K.x,K.z);const[tx,tz]=TORG;
+ constructor(w){this.w=w;const c=w.bur[0].char,d=w.annan,f=w.husen[6],s=Math.sin(f.h),k=Math.cos(f.h),fx=f.x+k*1.72,fz=f.z-s*1.72/* fönstret vid sidan av dörren */,K=this.K={x:fx+s*3.75,z:fz+k*3.75};/* han är för liten för att nå upp, så han har rullat ihop en snöboll att stå på */K.y=f.y+.78;{const b=w.bollar[0],g=this.pall=new THREE.Mesh(b.o.geometry,b.o.material),y=w.led.mark(K.x,K.z).mark-.2,h=(K.y-y)/2+.06;g.scale.set(h*1.0+.35,h,h*1.0+.35);g.position.set(K.x,y+h,K.z);g.castShadow=g.receiveShadow=true;w.root.add(g)}/* byn som den var innan kungen kom: inga murar, stjärnor, paket eller teckningar */this.gomt=[w.sM,...w.murar.map(q=>q.o),...w.paket.map(q=>q.o),...w.teck.map(q=>q.o||q.g),...w.guldet.map(q=>q.o),...w.gummi.flatMap(q=>[q.o,q.p]),...w.plat.map(q=>q.o),...w.mon.map(m=>m.o)].filter(o=>o&&o.visible);for(const o of this.gomt)o.visible=false;const[tx,tz]=TORG;
   this.k=[c,d].filter(v=>v!=null).map((c,i)=>{const x=tx+(i?1.9:-1.7),z=tz-3.6+i*.3,g={char:c,x,z,y:w.led.H(x,z),h:Math.PI+(i?-.35:.35),van:1,f:i?loper(w.M,c):w.bur[0].f,dans:1};if(i)w.root.add(g.f.g);g.f.gun.visible=false;return g});this.f0=w.bur[0].f.g.scale.x;w.bur[0].o.g.visible=false;
-  const a=this.k[0],b=this.k[1]||a;this.roller={opsis:a,missan:b,par:{get x(){return(a.x+b.x)/2},get y(){return a.y},get z(){return(a.z+b.z)/2},h:Math.PI},torg:{x:tx,y:w.led.H(tx,tz),z:tz,h:Math.PI},fonster:{x:f.x+s*2.4,y:f.y+1.7,z:f.z+k*2.4,h:f.h},start:{x:0,y:w.led.H(0,6),z:6,h:Math.PI}};
+  const a=this.k[0],b=this.k[1]||a;this.roller={opsis:a,missan:b,par:{get x(){return(a.x+b.x)/2},get y(){return a.y},get z(){return(a.z+b.z)/2},h:Math.PI},torg:{x:tx,y:w.led.H(tx,tz),z:tz,h:Math.PI},fonster:{x:fx+s*2.3,y:f.y+1.7,z:fz+k*2.3,h:f.h},start:{x:0,y:w.led.H(0,6),z:6,h:Math.PI}};
   for(const l of w.lyktor.l){l.tand0=l.tand;l.tand=1;l.k=l.m=1}for(const q of w.husen){q.pol.tand=1;q.pol.k=1}Object.assign(w.gran,{on:1,k:1.3});Object.assign(w.gran.pol,{tand:1,k:1,m:1});w.lyktor.mala();
   const u=w.kung;Object.assign(u,{x:K.x,y:K.y,z:K.z,h:f.h+Math.PI,s:LITEN,liten:1,vx:null,pts:[]});u.byt('vila');u.vila=99;u.u.fig.spela('langta');u.u.m.userData.elak.value=0;this.farg=1}
- steg(dt){const w=this.w,t=w.t,k=w.kung;if(this.farg>0||k.vx){this.farg=k.vx||k.liten>0?k.liten:0;const c=FK.set(w.kf).lerp(GRON,this.farg);k.u.m.color.copy(c);k.u.m.emissive.copy(c)}
-  for(const g of this.k){const f=g.f;f.akt=g.is?'radd':g.dans?(g===this.k[0]?'dansa':'dansa2'):'rygga';if(g.tar){/* kungen bär dem under armarna när han flyger */g.x+=(k.x+(g===this.k[0]?-2.4:2.4)-g.x)*Math.min(1,dt*7);g.z+=(k.z-g.z)*Math.min(1,dt*7);g.y+=(k.y+1.6-g.y)*Math.min(1,dt*9)}f.g.visible=true;f.g.position.set(g.x,g.y+(g.is?.2:0),g.z);if(!g.is){const m=g.dans?g.h:Math.atan2(k.x-g.x,k.z-g.z);g.h+=ang(m-g.h)*Math.min(1,dt*7)}f.g.rotation.y=g.h;if(!g.is||g.iT<.5)f.update(dt,0,false,false,0);f.gun.visible=false;
-   if(g.is){g.iT+=dt;const q=Math.min(1,g.iT/.55),s=q<1?1-Math.pow(1-q,3)*1.0:1+.05*Math.sin((g.iT-.55)*22)*Math.exp(-(g.iT-.55)*6);g.is.position.set(g.x,g.y,g.z);g.is.scale.set(s,Math.max(.01,s),s)}}
-  const L=this.los;if(L){L.t+=dt;const p=w.egna[0],u=sm(1.4,3.0,L.t);L.x=L.x0+(p.x-L.x0)*u+Math.sin(L.t*2.1)*.35;L.z=L.z0+(p.z-L.z0)*u+Math.cos(L.t*1.7)*.35;L.y=w.led.H(L.x,L.z)+.25+1.7*sm(.6,1.8,L.t)+.15*Math.sin(L.t*5);L.s=Math.min(1,L.t*2.5);w.lyktor.los=L;if(R()<.6)w.P.add(w.C.x+L.x,w.C.y+L.y,w.C.z+L.z,(R()-.5)*.8,.2,(R()-.5)*.8,.8,.14,2.4,1.5,.5,1,2,1)}}
+ steg(dt){const w=this.w,t=w.t,k=w.kung;if(this.vrid!=null)k.h+=(this.vrid-k.h)*Math.min(1,dt*2.6);for(const o of this.gomt)o.visible=false;if(this.farg>0||k.vx){this.farg=k.vx||k.liten>0?k.liten:0;const c=FK.set(w.kf).lerp(GRON,this.farg);k.u.m.color.copy(c);k.u.m.emissive.copy(c)}
+  for(const g of this.k){const f=g.f;f.akt=g.is?'radd':g.dans?(g===this.k[0]?'dansa':'dansa2'):'rygga';if(g.tar){/* kungen bär dem under armarna när han flyger */g.x+=(k.x+(g===this.k[0]?-2.4:2.4)-g.x)*Math.min(1,dt*7);g.z+=(k.z-g.z)*Math.min(1,dt*7);g.y+=(k.y+1.6-g.y)*Math.min(1,dt*9)}f.g.visible=true;f.g.position.set(g.x,g.y+(g.is?.32:0),g.z);if(!g.is){const m=g.dans?g.h:Math.atan2(k.x-g.x,k.z-g.z);g.h+=ang(m-g.h)*Math.min(1,dt*7)}f.g.rotation.y=g.h;if(!g.is||g.iT<.5)f.update(dt,0,false,false,0);f.gun.visible=false;
+   if(g.is){g.iT+=dt;const q=Math.min(1,g.iT/.55),s=q<1?1-Math.pow(1-q,3)*1.0:1+.05*Math.sin((g.iT-.55)*22)*Math.exp(-(g.iT-.55)*6);g.is.position.set(g.x,g.y,g.z);g.is.scale.setScalar(Math.max(.01,s));g.o.is.steg(dt,t)}}
+  const L=this.los;if(L){L.t+=dt;const p=w.egna[0],u=sm(1.4,3.0,L.t);L.x=L.x0+(p.x-L.x0)*u*.6+Math.sin(L.t*2.1)*.35;L.z=L.z0+(4.5-L.z0)*u+Math.cos(L.t*1.7)*.35;L.y=w.led.H(L.x,L.z)+.25+1.7*sm(.6,1.8,L.t)+.15*Math.sin(L.t*5);L.s=Math.min(1,L.t*2.5);w.lyktor.los=L;if(R()<.6)w.P.add(w.C.x+L.x,w.C.y+L.y,w.C.z+L.z,(R()-.5)*.8,.2,(R()-.5)*.8,.8,.14,2.4,1.5,.5,1,2,1)}}
  blas(l,d){const w=this.w;w.senare(d,()=>w.lyktor.slack(l))}
- slut(){const w=this.w,b=w.bur[0];for(const l of w.lyktor.l){l.tand=l.tand0;l.k=l.m=l.tand}for(const q of w.husen){q.pol.tand=0;q.pol.k=0}Object.assign(w.gran,{on:0,k:.01});Object.assign(w.gran.pol,{tand:0,k:0,m:0});w.lyktor.mala();w.lyktor.los=null;for(const g of this.k){if(g.is)w.root.remove(g.is);g.f.akt=null;if(g.f!==b.f)w.root.remove(g.f.g)}b.f.g.position.set(b.x,b.y+.2,b.z);b.f.g.scale.setScalar(this.f0);b.o.g.visible=true;w.vantar=[];w.ljus=w.ljusM=1;
+ visaAllt(){for(const o of this.gomt)o.visible=true;this.gomt=[]}
+ slut(){const w=this.w,b=w.bur[0];this.visaAllt();w.root.remove(this.pall);for(const l of w.lyktor.l){l.tand=l.tand0;l.k=l.m=l.tand}for(const q of w.husen){q.pol.tand=0;q.pol.k=0}Object.assign(w.gran,{on:0,k:.01});Object.assign(w.gran.pol,{tand:0,k:0,m:0});w.lyktor.mala();w.lyktor.los=null;for(const g of this.k){if(g.is)w.root.remove(g.is);g.f.akt=null;if(g.f!==b.f)w.root.remove(g.f.g)}b.f.g.position.set(b.x,b.y+.32,b.z);b.f.g.scale.setScalar(this.f0);b.o.g.visible=true;w.vantar=[];w.ljus=w.ljusM=1;
   const k=w.kung;k.s=2.2;k.liten=0;k.vx=null;k.o.visible=true;k.u.m.color.set(w.kf);k.u.m.emissive.set(w.kf);k.tillTronen()}}
 export const VINTERVERB={
  // han vänder sig om mot torget, suger i sig snö och blir stor
- vand(f){const w=f.w,k=w.kung,g=w.gran;k.h=Math.atan2(g.x-k.x,g.z-k.z)},
+ bort(f){f.w.oppn.vrid=f.w.kung.h+1.05},
+ vand(f){const w=f.w,k=w.kung,g=w.gran;w.oppn.vrid=null;k.h=Math.atan2(g.x-k.x,g.z-k.z)},
  svall(f){f.w.kung.sval(2.2,2.2)},
  fram(f){const w=f.w,k=w.kung,g=w.oppn.k[0],x=g.x-1,z=g.z-9;k.vq=6;Object.assign(k,{fx:k.x,fy:k.y,fz:k.z,tx:x,tz:z,ty:w.led.H(x,z),tt:.9,hh:7,pts:[]});k.stanna=true;k.byt('fly');sfx.boing({g:.6,r:.7})},
  // han drar in luft och blåser: vinden går genom byn och tar lyktorna i tur och ordning
@@ -107,7 +109,8 @@ export const VINTERVERB={
   for(let i=0;i<90;i++)w.senare(R()*1.3,()=>{const a=Math.atan2(g.x-k.x,g.z-k.z)+(R()-.5)*1.5,v=16+R()*14;w.P.add(w.C.x+k.x,w.C.y+k.y+2.6+R(),w.C.z+k.z,Math.sin(a)*v,1+R()*3,Math.cos(a)*v,1.2+R()*.8,.35+R()*.4,.85,.93,1.15,.7,1,1)})},
  radda(f){for(const g of f.w.oppn.k)g.dans=0},
  // isen växer upp runt dem
- frys(f,i){const w=f.w,g=w.oppn.k[i];if(!g)return;g.dans=0;g.is=(o=>{o.p.visible=false;w.root.add(o.g);return o.g})(isbur(w,g.x,g.y,g.z));g.iT=0;w.bst(g.x,g.y+1.4,g.z,50,9,[[.7,.95,1.4],[1,1.05,1.3]],.4,1,6);sfx.wood({g:.6,r:1.6});say(g.char,'aj',{g:.7})},
+ frys(f,i){const w=f.w,g=w.oppn.k[i];if(!g)return;g.dans=0;g.is=(o=>{o.p.visible=false;w.root.add(o.g);g.o=o;return o.g})(isbur(w,g.x,g.y,g.z));g.iT=0;w.bst(g.x,g.y+1.4,g.z,50,9,[[.7,.95,1.4],[1,1.05,1.3]],.4,1,6);sfx.wood({g:.6,r:1.6});say(g.char,'aj',{g:.7})},
+ dagen(f){f.w.oppn.visaAllt()},
  ta(f){for(const g of f.w.oppn.k)g.tar=1},
  ivag(f){const w=f.w,k=w.kung;k.pts=[];k.stanna=false;const t=w.tron;k.ivag([])},
  gnista(f){const w=f.w;w.oppn.los={t:0,x0:.8,z0:9,x:.8,y:0,z:9,s:0}},
