@@ -12,13 +12,13 @@ export const KLIPP={
   {T:2.6,vid:'pokal',fran:[-9,5.5,-11],till:[-4,3.2,-9],se:[0,1.8,0],fov:48,gor:[[2.55,'utanfor'],[0,'samla'],[.1,'text','I morgon är det final!'],[.4,'ljud','cheer'],[1.2,'hurra']]},
   // någon står utanför och ser på. Han är liten, och ingen ser honom
   {T:2.5,vid:'kung',mot:'pokal',fran:[1.7,2.3,-4.6],till:[1.2,2.0,-3.6],se:[0,1.2,7],fov:42,gor:[[0,'spela','kung','langta',{mjuk:.01}],[.1,'text','Men någon står utanför.'],[.1,'musik',null,{vid:'nu',ton:.8}]]},
-  {T:2.7,vid:'kung',mot:'pokal',fran:[-1.0,1.75,4.9],till:[-.6,1.55,3.8],se:[0,1.05,0],fov:40,gor:[[0,'spela','kung','langta',{mjuk:.01,t:2.4}],[.2,'stick','ledsen']]},
+  {T:2.7,vid:'kung',mot:'pokal',fran:[-1.0,1.75,4.9],till:[-.6,1.55,3.8],se:[0,1.05,0],fov:40,gor:[[0,'spela','kung','langta',{mjuk:.01,t:2.4}],[.2,'stick','ledsen'],[1.5,'av','k_suck',{g:.8}]]},
   // då blir han arg, suger i sig gelé och blir stor. Hela vägen i en bild, så att man ser att det är samma kung
   {T:2.9,vid:'kung',mot:'pokal',fran:[-.6,1.55,3.8],till:[-2.2,1.6,10.5],se:[0,.98,0],se2:[0,2.6,0],fov:40,fov2:46,gor:[[.1,'svall'],[0,'text',''],[.2,'ljus',.55,1.4],[.2,'musik','skugga',{vid:'nu'}],[2.2,'skaka',.6]]},
-  {T:2.2,vid:'pokal',fran:[.9,2.5,-3.4],till:[.3,2.7,-2.5],se:[0,2.5,0],fov:34,gor:[[.7,'upp'],[.2,'ljud','spark',4],[.9,'musik','skugga',{vid:'nu'}],[.9,'ljus',.34,.9],[1,'skugga']]},
+  {T:2.2,vid:'pokal',fran:[.9,2.5,-3.4],till:[.3,2.7,-2.5],se:[0,2.5,0],fov:34,gor:[[.7,'upp'],[.7,'av','uppfart'],[.9,'av','morker'],[.2,'ljud','spark',4],[.9,'musik','skugga',{vid:'nu'}],[.9,'ljus',.34,.9],[1,'skugga']]},
   {T:1.5,vid:'van',mot:'pokal',fran:[1,1.7,5],till:[.6,1.7,4],se:[0,1.55,0],fov:36,gor:[[.15,'titta'],[.4,'bubbla','van',['utrop'],1.0,1.1],[.4,'prata','van','aj',{g:.7}]]},
-  {T:2.5,vid:'pokal',fran:[-6,.8,-7],till:[-5.4,.9,-6.4],se:[0,8,3],se2:[0,2.6,3],fov:58,gor:[[0,'text',''],[.0,'av','fallljud'],[.05,'fall'],[.7,'landa'],[.7,'av','landning'],[.7,'musik',null,{vid:'nu',ton:.1}],[.7,'stick','landar'],[.7,'skaka',1.6],[.7,'ljus',.3,.35]]},
-  {T:3.3,vid:'kung',mot:'jag',fran:[4.4,.8,8.2],till:[3.2,.9,7],se:[0,2.9,0],fov:46,lut:-5,hand:1,gor:[[.1,'stall','kung','skratt'],[.2,'av','k_hej'],[.9,'musik','kupp',{vid:'nu'}],[.3,'bubbla','kung',['haha'],1.9,1.7],[.3,'text','Kung Gelé!']]},
+  {T:2.5,vid:'pokal',fran:[-6,.8,-7],till:[-5.4,.9,-6.4],se:[0,8,3],se2:[0,2.6,3],fov:58,gor:[[0,'text',''],[.0,'av','fallljud'],[.05,'fall'],[.7,'landa'],[.7,'av','landning'],[.7,'musik',null,{vid:'nu',ton:.1}],[.7,'stick','landar'],[.7,'skaka',1.6],[.7,'ljus',.3,.35],[1.2,'av','resa']]},
+  {T:3.3,vid:'kung',mot:'jag',fran:[4.4,.8,8.2],till:[3.2,.9,7],se:[0,2.9,0],fov:46,lut:-5,hand:1,gor:[[.1,'stall','kung','skratt'],[.14,'av','k_elak'],[2.1,'av','k_hej'],[2.2,'musik','kupp',{vid:'nu'}],[.3,'bubbla','kung',['haha'],1.7,1.7],[2.1,'text','Kung Gelé!']]},
   {T:1.8,vid:'kung',mot:'jag',fran:[-6.5,2.4,7],till:[-5.6,3,8],se:[0,2.6,0],se2:[0,5,0],fov:50,gor:[[.2,'ta'],[.2,'ljud','boing'],[1.0,'ljud','lap'],[1.0,'av','k_min'],[1.0,'text','Han tar guldpokalen!']]},
   {T:3.2,vid:'kung',mot:'jag',fran:[5,3.4,14],till:[-3,4.6,14.5],se:[0,3.8,0],fov:56,gor:[[.1,'sug'],[.1,'av','sug'],[1.6,'av','k_fniss'],[.2,'text','Och alla vännerna!'],[.2,'ljud','bubble'],[.9,'ljud','bubble',{r:1.2}],[1.5,'ljud','bubble',{r:.8}],[2.2,'plums','kung',7]]},
   {T:1.7,vid:'jag',mot:'kung',fran:[1.5,1.7,-4.4],till:[1.1,1.5,-3.8],se:[0,2.2,3],se2:[0,3.6,4],fov:54,gor:[[0,'text',''],[.25,'jubla'],[.2,'prata','jag','aj'],[.3,'bubbla','jag',['utrop'],1.0,1.1]]},
