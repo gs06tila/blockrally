@@ -8,7 +8,7 @@ import {yrStjarnor,graddeMesh} from './monster.js';
 export const KLAGE=['tron','skratt','arg','fly','hopp','vila','yr','radd','traff','dod','borta'];
 /* Den stora kungen är något han blåser upp sig till. Den lilla är den han är: samma färg, samma bryn, samma sneda tand och samma krona, som blir för stor.
    LITEN är hans riktiga storlek. liten 0-1 säger hur mycket av den lilla som syns, och sval() fyller på eller tömmer honom i ett svep utan klipp */
-export const LITEN=.95;/* sekunder efter att han har spruckit */const PLOCK={ledsen:3,stor:7.2};const mj=x=>{x=cl(x,0,1);return x*x*(3-2*x)},lp=(a,b,k)=>a+(b-a)*k;
+export const LITEN=.80;/* sekunder efter att han har spruckit */const PLOCK={ledsen:3,stor:7.2};const mj=x=>{x=cl(x,0,1);return x*x*(3-2*x)},lp=(a,b,k)=>a+(b-a)*k;
 export class Kung{
  constructor(w){this.w=w;const o=this.o=kung(w.M,w.kf);this.u=o.userData;this.u.yr=yrStjarnor();this.u.yr.position.y=3.3;this.u.yr.scale.setScalar(1.3);o.add(this.u.yr);w.root.add(o);const p=this.pok=trophy();p.scale.setScalar(1.25);p.position.y=2.35;this.u.topp.add(p);
   Object.assign(this,{kung:1,r:2.3,s:2.2,q:0,vq:0,lut:0,vlut:0,lutH:0,vy:0,fl:0,hp:0,max:0,h:Math.PI,n:0,steg_:0,vila:0,pts:[]});this.liten=0;this.tillTronen()}
