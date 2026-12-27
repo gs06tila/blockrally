@@ -38,8 +38,8 @@ export const KLIPP={
   {T:3.4,vid:'torg',fran:[-3.5,7.4,31],till:[-2,5.2,21],se:[0,2.8,0],fov:50,gor:[[0,'musik','vinter',{vid:'nu'}],[0,'miljo',{vind:.25}],[.3,'text','I byn lyser det i alla fönster.']]},
   {T:2.4,vid:'par',fran:[1.7,1.7,7.2],till:[.6,1.6,6.2],se:[0,1.8,0],fov:46,gor:[[.2,'prata','missan','glad',{g:.6}],[.5,'bubbla','opsis',['lykta','hjarta'],1.5,1.1],[.9,'prata','opsis','glad',{g:.6}]]},
   // bakom hans rygg, och där inne är det varmt
-  {T:2.8,vid:'kung',mot:'fonster',fran:[2.6,1.5,-5.0],till:[1.5,1.35,-3.6],se:[-.1,1.0,1.4],fov:46,gor:[[.1,'text','Men ingen har tänt för honom.'],[0,'dov',1],[0,'miljo',{vind:.6}]]},
-  {T:2.4,vid:'kung',mot:'fonster',fran:[2.9,1.05,1.32],till:[2.35,1.0,1.28],se:[.1,1.0,.1],fov:50,gor:[[0,'musik',null,{vid:'nu',ton:.5}],[.1,'stick','ledsen'],[.8,'bort'],[1.2,'av','k_suck',{g:.8}]]},
+  {T:2.8,vid:'kung',mot:'fonster',fran:[4.6,1.5,-4.2],till:[3.6,1.35,-3.0],se:[.1,1.0,1.0],fov:46,gor:[[.1,'text','Men ingen har tänt för honom.'],[0,'dov',1],[0,'miljo',{vind:.6}]]},
+  {T:2.4,vid:'kung',mot:'fonster',fran:[2.9,1.05,1.0],till:[2.35,1.0,.95],se:[.1,1.0,.1],fov:50,gor:[[0,'musik',null,{vid:'nu',ton:.5}],[.1,'stick','ledsen'],[.8,'bort'],[1.2,'av','k_suck',{g:.8}]]},
   {T:3.1,vid:'kung',mot:'torg',fran:[-.8,1.4,4.8],till:[-2.4,1.7,11.8],se:[0,.95,0],se2:[0,2.6,0],fov:42,fov2:48,gor:[[0,'vand'],[0,'dov',0],[.1,'svall'],[.2,'musik','skugga',{vid:'nu'}],[.4,'text','Får inte jag vara med …'],[2.3,'skaka',.6]]},
   {T:1.5,vid:'par',mot:'kung',fran:[-2.2,1.6,6.2],till:[-1.8,1.5,5.4],se:[0,1.4,0],fov:46,gor:[[0,'radda'],[.1,'fram'],[.2,'prata','opsis','aj',{g:.6}],[.3,'bubbla','missan',['utrop'],.9,1.1]]},
   {T:3.6,vid:'torg',fran:[13,8.4,27],till:[8,10.5,31],se:[0,2.2,2],fov:54,gor:[[.1,'text','… ska ingen ha ljus!'],[.45,'blas'],[.45,'skaka',.9],[.6,'ljus',.78,1.6],[.6,'miljo',{vind:1}]]},

@@ -8,37 +8,23 @@ import {sfx,say} from './audio.js';
 import * as LJUD from './aventyrsljud.js';
 import {LITEN} from './kung.js';
 import {inst,tex,byggDelat} from './resa.js';
+import {Lyktor as Form,SORT} from './vinter.js';
 import {Lyktor,LYST,isbur,krok} from './lyktor.js';
 const sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
-/* Husen: [x, z, färg, lyktan som väcker det]. De tittar mot stigen. Det sista står ensamt: där såg kungen in genom fönstret */
-export const HUS=[[-11.5,12.5,'#c8372d',0],[13.2,17,'#e0a02a',0],[-17.3,27,'#3f7fb8',1],[18,33.5,'#c8372d',2],[-19.5,42,'#5a9a4a',3],[20,47,'#e7dcc6',4],[-13.5,57,'#e0a02a',3],[14.5,62.5,'#3f7fb8',4]];
+/* Husen: [x, z, sort, lyktan som väcker det]. De tittar mot stigen. Det sista står ensamt: där såg kungen in genom fönstret */
+export const HUS=[[-11.5,12.5,1,0],[13.2,17,2,0],[-17.3,27,3,1],[18,33.5,1,2],[-19.5,42,2,3],[20,47,3,4],[-13.5,57,1,3],[14.5,62.5,2,4]];
 export const TORG=[1,38.5];
 // ---------- hus ----------
-const rutaBild=k=>tex('fonster'+k,128,128,g=>{const l=g.createRadialGradient(64,54,8,64,64,92);l.addColorStop(0,'#fff3c4');l.addColorStop(.55,'#ffc765');l.addColorStop(1,'#e8892c');g.fillStyle=l;g.fillRect(0,0,128,128);g.fillStyle='#6b2c12';
- /* det är någon hemma: en katt på fönsterbrädan, två som vinkar eller en gran */if(k==0){g.beginPath();g.ellipse(80,104,19,26,0,0,7);g.fill();g.beginPath();g.arc(80,70,16,0,7);g.fill();for(const s of[-1,1]){g.beginPath();g.moveTo(80+s*15,64);g.lineTo(80+s*13,44);g.lineTo(80+s*2,56);g.fill()}g.lineWidth=8;g.strokeStyle='#6b2c12';g.beginPath();g.moveTo(64,118);g.quadraticCurveTo(34,120,38,92);g.stroke()}
- if(k==1){for(const[x,r]of[[42,17],[86,13]]){g.beginPath();g.arc(x,74,r,0,7);g.fill();g.beginPath();g.ellipse(x,118,r*1.3,30,0,0,7);g.fill()}g.lineWidth=8;g.lineCap='round';g.strokeStyle='#6b2c12';g.beginPath();g.moveTo(98,104);g.lineTo(112,74);g.stroke()}
- if(k==2){for(const[y,w]of[[34,18],[56,28],[80,38]]){g.beginPath();g.moveTo(64,y-16);g.lineTo(64+w,y+22);g.lineTo(64-w,y+22);g.fill()}g.fillRect(58,100,12,20);g.fillStyle='#fff3c4';for(const[x,y]of[[58,48],[72,62],[52,76],[80,88],[62,94]]){g.beginPath();g.arc(x,y,4,0,7);g.fill()}}
- g.fillStyle='#fff';g.fillRect(0,0,128,9);g.fillRect(0,119,128,9);g.fillRect(0,0,9,128);g.fillRect(119,0,9,128);g.fillRect(60,0,8,128);g.fillRect(0,58,128,7)});
-function husen(st){const{root,led,lyktor:Y}=st,vagg=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8}),b=(x,y,z,X,Yy,Z,c)=>tint(new THREE.BoxGeometry(x,y,z).translate(X,Yy,Z),c),W=5.2,D=4.4,H=3.0;
- // väggar av plank: varannan bräda lite mörkare
- const v=[];for(let i=0;i<13;i++){const x=-W/2+(i+.5)*W/13,c=i%2?'#ffffff':'#dcdcdc';v.push(b(W/13,H,D,x,H/2,0,c))}{const s=new THREE.Shape();s.moveTo(-D/2,0);s.lineTo(D/2,0);s.lineTo(0,2.1);v.push(tint(new THREE.ExtrudeGeometry(s,{depth:W-.1,bevelEnabled:false}).rotateY(Math.PI/2).translate(-W/2+.05,H,0),'#eeeeee').toNonIndexed())}
- const jo=l=>mergeGeometries(l.map(g=>{const q=g.index?g.toNonIndexed():g;q.deleteAttribute('uv');return q}));
- const sno='#eef4ff',r=[];for(const s of[-1,1]){const a=Math.atan2(2.1,D/2),l=Math.hypot(2.1,D/2)+.75,g=new THREE.BoxGeometry(W+1.1,.42,l,14,1,5),p=g.attributes.position;/* tjock snö med mjuk, ojämn kant */for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=.10*Math.sin(x*2.1+s)+.07*Math.sin(x*4.7);p.setXYZ(i,x,y>0?y+.12-.22*Math.pow(Math.abs(x)/(W/2+.6),6):y,z+(z*s>l*.3?s*k*1.6:0))}g.computeVertexNormals();r.push(tint(g.rotateX(s*a).translate(0,H+2.1/2+.18,s*D/4+s*.16),sno))}
- for(const x of[-W/2,W/2])for(const z of[-D/2,D/2])r.push(b(.2,H,.2,x,H/2,z,'#ffffff'));r.push(b(1.25,2.1,.12,0,1.05,D/2+.03,'#ffffff'),b(1.0,1.95,.16,0,.98,D/2+.05,'#7a2f1c'),tint(new THREE.SphereGeometry(.07,8,6).translate(.34,1.0,D/2+.17),'#ffc21a'),b(1.7,.25,.9,0,.12,D/2+.5,sno),b(.75,1.7,.75,1.45,H+2.0,-.5,'#9a4b3a'),b(.95,.28,.95,1.45,H+2.95,-.5,sno));
- for(const x of[-1.72,1.72])r.push(b(1.32,.12,.3,x,1.02,D/2+.12,sno));/* kransen på dörren */r.push(tint(new THREE.TorusGeometry(.24,.08,8,16).translate(0,1.45,D/2+.16),'#2f8a3a'),tint(new THREE.SphereGeometry(.08,8,6).translate(0,1.24,D/2+.22),'#e0102e'));
- // drivor längs väggarna
- r.push(...[[-2,D/2+.2,1.3],[2.3,D/2+.1,1.1],[-W/2,-.6,1.4],[W/2,.4,1.5],[0,-D/2,2.2]].map(([x,z,s])=>tint(new THREE.SphereGeometry(s,12,6,0,TAU,0,Math.PI/2).scale(1,.38,.7).translate(x,-.05,z),sno)));
- const L=HUS.map(([x,z,c,l],i)=>{const n=led.near(x,z),h=Math.atan2(n.px-x,n.pz+(i<2?3:0)-z),y=led.mark(x,z).mark-.15;return{x,z,y,s:1,r:h,c,l}});st.husen=L.map((q,i)=>({...q,h:q.r,i,k:0}));
- inst(st,[{geometry:jo(v),material:vagg}],L,{r:200});inst(st,[{geometry:jo(r),material:vagg}],L.map(({c,...q})=>q),{r:200});
- for(const q of L)st.hinder.push({x:q.x,z:q.z,y:q.y,r:3.3,h:6});
- // fönstren: tre sorters bild, och varje hus har sin egen styrka på ljuset
- const F=[[-1.72,1.72,D/2+.06,0],[1.72,1.72,D/2+.06,0],[W/2+.04,1.72,.2,1],[-W/2-.04,1.72,-.2,-1]],G=[[],[],[]];L.forEach((q,i)=>F.forEach(([x,y,z,v],j)=>G[(i+j*2)%3].push({i,x,y,z,v})));const O=new THREE.Object3D(),pg=new THREE.PlaneGeometry(1.2,1.2);st.fonster=G.map((l,k)=>{const m=new THREE.InstancedMesh(pg,new THREE.MeshBasicMaterial({map:rutaBild(k)}),l.length);l.forEach((f,j)=>{const q=L[f.i],s=Math.sin(q.r),c=Math.cos(q.r);O.position.set(q.x+c*f.x+s*f.z,q.y+f.y,q.z-s*f.x+c*f.z);O.rotation.set(0,q.r+f.v*Math.PI/2,0);O.updateMatrix();m.setMatrixAt(j,O.matrix);m.setColorAt(j,FK.setRGB(...SLACKT))});m.renderOrder=1;m.computeBoundingSphere();root.add(m);return{m,l}});
- // när ett hus vaknar faller ljuset ut på snön framför dörren
- for(const q of st.husen){const s=Math.sin(q.h),c=Math.cos(q.h);Y.pol.push(q.pol={x:q.x+s*4.6,z:q.z+c*4.6,r0:5,tand:0,k:0,m:0,fl:0,utan:1})}}
-const FK=new THREE.Color(),SLACKT=[.045,.07,.13],VARMT=[1.55,1.25,.85];
-export function tandHus(st,q,on){if(!!q.pol.tand===on)return;q.pol.tand=on?1:0;q.fl=on?1:0}
-export function husSteg(st,dt){for(const q of st.husen){const k=q.pol.k,f=k+(q.fl=(q.fl||0)*(1-Math.min(1,dt*3)))*k*.7;if(Math.abs(f-(q.vis??-1))>.004){q.vis=f;for(const{m,l}of st.fonster){let n=0;l.forEach((w,j)=>{if(w.i===q.i){m.setColorAt(j,FK.setRGB(...SLACKT.map((s,a)=>s+(VARMT[a]-s)*f)));n=1}});if(n)m.instanceColor.needsUpdate=true}}
-  if(k>.6&&R()<dt*3&&(st.narast=st.narmast(q,st.egna)[1])<45){const s=Math.sin(q.h),c=Math.cos(q.h);st.P.add(st.C.x+q.x+c*1.45-s*.5,st.C.y+q.y+6.3,st.C.z+q.z-s*1.45-c*.5,.3,1.1,.2,2.6,.45,.55,.60,.72,.35,1,-.3)}}}
+// stugorna är Blenderformer i vinter.js, med målade rum bakom rutorna. Den där kungen kikar in är alltid en stuga1
+const FONSTER=[.98,1.52,2.62];
+function husen(st){const{root,led,lyktor:Y}=st;st.husen=HUS.map(([x,z,k,l],i)=>{const n=led.near(x,z);return{i,x,z,k,l,s:1,h:Math.atan2(n.px-x,n.pz+(i<2?3:0)-z),y:led.mark(x,z).mark-.15}});
+ st.stugor=[1,2,3].map(k=>{const L=st.husen.filter(q=>q.k==k),f=new Form(root,L.map(q=>({x:q.x,y:q.y,z:q.z,r:q.h})),'stuga'+k);return{L,f}});
+ for(const q of st.husen){st.hinder.push({x:q.x,z:q.z,y:q.y,r:3.4,h:6});const s=Math.sin(q.h),c=Math.cos(q.h),[a,b,d]=SORT['stuga'+q.k].skorsten;q.rok={x:q.x+c*a+s*d,y:q.y+b,z:q.z-s*a+c*d};
+  // när ett hus vaknar faller ljuset ut på snön framför dörren
+  Y.pol.push(q.pol={x:q.x+s*4.8,z:q.z+c*4.8,r0:5,tand:0,k:0,m:0,fl:0,utan:1})}}
+const FK=new THREE.Color();
+export function tandHus(st,q,on){q.pol.tand=on?1:0}
+export function husSteg(st,dt,direkt){for(const{L,f}of st.stugor){L.forEach((q,i)=>f.satt(i,q.pol.tand,direkt));f.steg(dt,st.t,st.kam)}for(const q of st.husen)if(q.pol.k>.6&&R()<dt*3&&st.narmast(q,st.egna)[1]<45)st.P.add(st.C.x+q.rok.x,st.C.y+q.rok.y,st.C.z+q.rok.z,.3,1.1,.2,2.6,.45,.55,.60,.72,.35,1,-.3)}
 // ---------- marken ----------
 function marken(st){const{tx,root,led}=st,D=led.d,P=D.led,xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs)-44,x1=Math.max(...xs)+44,z0=Math.min(...zs)-24,z1=Math.max(...zs)+34,q=1.35,nx=Math.ceil((x1-x0)/q),nz=Math.ceil((z1-z0)/q),id=new Int32Array((nx+1)*(nz+1)).fill(-1),V=[],U=[],A=[],I=[];
  for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+i*q,z=z0+j*q,n=led.mark(x,z);if(n.sd>n.kant+8.5)continue;id[j*(nx+1)+i]=V.length/3;const u=sm(.2,1.6,n.sd);V.push(x,n.mark+u*(.22+.20*Math.sin(x*.7+z*.3)*Math.sin(z*.6)),z);U.push(x/3.2,z/3.2);A.push(sm(2.4,1.0,n.d+.5*Math.sin(x*1.7)+.4*Math.sin(z*1.3))*(n.w>9.9&&n.d>4?.35:1))}
@@ -85,10 +71,10 @@ export function granSteg(st,dt){const g=st.gran;if(g.on&&g.k<1.35||!g.on&&g.k>0)
 const GRON=new THREE.Color('#35e020');
 /* Det som bara finns medan filmen går: katterna på torget, deras islyktor och den ensamma gnistan. Kungen är liten och grön, som när han lämnade Skogssjön, och blir blå av kylan */
 export class Oppning{
- constructor(w){this.w=w;const c=w.bur[0].char,d=w.annan,f=w.husen[6],s=Math.sin(f.h),k=Math.cos(f.h),fx=f.x+k*1.72,fz=f.z-s*1.72/* fönstret vid sidan av dörren */,K=this.K={x:fx+s*3.75,z:fz+k*3.75};/* han är för liten för att nå upp, så han har rullat ihop en snöboll att stå på */K.y=f.y+.78;{const b=w.bollar[0],g=this.pall=new THREE.Mesh(b.o.geometry,b.o.material),y=w.led.mark(K.x,K.z).mark-.2,h=(K.y-y)/2+.06;g.scale.set(h*1.0+.35,h,h*1.0+.35);g.position.set(K.x,y+h,K.z);g.castShadow=g.receiveShadow=true;w.root.add(g)}/* byn som den var innan kungen kom: inga murar, stjärnor, paket eller teckningar */this.gomt=[w.sM,...w.murar.map(q=>q.o),...w.paket.map(q=>q.o),...w.teck.map(q=>q.o||q.g),...w.guldet.map(q=>q.o),...w.gummi.flatMap(q=>[q.o,q.p]),...w.plat.map(q=>q.o),...w.mon.map(m=>m.o)].filter(o=>o&&o.visible);for(const o of this.gomt)o.visible=false;const[tx,tz]=TORG;
+ constructor(w){this.w=w;const c=w.bur[0].char,d=w.annan,f=w.husen[6],s=Math.sin(f.h),k=Math.cos(f.h),fx=f.x+k*FONSTER[0],fz=f.z-s*FONSTER[0]/* fönstret vid sidan av dörren */,K=this.K={x:fx+s*4.15,z:fz+k*4.15};/* han är för liten för att nå upp, så han har rullat ihop en snöboll att stå på */K.y=f.y+.62;{const b=w.bollar[0],g=this.pall=new THREE.Mesh(b.o.geometry,b.o.material),y=w.led.mark(K.x,K.z).mark-.2,h=(K.y-y)/2+.06;g.scale.set(h*1.0+.35,h,h*1.0+.35);g.position.set(K.x,y+h,K.z);g.castShadow=g.receiveShadow=true;w.root.add(g)}/* byn som den var innan kungen kom: inga murar, stjärnor, paket eller teckningar */this.gomt=[w.sM,...w.murar.map(q=>q.o),...w.paket.map(q=>q.o),...w.teck.map(q=>q.o||q.g),...w.guldet.map(q=>q.o),...w.gummi.flatMap(q=>[q.o,q.p]),...w.plat.map(q=>q.o),...w.mon.map(m=>m.o)].filter(o=>o&&o.visible);for(const o of this.gomt)o.visible=false;const[tx,tz]=TORG;
   this.k=[c,d].filter(v=>v!=null).map((c,i)=>{const x=tx+(i?1.9:-1.7),z=tz-3.6+i*.3,g={char:c,x,z,y:w.led.H(x,z),h:Math.PI+(i?-.35:.35),van:1,f:i?loper(w.M,c):w.bur[0].f,dans:1};if(i)w.root.add(g.f.g);g.f.gun.visible=false;return g});this.f0=w.bur[0].f.g.scale.x;w.bur[0].o.g.visible=false;
-  const a=this.k[0],b=this.k[1]||a;this.roller={opsis:a,missan:b,par:{get x(){return(a.x+b.x)/2},get y(){return a.y},get z(){return(a.z+b.z)/2},h:Math.PI},torg:{x:tx,y:w.led.H(tx,tz),z:tz,h:Math.PI},fonster:{x:fx+s*2.3,y:f.y+1.7,z:fz+k*2.3,h:f.h},start:{x:0,y:w.led.H(0,6),z:6,h:Math.PI}};
-  for(const l of w.lyktor.l){l.tand0=l.tand;l.tand=1;l.k=l.m=1}for(const q of w.husen){q.pol.tand=1;q.pol.k=1}Object.assign(w.gran,{on:1,k:1.3});Object.assign(w.gran.pol,{tand:1,k:1,m:1});w.lyktor.mala();
+  const a=this.k[0],b=this.k[1]||a;this.roller={opsis:a,missan:b,par:{get x(){return(a.x+b.x)/2},get y(){return a.y},get z(){return(a.z+b.z)/2},h:Math.PI},torg:{x:tx,y:w.led.H(tx,tz),z:tz,h:Math.PI},fonster:{x:fx+s*2.7,y:f.y+1.52,z:fz+k*2.7,h:f.h},start:{x:0,y:w.led.H(0,6),z:6,h:Math.PI}};
+  for(const l of w.lyktor.l){l.tand0=l.tand;l.tand=1;l.k=l.m=1}for(const q of w.husen){q.pol.tand=1;q.pol.k=1}husSteg(w,0,true);Object.assign(w.gran,{on:1,k:1.3});Object.assign(w.gran.pol,{tand:1,k:1,m:1});w.lyktor.mala();
   const u=w.kung;Object.assign(u,{x:K.x,y:K.y,z:K.z,h:f.h+Math.PI,s:LITEN,liten:1,vx:null,pts:[]});u.byt('vila');u.vila=99;u.u.fig.spela('langta');u.u.m.userData.elak.value=0;this.farg=1}
  steg(dt){const w=this.w,t=w.t,k=w.kung;if(this.vrid!=null)k.h+=(this.vrid-k.h)*Math.min(1,dt*2.6);for(const o of this.gomt)o.visible=false;if(this.farg>0||k.vx){this.farg=k.vx||k.liten>0?k.liten:0;const c=FK.set(w.kf).lerp(GRON,this.farg);k.u.m.color.copy(c);k.u.m.emissive.copy(c)}
   for(const g of this.k){const f=g.f;f.akt=g.is?'radd':g.dans?(g===this.k[0]?'dansa':'dansa2'):'rygga';if(g.tar){/* kungen bär dem under armarna när han flyger */g.x+=(k.x+(g===this.k[0]?-2.4:2.4)-g.x)*Math.min(1,dt*7);g.z+=(k.z-g.z)*Math.min(1,dt*7);g.y+=(k.y+1.6-g.y)*Math.min(1,dt*9)}f.g.visible=true;f.g.position.set(g.x,g.y+(g.is?.32:0),g.z);if(!g.is){const m=g.dans?g.h:Math.atan2(k.x-g.x,k.z-g.z);g.h+=ang(m-g.h)*Math.min(1,dt*7)}f.g.rotation.y=g.h;if(!g.is||g.iT<.5)f.update(dt,0,false,false,0);f.gun.visible=false;
@@ -96,11 +82,11 @@ export class Oppning{
   const L=this.los;if(L){L.t+=dt;const p=w.egna[0],u=sm(1.4,3.0,L.t);L.x=L.x0+(p.x-L.x0)*u*.6+Math.sin(L.t*2.1)*.35;L.z=L.z0+(4.5-L.z0)*u+Math.cos(L.t*1.7)*.35;L.y=w.led.H(L.x,L.z)+.25+1.7*sm(.6,1.8,L.t)+.15*Math.sin(L.t*5);L.s=Math.min(1,L.t*2.5);w.lyktor.los=L;if(R()<.6)w.P.add(w.C.x+L.x,w.C.y+L.y,w.C.z+L.z,(R()-.5)*.8,.2,(R()-.5)*.8,.8,.14,2.4,1.5,.5,1,2,1)}}
  blas(l,d){const w=this.w;w.senare(d,()=>w.lyktor.slack(l))}
  visaAllt(){for(const o of this.gomt)o.visible=true;this.gomt=[]}
- slut(){const w=this.w,b=w.bur[0];this.visaAllt();w.root.remove(this.pall);for(const l of w.lyktor.l){l.tand=l.tand0;l.k=l.m=l.tand}for(const q of w.husen){q.pol.tand=0;q.pol.k=0}Object.assign(w.gran,{on:0,k:.01});Object.assign(w.gran.pol,{tand:0,k:0,m:0});w.lyktor.mala();w.lyktor.los=null;for(const g of this.k){if(g.is)w.root.remove(g.is);g.f.akt=null;if(g.f!==b.f)w.root.remove(g.f.g)}b.f.g.position.set(b.x,b.y+.32,b.z);b.f.g.scale.setScalar(this.f0);b.o.g.visible=true;w.vantar=[];w.ljus=w.ljusM=1;
+ slut(){const w=this.w,b=w.bur[0];this.visaAllt();w.root.remove(this.pall);for(const l of w.lyktor.l){l.tand=l.tand0;l.k=l.m=l.tand}for(const q of w.husen){q.pol.tand=0;q.pol.k=0}husSteg(w,0,true);Object.assign(w.gran,{on:0,k:.01});Object.assign(w.gran.pol,{tand:0,k:0,m:0});w.lyktor.mala();w.lyktor.los=null;for(const g of this.k){if(g.is)w.root.remove(g.is);g.f.akt=null;if(g.f!==b.f)w.root.remove(g.f.g)}b.f.g.position.set(b.x,b.y+.32,b.z);b.f.g.scale.setScalar(this.f0);b.o.g.visible=true;w.vantar=[];w.ljus=w.ljusM=1;
   const k=w.kung;k.s=2.2;k.liten=0;k.vx=null;k.o.visible=true;k.u.m.color.set(w.kf);k.u.m.emissive.set(w.kf);k.tillTronen()}}
 export const VINTERVERB={
  // han vänder sig om mot torget, suger i sig snö och blir stor
- bort(f){f.w.oppn.vrid=f.w.kung.h+1.05},
+ bort(f){f.w.oppn.vrid=f.w.kung.h+1.05;f.w.kung.u.fig.spela('ledsen',{om:1})},
  vand(f){const w=f.w,k=w.kung,g=w.gran;w.oppn.vrid=null;k.h=Math.atan2(g.x-k.x,g.z-k.z)},
  svall(f){f.w.kung.sval(2.2,2.2)},
  fram(f){const w=f.w,k=w.kung,g=w.oppn.k[0],x=g.x-1,z=g.z-9;k.vq=6;Object.assign(k,{fx:k.x,fy:k.y,fz:k.z,tx:x,tz:z,ty:w.led.H(x,z),tt:.9,hh:7,pts:[]});k.stanna=true;k.byt('fly');sfx.boing({g:.6,r:.7})},
