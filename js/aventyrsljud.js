@@ -26,15 +26,28 @@ function tysta(){if(band)band.spela(null,{vid:'nu',ton:.3});if(hall)hall.gain.se
 // spelets vanliga låtar: utanför äventyret tystnar bandet, och inne i äventyret väljer folj() musiken i stället
 paLat((m,minne)=>{if(!w){if(band){if(minne)slapp();else tysta()}return false}return!!band});
 // ---------- effekter ----------
-export function ljud(n,{g=1,p=0,r=1,d=0}={}){const M=motor();if(!bank||tyst()||g<.02)return;let q=idx[n];if(!q){let k=0;while(idx[n+k])k++;if(!k)return;let i=R()*k|0;if(k>1&&i===sist[n])i=(i+1)%k;sist[n]=i;q=idx[n+i]}const C=M.C,s=C.createBufferSource(),a=C.createGain(),t=C.currentTime+d;s.buffer=bank;s.playbackRate.value=r*(1+(R()-.5)*.07);a.gain.value=g;s.connect(a);if(n[0]=='k'&&n[1]=='_'){a.gain.value=g*1.3;kungPratar(n,a,t,q[1]/r)}let e=a;if(p&&C.createStereoPanner){e=C.createStereoPanner();e.pan.value=cl(p,-.8,.8);a.connect(e)}e.connect(M.fx);s.start(t,nolla+q[0],q[1]);s.onended=()=>e.disconnect();return s}
-// kungen säger en sak i taget, och musiken går undan så att orden hörs
-function kungPratar(n,a,t,l){const C=motor().C;if(prat&&prat.slut>t){if(/^k_(aj|mm)/.test(n)){a.gain.value=0;return}prat.a.gain.setTargetAtTime(0,t,.02)}prat={a,slut:t+l};if(!n.startsWith('k_aj'))lugn(t-C.currentTime+l,.3)}
+export function ljud(n,{g=1,p=0,r=1,d=0}={}){const M=motor();if(!bank||tyst()||g<.02)return;let q=idx[n];if(!q){let k=0;while(idx[n+k])k++;if(!k)return;let i=R()*k|0;if(k>1&&i===sist[n])i=(i+1)%k;sist[n]=i;q=idx[n+i]}const C=M.C,s=C.createBufferSource(),a=C.createGain(),t=C.currentTime+d;s.buffer=bank;s.playbackRate.value=r*(1+(R()-.5)*.07);a.gain.value=g;s.connect(a);if(PRAT.test(n)){a.gain.value=g*1.3;pratar(n,a,t,q[1]/r)}let e=a;if(p&&C.createStereoPanner){e=C.createStereoPanner();e.pan.value=cl(p,-.8,.8);a.connect(e)}e.connect(M.fx);s.start(t,nolla+q[0],q[1]);s.onended=()=>e.disconnect();return s}
+// en pratar i taget, och musiken går undan så att orden hörs. Kungen får avbryta, de andra väntar på sin tur (tala)
+const PRAT=/^[kbp]_/;
+function pratar(n,a,t,l){const C=motor().C;if(prat&&prat.slut>t){if(/^k_(aj|mm)/.test(n)){a.gain.value=0;return}prat.a.gain.setTargetAtTime(0,t,.02)}prat={a,slut:t+l};if(!n.startsWith('k_aj'))lugn(t-C.currentTime+l,.3)}
 // en slinga som hörs olika starkt beroende på var man är
 function slinga(n,g){if(!bank)return;const M=motor(),C=M.C;let q=sling[n];if(!q||q.bank!==bank){if(g<.01)return;const s=C.createBufferSource(),a=C.createGain(),[o,l]=idx[n];s.buffer=bank;s.loop=true;s.loopStart=nolla+o;s.loopEnd=nolla+o+l;a.gain.value=0;s.connect(a);a.connect(M.fx);s.start(0,nolla+o+R()*l*.9);q=sling[n]={g:a,s,bank,v:0}}if(Math.abs(q.v-g)>.004||!g&&q.v){q.v=g;q.g.gain.setTargetAtTime(g,C.currentTime,.25)}}
 // ---------- röster ----------
 /* Inspelade repliker läggs i assets/ljud/roster/ och skrivs in här: namn: 'fil.mp3'. Musiken går undan medan någon pratar */
 export const REPLIKER={};
 export async function replik(namn,char,annars='hej'){const M=motor(),f=REPLIKER[namn];if(!f||!M){if(char!=null)say(char,annars);return}try{const b=await(fil[f]||(fil[f]=get('roster/'+f).then(b=>M.C.decodeAudioData(b)))),s=M.C.createBufferSource(),t=M.C.currentTime;s.buffer=b;s.connect(M.fx);s.start();lugn(b.duration)}catch(e){console.warn('replik',e);if(char!=null)say(char,annars)}}
+/* Det som bilderna i pratbubblorna och texterna på skärmen betyder, för den som inte kan läsa. Rösterna är gjorda av datorn.
+   En inspelad replik går före: REPLIKER['hjalp2'] är Räven (figur 2) som ropar på hjälp, REPLIKER['b_radda'] är berättaren */
+// figurens röst: l = lägre, h = högre, och hur fort den spelas
+const ROST=[['l',1.06],['h',1.06],['l',1.16],['l',.94],['l',.88],['h',1.12],['l',.99],['h',.97],['h',1.0]];
+const BUBBLA=[[/^\d+,bur,utrop$/,'hjalp'],[/^\d+,bur$/,'fler'],[/^nyckel,pil/,'nyckel'],[/^\d+,oppen,pil,mur$/,'b_buren'],[/^\d+,pokal,utrop$/,'hjalpa'],[/^pokal,utrop$/,'kungen'],[/^kung,pokal$/,'pokal'],[/^las$/,'last'],[/^hopp$/,'b_hoppa']];
+const TEXT={'i morgon är det final':'b_final','rädda vännerna':'b_radda','välkomna hem':'b_valkomna','du vann':'b_duvann','ni vann':'b_nivann','vännerna är fria':'b_alla','tårtor':'b_v_pie','bubblor':'b_v_bubbles','raketer':'b_v_fireworks','jättestor':'b_v_giant','sköld':'b_v_shield','hönsattack':'b_v_chicken','megatuta':'b_v_horn'};
+const senast={};
+function saga(n,char,g=1,d=0){const M=motor();if(!bank||tyst())return;const t=M.C.currentTime,k=n+(char??'');if(senast[n]>t)return;const vanta=prat?prat.slut-t:0;if(vanta>(n[2]=='v'&&n[3]=='_'?.1:1.6))return;/* vapnens namn är minst viktiga */d=Math.max(d,vanta+.12);senast[n]=t+(n[0]=='b'?6:14);
+ if(REPLIKER[k])return setTimeout(()=>replik(k),d*1000);if(n[0]=='b')return ljud(n,{g:.95*g,d});const[s,r]=ROST[char]||ROST[0];ljud('p_'+s+'_'+n,{g:.95*g,r,d})}
+// en pratbubbla visas: o är den som pratar och l är bilderna
+export function tala(o,l){if(!w)return;const s=l.join(),q=BUBBLA.find(q=>q[0].test(s));if(s=='hjarta'&&o.van&&!(o.tackat>w.t)){o.tackat=1e9;return saga('tack',o.char,1,.1)}if(q)saga(q[1],o.char??l[0],o.x==null||w.film?1:cl(rum(o.x,o.z,22).g,.35,1),.35)}
+export function berattar(t){const n=TEXT[t.toLowerCase().replace(/[!.]/g,'')];if(n)saga(n,null,1,.15)}
 // kungen skrattar med sin egen röst i stället för tutan
 const skratta=g=>{if(!(S.kR>w.t)&&!['dod','arg','yr'].includes(w.kung.lage)){S.kR=w.t+1.6;ljud('k_skratt',{g:cl(g*1.5,.6,1)})}};
 kungrost(({g=.6})=>{if(!bank||!w||!S)return false;if((!w.hem||w.fas!='fest')&&!(w.lage=='intro'&&w.t<1))/* på festen vet ingen att han kommer */skratta(g);return true});

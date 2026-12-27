@@ -8,7 +8,7 @@ const V=(x,y,z)=>new THREE.Vector3(x,y,z),mjuk=x=>{x=Math.min(1,Math.max(0,x));r
 // det ett klipp kan be om. Ett äventyr kan ha egna i w.verb, och de går före
 const VERB={
  bubbla:(f,r,l,t=1.5,h=1.5)=>f.w.visaBubbla(f.roll(r),l,t,h),
- text:(f,t)=>f.w.ui.filmtext(t),
+ text:(f,t)=>{f.w.ui.filmtext(t);f.hoppad||L.berattar(t)},
  ljud:(f,n,o)=>sfx[n]?.(o),jubla:f=>{for(const p of f.w.egna)if(!p.luft){p.vy=8;p.y+=.03;p.luft=true}},prata:(f,r,s,o)=>{const q=f.roll(r);q&&q.char!=null&&say(q.char,s,o)},/* den som hoppar över klippet slipper höra allt på en gång */musik:(f,n,o)=>L.musik(n,o),stick:(f,n,o)=>f.hoppad||L.stick(n,o),av:(f,n,o)=>f.hoppad||L.ljud(n,o),
  skaka:(f,a)=>{f.sk=Math.max(f.sk,a)},
  ljus:(f,m,t=1)=>{f.w.ljusM=m;f.w.ljusT=t},
