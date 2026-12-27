@@ -6,6 +6,7 @@ import {nivaer} from './lod.js';
 import {uni} from './world.js';
 let hamtat=null,F=null;
 export const hamtaVinter=()=>hamtat||(hamtat=new GLTFLoader().loadAsync('assets/vinter.glb').then(g=>{F={};g.scene.traverse(o=>{if(!o.isMesh)return;const G=o.geometry,q=new THREE.BufferGeometry();/* namnen blir likadana vad filen än kallar dem */for(const k in G.attributes)q.setAttribute(k.toLowerCase().startsWith('_')?k.toLowerCase():k,G.attributes[k]);q.setIndex(G.index);F[o.name]=q});return F}).catch(e=>{hamtat=null;throw e}));
+export const vinterForm=n=>F&&F[n];
 // låga: var lågan brinner, i sakens egna mått. mått: hur stor lågan är. glod: hur stor glorian är. krok: var något kan hängas
 export const SORT={lykta:{laga:[0,-.63,0],matt:.105,glod:1.5},islykta:{laga:[0,2.88,0],matt:.27,glod:5,glas:'islykta_glas'},lyktstolpe:{krok:[.613,2.638,0]},
  // stugorna: skorsten = där röken kommer ut
