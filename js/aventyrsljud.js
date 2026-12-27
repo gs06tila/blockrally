@@ -1,0 +1,92 @@
+// Ljudet i äventyret. folj() tittar på vad som händer i spelet en gång per steg och gör ljud av det: steg, monster, kungen, burar och musik.
+// Därför hörs allt på båda paddorna, och äventyret behöver inte själv be om de vanliga ljuden.
+/* Det som måste ropas på, till exempel från ett filmklipp:
+   musik(namn)      byter låt: fest, hem, skog, skugga, kupp, boss, seger eller null (tyst). Namnen står i LATAR i noter.js
+   stick(namn, {char})  ett kort stycke ovanpå: fri, hemma, landar, tittut, flyr, faller, port, last, krona, nyckel, titel
+   ljud(namn, {g, p, r, d})  en effekt ur aventyr.mp3: styrka, sida, tonläge, fördröjning
+   replik(namn, figur)   en inspelad replik, när sådana finns (REPLIKER). Annars figurens vanliga läte */
+import {vol,motor,get,say,song,paLat,kungrost,lugn} from './audio.js';
+import {Band} from './musik.js';
+import {CAST} from './models.js';
+const R=Math.random,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),TAU=Math.PI*2;
+let band=null,bank=null,idx=null,nolla=0,laddar=null,igen=0,w=null,vill=null,S=null,hall=null,klocka=0,ledig=0;const fil={};const sist={},sling={};
+// ---------- ladda ----------
+const packa=async(M,n)=>[await M.C.decodeAudioData(await get(n+'.mp3')),await get(n+'.json',1)];
+export function ladda(){const M=motor();if(!M)return Promise.resolve();ledig=0;return laddar||(laddar=(async()=>{const[[b,I],[e,J]]=await Promise.all([packa(M,'band'),packa(M,'aventyr')]);bank=e;idx=J;const d=e.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.35)i++;nolla=i<d.length*.02?i/e.sampleRate:.06;hall||(hall=M.C.createGain(),hall.gain.value=0,M.mus.connect(hall),hall.connect(M.rev));band=new Band(M.C,M.mus,b,I);if(vill&&w){const v=vill;vill=null;musik(v)}})().catch(e=>{console.warn('ljud',e);laddar=null;igen=Date.now()+20000}))}
+// på paddor med ont om minne släpps instrumenten när man har lämnat äventyret
+function slapp(){tysta();band=bank=idx=laddar=null}
+// ---------- musik ----------
+export function musik(namn,o={}){if(!band){vill=namn;return}if(S)S.lat=namn;if(namn){song(null,true);hall.gain.setTargetAtTime(.16,motor().C.currentTime,.1)}band.spela(namn,o);puls()}
+export function stick(namn,o){if(!band||tyst())return 0;return band.stick(namn,o)}
+// i äventyret händer mycket på en gång, så effekterna sänks lite för att musiken ska höras
+const effekter=k=>motor().fx.gain.setTargetAtTime(vol.fx*k,motor().C.currentTime,.1);
+const tyst=()=>{const M=motor();return!M||M.C.state!='running'};
+function puls(){if(klocka)return;klocka=setInterval(()=>{if(!band)return;if(!w&&(ledig+=.1)>9)tysta();if(!tyst())band.tick();if(!band.nu&&!band.nasta&&!w){clearInterval(klocka);klocka=0}},100)}
+function tysta(){if(band)band.spela(null,{vid:'nu',ton:.3});if(hall)hall.gain.setTargetAtTime(0,motor().C.currentTime,.4);vill=null;for(const k in sling)sling[k].g.gain.value=0}
+// spelets vanliga låtar: utanför äventyret tystnar bandet, och inne i äventyret väljer folj() musiken i stället
+paLat((m,minne)=>{if(!w){if(band){if(minne)slapp();else tysta()}return false}return!!band});
+// ---------- effekter ----------
+export function ljud(n,{g=1,p=0,r=1,d=0}={}){const M=motor();if(!bank||tyst()||g<.02)return;let q=idx[n];if(!q){let k=0;while(idx[n+k])k++;if(!k)return;let i=R()*k|0;if(k>1&&i===sist[n])i=(i+1)%k;sist[n]=i;q=idx[n+i]}const C=M.C,s=C.createBufferSource(),a=C.createGain(),t=C.currentTime+d;s.buffer=bank;s.playbackRate.value=r*(1+(R()-.5)*.07);a.gain.value=g;s.connect(a);let e=a;if(p&&C.createStereoPanner){e=C.createStereoPanner();e.pan.value=cl(p,-.8,.8);a.connect(e)}e.connect(M.fx);s.start(t,nolla+q[0],q[1]);s.onended=()=>e.disconnect();return s}
+// en slinga som hörs olika starkt beroende på var man är
+function slinga(n,g){if(!bank)return;const M=motor(),C=M.C;let q=sling[n];if(!q||q.bank!==bank){if(g<.01)return;const s=C.createBufferSource(),a=C.createGain(),[o,l]=idx[n];s.buffer=bank;s.loop=true;s.loopStart=nolla+o;s.loopEnd=nolla+o+l;a.gain.value=0;s.connect(a);a.connect(M.fx);s.start(0,nolla+o+R()*l*.9);q=sling[n]={g:a,s,bank,v:0}}if(Math.abs(q.v-g)>.004||!g&&q.v){q.v=g;q.g.gain.setTargetAtTime(g,C.currentTime,.25)}}
+// ---------- röster ----------
+/* Inspelade repliker läggs i assets/ljud/roster/ och skrivs in här: namn: 'fil.mp3'. Musiken går undan medan någon pratar */
+export const REPLIKER={};
+export async function replik(namn,char,annars='hej'){const M=motor(),f=REPLIKER[namn];if(!f||!M){if(char!=null)say(char,annars);return}try{const b=await(fil[f]||(fil[f]=get('roster/'+f).then(b=>M.C.decodeAudioData(b)))),s=M.C.createBufferSource(),t=M.C.currentTime;s.buffer=b;s.connect(M.fx);s.start();lugn(b.duration)}catch(e){console.warn('replik',e);if(char!=null)say(char,annars)}}
+// kungen skrattar med sin egen röst i stället för tutan
+const skratta=g=>{if(!(S.kR>w.t)&&!['dod','arg','yr'].includes(w.kung.lage)){S.kR=w.t+1.6;ljud('k_skratt',{g:cl(g*1.5,.6,1)})}};
+kungrost(({g=.6})=>{if(!bank||!w||!S)return false;if((!w.hem||w.fas!='fest')&&!(w.lage=='intro'&&w.t<1))/* på festen vet ingen att han kommer */skratta(g);return true});
+
+// ---------- följa spelet ----------
+const nytt=()=>({fot:new Map(),mon:new Map(),lat:undefined,far:0,rorT:0,kung:'',bur:[],mur:[],guld:[],klot:0,gast:new Map()});
+// hur starkt och från vilket håll något hörs för den närmaste spelaren vid den här skärmen
+function rum(x,z,v=9){let b=null,d=1e9;for(const p of w.egna){const q=Math.hypot(p.x-x,p.z-z);if(q<d){d=q;b=p}}if(!b)return{g:0,p:0,d};const s=Math.sin(b.yaw||0),c=Math.cos(b.yaw||0),dx=x-b.x,dz=z-b.z;return{g:cl(1.12/(1+(d/v)**2)-.08,0,1),p:w.film?0:cl((-dx*c+dz*s)/(d+4),-.7,.7)*(w.egna.length>1?.5:1),d}}
+const vid=(n,x,z,g=1,r=1,v)=>{const q=rum(x,z,v);if(q.g*g>.02)ljud(n,{g:q.g*g,p:q.p,r})};
+const glesa=(k,s)=>{if(S[k]>w.t)return false;S[k]=w.t+s;return true};
+// vad man går på
+const YTA=[null,'sno','sten','sand','sten'];/* per värld. Skogen har sand på stranden och sedan gräs */
+function yta(p){for(const k of w.kl)if(k.t>1&&(k.x-p.x)**2+(k.z-p.z)**2<k.s*k.s*.7)return'kladd';const D=w.led.d;if(w.hem){if(p.z<D.sand)return'sand';return Math.hypot(p.x,p.z-18)<8.3||Math.abs(p.x)<1.4?'sten':'gras'}const n=w.led.near(p.x,p.z);if(n.g.bro||p.y>n.y+.5)return'tra';return YTA[w.varld]||(n.s<D.sand?'sand':'gras')}
+function fot(o,g,dt,luft){let q=S.fot.get(o);if(!q)S.fot.set(o,q={ph:0,n:0,luft:false});const L=CAST[o.char]?.id=='L',v=o.v||0;if(luft){q.luft=true;return}if(q.luft){q.luft=false;ljud('steg_'+yta(o),{g:g*1.5,r:.88})}if(v>.3)q.ph+=dt*(L?3.2+v*1.2:3.4+v*1.35);const n=Math.floor(q.ph/Math.PI+(L?0:.5));if(n!==q.n){q.n=n;if(v>.5){const r=o.i!=null&&!o.van?{g:o.egen?1:rum(o.x,o.z).g,p:0}:rum(o.x,o.z),y=yta(o);ljud('steg_'+y,{g:g*r.g*cl(.45+v*.075,.4,1),p:r.p,r:o.big>1.5?.62:1});if(y=='tra'&&glesa('pl',.9+R()))ljud('plank',{g:.5*g,p:r.p})}}}
+function monster(m){let q=S.mon.get(m.id);const l=m.lage,tl=cl((.95/m.s)**.5,.72,1.4);if(!q){S.mon.set(m.id,q={l,luft:m.luft,sn:R()*2,i:0});return}q.m=m;
+ if(l!==q.l){q.l=l;q.sats=false;const n={vakna:'m_vakna',traff:'m_aj',radd:'m_radd',yr:'m_yr'}[l];if(n)vid(n,m.x,m.z,.85,tl)}
+ if(l=='attack'&&m.sats&&!q.sats){q.sats=true;vid('m_arg',m.x,m.z,.75,tl)}
+ if(m.fl>.75&&!q.fl){q.fl=1;m.s>1.2?vid('tungsmack',m.x,m.z,.6,1.1,16):vid('smack',m.x,m.z,.65,tl,16)}else if(m.fl<.4)q.fl=0;
+ if(l=='sov'&&(q.sn-=S.dt)<0){q.sn=1.35;const r=rum(m.x,m.z,5);if(r.d<15)ljud('m_sov'+(q.i++&1),{g:.9*r.g,p:r.p,r:tl*.9})}
+ if((m.stot||0)>.7&&!q.st){q.st=1;vid('skoldstot',m.x,m.z,.7)}else if((m.stot||0)<.3)q.st=0;
+ if(m.luft&&!q.luft&&l=='ga'&&glesa('sk',.16))vid('m_skutt',m.x,m.z,.7,tl,6);q.luft=m.luft}
+function kungen(k){const l=k.lage;if(l!==S.kung){const f=S.kung;S.kung=l;
+  if(l=='skratt'&&!k.max&&!w.film?.k?.alltid){skratta(.65);if(w.lage=='kor'&&glesa('tit',20))stick('tittut')}
+  if(l=='fly'&&f=='skratt'&&w.lage=='kor'&&!w.hem){ljud('k_va',{g:.8});stick('flyr')}
+  if(l=='arg')ljud('k_arg',{g:.95});if(l=='yr')ljud('k_yr',{g:.8});if(l=='radd'&&glesa('kr',2.5))ljud('k_radd',{g:.8});if(l=='dod')ljud('k_nej',{g:1});
+  if(l=='borta'&&f=='dod'){ljud('landning',{g:.9,r:1.15});ljud('kladdvagg',{g:.8,d:.2});ljud('k_radd',{g:.7,d:1.3,r:1.2})}}
+ if(k.max&&k.fl>.8&&!S.kfl){S.kfl=1;ljud('smack',{g:.55,r:.82});if(glesa('ka',1.7))ljud('k_aj',{g:.7})}else if(k.fl<.5)S.kfl=0;
+ if(k.max&&k.n!==S.kn){if(S.kn!=null&&k.n>S.kn){ljud(k.stor?'landning':'kladdvagg',{g:k.stor?.8:.7});if(k.stor&&R()<.5)ljud('k_mm',{g:.6,d:.3})}S.kn=k.n}}
+// ---------- vilken musik det ska vara ----------
+function valj(run,dt){const L=band.lage,k=w.kung;
+ if(w.hem){if(w.film&&w.fas=='kupp')return;/* kuppen sköter klippet själv */L.van=w.fas=='fest'?w.gaster.map(g=>g.char).concat(w.sp.map(p=>p.char)):w.gaster.filter(g=>g.lage=='hemma').map(g=>g.char);L.fest=false;const n=w.fas=='fest'?'fest':'hem';if(S.lat!==n)musik(n);return}
+ L.van=w.van.map(v=>v.char);
+ if(w.lage=='vinst'){if(k.lage=='borta'){if(S.lat!='seger'){musik('seger',{vid:'nu'})}}else if(S.lat)musik(null,{vid:'nu',ton:.5});return}
+ if(w.lage=='boss'){const h=k.max?k.hp/k.max:1;L.fas=h<.34?2:h<.67?1:0;L.radd=h<.18?1:0;if(S.lat!='boss'){if(!(k.n>0)){if(S.lat!='skugga')musik('skugga',{vid:'nu'})}else{stick('landar');musik('boss',{vid:'slag'})}}return}
+ if(S.lat!='skog')musik('skog');
+ // faran: något är vaket i närheten. Den dröjer kvar en stund, så att musiken inte fladdrar
+ let far=w.klotar?1:0;if(run)for(const m of w.mon)if(!far&&!m.dod&&!m.T.feg&&!m.T.propp&&['ga','attack','vakna','traff'].includes(m.lage)&&rum(m.x,m.z).d<17)far=1;S.far=far?2.2:S.far-dt;L.fara=S.far>0?1:0;
+ const s=Math.max(...w.sp.filter(p=>!p.borta).map(p=>p.s||0)),nara=cl((s-(w.led.gardS-48))/36,0,1);L.kung=k.lage=='skratt'?1:nara;S.ror=w.egna.some(p=>p.v>1.6)?1.4:(S.ror||0)-dt;
+ band.satt('fara',L.fara*.95,L.fara?.18:.7);band.satt('kung',L.kung>.5?.9:L.kung,.6);band.satt('ror',run&&S.ror>0?1:.12,.5)}
+// ---------- en gång per steg ----------
+export function folj(W,dt){if(!bank||!band){w=W;if(!laddar&&Date.now()>igen)ladda();return}if(w!==W||!S){w=W;S=nytt();effekter(.68)}ledig=0;if(tyst())return;S.dt=dt;const film=!!w.film,run=(w.lage=='kor'||w.lage=='boss')&&!film;
+ valj(run,dt);
+ if(!film&&w.lage!='intro'){for(const p of w.sp)if(!p.borta&&!p.lyft)fot(p,.62,dt,p.luft);if(w.van.length)for(const v of w.van)fot(v,.22,dt,v.y>w.led.H(v.x,v.z)+.25);if(w.gaster)for(const g of w.gaster)if(g.lage=='hemma')fot(g,.30,dt,g.vy>0||g.y>w.led.H(g.x,g.z)+.2)}
+ if(!film||w.film.namn!='kuppen')for(const m of w.mon)monster(m);for(const[i,q]of S.mon)if(q.m&&(q.m.dod||!w.mon.includes(q.m))){S.mon.delete(i);if(q.m.dod)vid('m_dor',q.m.x,q.m.z,.9,cl((.95/q.m.s)**.5,.7,1.4),16)}
+ kungen(w.kung);
+ w.bur.forEach((b,i)=>{const q=S.bur[i]||(S.bur[i]={hp:b.hp,dod:b.dod,kv:b.kvar});if(b.hp<q.hp-.01&&!b.dod&&glesa('bs',.12))vid('burskak',b.x,b.z,.8,1.05-.2*b.hp/b.max,18);q.hp=b.hp;if(b.kvar!=null&&b.kvar<(q.kv??3))vid('ballong',b.x,b.z,1,1,18);q.kv=b.kvar;if(b.nT!=null&&!q.nT){q.nT=1;ljud('nyckel',{g:.9});stick('nyckel')}if(b.dod&&!q.dod){q.dod=1;if(b.sort=='nyckel')ljud('las',{g:.8});ljud('buropen',{g:.75});stick('fri',{char:b.char})}});
+ w.murar.forEach((m,i)=>{if(m.smalt&&!S.mur[i]){S.mur[i]=1;vid('smalter',m.x,m.z,1,1,18)}});
+ (w.guldet||[]).forEach((g,i)=>{if(S.guld[i]===false&&g.tagen)stick('krona');S.guld[i]=!!g.tagen});
+ if(w.klot.length>S.klot)vid('k_mm',w.kung.x,w.kung.z,.9,1,20);S.klot=w.klot.length;
+ if(w.hem)hemma();
+ // platserna: vågor vid stranden, geléfallet i skogen och portarna på startön
+ const p=w.egna[0],t=w.t;if(p&&!(S.pT>t)){S.pT=t+.12;const z=w.lage=='intro'?0:w.hem?p.z:p.s;slinga('~vatten',(w.hem?cl(1-(z+4)/20,.10,.5):cl(.5-z/70,0,.5))*.8);slinga('~fors',w.fall?rum(w.fall.x,w.fall.z,11).g*.30:0);const o=w.portar&&w.fas=='efter'?w.portar[w.hem.nu]:null;slinga('~porthum',o&&o.tand?rum(o.x,o.z,5).g*.35:0)}}
+function hemma(){for(const g of w.gaster){const f=S.gast.get(g);if(f!==g.lage){if(f&&g.lage=='hemma'&&w.fas=='efter'){ljud('farg',{g:.8});stick('hemma',{char:g.char})}S.gast.set(g,g.lage)}}
+ for(const p of w.portar){const q=S['port'+p.i]||(S['port'+p.i]={tand:p.tand,nej:p.nej});if(p.nej!==q.nej){q.nej=p.nej;ljud('matta',{g:.8});stick('last')}if(p.in>0&&!q.in){q.in=1;ljud('port',{g:1})}}}
+// äventyret tar slut. Musiken får spela vidare medan nästa ö görs i ordning, och tystnar om det blir meny i stället
+export function slut(W){if(w!==W)return;w=null;S=null;ledig=0;effekter(1);for(const k in sling){const q=sling[k];q.g.gain.setTargetAtTime(0,motor().C.currentTime,.1);q.s.stop(motor().C.currentTime+1);delete sling[k]}if(band)band.forut(5)}
+export const _prov=()=>({band,S,w});

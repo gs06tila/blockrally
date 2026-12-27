@@ -2,6 +2,7 @@
 // En eller två spelare på samma skärm, eller två paddor. Ingen kan förlora, bara bli kladdig en stund.
 import * as THREE from 'three';
 import * as T from './track.js';
+import * as LJUD from './aventyrsljud.js';
 import {sfx,say,song} from './audio.js';
 import {starGeo} from './prylar.js';
 import {trail} from './present.js';
@@ -40,7 +41,7 @@ export class Aventyr{
  // ett filmklipp (klipp.js). Den som redan har klarat ön slipper dem, utom de som alltid visas. efter: det som gäller när klippet är slut
  klipp(namn,roller,efter){if(!KLIPP[namn].alltid&&this.niva_){efter&&efter();return}if(this.film)this.film.hoppa(),this.filmSlut();this.film=new Film(this,namn,roller);this.film.efter=efter;for(const p of this.egna){p.kombo=0;this.ui.kombo(p.i,0)}this.ui.film(true)}
  filmSlut(){const f=this.film;this.film=null;this.ui.film(false);this.ui.filmtext('');this.ljusM=this.fas?this.ljusM:1;f.efter&&f.efter();this.klippt=this.t;for(const p of this.egna)p.inv=Math.max(p.inv,.9)}
- dispose(){this.film=null;this.scene.remove(this.root);this.root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isMesh&&o.geometry&&!this.M.shared.has(o.geometry)&&!delad(o.geometry)&&!delatMonster(o.geometry))o.geometry.dispose()})}
+ dispose(){LJUD.slut(this);this.film=null;this.scene.remove(this.root);this.root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isMesh&&o.geometry&&!this.M.shared.has(o.geometry)&&!delad(o.geometry)&&!delatMonster(o.geometry))o.geometry.dispose()})}
  visaVag(){this.ui.vag(this.lage=='boss'?1:0,2,this.bur.map(b=>[b.char,b.dod]))}
  // tryck under introt: hoppa till landningen
  hoppa(){if(!this.N&&this.lage=='intro'&&this.t>.6)this.t=Math.max(this.t,this.intT-LANDA)}
@@ -132,7 +133,7 @@ export class Aventyr{
   for(const g of this.gummi){g.k*=1-Math.min(1,dt*5);const q=g.k*Math.cos(this.t*24);g.o.scale.set(1.75*(1-q*.12),.34*(1+q*.9),1.75*(1-q*.12))}for(const p of this.plat){p.y=p.y0+Math.sin(this.t*.9+p.ph)*.16;p.o.position.y=p.y}
   for(const p of this.sp)p.egen?this.spelare(p,dt,run):this.fjarr(p,dt);if(run)this.ihop(dt);
   for(const m of this.mon)if(!m.dod){this.vard?run&&tank(this,m,dt):this.folj(m,dt);rita(this,m,dt,this.narmast(m)[1])}if(!this.bilar.every(b=>b.klar))this.bilin();this.mon=this.mon.filter(m=>!m.dod||(bort(this,m),false));
-  this.kung.steg(dt);this.kung.efter(dt);this.skottSteg(dt);for(const b of this.bur)this.burSteg(b,dt);for(const w of this.murar)this.murSteg(w,dt);for(const v of this.van)this.vanSteg(v,dt,run);this.klotSteg(dt,run);for(const q of this.bollar)this.bollSteg(q,dt);bubblor(this,dt);this.smatt(dt,run)}
+  this.kung.steg(dt);this.kung.efter(dt);this.skottSteg(dt);for(const b of this.bur)this.burSteg(b,dt);for(const w of this.murar)this.murSteg(w,dt);for(const v of this.van)this.vanSteg(v,dt,run);this.klotSteg(dt,run);for(const q of this.bollar)this.bollSteg(q,dt);bubblor(this,dt);this.smatt(dt,run);LJUD.folj(this,dt)}
  kor(){this.lage='kor';song('race');sfx.beep(true)}
  hand_(i){if(this.hant.has(i))return;this.hant.add(i);const[,vad,a]=this.led.d.hander[i];this.handelse(vad,a)}
  dags(n){return dags(this,n)}

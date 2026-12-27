@@ -1,5 +1,6 @@
 Blockrally
 
 Fototexturer och skannade modeller: Poly Haven och ambientCG, CC0
-Instrument: FluidR3 GM av Frank Wen, MIT-licens
+Instrument: FluidR3 GM av Frank Wen, MIT-licens (även assets/ljud/band.mp3, äventyrets instrument)
+Äventyrets musik (js/noter.js), effekter och röster (assets/ljud/aventyr.mp3): egna, gjorda för spelet
 three.js och cannon-es, MIT-licens

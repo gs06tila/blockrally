@@ -9,13 +9,13 @@ export class Band{
   const d=bank.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.35)i++;this.o=i<d.length*.02?i/bank.sampleRate:.06}
  // ---- en ton ----
  kalla(o,len,t,ut,g,r=1){const C=this.C,s=C.createBufferSource(),a=C.createGain();s.buffer=this.b;s.playbackRate.value=r;s.connect(a);a.connect(ut);a.gain.value=g;this.antal++;s.onended=()=>{this.antal--;a.disconnect()};return[s,a]}
- ton(i,m,t,l,g,ut){const S=this.I.i[i];if(!S||g<.01||this.antal>90)return;let q=S[0];for(const s of S)if(Math.abs(s[0]-m)<Math.abs(q[0]-m))q=s;const r=2**((m-q[0])/12),o=this.o+q[1];if(q[3]!=null){const[s,a]=this.kalla(o,0,t,ut,g,r),slut=t+Math.max(.06,l);s.loop=true;s.loopStart=o+q[3];s.loopEnd=o+q[4];a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.012);a.gain.setValueAtTime(g,slut);a.gain.setTargetAtTime(0,slut,.055);s.start(t,o);s.stop(slut+.4)}
+ ton(i,m,t,l,g,ut){const S=this.I.i[i];if(!S||g<.01||this.antal>110)return;let q=S[0];for(const s of S)if(Math.abs(s[0]-m)<Math.abs(q[0]-m))q=s;const r=2**((m-q[0])/12),o=this.o+q[1];if(q[3]!=null){const[s,a]=this.kalla(o,0,t,ut,g,r),slut=t+Math.max(.06,l);s.loop=true;s.loopStart=o+q[3];s.loopEnd=o+q[4];a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.012);a.gain.setValueAtTime(g,slut);a.gain.setTargetAtTime(0,slut,.055);s.start(t,o);s.stop(slut+.4)}
   else{const[s,a]=this.kalla(o,0,t,ut,g,r),d=q[2]/r,e=Math.min(d,l+.35);if(e<d){a.gain.setValueAtTime(g,t+e-.12);a.gain.linearRampToValueAtTime(0,t+e)}s.start(t,o,q[2]);s.stop(t+e+.01)}}
  trum(n,t,g,ut){const q=this.I.t[n];if(!q||g<.01)return;const[s]=this.kalla(0,0,t,ut,g,1+(Math.random()-.5)*.03);s.start(t,this.o+q[0],q[1])}
  // ---- ett spår: en låt eller ett stick, med en egen ratt för varje lager ----
  spar(L,namn){const C=this.C,g=C.createGain(),S={g,L,namn,n:0,t:0,bpm:110,ton:0,ko:[],lag:{},ut:{},v:{...L.lager}};g.connect(this.ut);return S}
  lager(S,l){if(S.lag[l])return S.lag[l];const g=this.C.createGain();g.gain.value=S.v[l]??1;g.connect(S.g);return S.lag[l]=g}
- ratt(S,k,g,p,l){if(S.ut[k])return S.ut[k];const C=this.C,a=C.createGain();a.gain.value=g;let u=a;if(p&&C.createStereoPanner){u=C.createStereoPanner();u.pan.value=p;a.connect(u)}u.connect(this.lager(S,l));return S.ut[k]=a}
+ ratt(S,k,g,p,l){if(S.ut[k])return S.ut[k];const C=this.C,a=C.createGain();a.gain.value=g*(S.L.styrka||1);let u=a;if(p&&C.createStereoPanner){u=C.createStereoPanner();u.pan.value=p;a.connect(u)}u.connect(this.lager(S,l));return S.ut[k]=a}
  skriv(S,ny){const T={lage:this.lage,bpm:S.bpm,ton:0,n:(k,s,m,l,v=1,i)=>{const q=STAMMOR[k];S.ko.push([s,k,m,l,v,i||q[0],q[3]])},t:(d,s,v=1,l='trum')=>S.ko.push([s,d,null,0,v,null,l])};ny(T);S.bpm=T.bpm;if(T.ton)for(const q of S.ko)if(q[2]!=null)q[2]+=T.ton;S.ko.sort((a,b)=>a[0]-b[0])}
  ut_(S,q,t){const[,k,m,l,v,i,la]=q;if((S.v[la]??1)<.02)return;const s=60/S.bpm,h=(Math.random()-.5)*.010,g=v*(.94+Math.random()*.12);t=Math.max(this.C.currentTime+.003,t+h);if(m==null)this.trum(k,t,g,this.ratt(S,'t'+k+la,TRUMMOR[k][0],TRUMMOR[k][1],la));else this.ton(i,m,t,l*s,g,this.ratt(S,k,STAMMOR[k][1],STAMMOR[k][2],la))}
  // ---- styrningen ----

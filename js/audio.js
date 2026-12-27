@@ -8,7 +8,7 @@ let C,master,mus,duck,fx,rev,send,amb,idx=null,bank=null;const songs={},loops={}
 // lite: paddor har ont om minne, så bara den låt som behövs hålls uppackad
 let lite=false;export const setLite=()=>{lite=true};
 const mk=(t,o={})=>{const n=C['create'+t]();for(const k in o)n[k]&&n[k].value!==undefined?n[k].value=o[k]:n[k]=o[k];return n};
-const get=(u,j)=>fetch('assets/ljud/'+u).then(r=>{if(!r.ok)throw Error(u);return j?r.json():r.arrayBuffer()});
+export const get=(u,j)=>fetch('assets/ljud/'+u).then(r=>{if(!r.ok)throw Error(u);return j?r.json():r.arrayBuffer()});
 function init(){if(C)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;sess();C=new A({latencyHint:'interactive'});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C.state!='running')C.resume().catch(()=>{})});
  const lim=mk('DynamicsCompressor',{threshold:-7,knee:4,ratio:14,attack:.002,release:.16});master=mk('Gain',{gain:vol.all});master.connect(lim);lim.connect(C.destination);
  duck=mk('Gain');duck.connect(master);mus=mk('Gain',{gain:vol.music});mus.connect(duck);fx=mk('Gain',{gain:vol.fx});fx.connect(master);amb=mk('Gain',{gain:.0001});amb.connect(master);
@@ -25,20 +25,26 @@ export const setAll=on=>{vol.all=on?.92:0;sess();if(C)master.gain.setTargetAtTim
 function sess(){try{if(navigator.audioSession)navigator.audioSession.type=vol.all?'playback':'ambient'}catch{}}
 export const setMusic=v=>{vol.music=v;if(C)mus.gain.setTargetAtTime(v,C.currentTime,.05)};
 // ---- musik ----
-let cur=null,want=null,th=0,tok=0;export const theme=k=>{th=k;ambience(k);if(lite&&C){for(const n of THEME)if(n!=THEME[k]&&!(cur&&cur.name==n))delete songs[n];music(THEME[k])}};
+let cur=null,want=null,th=0,tok=0;export const theme=(k,tyst)=>{th=k;ambience(k);if(tyst){if(lite)for(const n of THEME)if(!(cur&&cur.name==n))delete songs[n];return}if(lite&&C){for(const n of THEME)if(n!=THEME[k]&&!(cur&&cur.name==n))delete songs[n];music(THEME[k])}};
 async function begin(name,rate,delay=0,once=false){const id=++tok;if(cur){const g=cur;cur=null;g.g.gain.setTargetAtTime(0,C.currentTime,once?.08:.22);g.s.stop(C.currentTime+1.6)}if(!name)return;const b=await music(name);if(id!=tok||!b)return;
  const s=mk('BufferSource'),g=mk('Gain',{gain:0}),t=C.currentTime+delay;s.buffer=b;s.playbackRate.value=rate;s.connect(g);g.connect(mus);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(once?1.15:1,t+.03);if(once)s.start(t);else{s.loop=true;s.loopStart=.5;s.loopEnd=.5+LEN[name];s.start(t,.5)}cur={s,g,name}}
-export function song(m){if(!C||want===m&&cur)return;want=m;if(!m)return begin(null);if(m=='menu')begin('meny',1,cur?.2:0);else if(m=='race')begin(THEME[th],1);else if(m=='last'){play('sista',{g:.9});begin(THEME[th],1.12,1.25)}else if(m=='win')begin('seger',1,0,true)}
+// äventyret har ett eget band (aventyrsljud.js) som får frågan först
+let hor=()=>false;export const paLat=f=>{hor=f};
+export function song(m,egen){if(!C||!egen&&hor(m,lite))return;if(want===m&&(cur||!m))return;want=m;if(!m)return begin(null);if(m=='menu')begin('meny',1,cur?.2:0);else if(m=='race')begin(THEME[th],1);else if(m=='last'){play('sista',{g:.9});begin(THEME[th],1.12,1.25)}else if(m=='win')begin('seger',1,0,true)}
+// det bandet och äventyrets effekter behöver av ljudmotorn. lugn: musiken går undan så länge någon pratar
+export const motor=()=>C&&{C,mus,fx,rev};export const lugn=s=>{const t=C.currentTime;duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(.45,t,.05);duck.gain.setTargetAtTime(1,t+s,.25)};
+// tutan i lågt tonläge är Kung Gelé. Har äventyret laddat hans röst används den
+let kungR=()=>false;export const kungrost=f=>{kungR=f};
 // ---- effekter ----
-const lastOf={};
-export function play(n,{g=1,p=0,r=1,d=0,out}={}){if(!bank||!C||C.state!='running'||!idx[n]||g<.015)return;const s=mk('BufferSource'),a=mk('Gain',{gain:g}),t=C.currentTime+d,[o,l]=idx[n];s.buffer=bank;s.playbackRate.value=r;s.connect(a);let e=a;if(p&&C.createStereoPanner){const q=mk('StereoPanner',{pan:Math.max(-1,Math.min(1,p))});a.connect(q);e=q}e.connect(out||fx);s.start(t,o,l);return s}
+const lastOf={},nyss={};
+export function play(n,{g=1,p=0,r=1,d=0,out}={}){if(!bank||!C||C.state!='running'||!idx[n]||g<.015)return;const t=C.currentTime+d;/* samma ljud flera gånger i samma ögonblick blir bara för starkt */if(Math.abs(t-(nyss[n]??-9))<.03)return;nyss[n]=t;const s=mk('BufferSource'),a=mk('Gain',{gain:g}),[o,l]=idx[n];s.buffer=bank;s.playbackRate.value=r;s.connect(a);let e=a;if(p&&C.createStereoPanner){const q=mk('StereoPanner',{pan:Math.max(-1,Math.min(1,p))});a.connect(q);e=q}e.connect(out||fx);s.start(t,o,l);return s}
 const vary=(n,k)=>{let i=Math.random()*k|0;if(i===lastOf[n])i=(i+1)%k;lastOf[n]=i;return n+i},rr=(a=.05)=>1+(Math.random()*2-1)*a;
 const at=q=>typeof q=='object'&&q?q:{g:q??1};
 const E=(n,g=1,v=0,k=0)=>q=>{const o=at(q);play(k?vary(n,k):n,{...o,g:g*(o.g??1),r:(o.r||1)*rr(v)})};
 export const sfx={
  beep:go=>play(go?'kor':'ned',{g:go?1:.9}),pick:E('rada',.75),boost:q=>{const o=at(q);play('turbo',{...o,g:.85*(o.g??1),r:rr(.05)});play('turbo2',{...o,g:.35*(o.g??1)})},
  thud:E('duns',.9,.08,2),wood:E('trave',1,.07,3),hit:E('snosmack',1,.05),boing:E('fjader',.7,.05),shield:E('skold',.75),toss:E('kast',.8,.06),plop:E('plopp',.95,.08),land:E('landa',.75,.08),
- lap:E('varv',.7),win:()=>play('jubel',{g:.9}),hop:E('hopp',.55,.06),trick:E('trick',.7),spark:l=>play('gnista'+(l-1),{g:.6}),grow:E('vaxa',.9),balloon:E('ballong',.75),mega:E('tuta',1),wind:E('tromb',.9),cluck:E('hona',.75,.08,3),squash:E('platt',.95),
+ lap:E('varv',.7),win:()=>play('jubel',{g:.9}),hop:E('hopp',.55,.06),trick:E('trick',.7),spark:l=>play('gnista'+(l-1),{g:.6}),grow:E('vaxa',.9),balloon:E('ballong',.75),mega:q=>{const o=at(q);if(o.r<1&&kungR(o))return;play('tuta',{...o,r:(o.r||1)*rr(0)})},wind:E('tromb',.9),cluck:E('hona',.75,.08,3),squash:E('platt',.95),
  star:c=>play('gnista0',{g:.55,r:1+.075*(c||0)}),pop:q=>{const o=at(q);play('poff',{...o,g:.9*(o.g??1),r:1.25});play('gnista2',{...o,g:.6*(o.g??1),d:.07})},splat:q=>{const o=at(q);play('snosmack',{...o,g:.9,r:.72});play('plopp',{...o,g:.8,r:.7,d:.05})},bubble:q=>{const o=at(q);for(let i=0;i<4;i++)play('plopp',{...o,g:.5*(o.g??1),r:1.3+.25*i,d:i*.07})},whiz:E('kast',.8,.08),bang:q=>{const o=at(q);play('poff',{...o,g:1.1*(o.g??1),r:.6});play('gnista1',{...o,g:.7*(o.g??1),d:.05,r:1.4});play('gnista2',{...o,g:.5*(o.g??1),d:.18,r:1.7})},
  tuta:h=>{if(h==1)play(vary('hona',3),{g:1,r:rr(.06)});else if(h==2){play('tuta',{g:.6,r:.62});play('tuta',{g:.5,r:.62,d:.42})}else if(h==3)[1,1.26,1.5,2].forEach((r,i)=>play('lilltuta',{g:.55,r,d:[0,.13,.26,.42][i]}));else if(h==4){play('fjader',{g:.8,r:1.2});play('fjader',{g:.6,r:1.6,d:.18})}else sfx.horn()},
  click:E('klick',.7,.04),flip:E('bladdra',.7,.05),horn:E('lilltuta',.55,.04),poof:E('poff',.7,.08),cheer:E('jubel',.6)};

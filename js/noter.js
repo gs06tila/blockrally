@@ -50,8 +50,8 @@ const fyll=(T,k)=>{if(k%2)for(let i=0;i<4;i++)T.t(['tom1','tom1','tom2','tom3'][
 
 // ---------- hem och fest: startön. Ju fler vänner som är hemma, desto mer musik ----------
 // 0 vänner: en ensam speldosa i moll. 1: moll blir dur och vännens eget instrument spelar. Alla: fest
-const HEMBPM=[74,88,96,104,108,112,114,116,116,116];
-function hem(n,T){const L=T.lage,van=L.van||[],e=L.fest?6:van.length,varv=n/32|0,k=n%32,del=k>>3,tk=k%8,B=del==2,M=B?VAN_B:VAN_A,tr=e>4&&varv%2?2:0,sl=e?0:1,mel=M[tk];T.ton=tr;T.bpm=L.fest?116:HEMBPM[Math.min(9,e)];
+const HEMBPM=[74,88,96,102,106,110,112,112,112,112];
+function hem(n,T){const L=T.lage,van=L.van||[],e=L.fest?6:van.length,varv=n/32|0,k=n%32,del=k>>3,tk=k%8,B=del==2,M=B?VAN_B:VAN_A,tr=e>4&&varv%2?2:0,sl=e?0:1,mel=M[tk];T.ton=tr;T.bpm=L.fest?112:HEMBPM[Math.min(9,e)];
  const A=b=>{const q=vid(B?VAN_BC:VAN_AC,tk,b);return sl?ackord(MOLL[q.s]||q.s):q},tva=(B?VAN_BC:VAN_AC)[tk].includes(':');
  if(!e){// ensam: speldosan, en lång klang och vinden. Varannan gång svarar ingen
   if(del!=1||tk>3)for(const[b,m,l]of mel)T.n('spel',b,moll(m,A(b))+(del==3?12:0),l,.8);if(del==1&&tk<4)T.n('eko',0,moll(M[tk][0][1],A(0))+12,2,.6);
@@ -110,7 +110,7 @@ function boss(n,T){const L=T.lage,f=Math.min(2,L.fas||0),k=n%24,tk=k%8,del=k>>3,
 function seger(n,T){if(n<3){T.bpm=112;const K=[[[0,67],[.5,72],[1,76],[2,79],[3,76]],[[0,69],[.5,72],[1,77],[2,81],[3,84]],[[0,83],[1,79],[2,84]]][n],a=[['C','C'],['F','F'],['G','C']][n].map(ackord);K.forEach(([b,m],i)=>{const l=n==2&&b==2?2:(K[i+1]?.[0]??4)-b;T.n('trumpet',b,m,l*.9,1);T.n('brass',b,under(m,a[b>=2?1:0]),l*.9,1);T.n('klock',b,m+12,1,.9);T.n('horn',b,inom(under(m,a[b>=2?1:0],8),45,66),l*.9,.9)});for(const b of[0,2])T.n('puka',b,inom(a[b/2].r+36,38,49),1,1),T.n('bas',b,inom(a[b/2].r+36,31,45),1.6,1);T.t('cymbal',n==2?2:0,1);slag(T,'virvel',n==1?'o---o---x-x-xxxx':'x...x-x-x...x-x-',.6);slag(T,'kick','x...x...x...x...',.7);return}
  const f=T.lage.fest;T.lage.fest=true;hem(n-3,T);T.lage.fest=f}
 
-export const LATAR={hem:{takt:hem},fest:{takt(n,T){T.lage.fest=true;hem(n,T)}},skog:{takt:skog,lager:{fara:0,kung:0,ror:0}},skugga:{takt:skugga},kupp:{takt:kupp},boss:{takt:boss},seger:{takt:seger}};
+export const LATAR={hem:{styrka:1.15,takt:hem},fest:{takt(n,T){T.lage.fest=true;hem(n,T)}},skog:{styrka:1.5,takt:skog,lager:{fara:0,kung:0,ror:0}},skugga:{styrka:1.3,takt:skugga},kupp:{styrka:1.2,takt:kupp},boss:{styrka:1.2,takt:boss},seger:{takt:seger}};
 
 // ---------- korta stycken till ögonblicken. De läggs på nästa slag och musiken går undan så länge ----------
 /* s(T, o): skriver tonerna och svarar hur många slag det varar. bpm: egen takt, annars låtens. nu: börja direkt */
