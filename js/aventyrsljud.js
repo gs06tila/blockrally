@@ -92,7 +92,7 @@ function kungen(k){const l=k.lage;if(l!==S.kung){const f=S.kung;S.kung=l;
   if(l=='arg')ljud('k_arg',{g:.95});if(l=='yr')ljud('k_yr',{g:.8});if(l=='radd'&&glesa('kr',2.5))ljud('k_radd',{g:.8});if(l=='dod')ljud('k_nej',{g:1,d:.4});
   if(l=='borta'&&f=='dod'){ljud('kladdvagg',{g:.8});ljud('k_pys',{g:.8,d:.08})}}
  // han suger i sig gelé och blir stor, en klunk i taget (sval i kung.js)
- if(k.vx){const i=Math.min(2,Math.floor(k.vx.t/k.vx.T*3));if(i!==S.klunk){S.klunk=i;ljud('klunk'+i,{g:.95})}}else S.klunk=null;
+ if(k.vx){const i=Math.min(2,Math.floor(k.vx.t/k.vx.T*3));if(i!==S.klunk){S.klunk=i;ljud('klunk'+i,{g:prat?.slut>motor().C.currentTime?.3/* han pratar samtidigt */:.95})}}else S.klunk=null;
  if(k.flyr?.ner&&!S.kron){S.kron=1;ljud('kronfall',{g:1.2})}
  if(k.max&&k.fl>.8&&!S.kfl){S.kfl=1;ljud('smack',{g:.55,r:.82});if(glesa('ka',1.7))ljud('k_aj',{g:.7})}else if(k.fl<.5)S.kfl=0;
  if(k.max&&k.n!==S.kn){if(S.kn!=null&&k.n>S.kn){ljud(k.stor?'landning':'kladdvagg',{g:k.stor?.8:.7});if(k.stor&&R()<.5)ljud('k_mm',{g:.6,d:.3})}S.kn=k.n}}
@@ -120,6 +120,8 @@ export function folj(W,dt){if(!bank||!band){w=W;if(!laddar&&Date.now()>igen)ladd
  (w.guldet||[]).forEach((g,i)=>{if(S.guld[i]===false&&g.tagen)stick('krona');S.guld[i]=!!g.tagen});
  if(w.klot.length>S.klot)vid('k_mm',w.kung.x,w.kung.z,.9,1,20);S.klot=w.klot.length;
  if(w.hem)hemma();
+ // snögubben på torget: vaknar, vrider på huvudet och skrattar bort snöbollarna
+ const G=w.gubbe;if(G){const l=G.f.lage,f=S.gubbe;if(l!==f){S.gubbe=l;if(f&&l=='vakna')vid('gubbvak',G.x,G.z,.9,1,16)}if(l=='traff'&&G.f.lt<.1&&glesa('gs',.45))vid('gubbskratt',G.x,G.z,.85,1,16);if(l=='vila'){const r=rum(G.x,G.z);if(r.d<15&&!S.gnara&&glesa('gv',8))vid('gubbvrid',G.x,G.z,.8);S.gnara=r.d<18}}
  // platserna: vågor vid stranden, geléfallet i skogen och portarna på startön
  const p=w.egna[0],t=w.t;if(p&&!(S.pT>t)){S.pT=t+.12;const z=w.lage=='intro'?0:w.hem?p.z:p.s;slinga('~vatten',(w.hem?cl(1-(z+4)/20,.10,.5):cl(.5-z/70,0,.5))*.8);slinga('~fors',w.fall?rum(w.fall.x,w.fall.z,11).g*.30:0);{const m=S.mil||(!w.hem?/* det blåser på vinterön, och mindre ju fler lyktor som lyser */{vind:w.lyktor?.34-.18*w.lyktor.andel():0}:w.fas=='fest'?{sorl:cl(1-Math.hypot(p.x,p.z-18)/34,.12,.9),vind:.16,syrsor:.3}:{sorl:0,vind:.3,syrsor:.35});slinga('~sorl',(m.sorl||0)*SORL);slinga('~vind',m.vind||0);slinga('~syrsor',(m.syrsor||0)*.4)}const o=w.portar&&w.fas=='efter'?w.portar[w.hem.nu]:null;slinga('~porthum',o&&o.tand?rum(o.x,o.z,5).g*.35:0)}}
 function hemma(){for(const g of w.gaster){const f=S.gast.get(g);if(f!==g.lage){if(f&&g.lage=='hemma'&&w.fas=='efter'){ljud('farg',{g:.8});stick('hemma',{char:g.char})}S.gast.set(g,g.lage)}}
