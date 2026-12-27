@@ -14,7 +14,7 @@ import {Direkt,DIREKT} from './direkt.js';
 import {starGeo} from './prylar.js';
 import {GIFTS,KIND,PIC,CUPSVG,okX,giftOf,need,draw,trail,trophy,step as pall} from './present.js';
 import * as A from './audio.js';
-import {Strid,KRAFT,OAR,SMAK,VANNER,kung} from './gele.js';
+import {KRAFT,OAR,SMAK,VANNER,kung} from './gele.js';import {Aventyr} from './aventyr.js';
 import {WEB,STANDALONE,VERSION,uppdatera,start as offline,state as offl} from './offline.js';
 const $=q=>document.querySelector(q),Q=new URLSearchParams(location.search),TEST=Q.has('test');
 // TOUCH: pekskärm med stora knappar. pad: iPad-läget, där allt sköts från paddan
@@ -358,7 +358,7 @@ tb(svg('<path d="M7 23 24 8l17 15M12 20v20h24V20"/>'),'Till menyn',()=>{if(scree
 {let t=0;const b=$('#homeb');b.onpointerdown=()=>{if(TOUCH&&(screen=='race'||screen=='strid'))t=setTimeout(()=>{pad?padChar():home()},900)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearTimeout(t)}
 
 
-// ---------- Kung Gelé: äventyret till fots. Själva striden finns i gele.js, här är kartan, skärmen och kontrollerna ----------
+// ---------- Kung Gelé: äventyret till fots. Själva äventyret finns i aventyr.js och ritas av data i resa.js, här är kartan, skärmen och kontrollerna ----------
 const av=(q=>({v:Array.from({length:NO},(_,i)=>Math.max(0,q?.v?.[i]|0)),b:Array.from({length:NO},(_,i)=>Math.max(0,q?.b?.[i]|0))}))(store.get('strid',null));
 // Öarna görs klara en i taget. De som inte är färdiga är låsta på kartan
 const KLARA=1,oppen=i=>i<KLARA&&(!i||av.v[i-1]>0||av.v[i]>0),nasta=()=>{const i=av.v.findIndex((n,j)=>!n&&j<KLARA);return i<0?0:i};
@@ -415,7 +415,7 @@ let gGO=null;const gRedo=()=>{if(gGO&&[...racing].every(i=>readyN.has(i)||left.h
 function kompisBort(){if(strid&&strid.N&&screen=='strid'&&!strid.sp[1].borta){strid.ensam();msg('Kompisen försvann. Spela vidare!')}gRedo()}
 // ett äventyr börjar
 async function borja(i,c){if(busy)return;const bid=++beginId;if(c){skilda=false;left.clear();racing.clear();readyN.clear();for(const q of c.sp)racing.add(q.owner);goAt=null;gGO=null}aven=true;track=i;store.set('track',i);cdT=1e9;cfg=null;game.clock=null;if(T.id!==i)await useTrack(i);if(bid!==beginId)return;clearStage();stage.p=null;stage.home=false;hearts.splice(0).forEach(m=>scene.remove(m));game.clear();game.state='strid';A.engineOff();
- gava0=gava.s;endT=0;endM=false;strid=new Strid({scene,M,tx,parts:game.parts,sky:s=>game.sky(s),varld:i,niva:c?c.niva:av.v[i],sp:c?c.sp.map((q,k)=>({...q,plats:k,egen:q.owner===net.id})).sort((a,b)=>b.egen-a.egen):human(),ui:SUI,nat:c&&c.sp.length>1?{nr:c.nr,vard:net.host,forst:net.id===Math.min(...c.sp.map(q=>q.owner)),send:m=>net&&net.send({...m,g:c.nr})}:null});
+ gava0=gava.s;endT=0;endM=false;strid=new Aventyr({scene,M,tx,parts:game.parts,sky:s=>game.sky(s),varld:i,niva:c?c.niva:av.v[i],bild:c=>fthumbs[c],sp:c?c.sp.map((q,k)=>({...q,plats:k,egen:q.owner===net.id})).sort((a,b)=>b.egen-a.egen):human(),ui:SUI,nat:c&&c.sp.length>1?{nr:c.nr,vard:net.host,forst:net.id===Math.min(...c.sp.map(q=>q.owner)),send:m=>net&&net.send({...m,g:c.nr})}:null});
  views=strid.egna.map(()=>mkView());strid.steg(.001);views.forEach((v,k)=>strid.kamera(v,k,.016,views.length>1));for(const h of hs){for(const q of['.ban','.medal','.komb'])h.querySelector(q).classList.remove('on');h.querySelector('.stars b').textContent=0}SUI.kung(null);
  show('strid');resize();$('#cd').innerHTML='';const t=$('#touch');t.classList.add('hard');t.classList.add('hint');t.classList.toggle('two',views.length>1);strid.egna.forEach((_,k)=>SUI.vapen(k,null));A.song(null);A.theme(i);strid.vanta=true;await warm(bid);if(bid!==beginId)return;if(strid.N&&net){const klar=new Promise(r=>gGO=r);readyN.add(net.id);net.send({t:'gredo',g:c.nr});msg('Väntar på kompisen …',9e4);gRedo();await Promise.race([klar,nap(60000)]);gGO=null;if(bid!==beginId)return;msg('',0)}strid.vanta=false;last=0;A.sfx.mega({r:.7});setTimeout(()=>t.classList.remove('hint'),7000)}
 function slutaStrid(){if(!strid)return;strid.dispose();strid=null;store.set('gava',gava);SUI.kung(null);$('#vagor').innerHTML='';for(const b of TP){b.fire.dataset.k='?';b.fire.classList.remove('kast','has','skott','slapp');b.fire.querySelector('.am').textContent=''}for(const h of hs){const s=h.querySelector('.slot');s.dataset.k='?';s.classList.remove('has');h.querySelector('.komb').classList.remove('on')}if(game.state=='strid')game.state='show'}
@@ -437,7 +437,7 @@ const SK={KeyW:[0,'u'],KeyS:[0,'d'],KeyA:[0,'l'],KeyD:[0,'r'],Space:[0,'f'],KeyE
 function stridIn(dt){const pads=[...(navigator.getGamepads?.()||[])].filter(Boolean),n=strid.egna.length;strid.egna.forEach((p,i)=>{const t=tch[i];let x=t.mx||0,y=t.my||0,f=!!t.f||t.fq>0;if(t.fq>0)t.fq-=dt;for(const c in keys){const q=SK[c];if(!q||n>1&&q[0]!=i)continue;if(q[1]=='u')y=1;if(q[1]=='d')y=-1;if(q[1]=='l')x=-1;if(q[1]=='r')x=1;if(q[1]=='f')f=true}
   const g=pads[n>1&&pads.length==1?i?9:0:i];if(g){const a=g.axes[0]||0,b=g.axes[1]||0;if(Math.hypot(a,b)>.2){x=a;y=-b}if(g.buttons[2]?.pressed||g.buttons[7]?.pressed)f=true;const h=!!g.buttons[0]?.pressed;if(h&&!padB[i])t.hq=.16;padB[i]=h}
   p.in.x=x;p.in.y=y;p.in.skjut=f;p.in.bak=!!t.bak;if(t.hq>0){t.hq-=dt;if(!p.luft)p.in.hopp=true}if(p.luft&&p.vy>0)t.hq=0})}
-function stridBild(dt){$('#touch').classList.toggle('dold',strid.lage=='intro'&&strid.t<3.1);if(strid.vanta){if(strid.t<.01)strid.t=.001;return}stridIn(dt);if(strid.N&&net){net.kor=screen=='strid';if((snapT+=dt)>.033){snapT=0;net.send(strid.snap())}}const n=Math.max(1,Math.ceil(dt/.034)),h=dt/n;for(let i=0;i<n&&strid;i++){strid.steg(h);game.parts.step(h);if(strid)views.forEach((v,k)=>strid.kamera(v,k,h,views.length>1))}
+function stridBild(dt){$('#touch').classList.toggle('dold',strid.lage=='intro'&&strid.t<strid.intT-.3);if(strid.vanta){if(strid.t<.01)strid.t=.001;return}stridIn(dt);if(strid.lage=='intro'&&strid.egna.some(p=>p.in.skjut||p.in.hopp))strid.hoppa();if(strid.N&&net){net.kor=screen=='strid';if((snapT+=dt)>.033){snapT=0;net.send(strid.snap())}}const n=Math.max(1,Math.ceil(dt/.034)),h=dt/n;for(let i=0;i<n&&strid;i++){strid.steg(h);game.parts.step(h);if(strid)views.forEach((v,k)=>strid.kamera(v,k,h,views.length>1))}
  if(SUI.spara&&!(performance.now()-SUI.t<700)){SUI.t=performance.now();SUI.spara=0;store.set('gava',gava)}if(screen=='end'&&(endT+=dt)>8&&!endM){endM=true;A.song('menu')}}
 // joysticken åt alla håll
 function spak2D(b,t,q,i){const R=q.R,F=Math.max(R*1.15,48);let dx=q.x-q.x0,dy=q.y-q.y0,l=Math.hypot(dx,dy);if(l>F*1.15){const k=F*1.15/l;q.x0=q.x-dx*k;q.y0=q.y-dy*k;dx*=k;dy*=k;l=F*1.15}const v=Math.min(1,l/F),u=Math.max(0,(v-.12)/.88),k=l?Math.min(1,u*1.25)/l:0,c=(x,a,b)=>Math.min(b,Math.max(a,x));t.mx=dx*k;t.my=-dy*k;b.joy.style.transform='translate('+c(q.x0-q.cx,-R*.6,R*1.5)+'px,'+c(q.y0-q.cy,-R*1.5,R*.6)+'px)';b.joy.dataset.v=t.mx<-.4?'l':t.mx>.4?'r':'';b.joy.style.setProperty('--a',Math.abs(t.mx));i.style.transform='translate('+dx/F*R*1.05+'px,'+dy/F*R*1.05+'px)'}
