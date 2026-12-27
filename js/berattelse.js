@@ -9,7 +9,7 @@ const punkt=(w,s)=>{const p=w.led.at(s);return[p.x,p.z]};
 export const HANDER={
  valkommen(w){w.ui.alla('RÄDDA VÄNNERNA!','cup');const b=w.bur[0];if(b)w.visaBubbla(w.sp[0],[b.char,'bur'],3)},
  // kungen står längre fram på stigen med pokalen, skrattar, blir förvånad och hoppar iväg
- 'kungen flyr'(w,s){const k=w.kung;k.stall(...punkt(w,s));w.visaBubbla(k,['haha'],1.3);sfx.mega({r:.7,g:.5});w.senare(1.7,()=>{if(w.lage!='kor'||k.lage!='skratt')return;w.visaBubbla(k,['utrop'],.8);k.ivag([punkt(w,s+9),punkt(w,s+17)])})},
+ 'kungen flyr'(w,s){const k=w.kung;k.stall(...punkt(w,s));w.klipp('flyr');w.visaBubbla(k,['haha'],1.3);sfx.mega({r:.7,g:.5});w.senare(1.7,()=>{if(w.lage!='kor'||k.lage!='skratt')return;w.visaBubbla(k,['utrop'],.8);k.ivag([punkt(w,s+9),punkt(w,s+17)])})},
  ropet(w){const b=w.bur[0];if(!b||b.dod)return;w.senare(.7,()=>{if(b.dod)return;say(b.char,'hej');w.visaBubbla(b,[b.char,'bur','utrop'],3.4);w.blick(b,1.7)})},
  tack(w,i){const b=w.bur[i],v=()=>w.van.find(q=>q.char===b.char);w.senare(.5,()=>v()&&w.visaBubbla(v(),['hjarta'],1.8));const m=w.murar.find(q=>q.v===i);if(m)w.senare(1.5,()=>w.blick(m,1.5));w.senare(4,()=>v()&&w.visaBubbla(v(),i==w.bur.length-1?['pokal','utrop']:[w.bur[i+1].char,'bur'],2.6))},
  proppen(w){const m=w.mon.find(q=>q.T.propp);if(m)w.visaBubbla(m,['haha'],2)},
@@ -25,4 +25,4 @@ export const HANDER={
 // ---------- pratbubblor: följer den som pratar (ett ting med x, y, z) ----------
 const hojd=o=>o.kung?5.4:o.smaltbar?3.4:o.bur?4.9:o.T?o.T.s*2+(o.u.hatt||o.u.mossa?1.0:.25)+(o.lage=='sov'?0:.85):o.van?2.5:2.6*(o.big||1);
 export function visaBubbla(w,o,l,t=2,h=1.35,liten){for(const b of w.bubblor)if(!!b.liten===!!liten&&(b.o===o||!liten&&!o.kung&&!b.o.kung/* en pratar i taget, så att bubblorna inte täcker varandra */))b.t=Math.min(b.t,.12);const s=skylt(bubbla(l,w.bild),h);s.material.depthTest=!!liten/* det som någon säger får inte döljas av träd och väggar */;if(!liten)s.renderOrder=11;w.root.add(s);w.bubblor.push({o,s,t,t0:t,h,liten})}
-export function bubblor(w,dt){w.bubblor=w.bubblor.filter(b=>{b.t-=dt;if(b.t<=0||b.o.dod&&!b.o.bur&&b.o.T){w.root.remove(b.s);b.s.material.dispose();return false}const a=b.t0-b.t,k=cl(a/.16,0,1)*cl(b.t/.14,0,1),z=k*(1+.18*Math.sin(cl(a/.4,0,1)*Math.PI)),im=b.s.material.map.image;const H=b.h*z;b.s.scale.set(H*im.width/im.height,H,1);b.s.position.set(b.o.x+(b.liten?.7+a*.25:0),b.o.y+hojd(b.o)+H*.5+(b.liten?a*.5:Math.sin(a*3)*.06),b.o.z);return true})}
+export function bubblor(w,dt){w.bubblor=w.bubblor.filter(b=>{b.t-=dt;if(b.t<=0||b.o.dod&&!b.o.bur&&b.o.T){w.root.remove(b.s);b.s.material.dispose();return false}const a=b.t0-b.t,k=cl(a/.16,0,1)*cl(b.t/.14,0,1),z=k*(1+.18*Math.sin(cl(a/.4,0,1)*Math.PI)),im=b.s.material.map.image;const H=b.h*z;b.s.scale.set(H*im.width/im.height,H,1);b.s.visible=!(b.liten&&w.film);b.s.position.set(b.o.x+(b.liten?.7+a*.25:0),b.o.y+hojd(b.o)+H*.5+(b.liten?a*.5:Math.sin(a*3)*.06),b.o.z);return true})}

@@ -13,6 +13,7 @@ const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),TAU=Math.PI*2,sm=(a,b,x)=>{x=cl((x-a
  mur     geléväggar tvärs över stigen, och vilken bur som måste vara öppnad för att de ska smälta
  mon     monster: [sort (se TYPER i monster.js), x, z, beteende]. sov, vakt, gomd (i en buske), kast eller propp (spärrar en bro)
  gummi, plat, paket   studsmattor, svävande öar [x, z, höjd över marken] och paket
+ guld    gömda guldkronor [x, z, höjd över marken]
  klot    backen där kungen rullar geléklot: från och till (meter längs stigen)
  mal     vart pilen pekar, i ordning
  hander  berättelsen: [när, vad som händer]. Skrivs i berattelse.js */
@@ -26,6 +27,7 @@ export const RESA={
   mon:[[0,0,37,'sov'],[4,-10.2,50,'gomd'],[4,-.6,57,'gomd'],[0,-16,82,'vakt'],[0,-6,73,'sov'],[4,-22.5,74,'gomd'],[6,10.6,123.6,'propp'],[5,32,156,'vakt'],[2,31,168,'kast'],[0,19,163,'sov'],[3,14.6,153,'sov'],[4,12.8,186.5,'gomd'],[0,-3,207,'vakt'],[5,-20,230,'vakt'],[2,-24,243,'kast'],[1,-17.5,238,'sov']],
   gummi:[[-18,69.5],[18.5,146.5],[-30,271],[-7,271]],plat:[[-23.5,69.5,4.4],[14.6,153,4.4],[-34,277,4.6],[-2,277,4.6]],
   paket:[[2.4,21],[-9,67],[21,152],[14,186],[-11,221],[-17,257]],
+  guld:[[0,-9.4,.4],[-23.5,69.5,7.7],[18.5,146.5,6.4],[-34,277,7.9],[-18,300.2,.5]],
   klot:[196,228],
   mal:[['mon',0],['bur',0],['mon',6],['bur',1],['bur',2],['kung']],
   hander:[['borjan','valkommen'],['s15','kungen flyr',46],['dog0','ropet'],['bur0','tack',0],['s118','proppen'],['dog6','fri bro'],['dog6','kungen kastar',152],['bur1','tack',1],['klot','kloten'],['s244','kungen väcker',15],['bur2','tack',2],['slott','kungen kommer']]}};
@@ -48,7 +50,7 @@ export class Led{
 const RUTA=34;
 export function rutor(l){const m=new Map();for(const p of l){const k=Math.floor(p.x/RUTA)*999+Math.floor(p.z/RUTA);(m.get(k)||m.set(k,[]).get(k)).push(p)}return[...m.values()]}
 const DO=new THREE.Object3D(),FK=new THREE.Color();
-function inst(st,delar,l,{skugga=true,r=130}={}){for(const c of rutor(l)){let x=0,z=0;for(const p of c){x+=p.x/c.length;z+=p.z/c.length}for(const d of delar){const m=new THREE.InstancedMesh(d.geometry,d.material,c.length);c.forEach((p,i)=>{DO.position.set(p.x,p.y,p.z);DO.rotation.set(p.rx||0,p.r??Math.random()*TAU,0);DO.scale.set(p.s*(p.b||1),p.s,p.s*(p.b||1));DO.updateMatrix();m.setMatrixAt(i,DO.matrix);if(p.c)m.setColorAt(i,FK.set(p.c))});m.castShadow=skugga;m.receiveShadow=true;m.computeBoundingSphere();st.root.add(m);st.delar.push({m,x,z,r,skugga})}}}
+export function inst(st,delar,l,{skugga=true,r=130}={}){for(const c of rutor(l)){let x=0,z=0;for(const p of c){x+=p.x/c.length;z+=p.z/c.length}for(const d of delar){const m=new THREE.InstancedMesh(d.geometry,d.material,c.length);c.forEach((p,i)=>{DO.position.set(p.x,p.y,p.z);DO.rotation.set(p.rx||0,p.r??Math.random()*TAU,0);DO.scale.set(p.s*(p.b||1),p.s,p.s*(p.b||1));DO.updateMatrix();m.setMatrixAt(i,DO.matrix);if(p.c)m.setColorAt(i,FK.set(p.c))});m.castShadow=skugga;m.receiveShadow=true;m.computeBoundingSphere();st.root.add(m);st.delar.push({m,x,z,r,skugga})}}}
 const PASTELL=['#ff5fae','#ffc21a','#4fc3ff','#ffffff','#b57bff'];
 export function byggResa(st){const{M,tx,root,led,jm,O}=st,D=led.d,P=D.led,rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(91),gele=s=>sm(.25,1,s/led.L);
  const make=(n,l,o)=>inst(st,M.make(n).children,l,o),upptaget=[...D.bur.map(p=>[...p,4]),...D.gummi.map(p=>[...p,3]),...D.mon.map(m=>[m[1],m[2],2]),...D.paket.map(p=>[...p,2])],ledigt=(x,z,r=0)=>upptaget.every(q=>Math.hypot(q[0]-x,q[1]-z)>q[2]+r);
@@ -122,7 +124,7 @@ export function byggResa(st){const{M,tx,root,led,jm,O}=st,D=led.d,P=D.led,rnd=(s
  st.buskar=D.mon.map(([,x,z,b],i)=>b=='gomd'?[i,x,z]:null).filter(Boolean).map(([i,x,z])=>{const o=M.make('bush1');o.scale.set(1.25,.95,1.25);o.position.set(x,led.H(x,z)-.1,z);root.add(o);return{o,x,z,i,sk:0}})}
 // ---------- bilder i pratbubblor och hjärtan ----------
 const cache={};
-const tex=(k,w,h,rita)=>{if(cache[k])return cache[k];const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;rita(c.getContext('2d'),t);return cache[k]=t};
+export const tex=(k,w,h,rita)=>{if(cache[k])return cache[k];const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;rita(c.getContext('2d'),t);return cache[k]=t};
 const HJ='M50 90C5 58 4 34 12 22 22 6 43 9 50 28 57 9 78 6 88 22 96 34 95 58 50 90Z';
 export function hjartan(n,max){return tex('h'+n+'_'+max,64*max,64,g=>{for(let i=0;i<max;i++){g.save();g.translate(i*64+4,4);g.scale(.56,.56);const p=new Path2D(HJ);g.lineWidth=16;g.strokeStyle='#fff';g.lineJoin='round';g.stroke(p);g.fillStyle=i<n?'#ff2f55':'#3a4658';g.fill(p);if(i<n){g.fillStyle='#ffffffaa';g.beginPath();g.ellipse(32,34,9,13,.5,0,7);g.fill()}g.restore()}})}
 const RIT={hjarta:g=>{g.fillStyle='#ff2f55';g.fill(new Path2D(HJ))},stjarna:g=>{g.fillStyle='#ffb400';g.fill(new Path2D('M50 4 62 36 97 38 69 59 79 93 50 73 21 93 31 59 3 38 38 36Z'))},
@@ -135,6 +137,7 @@ const RIT={hjarta:g=>{g.fillStyle='#ff2f55';g.fill(new Path2D(HJ))},stjarna:g=>{
  pil:g=>{g.fillStyle='#1d3b57';g.fill(new Path2D('M8 38H52V16L94 50 52 84V62H8Z'))},
  oppen:g=>{RIT.bur(g);g.clearRect(26,24,48,64);g.fillStyle='#fff';g.fillRect(26,24,48,64);g.fillStyle='#ff2f55';g.save();g.translate(27,32);g.scale(.46,.46);g.fill(new Path2D(HJ));g.restore()},
  mur:g=>{['#ff4fa3','#ffb02e','#35b6ff','#ff4fa3'].forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.roundRect([0,17,66,83][i],[34,24,28,36][i],18,[58,68,64,56][i],8);g.fill()});g.strokeStyle='#17a53a';g.lineWidth=8;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(50,90);g.lineTo(50,44);g.moveTo(41,54);g.lineTo(50,42);g.lineTo(59,54);g.stroke()},
+ las:g=>{g.strokeStyle='#17406f';g.lineWidth=12;g.beginPath();g.arc(50,38,20,Math.PI,0);g.lineTo(70,52);g.moveTo(30,38);g.lineTo(30,52);g.stroke();g.fillStyle='#17406f';g.beginPath();g.roundRect(14,46,72,48,11);g.fill();g.fillStyle='#ffc21a';g.beginPath();g.arc(50,69,8,0,7);g.fill()},
  nyckel:g=>{g.strokeStyle='#e09a00';g.lineWidth=13;g.lineCap='round';g.beginPath();g.arc(28,50,19,0,7);g.moveTo(48,50);g.lineTo(94,50);g.moveTo(74,50);g.lineTo(74,72);g.moveTo(90,50);g.lineTo(90,68);g.stroke()},
  pokal:g=>{g.fillStyle='#ffb400';g.beginPath();g.moveTo(24,8);g.lineTo(76,8);g.quadraticCurveTo(76,52,56,58);g.lineTo(58,76);g.lineTo(72,80);g.lineTo(72,92);g.lineTo(28,92);g.lineTo(28,80);g.lineTo(42,76);g.lineTo(44,58);g.quadraticCurveTo(24,52,24,8);g.fill();g.strokeStyle='#ffb400';g.lineWidth=8;for(const s of[-1,1]){g.beginPath();g.ellipse(50+s*30,26,14,16,0,0,7);g.stroke()}},
  haha:g=>{g.fillStyle='#17800a';g.font='700 46px Lilita,sans-serif';g.fillText('HA',2,46);g.fillText('HA!',22,92)}};

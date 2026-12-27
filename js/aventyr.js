@@ -5,19 +5,21 @@ import * as T from './track.js';
 import {sfx,say,song} from './audio.js';
 import {starGeo} from './prylar.js';
 import {trail} from './present.js';
-import {R,cl,ang,V3,TAU,rgb,OAR,SMAK,KRAFT,burade,blob,gelMat,loper,bur,delad} from './gele.js';
+import {crown,R,cl,ang,V3,TAU,rgb,OAR,SMAK,KRAFT,burade,blob,gelMat,loper,bur,delad} from './gele.js';
 import {RESA,Led,byggResa} from './resa.js';
 import {TYPER,LAGE,nytt,bort,byt,tank,rita,delatMonster} from './monster.js';
 import {Kung,KLAGE} from './kung.js';
+import {Film} from './film.js';
+import {KLIPP} from './klipp.js';
 import {HANDER,dags,visaBubbla,bubblor} from './berattelse.js';
 export {RESA};
 const mjuk=x=>{x=cl(x,0,1);return x*x*(3-2*x)},FART=8.4,STJ=230,LANDA=2.85;
 export class Aventyr{
  // sp: [{char,x}] spelare. ui: det som visas på skärmen. bild: ger en bild på en figur. nat: kopplingen till den andra paddan
- constructor({scene,M,tx,parts,sky,varld,niva=0,sp,ui,bild,nat=null}){this.N=nat;this.vard=!nat||nat.vard;Object.assign(this,{scene,M,tx,P:parts,skyF:sky,ui,varld,bild});this.niva_=Math.min(5,niva);const id=T.TRACKS[varld].id,D=RESA[id],O=this.O=OAR[id];[this.kf,this.kl2,this.kn2,this.kt]=SMAK[id];this.led=new Led(D);this.C=V3(...D.c);this.G=O.g;const root=this.root=new THREE.Group();root.position.copy(this.C);scene.add(root);
-  Object.assign(this,{t:0,lage:'intro',fart:1,slo:0,stopp:0,mon:[],skott:[],paket:[],flygande:[],ringar:[],klot:[],skrap:[],prickar:[],bubblor:[],hinder:[],trad:[],delar:[],van:[],vantar:[],doda:new Set(),hant:new Set(),nid:1000,seg:0,klotar:false,klotT:0,blickar:null,ma:{value:new THREE.Vector4(0,0,1,0)}});
+ constructor(o){const{scene,M,tx,parts,sky,varld,niva=0,sp,ui,bild,nat=null}=o;this.o=o;this.N=nat;this.vard=!nat||nat.vard;Object.assign(this,{scene,M,tx,P:parts,skyF:sky,ui,varld,bild});this.niva_=Math.min(5,niva);const id=o.hem?'hem':T.TRACKS[varld].id,D=RESA[id],O=this.O=OAR[id];[this.kf,this.kl2,this.kn2,this.kt]=SMAK[id];this.led=new Led(D);this.C=V3(...D.c);this.G=O.g;const root=this.root=new THREE.Group();root.position.copy(this.C);scene.add(root);
+  Object.assign(this,{t:0,lage:'intro',tid:0,ljus:1,ljusM:1,ljusT:1,film:null,fart:1,slo:0,stopp:0,mon:[],skott:[],paket:[],flygande:[],ringar:[],klot:[],skrap:[],prickar:[],bubblor:[],hinder:[],trad:[],delar:[],van:[],vantar:[],doda:new Set(),hant:new Set(),nid:1000,seg:0,klotar:false,klotT:0,blickar:null,ma:{value:new THREE.Vector4(0,0,1,0)}});
   this.jm=[...O.gel,this.kf].map(c=>gelMat(c));this.vit=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.25,clearcoat:1});this.guld=new THREE.MeshPhysicalMaterial({color:0xffb52e,metalness:.75,roughness:.2,clearcoat:1,envMapIntensity:1.5,emissive:0xb06a00,emissiveIntensity:.35});
-  byggResa(this);{const g=D.led[D.led.length-1];this.gard={x:g[0],z:g[1],r:g[2],y:this.led.H(g[0],g[1])}}
+  this.bygg();{const g=D.led[D.led.length-1];this.gard={x:g[0],z:g[1],r:g[2],y:this.led.H(g[0],g[1])}}
   // stjärnorna: de lösa, och de som virvlar runt kungen
   this.stj=Array.from({length:STJ},()=>({a:0,t:0}));this.sM=new THREE.InstancedMesh(starGeo(),new THREE.MeshPhysicalMaterial({color:0xffc021,metalness:.35,roughness:.22,clearcoat:1,emissive:0xff9a00,emissiveIntensity:.6}),STJ+30);this.sM.frustumCulled=false;this.sM.castShadow=true;root.add(this.sM);this.byte=30;this.D=new THREE.Object3D();
   // kladd på marken
@@ -30,10 +32,15 @@ export class Aventyr{
   this.bur=burade(D.bur.length,sp.map(s=>s.char)).map((c,i)=>{const[x,z,sort='skjut',nr=-1]=D.bur[i],y=this.led.H(x,z),o=bur(M,this.kf),f=loper(M,c);o.g.position.set(x,y,z);root.add(o.g);f.gun.visible=false;f.g.position.set(x,y+.2,z);f.g.scale.setScalar(1.12);root.add(f.g);const hin={x,y,z,r:1.75,h:4};this.hinder.push(hin);const hp=14*(sp.length>1?1.4:1);const B={sort,vakt:nr+1,y0:y,vy:0};if(sort=='ballong'){o.l.visible=false;hin.h=1.2;B.ball=[0,1,2].map(j=>{const q=new THREE.Group(),m=new THREE.Mesh(new THREE.SphereGeometry(1.05,26,18).scale(1,1.18,1),this.jm[j]),a=j*2.1,s=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1,5).translate(0,.5,0),this.vit);m.castShadow=true;q.add(m);root.add(s,q);return{o:q,s,a,h:[1.9,2.7,2.2][j]}})}else if(sort=='nyckel'){const n=this.nyckel=new THREE.Group(),add=(g,a,b,r=0)=>{const m=new THREE.Mesh(g,this.guld);m.position.set(a,b,0);m.rotation.z=r;m.castShadow=true;n.add(m)};add(new THREE.TorusGeometry(.38,.13,12,26),0,.5);add(new THREE.CylinderGeometry(.11,.11,1.3,10),0,-.5);add(new THREE.BoxGeometry(.42,.16,.16),.24,-.75);add(new THREE.BoxGeometry(.34,.16,.16),.2,-1.05);root.add(n)}
    return{...B,bur:1,nr:i,o,f,char:c,x,y,z,s:1.5,r:1.9,hp,max:hp,k:1,q:0,vq:0,rop:2+i*1.9,hin,hopp:R()*3}});
   D.mon.forEach(([ty,x,z,bet],i)=>this.mon.push(nytt(this,{id:i+1,ty,x,z,bet})));this.kung=new Kung(this);
+  this.guldet=(D.guld||[]).map(([x,z,y],i)=>{const g=crown(M);g.scale.setScalar(.85);root.add(g);return{o:g,x,z,y:this.led.H(x,z)+y,i,tagen:!!((o.guld|0)>>i&1)}});
   D.paket.forEach(([x,z],i)=>this.paketNy(x,z,i));this.stigStjarnor();
   // första gången flyger man över hela ön och ser kungen. Sedan går det fort
   this.flyg=this.niva_?0:4.8;this.intT=(this.niva_?.3:this.flyg+2.3)+LANDA;this.visaVag()}
- dispose(){this.scene.remove(this.root);this.root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isMesh&&o.geometry&&!this.M.shared.has(o.geometry)&&!delad(o.geometry)&&!delatMonster(o.geometry))o.geometry.dispose()})}
+ bygg(){byggResa(this)}
+ // ett filmklipp (klipp.js). Den som redan har klarat ön slipper dem, utom de som alltid visas. efter: det som gäller när klippet är slut
+ klipp(namn,roller,efter){if(!KLIPP[namn].alltid&&this.niva_){efter&&efter();return}if(this.film)this.film.hoppa(),this.filmSlut();this.film=new Film(this,namn,roller);this.film.efter=efter;for(const p of this.egna){p.kombo=0;this.ui.kombo(p.i,0)}this.ui.film(true)}
+ filmSlut(){const f=this.film;this.film=null;this.ui.film(false);this.ui.filmtext('');this.ljusM=this.fas?this.ljusM:1;f.efter&&f.efter();this.klippt=this.t;for(const p of this.egna)p.inv=Math.max(p.inv,.9)}
+ dispose(){this.film=null;this.scene.remove(this.root);this.root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isMesh&&o.geometry&&!this.M.shared.has(o.geometry)&&!delad(o.geometry)&&!delatMonster(o.geometry))o.geometry.dispose()})}
  visaVag(){this.ui.vag(this.lage=='boss'?1:0,2,this.bur.map(b=>[b.char,b.dod]))}
  // tryck under introt: hoppa till landningen
  hoppa(){if(!this.N&&this.lage=='intro'&&this.t>.6)this.t=Math.max(this.t,this.intT-LANDA)}
@@ -82,7 +89,7 @@ export class Aventyr{
  fler(ty,x,z,y){const o={x,z,y:0};this.fri(o,1);const m=nytt(this,{id:++this.nid,ty,x:o.x,z:o.z,y,bet:'ny'});byt(this,m,'ga',true);this.mon.push(m);return m}
  kalla(k){const n=this.mon.filter(m=>!m.dod).length;for(let i=0;i<(n<4?2+(this.sp.length>1):0);i++){const a=R()*TAU,q=this.fler(i?4:0,k.x+Math.sin(a)*3,k.z+Math.cos(a)*3,k.y+3);q.luft=true;q.vy=8;q.hx=Math.sin(a)*5;q.hz=Math.cos(a)*5}}
  kombo(p,k){if(!p.egen||p.van)return;p.kT=3.6;const a=Math.floor(p.kombo);p.kombo+=k;const b=Math.floor(p.kombo);p.max=Math.max(p.max,b);if(b==a)return;if(b>1){this.ui.kombo(p.i,b);sfx.star(Math.min(14,b))}if([5,10,20,35].includes(b)){this.ui.ban(p.i,{5:'KLADDIGT!',10:'SUPERKLADD!',20:'MEGAKLADD!',35:'GELÉMÄSTARE!'}[b],'hit');say(p.char,'glad');for(let i=0;i<b/5;i++)this.stjarna(p.x,p.y+2,p.z,false,4);sfx.spark(3)}}
- aj(p,fx,fz){if(p.inv>0||p.jatte>0||p.lyft||this.lage=='vinst'||this.lage=='intro')return;if(p.skold>0){p.skold=0;p.inv=1.2;sfx.shield();return}p.inv=2.6;p.stel=.22;p.kombo=0;p.kT=0;const dx=p.x-fx,dz=p.z-fz,d=Math.hypot(dx,dz)||1;p.vx=dx/d*7.5;p.vz=dz/d*7.5;p.vy=5.5;p.y+=.05;p.luft=true;p.mk=0;sfx.boing();say(p.char,'aj');this.ui.aj(p.i);this.bst(p.x,p.y+1,p.z,16,6,[rgb(this.O.gel[0],1.2),rgb(this.kf,1.2)],.3,0,10)}
+ aj(p,fx,fz){if(p.inv>0||p.jatte>0||p.lyft||this.lage=='vinst'||this.lage=='intro'||this.film)return;if(p.skold>0){p.skold=0;p.inv=1.2;sfx.shield();return}p.inv=2.6;p.stel=.22;p.kombo=0;p.kT=0;const dx=p.x-fx,dz=p.z-fz,d=Math.hypot(dx,dz)||1;p.vx=dx/d*7.5;p.vz=dz/d*7.5;p.vy=5.5;p.y+=.05;p.luft=true;p.mk=0;sfx.boing();say(p.char,'aj');this.ui.aj(p.i);this.bst(p.x,p.y+1,p.z,16,6,[rgb(this.O.gel[0],1.2),rgb(this.kf,1.2)],.3,0,10)}
  // ---------- skjuta ----------
  eld(p){const bak=p.in.bak,w=p.vapen,ty=w||'snowball';let h=bak?p.h0+Math.PI:p.egen&&p.ror?p.h0:p.siktH??p.h;
   // hjälper till att sikta på det som är framför, men aldrig på det som är bakom om man inte står stilla
@@ -116,18 +123,20 @@ export class Aventyr{
  klet(q,skicka){const[x,y,z,vx,vy,vz]=q;const o=new THREE.Mesh(blob(12),this.jm[2]);o.scale.setScalar(.36);this.root.add(o);this.flygande.push({o,klet:1,x,y,z,vx,vz,vy,t:5});const g=this.led.H(x,z),t=(vy+Math.sqrt(Math.max(0,vy*vy+2*this.G*(y-g))))/this.G;this.prick(x+vx*t,z+vz*t,t);sfx.toss({g:.35,r:.7});if(skicka&&this.N&&this.vard)this.N.send({t:'g',e:'klet',q:q.map(v=>Math.round(v*100)/100)})}
  kasta(m,p){const d=Math.hypot(p.x-m.x,p.z-m.z),t=Math.max(.95,d/10.5),y=m.y+m.s*2;this.klet([m.x,y,m.z,(p.x-m.x)/t,(p.y+.3-y)/t+this.G*t/2,(p.z-m.z)/t],true)}
  // ---------- ett steg ----------
- steg(dt){this.t+=dt;if(this.fart<1)this.slo-=dt;if(this.slo<0)this.fart=1;dt*=this.fart;if(this.stopp>0){this.stopp-=dt;dt*=.15}const run=this.lage=='kor'||this.lage=='boss';
+ steg(dt){this.t+=dt;this.ljus+=(this.ljusM-this.ljus)*Math.min(1,dt*3/Math.max(.1,this.ljusT));if(this.film){this.film.steg(dt);if(this.film&&this.film.slut)this.filmSlut()}else if(this.lage=='kor'||this.lage=='boss')this.tid+=dt;if(this.fart<1)this.slo-=dt;if(this.slo<0)this.fart=1;dt*=this.fart;if(this.stopp>0){this.stopp-=dt;dt*=.15}const run=(this.lage=='kor'||this.lage=='boss')&&!this.film;
   if(this.vard&&this.lage=='intro'&&this.t>this.intT)this.kor();
-  this.vantar=this.vantar.filter(q=>(q.t-=dt)>0||(q.f(),false));
-  if(this.vard&&run)this.led.d.hander.forEach(([nar],i)=>{if(!this.hant.has(i)&&dags(this,nar))this.hand_(i)});
-  if(this.lage=='vinst'&&(this.vT+=dt)>7&&!this.slut){this.slut=true;this.ui.klar()}
-  if(this.blickar&&(this.blickar.t+=dt)>this.blickar.T)this.blickar=null;
+  {const l=this.vantar;this.vantar=[];for(const q of l)(q.t-=dt)>0?this.vantar.push(q):q.f()}
+  if(this.vard&&run)this.led.d.hander.forEach(([nar],i)=>{if(!this.hant.has(i)&&this.dags(nar))this.hand_(i)});
+  if(this.lage=='vinst'&&(this.vT+=dt)>7&&!this.film&&!this.slut){this.slut=true;this.ui.klar()}
+  if(this.blickar&&!this.film&&(this.blickar.t+=dt)>this.blickar.T)this.blickar=null;
   for(const g of this.gummi){g.k*=1-Math.min(1,dt*5);const q=g.k*Math.cos(this.t*24);g.o.scale.set(1.75*(1-q*.12),.34*(1+q*.9),1.75*(1-q*.12))}for(const p of this.plat){p.y=p.y0+Math.sin(this.t*.9+p.ph)*.16;p.o.position.y=p.y}
   for(const p of this.sp)p.egen?this.spelare(p,dt,run):this.fjarr(p,dt);if(run)this.ihop(dt);
   for(const m of this.mon)if(!m.dod){this.vard?run&&tank(this,m,dt):this.folj(m,dt);rita(this,m,dt,this.narmast(m)[1])}if(!this.bilar.every(b=>b.klar))this.bilin();this.mon=this.mon.filter(m=>!m.dod||(bort(this,m),false));
   this.kung.steg(dt);this.kung.efter(dt);this.skottSteg(dt);for(const b of this.bur)this.burSteg(b,dt);for(const w of this.murar)this.murSteg(w,dt);for(const v of this.van)this.vanSteg(v,dt,run);this.klotSteg(dt,run);for(const q of this.bollar)this.bollSteg(q,dt);bubblor(this,dt);this.smatt(dt,run)}
  kor(){this.lage='kor';song('race');sfx.beep(true)}
- hand_(i){if(this.hant.has(i))return;this.hant.add(i);const[,vad,a]=this.led.d.hander[i];HANDER[vad](this,a)}
+ hand_(i){if(this.hant.has(i))return;this.hant.add(i);const[,vad,a]=this.led.d.hander[i];this.handelse(vad,a)}
+ dags(n){return dags(this,n)}
+ handelse(vad,a){HANDER[vad](this,a)}
  // ---------- burarna, murarna och vännerna ----------
  burSteg(b,dt){if(b.dod)return;const t=this.t;if(b.ball)this.ballonger(b,dt);if(b.sort=='nyckel')this.nyckelSteg(b,dt);b.q+=b.vq*dt;b.vq+=(-b.q*170-b.vq*9)*dt;b.q=cl(b.q,-.4,.4);b.k+=(b.hp/b.max-b.k)*Math.min(1,dt*9);const k=.40+.60*b.k,q=b.q;b.o.l.scale.set(1.62*(.8+.2*b.k)*(1-q*.4),(.30+.62*b.k)*(1+q),1.62*(.8+.2*b.k)*(1-q*.4));b.o.m.emissiveIntensity=.05+(b.fl=(b.fl||0)*(1-Math.min(1,dt*8)))*2;b.o.b.rotation.z=q*.10;b.o.p.position.y=5.3+Math.abs(Math.sin(t*4+b.nr))*.8;b.o.p.rotation.y=t*2.5;b.o.p.visible=!this.bubblor.some(q=>q.o===b);
   const[p,d]=this.narmast(b);b.f.g.visible=d<70;b.f.g.rotation.y=Math.atan2(p.x-b.x,p.z-b.z);b.f.g.position.y=b.y+.2+Math.abs(Math.sin(t*5.5+b.hopp))*.42*(d<16?1:.5);if(d<45){b.f.quality?.(d<16?8:4);b.f.update(dt,0,false,false,0)}b.f.gun.visible=false;if(this.lage=='kor'&&d<46&&(b.rop-=dt)<0){b.rop=6+R()*3;say(b.char,'hej',{g:cl(1.25-d/30,.1,1)});for(let i=0;i<3;i++)this.P.add(this.C.x+b.x+(i-1)*.5,this.C.y+b.y+3.6,this.C.z+b.z,(i-1)*1.2,2.4,0,.8,.34,2.2,1.6,.4,1,2,0)}}
@@ -142,7 +151,7 @@ export class Aventyr{
  bollSteg(q,dt){const g=this.led.H(q.x,q.z)+q.r;q.vy-=this.G*.7*dt;q.y+=q.vy*dt;if(q.y<g){q.y=g;q.vy=q.vy<-1.5?-q.vy*.62:0}const f=1-Math.min(1,dt*.8);q.vx*=f;q.vz*=f;const spark=(x,z,vx,vz,k,u)=>{const dx=q.x-x,dz=q.z-z,d=Math.hypot(dx,dz)||.1;q.vx=dx/d*k+vx*.6;q.vz=dz/d*k+vz*.6;q.vy=u;sfx.boing({g:.35,r:1.4})};for(const p of this.sp)if(!p.borta&&(p.x-q.x)**2+(p.z-q.z)**2<(q.r+.5*p.big)**2&&Math.abs(p.y+.8-q.y)<1.8)spark(p.x,p.z,p.vx,p.vz,3,5);for(const s of this.skott)if((s.x-q.x)**2+(s.z-q.z)**2<(q.r+.4)**2&&Math.abs(s.y-q.y)<q.r+.5){spark(s.x-s.vx*.1,s.z-s.vz*.1,0,0,9,6);s.l=0}
   const x0=q.x,z0=q.z;q.x+=q.vx*dt;q.z+=q.vz*dt;const x1=q.x,z1=q.z;this.knuff(q,q.r);if(Math.hypot(q.x-x1,q.z-z1)>.01){q.vx*=-.5;q.vz*=-.5}q.o.position.set(q.x,q.y,q.z);q.o.rotateOnWorldAxis(V3(0,0,1),-(q.x-x0)/q.r);q.o.rotateOnWorldAxis(V3(1,0,0),(q.z-z0)/q.r)}
  slapp(b){if(b.dod)return;b.dod=1;b.hp=0;if(b.ball)for(const q of b.ball)this.root.remove(q.o,q.s);if(b.sort=='nyckel')this.root.remove(this.nyckel);this.hinder=this.hinder.filter(h=>h!==b.hin);this.root.remove(b.o.g);const c=[rgb(this.kf,1.4),rgb(this.kl2),[2.2,1.5,.35]];this.bst(b.x,b.y+1.6,b.z,90,13,c,.55,0,12);this.bst(b.x,b.y+2,b.z,60,11,[[1,.2,.15],[1,.75,.1],[.2,.5,1],[.75,.3,.95],[1,1,1]],.32,1,5);this.ring(b.x,b.z,'#ffd23a',16,15);this.kladd(b.x,b.z,3.2,this.kf);sfx.bang();sfx.splat();sfx.cheer();say(b.char,'vinst',{d:.25});this.skaka(.8);for(let i=0;i<14;i++)this.stjarna(b.x,b.y+2.4,b.z,false,8);
-  b.f.gun.visible=true;b.f.g.visible=true;this.van.push({van:1,i:0,nr:this.van.length,f:b.f,char:b.char,x:b.x,z:b.z,y:b.y+.2,vy:9,h:0,v:0,big:1,cd:1.4+R()*.5,glad:1.8,egen:this.vard});this.ui.fri(b.char);this.visaVag();if(this.vard)for(const m of this.mon)if(!m.dod&&m.lage!='gomd'&&!m.T.propp&&Math.hypot(m.x-b.x,m.z-b.z)<8)byt(this,m,'yr');for(const w of this.murar)if(w.v===b.nr)w.t=this.niva_?.4:2.1}
+  b.f.gun.visible=true;b.f.g.visible=true;this.van.push({van:1,i:0,nr:this.van.length,f:b.f,char:b.char,x:b.x,z:b.z,y:b.y+.2,vy:9,h:0,v:0,big:1,cd:1.4+R()*.5,glad:1.8,egen:this.vard});this.ui.fri(b.char);this.visaVag();if(this.lage=='kor'){const v=this.van[this.van.length-1];this.klipp('fri',{van:v,jag:this.narmast(v,this.egna)[0]})}if(this.vard)for(const m of this.mon)if(!m.dod&&m.lage!='gomd'&&!m.T.propp&&Math.hypot(m.x-b.x,m.z-b.z)<8)byt(this,m,'yr');for(const w of this.murar)if(w.v===b.nr)w.t=this.niva_?.4:2.1}
  // muren skakar till, smälter ner och stigen är fri
  murSteg(w,dt){if(w.borta)return;w.fl=(w.fl||0)*(1-Math.min(1,dt*8));if(w.t!=null&&(w.t-=dt)<0){if(!w.smalt){w.smalt=1;sfx.splat();sfx.lap();this.hinder=this.hinder.filter(h=>h.mur!==w.v);for(const m of w.b){const x=w.x+Math.cos(w.h)*m.position.x,z=w.z-Math.sin(w.h)*m.position.x;this.bst(x,w.y+1.5,z,16,8,[rgb(m.material.color.getStyle(),1.4),[1,1,1]],.4,0,11);this.kladd(x,z,2.2,m.material.color)}}w.k-=dt*1.7}if(w.k<=0){w.borta=1;this.root.remove(w.o);return}
   const[p,d]=this.narmast(w);if(!w.smalt&&w.t==null&&d<w.b.length*1.3+4&&(w.tips=(w.tips||0)-dt)<0){w.tips=6;const b=this.bur[w.v];if(b){w.smaltbar=1;this.visaBubbla(w,[b.char,'oppen','pil','mur'],3.4,1.7)}}w.o.children.forEach((m,i)=>{m.scale.y=(1.9+.5*Math.sin(i*2.1))*w.k*(1+.05*Math.sin(this.t*3+i*1.3)+w.fl*.12*Math.sin(this.t*40));m.scale.x=1.5+(1-w.k)*.8})}
@@ -164,7 +173,7 @@ export class Aventyr{
    if(q.hp<=0||q.s<K[0]-6){this.bst(x,q.y+q.r,z,34,9,[rgb(this.O.gel[q.c],1.35),[1,1,1]],.45,0,12);this.kladd(x,z,2.6,this.O.gel[q.c]);sfx.splat({g:.7});if(q.hp<=0)for(let i=0;i<2;i++)this.stjarna(x,q.y+q.r,z);this.root.remove(q.o);return false}return true})}
  nyttKlot(a){const k=this.kung,c=this.klot.length%3,o=new THREE.Mesh(this.klG||(this.klG=new THREE.IcosahedronGeometry(1,4)),this.jm[c]);o.castShadow=true;this.root.add(o);k.vq=6;sfx.squash({g:.6});this.klot.push({o,s:this.led.d.klot[1]-2.5,a,v:3,r:1.35,x:k.x,y:k.y+1.5,z:k.z,vy:4,hp:2,c,fl:0,klot:1,lage:''})}
  // ---------- spelaren ----------
- spelare(p,dt,run){for(const k of['cd','inv','stel','jatte','skold','kT','sikt','mk'])if(p[k]>0){p[k]-=dt;if(k=='kT'&&p[k]<=0){p.kombo=0;this.ui.kombo(p.i,0)}}const i=p.in,vinst=this.lage=='vinst';if(p.lyft){this.lyft(p,dt);return}
+ spelare(p,dt,run){for(const k of['cd','inv','stel','jatte','skold','kT','sikt','mk'])if(p[k]>0){p[k]-=dt;if(k=='kT'&&p[k]<=0){p.kombo=0;this.ui.kombo(p.i,0)}}const i=p.in,vinst=this.lage=='vinst';if(p.lyft){this.lyft(p,dt);return}if(this.film||this.gar){i.x=i.y=0;i.hopp=false}
   if(this.blickar){if((i.hopp||i.skjut&&!p.hollS)&&this.blickar.t>.4)this.blickar.t=Math.max(this.blickar.t,this.blickar.T-.45);i.x=i.y=0;i.hopp=false}p.hollS=i.skjut;
   let mx=i.x,my=i.y,l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l;l=1}if(!run)mx=my=l=0;p.ror=l>.035;
   // uppåt på spaken är alltid inåt i bilden. Kameran följer stigen, så håller man uppåt går man längs den
@@ -196,8 +205,8 @@ export class Aventyr{
  ihop(dt){if(this.sp.length<2||this.sp.some(p=>p.borta))return;const L=this.led;for(const p of this.egna){const q=this.sp.find(o=>o!==p);if(p.lyft||q.lyft||this.blickar)continue;const e=q.s-p.s,bakom=this.lage=='boss'?p.s<L.gardS&&q.s>L.gardS:e>48;p.efter=bakom?(p.efter||0)+dt:0;if(p.efter>(this.lage=='boss'?.3:3)){p.efter=0;p.lyft={t:0,x:p.x,y:p.y,z:p.z,q};sfx.bubble();say(p.char,'glad')}}}
  lyft(p,dt){const l=p.lyft,q=l.q;l.t+=dt;const k=mjuk(l.t/2.2),x=q.x-Math.sin(q.yaw||0)*2.2,z=q.z-Math.cos(q.yaw||0)*2.2;p.x=l.x+(x-l.x)*k;p.z=l.z+(z-l.z)*k;p.y=l.y+(q.y-l.y)*k+Math.sin(k*Math.PI)*9+.2;p.vx=p.vz=p.vy=0;p.v=0;p.luft=true;p.s=this.led.near(p.x,p.z).s;this.kameraVrid(p,dt);this.ritaSp(p,dt,false);if(k>=1){p.lyft=null;p.inv=1.6;this.knuff(p,.55);sfx.pop();this.bst(p.x,p.y+1,p.z,16,5,[[.8,1.2,1.5]],.3,6,1)}}
  // ---------- kungen ----------
- boss(){if(this.lage!='kor')return;this.lage='boss';this.klotar=false;this.blickar=null;this.ui.alla(this.kn2,'hit');song('last');this.kung.borja();this.ui.kung(1);sfx.mega({r:.6});this.visaVag();this.pT=5}
- kungDor(){if(this.lage=='vinst')return;if(this.N&&this.vard)this.N.send({t:'g',e:'kdor'});this.kung.dor();this.lage='vinst';this.vT=-1;this.fart=.45;this.slo=1.5;song(null);sfx.mega({r:.5});for(const m of this.mon)if(!m.dod&&m.lage!='gomd')this.dor(m,null);this.ui.kung(null)}
+ boss(){if(this.lage!='kor')return;this.lage='boss';this.klotar=false;this.blickar=null;this.ui.alla(this.kn2,'hit');song('last');this.kung.borja();this.ui.kung(1);sfx.mega({r:.6});this.visaVag();this.pT=5;this.klipp('moter',{gard:{x:this.gard.x,y:this.gard.y,z:this.gard.z+4}})}
+ kungDor(){if(this.lage=='vinst')return;if(this.N&&this.vard)this.N.send({t:'g',e:'kdor'});this.kung.dor();this.lage='vinst';this.vT=-1;this.fart=.45;this.slo=1.5;song(null);sfx.mega({r:.5});for(const m of this.mon)if(!m.dod&&m.lage!='gomd')this.dor(m,null);this.ui.kung(null);{const o=this.kung.o.position,h=this.kung.h;this.klipp('faller',{smit:{get x(){return o.x},get y(){return o.y},get z(){return o.z},h,big:1.2}})}}
  segern(){const k=this.kung;song('win');for(let i=0;i<30+this.niva_*2;i++)this.stjarna(k.x+R()*2-1,k.y+2+R()*2,k.z+R()*2-1,false,11);this.byte=0;for(const p of this.sp){if(p.egen)this.ui.skak(p.i,1.4);say(p.char,'vinst',{d:.4+p.i*.6});p.skold=p.jatte=0}this.ui.alla(this.sp.length>1?'NI VANN!':'DU VANN!','cup');this.senare(2.6,()=>this.van[0]&&this.visaBubbla(this.van[0],['kung','pokal','utrop'],3.2))}
  // ---------- allt smått ----------
  smatt(dt,run){const C=this.C,D=this.D,b=this.buskar;
@@ -212,6 +221,8 @@ export class Aventyr{
   this.skrap=this.skrap.filter(q=>{q.t-=dt;q.vy-=20*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;const g=this.led.H(q.x,q.z);if(q.y<g+.1){q.y=g+.1;q.vy=q.vy<-2?-q.vy*.4:0;q.vx*=.5;q.vz*=.5}else q.o.rotation.x+=dt*6;q.o.position.set(q.x,q.y,q.z);if(q.t<.4)q.o.scale.multiplyScalar(1-Math.min(1,dt*7));if(q.t<0){this.root.remove(q.o);return false}return true});
   this.prickar=this.prickar.filter(q=>{q.t-=dt;const k=1-q.t/q.T;q.o.scale.setScalar(q.r*(1.7-.7*k));if(q.t<0){this.root.remove(q.o);return false}return true});
   this.ringar=this.ringar.filter(r=>{r.r+=r.v*dt;const k=r.r/r.max;r.o.position.set(r.x,r.y+.35,r.z);r.o.scale.set(r.r,1+5*(1-k),r.r);r.o.material.opacity=Math.max(0,1-k*k);if(r.ond&&run)for(const p of this.egna)if(Math.abs(Math.hypot(p.x-r.x,p.z-r.z)-r.r)<.6&&p.y<r.y+.9&&p.y>r.y-1.5)this.aj(p,r.x,r.z);if(k>=1){this.root.remove(r.o);r.o.material.dispose();return false}return true});
+  // guldkronorna: gömda, och svåra att nå. Den som är hittad finns inte kvar
+  for(const q of this.guldet){if(q.tagen){q.o.visible=false;continue}q.o.position.set(q.x,q.y+Math.sin(this.t*2+q.i)*.15,q.z);q.o.rotation.y=this.t*1.8;if(R()<dt*4)this.P.add(C.x+q.x+R()*2-1,C.y+q.y+R(),C.z+q.z+R()*2-1,0,.5,0,.8,.24,2.6,1.9,.5,1,2,0);if(run)for(const p of this.egna)if(!q.tagen&&(p.x-q.x)**2+(p.z-q.z)**2<2.2*p.big&&q.y>p.y-.8&&q.y<p.y+2.6*p.big){q.tagen=true;this.bst(q.x,q.y+.4,q.z,60,9,[[2.6,1.8,.4],[1,1,1]],.36,1,5);sfx.win();say(p.char,'glad');this.ui.guld(p.i,q.i);this.ui.skak(p.i,.3)}}
   // stjärnorna dras till spelarna
   let n=0;for(const s of this.stj){if(s.a){s.t+=dt;const klar=this.lage=='vinst'&&!s.still&&s.t>1.2,[p]=this.narmast(s,this.egna),dx=p.x-s.x,dy=p.y+1-s.y,dz=p.z-s.z,d=Math.hypot(dx,dy,dz);if(s.still&&d<2.6){s.still=false;s.t=1}if(!s.still){if(s.t>.45&&(d<6||klar||s.t>9)){const w=10+s.t*8;s.vx+=(dx/d*w-s.vx)*Math.min(1,dt*9);s.vy+=(dy/d*w-s.vy)*Math.min(1,dt*9);s.vz+=(dz/d*w-s.vz)*Math.min(1,dt*9)}else{s.vy-=22*dt;const f=1-Math.min(1,dt*1.4);s.vx*=f;s.vz*=f}s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;const g=this.mark(s.x,s.z,s.y)+.55;if(s.y<g&&s.vy<0){s.y=g;s.vy*=-.45}if(d>6)this.fri(s,.3)}
     if(d<1.3*p.big+.2&&(s.t>.3||s.still)&&this.lage!='intro'){s.a=0;p.stj++;this.ui.stjarna(p.i,1);p.sk=this.t-(p.sT||0)<1.2?Math.min(12,(p.sk||0)+1):0;p.sT=this.t;sfx.star(p.sk);this.P.burst(C.x+s.x,C.y+s.y,C.z+s.z,5,2,[[2.6,1.7,.3]],.16,2,3)}
@@ -241,7 +252,7 @@ export class Aventyr{
  // småsaker långt från kameran ritas inte (q: hur långt den här maskinen orkar)
  syns(c,q){const x=c.x-this.C.x,z=c.z-this.C.z;for(const d of this.delar){const e=(d.x-x)**2+(d.z-z)**2;d.m.visible=e<(d.r*q+22)**2;d.m.castShadow=d.skugga&&e<62*62}}
  // ---------- kamera ----------
- kamera(v,i,dt,delad){const p=this.egna[i],C=this.C,c=v.cam,L=this.led,boss=this.lage=='boss'?1:0;v.bo=(v.bo||0)+(boss-(v.bo||0))*Math.min(1,dt*1.5);let yaw=p.yaw,D=(delad?8.6:8.2)+(p.big-1)*4.2+v.bo*1.6,h=(delad?4.3:3.9)+(p.big-1)*2.4+v.bo*.9;const my=p.luft&&p.vy>0?p.y*.4+(v.my??p.y)*.6:p.y;v.my=my;v.y=v.y==null?p.y:v.y+(my-v.y)*(1-Math.exp(-dt*(p.luft?4:8)));
+ kamera(v,i,dt,delad){if(this.film){this.film.kamera(v);return}if(v.cam.fov!=60){v.cam.fov=60;v.cam.updateProjectionMatrix()}const p=this.egna[i],C=this.C,c=v.cam,L=this.led,boss=this.lage=='boss'?1:0;v.bo=(v.bo||0)+(boss-(v.bo||0))*Math.min(1,dt*1.5);let yaw=p.yaw,D=(delad?8.6:8.2)+(p.big-1)*4.2+v.bo*1.6,h=(delad?4.3:3.9)+(p.big-1)*2.4+v.bo*.9;const my=p.luft&&p.vy>0?p.y*.4+(v.my??p.y)*.6:p.y;v.my=my;v.y=v.y==null?p.y:v.y+(my-v.y)*(1-Math.exp(-dt*(p.luft?4:8)));
   {const q=1-Math.exp(-dt*17);if(v.fx==null||Math.hypot(p.x-v.fx,p.z-v.fz)>9){v.fx=p.x;v.fz=p.z;v.y=p.y}v.fx+=(p.x-v.fx)*q;v.fz+=(p.z-v.fz)*q}
   // träd mellan kameran och figuren: kameran går närmare i stället för att skymmas
   {let k=1;const sx=-Math.sin(yaw),sz=-Math.cos(yaw),prova=(q,b)=>{const ax=q.x-v.fx,az=q.z-v.fz,l=ax*sx+az*sz,w=Math.abs(ax*sz-az*sx);if(l>1&&l<D+b&&w<b)k=Math.min(k,cl((l-Math.sqrt(b*b-w*w)*.8)/D,.42,1))};for(const q of this.trad)if(Math.abs(q.x-v.fx)<14&&Math.abs(q.z-v.fz)<14)prova(q,q.l);for(const q of this.hinder)if(q.h>3)prova(q,q.r+.9);v.dk=v.dk==null?k:v.dk+(k-v.dk)*(1-Math.exp(-dt*(k<v.dk?9:2.5)));D*=v.dk;h*=.55+.45*v.dk}
@@ -249,7 +260,7 @@ export class Aventyr{
   const upp=L.H(v.fx+Math.sin(yaw)*7,v.fz+Math.cos(yaw)*7)-L.H(v.fx,v.fz);v.upp=(v.upp||0)+(cl(upp,-2,3)-(v.upp||0))*(1-Math.exp(-dt*2.5));
   const pos=V3(v.fx-Math.sin(yaw)*D,v.y+h-v.upp*.25,v.fz-Math.cos(yaw)*D),to=V3(v.fx+Math.sin(yaw)*3.6,v.y+1.55*p.big+v.upp*.55,v.fz+Math.cos(yaw)*3.6);
   {const g=L.mark(pos.x,pos.z).mark+1.3;v.gy=v.gy==null?0:v.gy+(Math.max(0,g-pos.y)-v.gy)*(1-Math.exp(-dt*8));pos.y+=v.gy}
-  if(this.lage=='intro')this.introKamera(pos,to,p);
+  if(this.lage=='intro')this.introKamera(pos,to,p);{/* mjukt tillbaka från filmen till spelet */const u=1-mjuk((this.t-(this.klippt??-9))/.7);if(u>0){pos.y+=1.1*u;pos.x+=Math.sin(yaw)*2.2*u;pos.z+=Math.cos(yaw)*2.2*u}}
   if(this.blickar){const b=this.blickar,k=mjuk(b.t/.45)*mjuk((b.T-b.t)/.45),dx=v.fx-b.x,dz=v.fz-b.z,d=Math.hypot(dx,dz)||1,e=Math.min(11,d),a=V3(b.x+dx/d*e,b.y+4.6,b.z+dz/d*e);a.y=Math.max(a.y,L.mark(a.x,a.z).mark+2);pos.lerp(a,k);to.lerp(V3(b.x,b.y+1.6,b.z),k)}
   if(this.lage=='vinst'){const k=mjuk((this.vT-1.2)/1.6),a=Math.PI+Math.sin(this.vT*.5)*.45;pos.lerp(V3(p.x+Math.sin(a)*5.8,v.y+2.4,p.z+Math.cos(a)*5.8),k);to.lerp(V3(p.x,v.y+1.6,p.z),k)}
   c.position.copy(pos).add(C);if(v.sk>0){v.sk=Math.max(0,v.sk-dt*2.2);const a=v.sk*v.sk*.45,t=this.t;c.position.x+=Math.sin(t*61)*a;c.position.y+=Math.sin(t*47+1)*a*.8;c.position.z+=Math.cos(t*53)*a}c.lookAt(to.x+C.x,to.y+C.y,to.z+C.z);const f=V3(0,0,1).applyQuaternion(c.quaternion);v.focus.set(c.position.x-f.x*(D+10),C.y+L.H(p.x,p.z),c.position.z-f.z*(D+10))}
