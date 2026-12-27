@@ -9,10 +9,17 @@ import {vol,motor,get,say,song,paLat,kungrost,egna,lugn} from './audio.js';
 import {Band} from './musik.js';
 import {CAST} from './models.js';
 const R=Math.random,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),TAU=Math.PI*2;
-let band=null,bank=null,idx=null,nolla=0,laddar=null,igen=0,w=null,vill=null,S=null,hall=null,mun=null,botten=null,prat=null,klocka=0,ledig=0;const fil={};const sist={},sling={};
+let band=null,bank=null,idx=null,nolla=0,laddar=null,igen=0,w=null,vill=null,S=null,hall=null,mun=null,badd=null,dovt=null,sorlt=null,glugg=null,undan=null,botten=null,prat=null,klocka=0,ledig=0;const fil={};const sist={},sling={};
 // ---------- ladda ----------
 const packa=async(M,n)=>[await M.C.decodeAudioData(await get(n+'.mp3')),await get(n+'.json',1)];
-export function ladda(){const M=motor();if(!M)return Promise.resolve();ledig=0;return laddar||(laddar=(async()=>{const[[b,I],[e,J]]=await Promise.all([packa(M,'band'),packa(M,'aventyr')]);bank=e;idx=J;const d=e.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.35)i++;nolla=i<d.length*.02?i/e.sampleRate:.06;hall||(hall=M.C.createGain(),hall.gain.value=0,M.mus.connect(hall),hall.connect(M.rev));mun||(mun=M.C.createGain(),mun.connect(M.ut));botten=M.C.createBiquadFilter();botten.type='highpass';botten.frequency.value=140;botten.Q.value=.7;botten.connect(M.mus);band=new Band(M.C,botten,b,I);if(vill&&w){const v=vill;vill=null;musik(v)}})().catch(e=>{console.warn('ljud',e);laddar=null;igen=Date.now()+20000}))}
+export function ladda(){const M=motor();if(!M)return Promise.resolve();ledig=0;return laddar||(laddar=(async()=>{const[[b,I],[e,J]]=await Promise.all([packa(M,'band'),packa(M,'aventyr')]);bank=e;idx=J;const d=e.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.35)i++;nolla=i<d.length*.02?i/e.sampleRate:.06;hall||(hall=M.C.createGain(),hall.gain.value=0,M.mus.connect(hall),hall.connect(M.rev));rita(M);botten=M.C.createBiquadFilter();botten.type='highpass';botten.frequency.value=140;botten.Q.value=.7;botten.connect(glugg);band=new Band(M.C,botten,b,I);if(vill&&w){const v=vill;vill=null;musik(v)}})().catch(e=>{console.warn('ljud',e);laddar=null;igen=Date.now()+20000}))}
+// vägen genom ljudet: bandet → glugg (gör plats för orden) → undan (lite lägre när någon pratar) → dovt (hörs som genom en vägg) → musiken.
+// Rösterna går genom mun, med lite av platsens rum. Vatten, vind och sorl går genom badd, som aldrig sänks, så att världen alltid finns där
+function rita(M){if(mun)return;const C=M.C,G=()=>C.createGain(),lp=()=>{const f=C.createBiquadFilter();f.type='lowpass';f.frequency.value=18000;f.Q.value=.5;return f};
+ mun=G();const kl=C.createBiquadFilter();kl.type='peaking';kl.frequency.value=2600;kl.Q.value=.7;kl.gain.value=4;/* tydligare konsonanter, utan att rösten blir starkare */mun.connect(kl);kl.connect(M.ut);const r=G();r.gain.value=.14;mun.connect(r);r.connect(M.rev);badd=G();badd.connect(M.ut);sorlt=lp();sorlt.connect(badd);
+ glugg=C.createBiquadFilter();glugg.type='peaking';glugg.frequency.value=1700;glugg.Q.value=.55;glugg.gain.value=0;undan=G();undan.gain.value=BAND;dovt=lp();glugg.connect(undan);undan.connect(dovt);dovt.connect(M.mus)}
+// festen hörd utifrån: 1 = strax bredvid, 2 = långt borta, 0 = mitt i den
+export function dov(k){if(!dovt)return;const t=motor().C.currentTime;for(const f of[dovt,sorlt])f.frequency.setTargetAtTime([18000,750,420][k],t,.18)}
 // på paddor med ont om minne släpps instrumenten när man har lämnat äventyret
 function slapp(){tysta();band=bank=idx=laddar=null}
 // ---------- musik ----------
@@ -28,10 +35,12 @@ paLat((m,minne)=>{if(!w){if(band){if(minne)slapp();else tysta()}return false}ret
 // ---------- effekter ----------
 export function ljud(n,{g=1,p=0,r=1,d=0}={}){const M=motor();if(!bank||tyst()||g<.02)return;let q=idx[n];if(!q){let k=0;while(idx[n+k])k++;if(!k)return;let i=R()*k|0;if(k>1&&i===sist[n])i=(i+1)%k;sist[n]=i;q=idx[n+i]}const C=M.C,s=C.createBufferSource(),a=C.createGain(),t=C.currentTime+d;s.buffer=bank;s.playbackRate.value=PRAT.test(n)?r:r*(1+(R()-.5)*.07);a.gain.value=g;s.connect(a);if(PRAT.test(n)){a.gain.value=g*1.3;pratar(n,a,t,q[1]/r)}const tal=PRAT.test(n);let e=a;if(p&&C.createStereoPanner){e=C.createStereoPanner();e.pan.value=cl(p,-.8,.8);a.connect(e)}e.connect(tal?mun:M.fx);s.start(t,nolla+q[0],q[1]);s.onended=()=>e.disconnect();return s}
 // en pratar i taget, och musiken går undan så att orden hörs. Kungens ord får avbryta, men inte hans läten (LATE), och han avbryter inte sig själv i onödan. De andra väntar på sin tur (saga)
+// balansen: rösterna ska sitta i ljudet, inte ovanpå. I striden smäller det mer, så där är de lite starkare
+const BAND=1.25,FX=.52,ROSTNIVA={film:.62,strid:.82};
 const PRAT=/^[kbp]_/,LATE=/^k_(aj|mm|skratt|fniss|suck)/;
-function pratar(n,a,t,l){const C=motor().C;if(prat&&prat.slut>t){if(LATE.test(n)||/^k_(arg|va|yr|radd)/.test(n)&&/^k_/.test(prat.n)&&!LATE.test(prat.n)){a.gain.value=0;return}prat.a.gain.setTargetAtTime(0,t,.02)}prat={a,n,slut:t+l};if(!n.startsWith('k_aj')){const s=t-C.currentTime+l,f=motor().fx.gain;lugn(s,.16);mun.gain.value=vol.fx*.86;/* rösterna går förbi effekterna, som också sänks så länge */f.cancelScheduledValues(C.currentTime);f.setTargetAtTime(vol.fx*.46*.28,C.currentTime,.05);f.setTargetAtTime(vol.fx*(w?.46:1),t+l,.2)}}
+function pratar(n,a,t,l){const C=motor().C;if(prat&&prat.slut>t){if(LATE.test(n)||/^k_(arg|va|yr|radd)/.test(n)&&/^k_/.test(prat.n)&&!LATE.test(prat.n)){a.gain.value=0;return}prat.a.gain.setTargetAtTime(0,t,.02)}prat={a,n,slut:t+l};mun.gain.value=vol.fx*(w?.film||w?.hem?ROSTNIVA.film:ROSTNIVA.strid);if(LATE.test(n))return;/* musiken spelar vidare under rösten: bara det i den som krockar med orden sänks mycket. I striden smäller det mer, så där går allt undan mer */const film=!!w?.film||!!w?.hem,f=motor().fx.gain,fr=Math.max(C.currentTime,t-.12),till=(p,ner,upp)=>{p.cancelScheduledValues(fr);/* den som väntar på sin tur rör inte det som gäller nu */p.setTargetAtTime(ner,fr,.06);p.setTargetAtTime(upp,t+l-.1,.22)};till(glugg.gain,-12,0);till(motor().fxq.gain,film?-10:-13,0);till(undan.gain,BAND*(film?.62:.2),BAND);till(f,vol.fx*FX*(film?.62:.3),vol.fx*(w?FX:1))}
 // en slinga som hörs olika starkt beroende på var man är
-function slinga(n,g){if(!bank)return;const M=motor(),C=M.C;let q=sling[n];if(!q||q.bank!==bank){if(g<.01)return;const s=C.createBufferSource(),a=C.createGain(),[o,l]=idx[n];s.buffer=bank;s.loop=true;s.loopStart=nolla+o;s.loopEnd=nolla+o+l;a.gain.value=0;s.connect(a);a.connect(M.fx);s.start(0,nolla+o+R()*l*.9);q=sling[n]={g:a,s,bank,v:0}}if(Math.abs(q.v-g)>.004||!g&&q.v){q.v=g;q.g.gain.setTargetAtTime(g,C.currentTime,.25)}}
+function slinga(n,g){if(!bank)return;const M=motor(),C=M.C;let q=sling[n];if(!q||q.bank!==bank){if(g<.01)return;const s=C.createBufferSource(),a=C.createGain(),[o,l]=idx[n];s.buffer=bank;s.loop=true;s.loopStart=nolla+o;s.loopEnd=nolla+o+l;a.gain.value=0;s.connect(a);badd.gain.value=vol.fx*FX*1.25;a.connect(n=='~sorl'?sorlt:badd);s.start(0,nolla+o+R()*l*.9);q=sling[n]={g:a,s,bank,v:0}}if(Math.abs(q.v-g)>.004||!g&&q.v){q.v=g;q.g.gain.setTargetAtTime(g,C.currentTime,.25)}}
 // ---------- röster ----------
 /* Inspelade repliker läggs i assets/ljud/roster/ och skrivs in här: namn: 'fil.mp3'. Musiken går undan medan någon pratar */
 export const REPLIKER={};
@@ -47,7 +56,7 @@ function saga(n,char,g=1,d=0){const M=motor();if(!bank||tyst())return;const t=M.
  if(REPLIKER[k])return setTimeout(()=>replik(k),d*1000);if(n[0]!='b'&&n[0]!='k'){const[s,r]=ROST[char]||ROST[0];return ljud('p_'+s+'_'+n,{g:.95*g,r,d})}ljud(n,{g:.95*g,d})}
 // en pratbubbla visas: o är den som pratar och l är bilderna
 export function tala(o,l){if(!w)return;/* ensam bakom porten på festen: bara en suck */if(l[0]=='ledsen'){if(o.kung&&w.hem&&!(senast.suck>motor()?.C.currentTime)){senast.suck=motor()?.C.currentTime+12;ljud('k_suck',{g:.5*rum(o.x,o.z,14).g})}return}const s=l.join(),q=BUBBLA.find(q=>q[0].test(s));if(s=='hjarta'&&o.van&&!(o.tackat>w.t)){o.tackat=1e9;return saga('tack',o.char,1,.1)}if(q)saga(q[1],o.char??l[0],o.x==null||w.film?1:cl(rum(o.x,o.z,22).g,.35,1),.35)}
-export function berattar(t){const n=TEXT[t.toLowerCase().replace(/[!.?]/g,'')];/* har kungen en egen röst säger han det själv */if((n=='b_kung'||n=='b_tar')&&w?.film&&idx?.k_hej)return;if(n)saga(/^b_(bjuden|med)$/.test(n)&&idx?.['k'+n.slice(1)]?'k'+n.slice(1):n,null,1,.15)}
+export function berattar(t){const n=TEXT[t.toLowerCase().replace(/[!.?]/g,'')];/* har kungen en egen röst säger han det själv */if((n=='b_kung'||n=='b_tar')&&w?.film&&idx?.k_hej)return;if(n)saga(/^b_(bjuden|med)$/.test(n)&&idx?.['k'+n.slice(1)]?'k'+n.slice(1):n,null,1,/vann$/.test(n)?.9:.15/* jublet först */)}
 // kungen skrattar med sin egen röst i stället för tutan
 const skratta=g=>{if(!(S.kR>w.t)&&!['dod','arg','yr'].includes(w.kung.lage)){S.kR=w.t+1.6;ljud('k_skratt',{g:cl(g*1.5,.6,1)})}};
 kungrost(({g=.6})=>{if(!bank||!w||!S)return false;if((!w.hem||w.fas!='fest')&&!(w.lage=='intro'&&w.t<1))/* på festen vet ingen att han kommer */skratta(g);return true});
@@ -93,8 +102,10 @@ function valj(run,dt){const L=band.lage,k=w.kung;
  let far=w.klotar?1:0;if(run)for(const m of w.mon)if(!far&&!m.dod&&!m.T.feg&&!m.T.propp&&['ga','attack','vakna','traff'].includes(m.lage)&&rum(m.x,m.z).d<17)far=1;S.far=far?2.2:S.far-dt;L.fara=S.far>0?1:0;
  const s=Math.max(...w.sp.filter(p=>!p.borta).map(p=>p.s||0)),nara=cl((s-(w.led.gardS-48))/36,0,1);L.kung=k.lage=='skratt'?1:nara;S.ror=w.egna.some(p=>p.v>1.6)?1.4:(S.ror||0)-dt;
  band.satt('fara',L.fara*.95,L.fara?.18:.7);band.satt('kung',L.kung>.5?.9:L.kung,.6);band.satt('ror',run&&S.ror>0?1:.12,.5)}
+// platsens eget ljud medan ett klipp går: {sorl, vind, syrsor}, 0 till 1. null = som vanligt
+const SORL=.8;export function miljo(m){if(S)S.mil=m}
 // ---------- en gång per steg ----------
-export function folj(W,dt){if(!bank||!band){w=W;if(!laddar&&Date.now()>igen)ladda();return}if(w!==W||!S){w=W;S=nytt();effekter(.46)}ledig=0;if(tyst())return;S.dt=dt;const film=!!w.film,run=(w.lage=='kor'||w.lage=='boss')&&!film;
+export function folj(W,dt){if(!bank||!band){w=W;if(!laddar&&Date.now()>igen)ladda();return}if(w!==W||!S){w=W;S=nytt();effekter(FX);dov(0)}if(S.mil&&!w.film){S.mil=null;dov(0)}ledig=0;if(tyst())return;S.dt=dt;const film=!!w.film,run=(w.lage=='kor'||w.lage=='boss')&&!film;
  valj(run,dt);
  if(!film&&w.lage!='intro'){for(const p of w.sp)if(!p.borta&&!p.lyft)fot(p,.62,dt,p.luft);if(w.van.length)for(const v of w.van)fot(v,.22,dt,v.y>w.led.H(v.x,v.z)+.25);if(w.gaster)for(const g of w.gaster)if(g.lage=='hemma')fot(g,.30,dt,g.vy>0||g.y>w.led.H(g.x,g.z)+.2)}
  if(!film||w.film.namn!='kuppen')for(const m of w.mon)monster(m);for(const[i,q]of S.mon)if(q.m&&(q.m.dod||!w.mon.includes(q.m))){S.mon.delete(i);if(q.m.dod)vid('m_dor',q.m.x,q.m.z,.9,cl((.95/q.m.s)**.5,.7,1.4),16)}
@@ -105,7 +116,7 @@ export function folj(W,dt){if(!bank||!band){w=W;if(!laddar&&Date.now()>igen)ladd
  if(w.klot.length>S.klot)vid('k_mm',w.kung.x,w.kung.z,.9,1,20);S.klot=w.klot.length;
  if(w.hem)hemma();
  // platserna: vågor vid stranden, geléfallet i skogen och portarna på startön
- const p=w.egna[0],t=w.t;if(p&&!(S.pT>t)){S.pT=t+.12;const z=w.lage=='intro'?0:w.hem?p.z:p.s;slinga('~vatten',(w.hem?cl(1-(z+4)/20,.10,.5):cl(.5-z/70,0,.5))*.8);slinga('~fors',w.fall?rum(w.fall.x,w.fall.z,11).g*.30:0);const o=w.portar&&w.fas=='efter'?w.portar[w.hem.nu]:null;slinga('~porthum',o&&o.tand?rum(o.x,o.z,5).g*.35:0)}}
+ const p=w.egna[0],t=w.t;if(p&&!(S.pT>t)){S.pT=t+.12;const z=w.lage=='intro'?0:w.hem?p.z:p.s;slinga('~vatten',(w.hem?cl(1-(z+4)/20,.10,.5):cl(.5-z/70,0,.5))*.8);slinga('~fors',w.fall?rum(w.fall.x,w.fall.z,11).g*.30:0);if(w.hem){const m=S.mil||(w.fas=='fest'?{sorl:cl(1-Math.hypot(p.x,p.z-18)/34,.12,.9),vind:.16,syrsor:.3}:{sorl:0,vind:.3,syrsor:.35});slinga('~sorl',(m.sorl||0)*SORL);slinga('~vind',m.vind||0);slinga('~syrsor',(m.syrsor||0)*.4)}const o=w.portar&&w.fas=='efter'?w.portar[w.hem.nu]:null;slinga('~porthum',o&&o.tand?rum(o.x,o.z,5).g*.35:0)}}
 function hemma(){for(const g of w.gaster){const f=S.gast.get(g);if(f!==g.lage){if(f&&g.lage=='hemma'&&w.fas=='efter'){ljud('farg',{g:.8});stick('hemma',{char:g.char})}S.gast.set(g,g.lage)}}
  for(const p of w.portar){const q=S['port'+p.i]||(S['port'+p.i]={tand:p.tand,nej:p.nej});if(p.nej!==q.nej){q.nej=p.nej;ljud('matta',{g:.8});stick('last')}if(p.in>0&&!q.in){q.in=1;ljud('port',{g:1})}}}
 // äventyret tar slut. Musiken får spela vidare medan nästa ö görs i ordning, och tystnar om det blir meny i stället
