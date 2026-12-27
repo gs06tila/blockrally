@@ -10,6 +10,7 @@ import {loadModels,CAST,RIDES,okRide} from './models.js';
 import {Game,ITEMS,INFO,DROPS,SKOTT,tornadoMesh} from './game.js';
 import {Net} from './net.js';
 import {Direkt,DIREKT} from './direkt.js';
+import {trycksparr} from './tryck.js';
 
 import {GIFTS,KIND,PIC,CUPSVG,okX,giftOf,need,draw,trail,trophy,step as pall} from './present.js';
 import * as A from './audio.js';
@@ -378,7 +379,7 @@ function tchOff(){tPts.clear();for(const id of[...drar.keys()])slapp(id,false);f
  for(const n of['pointerup','pointercancel','lostpointercapture'])z.addEventListener(n,e=>{skjSlut(e.pointerId);if(drar.has(e.pointerId))slapp(e.pointerId,n=='pointerup');const b=e.target.closest('button');if(b){b.classList.contains('fire')?b.classList.remove('on'):tch[b.p].h=0}if(tPts.delete(e.pointerId))tchSet()})}
 addEventListener('blur',tchOff);
 // paddans egna gester (zooma, förstora, kopiera) ska inte störa spelet
-if(TOUCH){for(const n of['gesturestart','gesturechange','contextmenu','dblclick'])document.addEventListener(n,e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(!e.target.closest('#s-help'))e.preventDefault()},{passive:false});$('#touch').addEventListener('touchstart',e=>e.preventDefault(),{passive:false})}
+if(TOUCH){for(const n of['gesturestart','gesturechange','contextmenu','dblclick'])document.addEventListener(n,e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(!e.target.closest('#s-help,#tap,#mat'))e.preventDefault()},{passive:false});$('#touch').addEventListener('touchstart',e=>e.preventDefault(),{passive:false})}
 const note=on=>svg('<path d="M18 36V11l20-4v25"/><circle cx="13" cy="36" r="5"/><circle cx="33" cy="32" r="5"/>'+(on?'':'<path d="M6 6l36 36" stroke="#ff8a7a"/>'));let mus=store.get('mus',true);const tb=(h,l,f)=>{const b=document.createElement('button');b.innerHTML=h;b.setAttribute('aria-label',l);b.onclick=()=>{f();b.blur()};$('#tools').append(b);return b};
 const mb=tb(note(mus),'Musik av eller på (M)',()=>music());function music(){mus=!mus;A.setMusic(mus?.55:0);mb.innerHTML=note(mus);store.set('mus',mus)}if(!mus)A.vol.music=0;
 // allt ljud av eller på: behövs när spelet hörs trots att telefonen står på ljudlöst
@@ -497,7 +498,8 @@ function loop(t){requestAnimationFrame(loop);if(busy||!last){last=t;return}const
 // Den som väljer något innan allt är klart får se laddstrecket en stund och kommer sedan dit hen ville.
 let klar=false,vantar=null,oppnad=0,sparr=0;
 // den som tryckte flera gånger medan spelet laddade ska inte råka välja något på nästa sida, så trycken räknas först när fingret har vilat en halv sekund. timeStamp är när fingret tryckte, inte när spelet hann svara
-document.addEventListener('click',e=>{if(e.isTrusted&&e.timeStamp<sparr){sparr=Math.min(oppnad+2500,e.timeStamp+500);e.stopPropagation();e.preventDefault()}},true);
+const forTidig=t=>t<sparr&&(sparr=Math.min(oppnad+2500,t+500),true);trycksparr(forTidig);
+document.addEventListener('click',e=>{if(e.isTrusted&&forTidig(e.timeStamp)){e.stopPropagation();e.preventDefault()}},true);
 /* håller uppdateringens sida uppe tills bilderna kommer jämnt, så att menyn svarar på första trycket */
 async function lugn(){for(let n=0,sen=0,t0=performance.now();n<6&&performance.now()-t0<4000;){const t=await new Promise(r=>requestAnimationFrame(r));frame(1/60);if(sen)n=t-sen<45?n+1:0;sen=t}}const sida=s=>{document.body.dataset.s=s;document.querySelectorAll('#ui>section').forEach(e=>e.classList.toggle('on',e.id=='s-'+s))};
 $('#home').addEventListener('click',e=>{if(klar)return;e.stopPropagation();const b=e.target.closest('button');if(!b)return;A.start();A.sfx.click();vantar=b;sida('load');strecket.visa()},true);
