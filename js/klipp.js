@@ -37,4 +37,4 @@ export const KLIPP={
  faller:{alltid:1,bilder:[
   {T:1.7,vid:'kung',mot:'jag',fran:[1.4,2.2,8.4],till:[.3,2.6,6.4],se:[0,2.8,0],fov:46,lut:4,hand:1},
   {T:1.3,vid:'kung',mot:'jag',fran:[-5,3.4,12],till:[-5.6,4.2,13.5],se:[0,3,0],fov:54,gor:[[0,'skaka',1.6]]},
-  {T:2.4,vid:'smit',mot:'jag',fran:[3.6,1.5,8],till:[4.6,2.2,10],se:[0,1.4,0],blick:1,fov:50,fov2:40,gor:[[.3,'bubbla','smit',['utrop'],1.2,1.2]]}]}};
+  {T:2.4,vid:'smit',mot:'jag',fran:[3.6,1.5,8],till:[4.6,2.2,10],se:[0,1.4,0],blick:1,fov:50,fov2:40,gor:[[.3,'stick','faller'],[.3,'bubbla','smit',['utrop'],1.2,1.2]]}]}};
