@@ -1,5 +1,6 @@
 // Världen: naturlig mark av fotoskannade material, skog i flera detaljnivåer, väg, vatten, banutrustning
 import * as THREE from 'three';
+import {Nivaer,Samling} from './lod.js';
 import * as T from './track.js';
 import {N,X,Y,Z,TX,TZ,bridge,tunnel,WATER,at,wrap} from './track.js';
 import {skyBody} from './sky.js';
@@ -127,7 +128,7 @@ const slims=new Map();function lean(g,min,M){if(slims.has(g))return slims.get(g)
  for(let i=0;i<I.length;i+=3){const a=root(of[I[i]]);up[root(of[I[i+1]])]=a;up[root(of[I[i+2]])]=a}
  const bx=new Map();for(let i=0;i<P.count;i++){const r=root(of[i]);if(!bx.has(r))bx.set(r,new THREE.Box3());bx.get(r).expandByPoint(new THREE.Vector3().fromBufferAttribute(P,i))}
  const ix=[];for(let i=0;i<I.length;i+=3){const b=bx.get(root(of[I[i]]));if(b.min.distanceTo(b.max)>=min)ix.push(I[i],I[i+1],I[i+2])}let o=null;if(ix.length){o=new THREE.BufferGeometry();for(const k in g.attributes)o.setAttribute(k,g.attributes[k]);o.setIndex(ix);M.shared.add(o)}slims.set(g,o);return o}
-export function disposeWorld(W,M){W.root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry&&!M.shared.has(o.geometry))o.geometry.dispose()});W.root.removeFromParent();W.sky.geometry.dispose();W.sky.material.dispose();W.sky.removeFromParent();W.envRT.dispose()}
+export function disposeWorld(W,M){W.niv?.slut();for(const g of W.sam?.gr()||[])if(!M.shared.has(g.m0.geometry))for(const n of g.niv)n.g.dispose();W.sam?.bort();for(const q of W.niv?.l||[])if(!M.shared.has(q.fin))for(const n of q.L)n.g.dispose();W.root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry&&!M.shared.has(o.geometry))o.geometry.dispose()});W.root.removeFromParent();W.sky.geometry.dispose();W.sky.material.dispose();W.sky.removeFromParent();W.envRT.dispose()}
 
 export async function buildWorld(scene,renderer,tx,M,prog){
  TH=THEMES[T.cur.id];marks();SUN.set(...TH.sun).normalize();snowU.value=TH.snow||0;tintU.value.setRGB(...(TH.tint||[1,1,1]));seed=1;const FC=TH.fog,fogS=v3(FC),skyG=skyBody[TH.sky],isl=!!TH.sea;
@@ -303,5 +304,5 @@ export async function buildWorld(scene,renderer,tx,M,prog){
  if(TH.dry)buildProps({W,TH,root,at,hAt,dAt,rnd,sc,inst,instG,cellsOf,reg,strip,M,tx,uni,cabs,col,fbm,near});
  // travar att köra sönder
  for(const[f,l]of T.cur.stacks)W.stacks.push({s:Math.round(f*N),lat:l});
- W.sky=sky;prog();return W}
+ W.sky=sky;W.sam=new Samling(root);W.niv=new Nivaer(root);prog();return W}
 const T0N=u=>`vec3 mN=texture2D(normalMap,${u}).xyz*2.-1.;mN.xy*=normalScale;mN.z=sqrt(max(.05,1.-dot(mN.xy,mN.xy)));normal=normalize(tbn*vec3(mN.xy,mN.z));`;
