@@ -5,7 +5,7 @@ import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import * as T from './track.js';
-import {loadTextures,buildWorld,disposeWorld,uni,SUN,shc,slappFram,rast} from './world.js';import * as Tid from './tider.js';import {Niva} from './niva.js';import {vakna} from './logga.js';
+import {loadTextures,buildWorld,disposeWorld,uni,SUN,shc,slappFram,rast} from './world.js';import * as Tid from './tider.js';import {Niva} from './niva.js';import {Samling,Klump,skuggpass,solrikt,egnaNivaer} from './lod.js';import {vakna} from './logga.js';
 import {loadModels,CAST,RIDES,okRide} from './models.js';
 import {Game,ITEMS,INFO,DROPS,SKOTT,tornadoMesh} from './game.js';
 import {Net} from './net.js';
@@ -13,7 +13,7 @@ import {Direkt,DIREKT} from './direkt.js';
 
 import {GIFTS,KIND,PIC,CUPSVG,okX,giftOf,need,draw,trail,trophy,step as pall} from './present.js';
 import * as A from './audio.js';
-import {KRAFT,OAR,SMAK,VANNER,kung} from './gele.js';import {Aventyr} from './aventyr.js';import {berattar} from './aventyrsljud.js';import {Hemma} from './hemma.js';import {ladda} from './aventyrsljud.js';
+import {KRAFT,OAR,SMAK,VANNER,kung,blob} from './gele.js';import {Aventyr} from './aventyr.js';import {berattar} from './aventyrsljud.js';import {Hemma} from './hemma.js';import {ladda} from './aventyrsljud.js';
 import {WEB,STANDALONE,VERSION,uppdatera,missade,start as offline,state as offl} from './offline.js';
 const $=q=>document.querySelector(q),Q=new URLSearchParams(location.search),TEST=Q.has('test');
 // TOUCH: pekskärm med stora knappar. pad: iPad-läget, där allt sköts från paddan
@@ -35,14 +35,15 @@ function matt(){const d=document.createElement('div'),u=s=>{const p=document.cre
  d.textContent=[`Version ${VERSION||'Mac'}`,`Ruta ${innerWidth} x ${innerHeight}`,`Skärm ${S.width} x ${S.height}`,`vh ${u('100vh')}  dvh ${u('100dvh')}  svh ${u('100svh')}`,`Kanter ${e('top')} ${e('right')} ${e('bottom')} ${e('left')}`,`Hemskärm ${STANDALONE?'ja':'nej'}  vriden ${rot?'ja':'nej'}`,`iOS ${(navigator.userAgent.match(/(?:OS|Version)[ /]([\d_.]+)/)||[])[1]||'?'}`,`Bild ${renderer.domElement.width} x ${renderer.domElement.height}  nivå ${qual}`,'',niva.text(),Tid.text(),'','Tryck för att stänga'].join('\n');d.onclick=()=>d.remove();document.body.append(d)}
 const WARM=!TEST||Q.has('warm');
 const renderer=new THREE.WebGLRenderer({canvas:$('#c'),powerPreference:'high-performance',antialias:false});renderer.debug.checkShaderErrors=Q.has('felsok');
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.80;
-const scene=new THREE.Scene();const sun=new THREE.DirectionalLight(0xffe0b0,4.3);sun.castShadow=true;sun.shadow.mapSize.set(TOUCH?2048:3072,TOUCH?2048:3072);sun.shadow.bias=-.0004;sun.shadow.normalBias=.045;const sc=sun.shadow.camera;sc.left=sc.bottom=-62;sc.right=sc.top=62;sc.near=1;sc.far=260;scene.add(sun,sun.target);
+renderer.shadowMap.enabled=true;skuggpass(renderer);renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.80;
+const scene=new THREE.Scene();/* annars räknar three.js om platsen för allt i världen, varje bild */scene.matrixAutoUpdate=false;const sun=new THREE.DirectionalLight(0xffe0b0,4.3);sun.castShadow=true;sun.shadow.mapSize.set(TOUCH?2048:3072,TOUCH?2048:3072);sun.shadow.bias=-.0004;sun.shadow.normalBias=.045;const sc=sun.shadow.camera;sc.left=sc.bottom=-62;sc.right=sc.top=62;sc.near=1;sc.far=260;scene.add(sun,sun.target);
 const lampL=[0,1,2].map(()=>{const l=new THREE.PointLight(0xffb765,0,26,1.6);scene.add(l);return l});
 let views=[],pr=Math.min(devicePixelRatio,+Q.get('pr')||(PHONE?2.2:1.75)),grassR=78,tick=0;
+let rn=0,rt3=0,rms=0;/* för siffrorna bakom versionsnumret */
 class Views extends Pass{constructor(){super();this.needsSwap=false}
  render(r,wb,rb){r.setRenderTarget(rb);r.setScissorTest(false);rb.scissorTest=false;rb.viewport.set(0,0,rb.width,rb.height);r.clear();rb.scissorTest=true;const n=views.length;
   M.bild=(M.bild||0)+1;
-  views.forEach((v,i)=>{const x=Math.floor(rb.width*i/n),w=Math.floor(rb.width/n);rb.viewport.set(x,0,w,rb.height);rb.scissor.set(x,0,w,rb.height);r.setRenderTarget(rb);prep(v);game.parts.mat.uniforms.H.value=rb.height;if(W.H)W.H.value=rb.height;r.autoClear=false;r.render(scene,v.cam)});
+  views.forEach((v,i)=>{const x=Math.floor(rb.width*i/n),w=Math.floor(rb.width/n);rb.viewport.set(x,0,w,rb.height);rb.scissor.set(x,0,w,rb.height);r.setRenderTarget(rb);prep(v);game.parts.mat.uniforms.H.value=rb.height;if(W.H)W.H.value=rb.height;r.autoClear=false;r.render(scene,v.cam);rn+=r.info.render.calls;rt3+=r.info.render.triangles});
   // backspegel: visar vägen bakom när man har släppt något
   views.forEach((v,i)=>{if(!(v.mir>0)||!v.kart)return;const w0=rb.width/n,[mx,my,mw,mh]=mirRect(n),x=Math.floor(rb.width*i/n+mx*w0),w=Math.floor(mw*w0),h=Math.floor(mh*rb.height),y=Math.floor(rb.height*(1-my)-h);const k=v.kart,c=v.mc||(v.mc=new THREE.PerspectiveCamera(58,1,.3,400));const sh=Math.sin(k.dir),ch=Math.cos(k.dir);c.position.set(k.x-sh*1.2,k.y+3.0*k.big,k.z-ch*1.2);const dp=k.drop&&k.drop.o.parent?k.drop.o.position:null;if(dp){const D=dp.distanceTo(c.position);c.lookAt(dp.x,dp.y+.5,dp.z);c.fov=Math.min(62,Math.max(13,2*Math.atan((k.drop.kind=='chicken'?3.6:2.6)/D)*57.3))}else c.lookAt(k.x-sh*14,k.y+.3,k.z-ch*14);c.aspect=w/h;c.updateProjectionMatrix();rb.viewport.set(x,y,w,h);rb.scissor.set(x,y,w,h);r.setRenderTarget(rb);r.clear();for(const q of game.karts)q.v3.g.visible=true;const au=r.shadowMap.autoUpdate;r.shadowMap.autoUpdate=false;k.v3.g.visible=game.parts.obj.visible=false;/* spegeln är liten, så där räcker enklare former redan nära */c.updateMatrixWorld();W.niv?.valj(c,h);for(const q in game.svep)game.svep[q].fyll(c,h);for(const q of W.cells)if(q.hi){const n=Math.hypot(q.x-c.position.x,q.z-c.position.z)<q.r*.4*Math.min(3,58/c.fov);for(const m of q.hi)m.visible=n;q.lo.visible=!n}W.sam?.fyll(c,h);r.render(scene,c);k.v3.g.visible=game.parts.obj.visible=true;r.shadowMap.autoUpdate=au});
   rb.scissorTest=false;rb.viewport.set(0,0,rb.width,rb.height);r.autoClear=true}}
@@ -84,7 +85,7 @@ function prep(v){const f=v.focus,ts=124/sun.shadow.mapSize.x;right.crossVectors(
  // skugg- och ljusdata som världens material behöver för just den här vyn
  shc.value.set(sun.target.position.x,sun.target.position.z);v.cam.updateMatrixWorld();M.sunV.value.copy(SUN).transformDirection(v.cam.matrixWorldInverse);
  const cp=v.cam.position,q=grassR/78*(views.length>1?.8:1);if(strid)strid.syns(cp,q);for(const c of W.cells){const d=Math.hypot(c.x-cp.x,c.z-cp.z)+(strid?45:0);if(TOUCH||strid||c.s===false){/* på långt håll syns skuggorna knappt, och de är dyra att rita */const s=!strid&&(!TOUCH||Math.hypot(c.x-f.x,c.z-f.z)<(qual<3?62:qual<5?46:32));if(c.s!==s){c.s=s;for(const m of c.m?[c.m]:[...c.hi,...(c.lo.isMesh?[c.lo]:c.lo.children)]){m.userData.cs??=m.castShadow;m.castShadow=s&&m.userData.cs}}}if(c.m)c.m.visible=d<c.r*q;else{const h=d<c.r*q;for(const m of c.hi)m.visible=h;c.lo.visible=!h}}
- const hoj=renderer.getDrawingBufferSize(dbs).y;sun.updateMatrixWorld();sun.shadow.updateMatrices(sun);const sf=sun.shadow.getFrustum();W.niv?.valj(v.cam,hoj);W.sam?.fyll(v.cam,hoj,sf);for(const k in game.svep)game.svep[k].fyll(v.cam,hoj,sf);
+ const hoj=renderer.getDrawingBufferSize(dbs).y;sun.updateMatrixWorld();sun.shadow.updateMatrices(sun);const sf=sun.shadow.getFrustum();solrikt(SUN);W.niv?.valj(v.cam,hoj);W.sam?.fyll(v.cam,hoj,sf);if(strid?.sam){strid.root.updateMatrixWorld();strid.sam.fyll(v.cam,hoj,sf);strid.klump.fyll(v.cam,hoj,sf)}for(const k in game.svep)game.svep[k].fyll(v.cam,hoj,sf);
  // en bil som hamnar precis framför kameran döljs i just den vyn, så att den inte täcker hela bilden
  if(v.kart)for(const k of game.karts){const n=(v.kart.done?5:2.3)*Math.max(1,k.big||1);k.v3.g.visible=k===v.kart||(k.x-cp.x)**2+(k.z-cp.z)**2>n*n}
  if(game.karts)for(const k of game.karts)if(k.v3&&k.v3.lod)k.v3.lod(v.kart==k||(k.x-cp.x)**2+(k.z-cp.z)**2<15*15,v.kart==k);
@@ -405,9 +406,9 @@ function kompisBort(){if(strid&&strid.N&&screen=='strid'&&!strid.sp[1].borta){st
 // ett äventyr börjar
 async function borja(ii,c,kupp){if(busy)return;const hem=ii<0,i=hem?0:ii;const bid=++beginId;if(c){skilda=false;left.clear();racing.clear();readyN.clear();for(const q of c.sp)racing.add(q.owner);goAt=null;gGO=null}aven=true;track=i;if(!hem)store.set('track',i);cdT=1e9;cfg=null;game.clock=null;if(T.id!==i)await useTrack(i);if(bid!==beginId)return;clearStage();stage.p=null;stage.home=false;hearts.splice(0).forEach(m=>scene.remove(m));game.clear();game.state='strid';A.engineOff();
  gava0=gava.s;endT=0;endM=false;if(hem&&kupp)store.set('kupp2',0);strid=new(hem?Hemma:Aventyr)({hem:hem?hemIn(c):null,guld:av.g[i],hjalp:store.get('hjalp',null),scene,M,tx,parts:game.parts,sky:s=>game.sky(s),varld:i,niva:c?c.niva:av.v[i],bild:c=>fthumbs[c],sp:c?c.sp.map((q,k)=>({...q,plats:k,egen:q.owner===net.id})).sort((a,b)=>b.egen-a.egen):human(),ui:SUI,nat:c&&c.sp.length>1?{nr:c.nr,vard:net.host,forst:net.id===Math.min(...c.sp.map(q=>q.owner)),send:m=>net&&net.send({...m,g:c.nr})}:null});
- views=strid.egna.map(()=>mkView());strid.steg(.001);views.forEach((v,k)=>strid.kamera(v,k,.016,views.length>1));for(const h of hs){for(const q of['.ban','.medal','.komb'])h.querySelector(q).classList.remove('on');h.querySelector('.stars b').textContent=0}SUI.kung(null);
+ strid.sam=new Samling(strid.root,strid.delar.map(d=>d.m));for(const n of[12,14])egnaNivaer(blob(n),[[.025,blob(7)],[.07,blob(4)]]);strid.klump=new Klump(strid.root);views=strid.egna.map(()=>mkView());strid.steg(.001);views.forEach((v,k)=>strid.kamera(v,k,.016,views.length>1));for(const h of hs){for(const q of['.ban','.medal','.komb'])h.querySelector(q).classList.remove('on');h.querySelector('.stars b').textContent=0}SUI.kung(null);
  show('strid');resize();$('#cd').innerHTML='';const t=$('#touch');t.classList.add('hard');t.classList.add('hint');t.classList.toggle('two',views.length>1);strid.egna.forEach((_,k)=>SUI.vapen(k,null));A.song(null);A.theme(i,true);strid.vanta=true;if(net)net.kor=false/* medan ön görs i ordning kan paddan vara tyst en stund utan att räknas som borta */;await warm(bid);if(bid!==beginId)return;if(strid.N&&net){const klar=new Promise(r=>gGO=r);readyN.add(net.id);net.send({t:'gredo',g:c.nr});msg('Väntar på kompisen …',9e4);gRedo();await Promise.race([klar,nap(60000)]);gGO=null;if(bid!==beginId)return;msg('',0)}strid.vanta=false;last=0;A.sfx.mega({r:.7});setTimeout(()=>t.classList.remove('hint'),7000)}
-function slutaStrid(){if(!strid)return;if(SUI.vyer)SUI.film(false);strid.dispose();strid=null;store.set('gava',gava);SUI.kung(null);$('#vagor').innerHTML='';for(const b of TP){b.fire.dataset.k='?';b.fire.classList.remove('kast','has','skott','slapp');b.fire.querySelector('.am').textContent=''}for(const h of hs){const s=h.querySelector('.slot');s.dataset.k='?';s.classList.remove('has');h.querySelector('.komb').classList.remove('on')}if(game.state=='strid')game.state='show'}
+function slutaStrid(){if(!strid)return;if(SUI.vyer)SUI.film(false);strid.sam?.bort();strid.klump?.bort();strid.dispose();strid=null;store.set('gava',gava);SUI.kung(null);$('#vagor').innerHTML='';for(const b of TP){b.fire.dataset.k='?';b.fire.classList.remove('kast','has','skott','slapp');b.fire.querySelector('.am').textContent=''}for(const h of hs){const s=h.querySelector('.slot');s.dataset.k='?';s.classList.remove('has');h.querySelector('.komb').classList.remove('on')}if(game.state=='strid')game.state='show'}
 // det som striden vill visa på skärmen
 const SUI={stjarna(i,n){const s=hs[i].querySelector('.stars');s.querySelector('b').textContent=strid.sp[i].stj;again(s,'bump');SUI.del=(SUI.del||0)+n;if(SUI.del>=3){SUI.del-=3;gava.s++;SUI.spara=1}},
  ban(i,t,c){banner(hs[i],t,c)},alla(t,c){views.forEach((_,i)=>banner(hs[i],t,c));berattar(t)},
@@ -461,11 +462,12 @@ async function shots(only=-1,ride=-1,skin=0,vila=null,klara=null){const r=256,s=
 // ---------- loop ----------
 let endM=false,last=0,qual=0;
 // en långsam dator räknar flera små steg per bild, så att spelet alltid går i rätt fart
-function frame(dt){tick++;uni.time.value+=dt;W.anim&&W.anim(uni.time.value,dt);if(strid){stridBild(dt);sound();comp.render(dt);return}if(screen=='race'||screen=='end'){if(game.state=='grid')count(dt);input()}const n=Math.max(1,Math.ceil(dt/.034)),h=dt/n;for(let i=0;i<n;i++){game.step(h);if(game.state!='show')for(const v of views)chase(v,h)}
+function frame(dt){tick++;uni.time.value+=dt;W.anim&&W.anim(uni.time.value,dt);if(strid){stridBild(dt);sound();ritaBild(dt);return}if(screen=='race'||screen=='end'){if(game.state=='grid')count(dt);input()}const n=Math.max(1,Math.ceil(dt/.034)),h=dt/n;for(let i=0;i<n;i++){game.step(h);if(game.state!='show')for(const v of views)chase(v,h)}
  if(game.state=='show')menuCam(uni.time.value,Math.min(dt,.05));else{for(const v of views)if(v.mir>0)v.mir-=dt;const mine=views.map(v=>v.kart);hud();
   if(net)net.kor=game.state=='race';if(net&&(snapT+=dt)>.033){snapT=0;net.send({t:'s',k:game.snap()})}
   if(screen=='race'&&mine.length&&mine.every(k=>k.done)&&(endT+=dt)>3.2){free();learn();show('end');results()}if(screen=='end'&&(endT+=dt)>10&&!endM){endM=true;A.song('menu')}}
- sound();comp.render(dt)}
+ sound();ritaBild(dt)}
+function ritaBild(dt){const a=performance.now();comp.render(dt);rms+=performance.now()-a}
 // sänker kvaliteten stegvis om datorn inte hinner med
 // nivå 0 är bäst. Varje dator väljer sin egen nivå, och den sparas till nästa gång.
 const QMAX=7,PR0=pr,SH0=sun.shadow.mapSize.x;
@@ -476,7 +478,7 @@ function adapt(ms){if(screen!='race'&&screen!='strid'){if(niva.lopp)niva.efter()
 // hur tätt skärmen lämnar ut bilder när inget ritas
 async function takt(){const L=[];let a=0;for(let i=0;i<13;i++){const t=await Promise.race([new Promise(r=>requestAnimationFrame(r)),nap(200).then(()=>0)]);if(t&&a&&i>2)L.push(t-a);a=t}L.sort((x,y)=>x-y);return L.length>5?L[L.length>>1]:16.7}
 document.addEventListener('visibilitychange',()=>{last=0});
-function loop(t){requestAnimationFrame(loop);if(busy||!last){last=t;return}const ms=t-last;last=t;if(ms<=0)return;if(adapt(ms))return;frame(Math.min(ms/1000,.4));menybild(ms);Tid.bild(ms,screen=='race'?'Bana '+(T.id+1):screen=='strid'?'Äventyr':'',qual)}
+function loop(t){requestAnimationFrame(loop);if(busy||!last){last=t;return}const ms=t-last;last=t;if(ms<=0)return;if(adapt(ms))return;{rn=rt3=rms=0;const a=performance.now();frame(Math.min(ms/1000,.4));Tid.arbete(performance.now()-a-rms,rms,rn,rt3)}menybild(ms);Tid.bild(ms,screen=='race'?'Bana '+(T.id+1):screen=='strid'?'Äventyr':'',qual)}
 // Starten: menyn syns direkt ovanpå en bild av sig själv, och spelet görs klart bakom den i små bitar.
 // Den som väljer något innan allt är klart får se laddstrecket en stund och kommer sedan dit hen ville.
 let klar=false,vantar=null,oppnad=0,sparr=0;

@@ -1,7 +1,7 @@
 // Vilken grafiknivå orkar skärmen? 0 är finast. Nivån sänks direkt om det går trögt, men höjs bara mellan loppen, ett steg i taget.
 // Klarar den inte ett högre steg dröjer det längre innan steget provas igen, så att den varken fastnar eller vippar fram och tillbaka.
 // Höj KOST när spelet har blivit tydligt lättare eller tyngre att rita: då glöms det gamla och nivån hittas på nytt.
-const KOST=1,VIKT=[1,.97,.92,.84,.75,.70,.65,.62];
+const KOST=2,VIKT=[1,.97,.92,.84,.75,.70,.65,.62];
 const TOM={w:0,sum:0,k:0,jamna:0};
 export class Niva{
  constructor(las,spara,forsta,max=7,nu=()=>Date.now()){const s=las();Object.assign(this,{spara,max,nu,tak:16.7,jamn:false,lopp:null});
@@ -30,7 +30,7 @@ export class Niva{
   if(!trog){if(L.spar.length&&L.ner)L.spar=[];return-1}
   // blev det bättre av de förra stegen? Annars är det något annat än grafiken som tar tid, och då ska den inte offras
   const S=L.spar,hjalpte=!S.length||m<S[0][1]*.92;S.push([this.q,m]);
-  if(!hjalpte&&S.length>2){if(this.q<this.max)return this.byt(L,this.max,`${namn} ${m|0} ms, provar enklast`);const q=S[0][0];for(const[k]of S){delete this.s.vanta[k];this.s.miss[k]=Math.max(0,(this.s.miss[k]||1)-1)}L.last=true;L.ner=0;this.s.las=[q,6];return this.byt(L,q,'enklare hjälpte inte',1)}
+  if(!hjalpte&&S.length>2){if(this.q<this.max)return this.byt(L,this.max,`${namn} ${m|0} ms, provar enklast`);/* den finaste av de nivåer som gick ungefär lika bra som den bästa */const b=Math.min(...S.map(x=>x[1])),q=S.find(x=>x[1]<=b*1.08)[0];for(const[k]of S){delete this.s.vanta[k];this.s.miss[k]=Math.max(0,(this.s.miss[k]||1)-1)}L.last=true;L.ner=0;this.s.las=[q,6];return q===this.q?-1:this.byt(L,q,'enklare hjälpte inte',1)}
   if(this.q>=this.max)return-1;return this.byt(L,this.q+(m>60?2:1),`${namn} ${m|0} ms`)}
  byt(L,q,t,upp){if(!upp){this.miss(this.q);L.ner++}Object.assign(L,TOM);return this.till(q,t)}
  efter(){const L=this.lopp,s=this.s;this.lopp=null;if(!L||L.t<2e4&&!L.ner)return;const jamn=this.jamn=!L.ner&&L.sen/L.n<.05;s.sen=this.nu();if(s.las?.[1]>0)s.las[1]--;if(this.sparlage){this.spara(s);return}

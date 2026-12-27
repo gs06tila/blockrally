@@ -16,9 +16,11 @@ export function kvar(del=0){const t=performance.now(),i=steg.length-1,F=forra,sl
 const varv=t=>{if(!igang)return;if(sen&&t-sen>50&&!document.hidden){stopp.push([Math.round(sen),Math.round(t-sen),gor]);stopp.sort((a,b)=>b[1]-a[1]);stopp.length=Math.min(stopp.length,5)}if(mat&&sen)mat.push(t-sen);sen=t;requestAnimationFrame(varv)};requestAnimationFrame(varv);
 export function startKlar(v){steget('klart');setTimeout(()=>{mat=[]},800);setTimeout(()=>{igang=false;const o=las();/* så tätt som skärmen lämnar ut bilder. Högst 30 betyder nästan alltid lågeffektläge */const d=(mat||[]).sort((a,b)=>a-b),p=d[d.length*.1|0];if(d.length>20)o.tak=p>28?30:p>14?60:120;o.start=[{v,d:new Date().toTimeString().slice(0,5),steg,stopp},...(o.start||[])].slice(0,3);o[sist?.v==v?'vanlig':'kall']=steg;spara(o)},4000)}
 // loppen: bildernas längd i fack om en millisekund
-let fack=null,vad='',niva=[];
-export function bild(ms,namn,q){if(!namn){if(fack)lopp();return}if(vad!=namn){if(fack)lopp();vad=namn;fack=new Uint32Array(201);niva=[q,q]}fack[Math.min(200,Math.round(ms))]++;niva[1]=q}
+let fack=null,vad='',niva=[],arb=[0,0,0,0,0];
+// hur tiden delas: spelets regler, att ge ritorder, hur många ritningar och trianglar. Resten av bildens tid är grafikkortets
+export const arbete=(spel,rita,n,tri)=>{if(fack){arb[0]++;arb[1]+=spel;arb[2]+=rita;arb[3]+=n;arb[4]+=tri}};
+export function bild(ms,namn,q){if(!namn){if(fack)lopp();return}if(vad!=namn){if(fack)lopp();vad=namn;fack=new Uint32Array(201);niva=[q,q];arb=[0,0,0,0,0]}fack[Math.min(200,Math.round(ms))]++;niva[1]=q}
 function lopp(){const f=fack,n=f.reduce((a,b)=>a+b,0);fack=null;const namn=vad;vad='';if(n<300)return;const del=k=>{let s=0;for(let i=0;i<201;i++)if((s+=f[i])>=n*k)return i;return 200};
- const o=las();o.lopp=[{d:new Date().toTimeString().slice(0,5),namn,n,m:del(.5),p:del(.95),q:del(.99),niva},...(o.lopp||[])].slice(0,4);spara(o)}
-export function text(){if(fack)lopp();const o=las(),s=x=>(x/1000).toFixed(1).replace('.',',');
- return[...(o.tak?[`Skärmen ger högst ${o.tak} bilder i sekunden`]:[]),...(o.start||[]).map(q=>`Start ${q.d}: ${q.steg.map(([n,t])=>n+' '+s(t)).join('  ')}\n  stopp ${q.stopp.map(([a,b,c])=>`${b} ms vid ${s(a)}${c?' '+c:''}`).join(', ')||'inga'}`),...(o.lopp||[]).map(q=>`${q.d} ${q.namn}: ${q.m} / ${q.p} / ${q.q} ms  nivå ${q.niva.join(' till ')}`)].join('\n')}
+ const o=las();o.lopp=[{d:new Date().toTimeString().slice(0,5),namn,n,m:del(.5),p:del(.95),q:del(.99),niva,a:arb[0]?arb.slice(1).map(v=>v/arb[0]):null},...(o.lopp||[])].slice(0,4);spara(o)}
+export function text(){if(fack)lopp();const o=las(),s=x=>(x/1000).toFixed(1).replace('.',','),k=x=>x.toFixed(1).replace('.',',');
+ return[...(o.tak?[`Skärmen ger högst ${o.tak} bilder i sekunden`]:[]),...(o.start||[]).map(q=>`Start ${q.d}: ${q.steg.map(([n,t])=>n+' '+s(t)).join('  ')}\n  stopp ${q.stopp.map(([a,b,c])=>`${b} ms vid ${s(a)}${c?' '+c:''}`).join(', ')||'inga'}`),...(o.lopp||[]).map(q=>`${q.d} ${q.namn}: ${q.m} / ${q.p} / ${q.q} ms  nivå ${q.niva.join(' till ')}${q.a?`\n  spel ${k(q.a[0])}, ritorder ${k(q.a[1])} ms, ${Math.round(q.a[2])} ritningar, ${k(q.a[3]/1e6)} milj`:''}`)].join('\n')}
