@@ -4,6 +4,7 @@ import {sfx} from './audio.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {R,cl,ang,rgb,TAU,tint,FM,gelemonster} from './gele.js';
 import {hjartan,skylt} from './resa.js';
+import {GRADDE} from './gradde.js';
 /* hp: hjärtan. s: storlek. gel: färg ur öns tre (-1 = guld). min: ansikte när det är lugnt. stj: stjärnor man får.
    fart, hopp: hur det skuttar. nara: så nära måste det vara för att ta sats. ryck: farten i anfallet */
 export const TYPER=[
@@ -45,13 +46,27 @@ const gryta=()=>sak('gryta',()=>mergeGeometries([tint(new THREE.SphereGeometry(.
 const strut=()=>sak('strut',()=>mergeGeometries([tint(new THREE.ConeGeometry(.52,1.0,20).translate(0,.5,0),'#e0a050'),tint(new THREE.TorusGeometry(.50,.10,10,26).rotateX(Math.PI/2),'#fff4dd'),...[.25,.5].map(y=>tint(new THREE.TorusGeometry(.52*(1-y)+.01,.025,6,22).rotateX(Math.PI/2).translate(0,y,0),'#a8682c'))]));
 const kaka=()=>sak('kaka',()=>{const L=[tint(new THREE.CylinderGeometry(1.0,1.0,.22,32).rotateX(Math.PI/2),'#d9954e'),tint(new THREE.TorusGeometry(1.0,.13,10,36),'#b8712f')];[[.0,.05],[.45,.35],[-.5,.4],[-.35,-.45],[.5,-.35],[.05,.68],[.02,-.72],[-.72,-.05],[.74,.02]].forEach(([x,y],i)=>L.push(tint(new THREE.SphereGeometry(.13,10,8).scale(1,1,.6).translate(x,y,.13),i%3?'#4a230f':'#ff4f9a')));return mergeGeometries(L)});
 // grädden som hamnar i ansiktet, med ett körsbär
-const gradde=()=>sak('gradde',()=>{const L=[];for(const[x,y,r]of[[0,1.15,.42],[-.40,1.32,.31],[.42,1.30,.33],[-.32,.88,.30],[.34,.90,.28],[0,1.55,.26],[.02,.66,.2]])L.push(tint(new THREE.SphereGeometry(r,14,10).scale(1,1,.55).translate(x,y,1.02),'#fff6e6'));L.push(tint(new THREE.SphereGeometry(.15,12,10).translate(.08,1.28,1.34),'#e0102e'),tint(new THREE.SphereGeometry(.12,8,6).scale(1,1.9,.7).translate(.30,.52,1.04),'#fff6e6'));return mergeGeometries(L)});
-export const graddeMesh=()=>{const q=new THREE.Mesh(gradde(),FM());q.renderOrder=3;return q};
+// Den är formad efter ansiktet och ligger utsmetad i virvlar som rinner. torkad: samma grädde när ögonen har torkats fram
+let graddM=null;const GM=()=>graddM||(graddM=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.58,clearcoat:.22,clearcoatRoughness:.5,emissive:0xffe6c4,emissiveIntensity:.05}));
+const jordgubbe=(x,y,z,s,rz)=>{const L=[],b=new THREE.SphereGeometry(.13,14,12),p=b.attributes.position;for(let i=0;i<p.count;i++){const q=p.getY(i)/.13,k=q<0?1+.42*q:1-.12*q;p.setXYZ(i,p.getX(i)*k,p.getY(i)*1.25,p.getZ(i)*k)}b.computeVertexNormals();L.push(tint(b,'#e01226'));
+ for(let i=0;i<10;i++){const a=i*2.4,h=.09-.022*i,r=.128*(h<0?1+.42*h/.13*.8:1);L.push(tint(new THREE.SphereGeometry(.012,5,4).scale(1,1.5,1).translate(Math.cos(a)*r,h,Math.sin(a)*r),'#ffd98a'))}
+ for(let i=0;i<5;i++)L.push(tint(new THREE.ConeGeometry(.035,.13,5).scale(1,1,.4).rotateX(1.25).translate(0,.165,.055).rotateY(i*TAU/5),'#3f9c33'));return L.map(g=>g.rotateX(.55).rotateZ(rz).scale(s,s,s).translate(x,y,z))};
+const botten=(a0,a1)=>{const L=[tint(new THREE.LatheGeometry([[.40,-.05],[.52,-.04],[.62,.06],[.68,.16],[.62,.20],[.55,.14],[.42,.03],[.40,-.05]].map(q=>new THREE.Vector2(...q)),Math.ceil((a1-a0)*7),a0,a1-a0),'#cf8f48')],n=Math.round((a1-a0)*3.4);for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;L.push(tint(new THREE.SphereGeometry(.085,9,7).translate(Math.sin(a)*.65,.18,Math.cos(a)*.65),'#dba05a'))}return L};
+const gradde=(sort,torkad)=>sak('gradde'+sort+(torkad?1:0),()=>{const D=GRADDE[sort],z=torkad&&D.o||D.z,g=new THREE.BufferGeometry(),P=new Float32Array(z.length*3);z.forEach((q,i)=>P.set([D.xy[i*2]/1e3,D.xy[i*2+1]/1e3,q/1e3],i*3));g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(GRADDE.f);g.computeVertexNormals();
+ tint(g,'#fff3dc');{const c=g.attributes.color.array;for(let i=0;i<c.length;i++)c[i]*=1.22}const L=[g],F=n=>D.n[n].map(q=>q/1e3);const J=(n,s,r)=>{const[x,y,q]=F(n);L.push(...jordgubbe(x,y,q+.07,s,r))},B=(n,a,b,r)=>{const[x,y,q]=F(n);for(const h of botten(a,b))L.push(h.translate(0,0,-.60).rotateX(1.15).rotateZ(r).translate(x,y,q+.03))};if(!torkad)J(0,1.25,.3);J(1,1.05,.9);J(2,.95,-.5);B(3,-.55,.55,-.7);B(4,-.35,.4,.8);return mergeGeometries(L.map(q=>{q.deleteAttribute('uv');return q}))});
+// hela tårtan, sedd underifrån: den sitter kvar i ansiktet en stund innan den glider av
+const formen=()=>sak('formen',()=>mergeGeometries([...botten(0,TAU),tint(new THREE.CylinderGeometry(.53,.44,.07,30).translate(0,-.03,0),'#c98a45'),tint(new THREE.TorusGeometry(.30,.022,6,26).rotateX(Math.PI/2).translate(0,-.068,0),'#a96c30')].map(g=>(g=g.index?g:g,g.deleteAttribute('uv'),g))).rotateX(-Math.PI/2).scale(1.12,1.12,1.12));
+export const graddeMesh=(sort='kung')=>{const q=new THREE.Mesh(gradde(sort),GM());q.castShadow=true;return q};
+/* tårtans gång: 0-0,45 sitter hela tårtan kvar, sedan glider den av. Vid 1,95 är ögonen framtorkade, vid 3,6 är det mesta borta */
+const TORKAD=1.95;function tartan(w,m){const u=m.u,t=m.lt,g=u.gr,f=u.form,n=t<TORKAD?0:1;if(u.grn!==n){if(n&&u.grn===0){w.bst(m.x+Math.sin(m.h)*m.s,m.y+m.s*1.2,m.z+Math.cos(m.h)*m.s,16,5,[[1,.96,.88],[1,.9,.78]],.24,0,10);sfx.plop?.({g:.35})}u.grn=n;g.geometry=gradde('monster',n)}
+ // grädden landar med en smäll, och sjunker lite när den rinner
+ const s=t<.16?.72+.40*Math.sin(t/.16*1.9):1.0+.10*Math.exp(-(t-.16)*7)*Math.cos((t-.16)*30);g.scale.set(s,s,1);g.position.set(0,1.1*(1-s)-.05*Math.min(1,t/3),0);
+ const k=Math.max(0,t-.45);f.visible=k<.75;if(f.visible){f.position.set(.03*Math.sin(t*50)*Math.max(0,1-t*4),1.10-.35*k-3.6*k*k,1.42+.30*k+.35*k*k);f.rotation.set(-.05+1.9*k*k*1.6,0,.12+.5*k)}}
 const yrG=()=>sak('yr',()=>mergeGeometries([0,1,2,3].map(i=>{const a=i*TAU/4,s=new THREE.Shape();for(let k=0;k<10;k++){const b=k*Math.PI/5+Math.PI/2,q=k%2?.10:.20;k?s.lineTo(Math.cos(b)*q,Math.sin(b)*q):s.moveTo(Math.cos(b)*q,Math.sin(b)*q)}return tint(new THREE.ExtrudeGeometry(s,{depth:.06,bevelEnabled:false}).rotateY(a).translate(Math.sin(a)*.95,0,Math.cos(a)*.95),i%2?'#ffffff':'#ffd23a')})));
 let yrM=null;export function yrStjarnor(){const o=new THREE.Mesh(yrG(),yrM||(yrM=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,color:0xdddddd})));o.visible=false;return o}
 
 // ---------- skapa ----------
-export function nytt(w,{id,ty,x,z,bet,y}){const T=TYPER[ty],c=T.gel<0?'#ffc21a':w.O.gel[T.gel],o=gelemonster(w.M,c),u=o.userData;if(T.gel<0)u.m.metalness=.5
+export function nytt(w,{id,ty,x,z,bet,y}){gradde('monster');gradde('monster',1);formen();/* görs en gång, så att första tårtan inte hackar */const T=TYPER[ty],c=T.gel<0?'#ffc21a':w.O.gel[T.gel],o=gelemonster(w.M,c),u=o.userData;if(T.gel<0)u.m.metalness=.5
  const satt=(g,px,py,s=1)=>{const q=new THREE.Mesh(g,FM());q.position.set(px,py,0);q.scale.setScalar(s);q.castShadow=true;u.fig.fast('topp',q);return q};
  if(bet=='sov')u.mossa=satt(mossa(),0,1.93,1);else if(T.kastar)u.hatt=satt(strut(),0,1.93,1);else if(bet=='vakt'&&!T.skold)u.hatt=satt(gryta(),0,1.72,1.02);
  if(T.skold){const g=u.skold=new THREE.Group(),k=new THREE.Mesh(kaka(),new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.5,clearcoat:.4}));k.castShadow=true;g.add(k);g.scale.setScalar(1.12);o.add(g)}
@@ -62,7 +77,7 @@ export function nytt(w,{id,ty,x,z,bet,y}){const T=TYPER[ty],c=T.gel<0?'#ffc21a':
 export function bort(w,m){w.root.remove(m.o,m.u.hj);m.u.m.dispose();m.u.fig.slapp();m.u.hj.material.dispose()}
 
 // ---------- byta läge. Körs på båda paddorna, så allt som syns och hörs när läget byts hör hemma här ----------
-export function byt(w,m,l,tyst){const f=m.lage;if(f===l&&l!='traff'&&l!='attack')return;m.lage=l;m.lt=0;m.sats=l=='attack';const T=m.T;m.u.fig.spela(klippFor(m),{om:l=='traff',mjuk:tyst?.001:undefined});m.u.yr.visible=l=='yr';if(l=='kladd'&&!m.u.gr){m.u.fig.fast('mitt',m.u.gr=graddeMesh());m.u.gr.scale.set(1.18,1.05,1.1)};if(m.u.gr)m.u.gr.visible=l=='kladd';
+export function byt(w,m,l,tyst){const f=m.lage;if(f===l&&l!='traff'&&l!='attack')return;m.lage=l;m.lt=0;m.sats=l=='attack';const T=m.T;m.u.fig.spela(klippFor(m),{om:l=='traff',mjuk:tyst?.001:undefined});m.u.yr.visible=l=='yr';if(l=='kladd'&&!m.u.gr){m.u.fig.fast('mitt',m.u.gr=graddeMesh('monster'),m.u.form=new THREE.Mesh(formen(),GM()));m.u.form.castShadow=true};if(m.u.gr){m.u.gr.visible=m.u.form.visible=l=='kladd';m.u.grn=-1;if(l=='kladd')tartan(w,m)}
  if(tyst)return;
  if(f=='gomd'){m.o.visible=true;sfx.plop();w.bst(m.x,m.y+1,m.z,26,6,[[.25,.55,.15],[.4,.75,.2],rgb(m.c,1.2)],.3,1,7);const b=w.buskar.find(q=>q.i===m.id-1);if(b)b.sk=1.2}
  if(l=='vakna'){m.vis=4;m.vq=6;w.visaBubbla(m,['utrop'],.8,.8);sfx.boing({g:.45,r:1.3});if(m.u.mossa){w.slang(m.u.mossa,m);m.u.mossa=null}}
@@ -114,7 +129,7 @@ export function rita(w,m,dt,nara){const u=m.u,o=m.o;m.fl*=1-Math.min(1,dt*8);m.v
  // det krymper lite för varje hjärta det tappar
  m.storlek+=((.78+.22*m.hp/m.max)-m.storlek)*Math.min(1,dt*7);const k=RORELSE[m.lage](m),s=m.s*m.storlek,q=cl(m.q+(k.q||0),-.55,.6);
  const sx=(k.sx||0)*m.s,ch=Math.cos(m.h),sh=Math.sin(m.h);o.position.set(m.x+ch*sx,m.y+(k.y||0),m.z-sh*sx);qA.setFromEuler(eu.set(k.rx||0,m.h,k.rz||0,'YXZ'));ax.set(Math.cos(m.lutH),0,-Math.sin(m.lutH));o.quaternion.copy(qB.setFromAxisAngle(ax,m.lut)).multiply(qA);o.scale.set(s*(1-q*.55)*(m.T.bred||1),s*(1+q),s*(1-q*.55));
- if(o.visible){/* ser på den närmaste, och rör sig glesare långt bort */const f=u.fig,kn=klippFor(m);if(f.regi.namn!=kn&&f.regi.namn!='kast'&&!(f.regi.namn=='vakna'||f.regi.namn=='traff'))f.spela(kn);m.ack=(m.ack||0)+dt;const L=m.lage;if(L=='sov'||L=='yr'||L=='kladd'||L=='gomd'||nara>18)f.mot(0,0);else{const p=w.narmast(m)[0],v=ang(mot(m,p.x,p.z)-m.h-(L=='radd'&&m.lt<.5?Math.PI:0));f.mot(Math.abs(v)<1.6?v:0,Math.atan2(p.y+1-m.y-m.s,Math.max(1,nara)))}if(nara<13||m.ack>(nara<30?.030:.066)){f.steg(m.ack);m.ack=0}}
+ if(o.visible){/* ser på den närmaste, och rör sig glesare långt bort */const f=u.fig,kn=klippFor(m);if(f.regi.namn!=kn&&f.regi.namn!='kast'&&!(f.regi.namn=='vakna'||f.regi.namn=='traff'))f.spela(kn);m.ack=(m.ack||0)+dt;const L=m.lage;if(L=='sov'||L=='yr'||L=='kladd'||L=='gomd'||nara>18)f.mot(0,0);else{const p=w.narmast(m)[0],v=ang(mot(m,p.x,p.z)-m.h-(L=='radd'&&m.lt<.5?Math.PI:0));f.mot(Math.abs(v)<1.6?v:0,Math.atan2(p.y+1-m.y-m.s,Math.max(1,nara)))}if(nara<13||m.ack>(nara<30?.030:.066)){f.steg(m.ack);m.ack=0}if(L=='kladd'&&u.gr)tartan(w,m)}
  if(u.yr.visible)u.yr.rotation.y=m.lt*4;
  if(u.skold&&m.utan){w.slang(u.skold,m);u.skold=null;w.bst(m.x,m.y+m.s,m.z,30,9,[[.75,.45,.2],[.95,.65,.35],[.3,.14,.06]],.32,0,9);sfx.wood({g:.8});sfx.bang({g:.3})}
  if(u.skold){const ner=m.lage=='yr'||m.lage=='sov'?1:m.lage=='attack'&&m.sats?-.35:0;m.sk=(m.sk||0)+(ner-(m.sk||0))*Math.min(1,dt*9);u.skold.position.set((m.sk>0?m.sk*1.2:0),.95-Math.max(0,m.sk)*.72,1.35+m.sk*.1-(m.stot=(m.stot||0)*(1-Math.min(1,dt*10)))*.4);u.skold.rotation.set(-Math.max(0,m.sk)*1.35+Math.sin(w.t*40)*m.stot*.25,0,0)}

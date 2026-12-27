@@ -52,8 +52,9 @@ export const KLIPP={
   yr:{slinga:1,T:4,m:'yr',k:{boj:t=>.22*s(t*5-.8),huv:t=>.28*s(t*5-1.5),VU:t=>.1+.5*s(t*5),HU:t=>.1-.5*s(t*5)}},
   // i bubblan: trycker sig mot väggen, tittar ut och ner
   bubbla:{slinga:1,T:2.6,m:[[0,'forvanad'],[1.1,'orolig'],[1.8,'forvanad']],k:{VL:t=>.55+.2*s(t*9),HL:t=>.55-.2*s(t*9),VU:.4,HU:.4,by:[0,0,1.1,-.7,1.8,-.7,2.6,0],vrid:t=>.4*s(t*2.4)}},
-  // tårta i ansiktet: skakar på huvudet och torkar sig med korta armar som inte når fram
-  kladd:{slinga:1,T:1.7,m:'ont',k:{huv:[0,0,.12,.4,.26,-.4,.40,.36,.54,-.3,.7,0,1.7,0],vrid:[0,0,.12,-.5,.26,.5,.40,-.45,.54,.35,.7,0,1.7,0],VL:t=>t%1.7>.7?.62+.2*s(t*19):.1,HL:t=>t%1.7>.7?.62-.2*s(t*19):.1,VU:t=>t%1.7>.7?.35:.9,HU:t=>t%1.7>.7?.35:.9}},
+  // tårta i ansiktet: stelnar, fäktar med armarna och skakar av tårtbotten. Torkar sig sedan med båda händerna, som vindrutetorkare, tittar fram och blir arg
+  kladd:{T:3.6,mjuk:.03,m:[[0,'ont'],[1.95,'yrvaken'],[2.3,'forvanad'],[2.75,'arg']],k:{nick:[0,-.42,.16,-.20,.45,-.05,.8,.20,1.15,.05,1.9,.12,2.1,-.16,2.6,-.05,3.0,.16,3.6,.05],huv:[0,0,.5,.08,.62,.36,.76,-.38,.90,.34,1.04,-.24,1.2,0,3.6,0],vrid:[0,0,.5,0,.62,-.42,.76,.44,.90,-.36,1.04,.2,1.2,0,2.3,0,2.45,.3,2.7,-.3,2.95,0,3.6,0],
+    VU:[0,1.1,.3,.7,.5,1.0,1.1,.9,1.25,.95,1.45,.45,1.65,.95,1.9,.50,2.1,.5,2.5,.1,3.6,0],HU:[0,1.1,.3,1.0,.5,.7,1.1,.9,1.25,.45,1.45,.95,1.65,.45,1.9,.50,2.1,.5,2.5,.1,3.6,0],VL:[0,-.3,.5,.1,1.1,.4,1.25,1.05,1.45,1.2,1.65,1.05,1.9,.95,2.15,.2,3.6,0],HL:[0,-.3,.5,.1,1.1,.4,1.25,1.2,1.45,1.05,1.65,1.2,1.9,.95,2.15,.2,3.6,0],AL:[0,.15,.5,.1,1.1,.1,1.25,.70,1.9,.70,2.15,.05,3.6,0]}},
   dod:{T:.5,mjuk:.03,m:'forvanad',k:{VU:1.2,HU:1.2}}},
  kung:{
   // står och väntar, redo: studsar lätt och har näven klar

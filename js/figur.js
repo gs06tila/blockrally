@@ -44,8 +44,8 @@ const kurvor=new WeakMap();function kurva(a,t){let k=kurvor.get(a);if(!k){const 
    boj böjd åt sidan, nick böjd framåt, vrid vriden, hals huvudet ner, huv huvudet på sned, ta tån upp, bred utplattad nertill
    VL/HL arm framåt-uppåt, VU/HU arm ut åt sidan, VB/HB armbåge böjd, VX/HX ben framåt
    VF/HF låret framåt, VG/HG benet ut, VK/HK knät böjt, huk båda knäna, los hur mycket foten hänger löst (djuren)
-   sv hur mycket svansen viftar, bx/by blicken åt sidan och uppåt, blink ögonlocken, dar darrande läpp, prat munnen pratar */
-export const NOLL={q:0,y:0,x:0,z:0,rx:0,ry:0,rz:0,boj:0,nick:0,vrid:0,hals:0,huv:0,ta:0,bred:0,VL:0,HL:0,VU:0,HU:0,VB:0,HB:0,VX:0,HX:0,VF:0,HF:0,VG:0,HG:0,VK:0,HK:0,huk:0,los:0,sv:0,bx:0,by:0,blink:0,dar:0,prat:0};const KAN=Object.keys(NOLL);
+   sv hur mycket svansen viftar, bx/by blicken åt sidan och uppåt, AL gelearmarna sträcks ut (0 är vanlig längd), blink ögonlocken, dar darrande läpp, prat munnen pratar */
+export const NOLL={q:0,y:0,x:0,z:0,rx:0,ry:0,rz:0,boj:0,nick:0,vrid:0,hals:0,huv:0,ta:0,bred:0,VL:0,HL:0,VU:0,HU:0,VB:0,HB:0,VX:0,HX:0,VF:0,HF:0,VG:0,HG:0,VK:0,HK:0,huk:0,los:0,sv:0,bx:0,by:0,blink:0,dar:0,prat:0,AL:0};const KAN=Object.keys(NOLL);
 /* Spelar rörelser ur KLIPP: byter mjukt mellan dem och räknar ut kanalerna. Används av alla figurer, även djuren och Opsis som har andra kroppar */
 export class Regi{
  constructor(sort){this.sort=sort;this.k={...NOLL};this.f={...NOLL};this.ut={...NOLL};this.t=0;this.ft=1;this.fd=.15;this.namn='';this.min='vila';this.fas=R()*10}
@@ -95,7 +95,7 @@ export class Figur{
     const e=this.ans,o=e.ora,w=e.or[1]==t?e.or[2]*Math.sin(e.or[2]*18)*.3:0,l=cl(-this.sl[1]*.05,-.35,.35);this.vrid('ora_'+s,o<0?o*.75-l:o*.14-l,0,t*((o<0?-o*.75:-o*.1)+w))}
    // svansen: viftar när man är glad, hänger när man är ledsen, och släpar efter kroppen
    const o=this.ans.ora,s=this.sl;this.sf+=dt*(5+7*Math.min(1.5,k.sv));const vy=(k.y+(this.vy||0)-(this.sy0??0))/Math.max(dt,.004);this.sy0=k.y+(this.vy||0);s[1]+=(cl(vy,-7,7)-s[1])*Math.min(1,dt*8);const a=k.sv*.62;this.vrid('svans1',.18+o*.35-s[1]*.04,Math.sin(this.sf)*a,0);this.vrid('svans2',.1+o*.4-s[1]*.06,Math.sin(this.sf-.9)*a*1.15,0)}
-  else if(B.arm_V)for(const s of'VH'){const t=s=='V'?1:-1;this.vrid('arm_'+s,0,t*k[s+'L'],-t*k[s+'U']);this.vrid('hand_'+s,0,t*k[s+'X'],-t*k[s+'B'])}
+  else if(B.arm_V)for(const s of'VH'){const t=s=='V'?1:-1;this.vrid('arm_'+s,0,t*k[s+'L'],-t*k[s+'U']);this.b['arm_'+s].scale.set(1,1+k.AL,1);this.vrid('hand_'+s,0,t*k[s+'X'],-t*k[s+'B'])}
   const mi=this.min||k&&this.regi.min||'vila',A=this.ans;const e=this.extra;if(e.bx||e.by){k.bx+=e.bx;k.by+=e.by}A.steg(dt,k,mi);for(const m of this.nat)if(m.morphTargetInfluences)A.skriv(m.morphTargetInfluences);if(B.oga_V)for(const s of'VH')this.vrid('oga_'+s,-A.by*.5,A.bx*.6,0);this.klar()}
  klar(){for(const b of this.lista)b.updateMatrix()}
  /* se åt ett håll: v åt sidan och n uppåt, i radianer. Huvudet hinner efter i sin egen takt */
