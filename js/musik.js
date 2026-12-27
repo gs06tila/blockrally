@@ -7,6 +7,8 @@ export class Band{
  constructor(C,ut,bank,I){this.C=C;this.ut=ut;this.b=bank;this.I=I;this.lage={van:[]};this.nu=null;this.nasta=null;this.fram=0;this.antal=0;this.tyst=0;
   // filen börjar med ett knäpp, för olika spelare lägger till olika mycket tystnad först i en mp3
   const d=bank.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.35)i++;this.o=i<d.length*.02?i/bank.sampleRate:.06}
+ // gör något vid en tid i ljudets klocka, som står still när spelet är pausat
+ sen(t,f){setTimeout(()=>this.C.currentTime<t-.05?this.sen(t,f):f(),Math.max(250,(t-this.C.currentTime)*1000))}
  // ---- en ton ----
  kalla(o,len,t,ut,g,r=1){const C=this.C,s=C.createBufferSource(),a=C.createGain();s.buffer=this.b;s.playbackRate.value=r;s.connect(a);a.connect(ut);a.gain.value=g;this.antal++;s.onended=()=>{this.antal--;a.disconnect()};return[s,a]}
  ton(i,m,t,l,g,ut){const S=this.I.i[i];if(!S||g<.01||this.antal>110)return;let q=S[0];for(const s of S)if(Math.abs(s[0]-m)<Math.abs(q[0]-m))q=s;const r=2**((m-q[0])/12),o=this.o+q[1];if(q[3]!=null){const[s,a]=this.kalla(o,0,t,ut,g,r),slut=t+Math.max(.06,l);s.loop=true;s.loopStart=o+q[3];s.loopEnd=o+q[4];a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.012);a.gain.setValueAtTime(g,slut);a.gain.setTargetAtTime(0,slut,.055);s.start(t,o);s.stop(slut+.4)}
@@ -24,13 +26,13 @@ export class Band{
   const c=this.nu;let t=N+.04;if(c&&vid!='nu'){const b=60/c.bpm;if(vid=='slag'){t=c.t;while(t<N+.05)t+=b}else t=c.t+4*b;while(t<N+.05)t+=4*b}
   if(!namn){this.nasta=null;if(c)this.tona(c,vid=='nu'?N:t,ton);this.nu=null;return}
   this.nasta={namn,t,ton}}
- tona(S,t,l){S.slut=t;S.g.gain.cancelScheduledValues(t);S.g.gain.setTargetAtTime(0,Math.max(t,this.C.currentTime),l/3);setTimeout(()=>S.g.disconnect(),(t-this.C.currentTime+l*3+1)*1000)}
+ tona(S,t,l){S.slut=t;S.g.gain.cancelScheduledValues(t);S.g.gain.setTargetAtTime(0,Math.max(t,this.C.currentTime),l/3);this.sen(t+l*3+1,()=>S.g.disconnect())}
  // hur högt ett lager hörs: 0 till 1. Slår igenom direkt
  satt(l,v,tid=.35){const S=this.nu;if(!S||!(l in S.v)||Math.abs(S.v[l]-v)<.01)return;S.v[l]=v;const g=this.lager(S,l).gain;g.cancelScheduledValues(this.C.currentTime);g.setTargetAtTime(v,this.C.currentTime,tid)}
  stick(namn,o={}){const Q=STICK[namn];if(!Q)return 0;const C=this.C,N=C.currentTime,c=this.nu,S=this.spar({},namn);let t=N+.02;S.bpm=Q.bpm||c?.bpm||112;if(!Q.nu&&!o.nu&&c){const b=60/c.bpm;t=c.t;while(t<N+.04)t+=b}let l=0;this.skriv(S,T=>{T.bpm=S.bpm;l=Q.s(T,o)});const b=60/S.bpm;for(const q of S.ko)this.ut_(S,q,t+q[0]*b);const d=l*b;this.tyst=t+d*.85;
   // musiken går undan och kommer mjukt tillbaka
   if(c&&!c.slut){const g=c.g.gain;g.cancelScheduledValues(N);g.setTargetAtTime(o.under??Q.under??.28,Math.max(N,t-.03),.05);g.setTargetAtTime(1,t+d*.85,.35)}
-  setTimeout(()=>S.g.disconnect(),(t-N+d+4)*1000);return t-N+d}
+  this.sen(t+d+4,()=>S.g.disconnect());return t-N+d}
  // lägger ut mer i förväg, inför något som kommer att ta tid, till exempel när en ö byggs
  forut(s){this.fram=s;this.tick()}
  tick(){const N=this.C.currentTime,h=N+Math.max(FRAM,this.fram);this.fram=0;

@@ -499,10 +499,19 @@ async function takt(){const L=[];let a=0;for(let i=0;i<13;i++){const t=await Pro
 let matT=0,mater=false/* inte busy: knapparna ska svara under tiden */;async function matMeny(){mater=true;try{const gl=renderer.getContext(),px=new Uint8Array(4),klart=()=>{renderer.setRenderTarget(null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)};klart();const s=await takt(),m=[];for(let i=0;i<3&&screen=='home';i++){await new Promise(r=>requestAnimationFrame(r));const t=performance.now();comp.render(1/60);klart();m.push(performance.now()-t)}Tid.skarm(s,m.length==3?m.sort((a,b)=>a-b)[1]:0,qual)}finally{mater=false;last=0}}
 // i menyerna rör sig bilden sakta. Där ritas högst 30 bilder i sekunden, så att fingret alltid får svar. En skärm som bara ger 30 hoppar inte över någon
 const lugnMeny=ms=>TOUCH&&!strid&&game.state=='show'&&!stage.pod&&ms<28;
-function loop(t){requestAnimationFrame(loop);if(busy||mater||!last){last=t;return}const ms=t-last;if(ms<=0||lugnMeny(ms))return;last=t;if(adapt(ms))return;if(matT<1&&screen=='home'&&(matT+=ms/3500)>=1){matMeny();return}{rn=rt3=rms=0;const a=performance.now();frame(Math.min(ms/1000,.4));Tid.arbete(performance.now()-a-rms,rms,rn,rt3)}menybild(ms);Tid.bild(ms,omgang(),qual)}
+// När appen inte syns tystnar allt ljud och spelet står still. Den som var mitt i ett lopp, på en ö eller i en film får trycka på en stor knapp för att fortsätta, så att ingen kommer tillbaka till en bil som har krockat.
+// På två skärmar går spelet vidare som förut, för den andra spelar ju. Då tystnar bara ljudet här
+let borta=false,pausad=false,pausT=0;const kanPausa=()=>klar&&!net&&!busy&&!mater&&(screen=='race'||screen=='strid'&&strid&&!strid.vanta);
+function pausSida(on){pausad=on;$('#paus').classList.toggle('on',on)}
+function gomd(){if(borta)return;borta=true;A.pausa(true);for(const k in keys)delete keys[k];tchOff();for(const t of tch)t.jx=t.jy=0;/* en knapp som hålls inne ska inte räkna vidare */for(const e of document.querySelectorAll('#nolla,#homeb,#ver'))e.dispatchEvent(new Event('pointercancel'));if(kanPausa())pausSida(true)}
+function framme(){if(!borta||document.hidden)return;borta=false;last=0;pausT=0;if(kanPausa())pausSida(true);if(!pausad)A.pausa(false)}
+function fortsatt(){if(!pausad||borta)return;last=0;pausSida(false);A.pausa(false)}
+document.addEventListener('visibilitychange',()=>document.hidden?gomd():framme());addEventListener('pagehide',gomd);for(const n of['pageshow','focus'])addEventListener(n,framme);addEventListener('pointerdown',framme,true);
+$('#pausb').onclick=fortsatt;addEventListener('keydown',e=>{if(!pausad)return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&['Enter','Space','Escape'].includes(e.code))fortsatt()},true);
+function loop(t){requestAnimationFrame(loop);if(pausad||borta&&!net){last=0;/* bilden står still men ritas ibland, för den försvinner när telefonen vrids eller har varit borta länge */if(!borta&&t-pausT>400){pausT=t;ritaBild(0)}return}if(busy||mater||!last){last=t;return}const ms=t-last;if(ms<=0||lugnMeny(ms))return;last=t;if(adapt(ms))return;if(matT<1&&screen=='home'&&(matT+=ms/3500)>=1){matMeny();return}{rn=rt3=rms=0;const a=performance.now();frame(Math.min(ms/1000,.4));Tid.arbete(performance.now()-a-rms,rms,rn,rt3)}menybild(ms);Tid.bild(ms,omgang(),qual)}
 // Starten: menyn syns direkt ovanpå en bild av sig själv, och spelet görs klart bakom den i små bitar.
 // Den som väljer något innan allt är klart får se laddstrecket en stund och kommer sedan dit hen ville.
-let klar=false,vantar=null,oppnad=0,sparr=0;
+let klar=false,vantar=null,oppnad=0,sparr=0;if(document.hidden)gomd();
 // den som tryckte flera gånger medan spelet laddade ska inte råka välja något på nästa sida, så trycken räknas först när fingret har vilat en halv sekund. timeStamp är när fingret tryckte, inte när spelet hann svara
 const forTidig=t=>t<sparr&&(sparr=Math.min(oppnad+2500,t+500),true);trycksparr(forTidig);
 document.addEventListener('click',e=>{if(e.isTrusted&&forTidig(e.timeStamp)){e.stopPropagation();e.preventDefault()}},true);

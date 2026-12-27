@@ -9,7 +9,7 @@ let C,master,mus,duck,fx,fxq,rev,send,amb,idx=null,bank=null;const songs={},loop
 let lite=false;export const setLite=()=>{lite=true};
 const mk=(t,o={})=>{const n=C['create'+t]();for(const k in o)n[k]&&n[k].value!==undefined?n[k].value=o[k]:n[k]=o[k];return n};
 export const get=(u,j)=>fetch('assets/ljud/'+u).then(r=>{if(!r.ok)throw Error(u);return j?r.json():r.arrayBuffer()});
-function init(){if(C)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;sess();C=new A({latencyHint:'interactive'});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C.state!='running')C.resume().catch(()=>{})});
+function init(){if(C)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;sess();C=new A({latencyHint:'interactive'});C.onstatechange=()=>{if(tystad&&C.state=='running')C.suspend()};
  const lim=mk('DynamicsCompressor',{threshold:-7,knee:4,ratio:14,attack:.002,release:.16});master=mk('Gain',{gain:vol.all});master.connect(lim);lim.connect(C.destination);
  duck=mk('Gain');duck.connect(master);mus=mk('Gain',{gain:vol.music});mus.connect(duck);fx=mk('Gain',{gain:vol.fx});fxq=mk('BiquadFilter',{type:'peaking',frequency:1700,Q:.55});fx.connect(fxq);fxq.connect(master);amb=mk('Gain',{gain:.0001});amb.connect(master);
  // rumsklang: svag utomhus, tydlig i tunnlar
@@ -17,9 +17,11 @@ function init(){if(C)return;const A=window.AudioContext||window.webkitAudioConte
  rev=mk('Convolver');rev.buffer=ir;send=mk('Gain',{gain:.05});send.connect(rev);rev.connect(master);fx.connect(send)}
 const music=n=>songs[n]=songs[n]||get(n+(EXT[n]||'.mp3')).then(b=>C.decodeAudioData(b)).catch(e=>{console.warn('ljud',n,e);return null});
 // laddar ljuden medan spelet laddar, så att de är klara direkt
-export async function load(prog){init();if(!C)return;const q=[Promise.all([get('effekter.json',1),get('effekter.mp3').then(b=>C.decodeAudioData(b))]).then(([j,b])=>{/* ett klick 60 ms in visar var ljudet börjar: mp3 lägger till olika mycket tystnad i olika webbläsare */const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.35)i++;const n=i/b.sampleRate+.06;for(const k in j)j[k][0]+=n;idx=j;bank=b}).catch(e=>console.warn('ljud',e)),music('meny')];q.forEach(p=>p.then(()=>prog&&prog()));await Promise.all(q);if(!lite)THEME.forEach(music);music('seger');C.resume().catch(()=>{});await new Promise(r=>setTimeout(r,60))}
+export async function load(prog){init();if(!C)return;const q=[Promise.all([get('effekter.json',1),get('effekter.mp3').then(b=>C.decodeAudioData(b))]).then(([j,b])=>{/* ett klick 60 ms in visar var ljudet börjar: mp3 lägger till olika mycket tystnad i olika webbläsare */const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.35)i++;const n=i/b.sampleRate+.06;for(const k in j)j[k][0]+=n;idx=j;bank=b}).catch(e=>console.warn('ljud',e)),music('meny')];q.forEach(p=>p.then(()=>prog&&prog()));await Promise.all(q);if(!lite)THEME.forEach(music);music('seger');start();await new Promise(r=>setTimeout(r,60))}
 export const running=()=>!C||C.state=='running';
-export function start(){init();if(C&&C.state!='running')C.resume().catch(()=>{})}
+export function start(){init();if(C&&!tystad&&C.state!='running')C.resume().catch(()=>{})}
+// när appen inte syns stannar ljudmotorns klocka. Då fortsätter musik, röster och effekter precis där de var. Huvudratten dras också ner, ifall telefonen håller motorn igång ändå
+let tystad=false;export function pausa(av){if(av==tystad)return;tystad=av;if(!C)return;const g=master.gain,t=C.currentTime;g.cancelScheduledValues(t);if(av){g.setValueAtTime(0,t);C.suspend().catch(()=>{})}else{g.setValueAtTime(0,t);g.setTargetAtTime(vol.all,t,.04);start();/* iPhone säger ibland nej direkt när appen kommer fram */for(const ms of[300,1200])setTimeout(start,ms)}}
 export const setAll=on=>{vol.all=on?.92:0;sess();if(C)master.gain.setTargetAtTime(vol.all,C.currentTime,.03)};
 // utan 'playback' tystas spelet på iPhone när telefonen står på ljudlöst. Är ljudet avstängt får andra appar spela vidare.
 function sess(){try{if(navigator.audioSession)navigator.audioSession.type=vol.all?'playback':'ambient'}catch{}}

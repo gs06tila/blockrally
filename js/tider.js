@@ -23,7 +23,7 @@ export function bild(ms,namn,q){if(!namn){if(fack)lopp(true);return}if(vad!=namn
 // omgången sparas var tionde sekund och när appen läggs undan. Förut sparades den bara på vägen till menyn, så den som stängde appen mitt i fick ingen rad
 function lopp(slut){const f=fack,n=f.reduce((a,b)=>a+b,0);sparat=gick;if(slut)fack=null;const namn=vad;if(slut)vad='';if(gick<3000)return;const del=k=>{let s=0;for(let i=0;i<201;i++)if((s+=f[i])>=n*k)return i;return 200};
  const o=las(),L=(o.lopp||[]).filter(q=>q.nr!==nr);o.lopp=[{nr,d:new Date(nr).toTimeString().slice(0,5),namn,n,s:Math.round(gick/1000),f:del(.1),m:del(.5),p:del(.95),q:del(.99),niva,a:arb[0]?arb.slice(1).map(v=>v/arb[0]):null},...L].slice(0,6);spara(o)}
-const undan=()=>{if(fack)lopp()};document.addEventListener('visibilitychange',()=>{if(document.hidden)undan()});addEventListener('pagehide',undan);
+const undan=()=>{if(fack)lopp()};document.addEventListener('visibilitychange',()=>{if(document.hidden)undan();sen=0/* tiden då spelet inte syntes är inget stopp */});addEventListener('pagehide',undan);
 // tiden mellan bilderna när inget ritas, mätt före varje omgång. Bara då säger den något om skärmen och inte om spelet
 export const skarm=(ms,meny,q)=>{const o=las();if(meny)o.meny=[Math.round(meny),q];o.tak=ms>25?30:ms>12?60:120;o.takd=new Date().toTimeString().slice(0,5);spara(o)};
 export function text(){if(fack)lopp();const o=las(),s=x=>(x/1000).toFixed(1).replace('.',','),k=x=>x.toFixed(1).replace('.',',');
