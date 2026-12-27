@@ -40,7 +40,7 @@ export class Lyktor{
  tand(l,p,skicka=true){if(l.tand)return;const w=this.w;l.tand=2;l.fl=1;this.n++;if(p){p.vilse=0;if(p.hj)p.hj=Math.max(0,p.hj-.03);if(!l.hog)p.gnT=.35}
   const y=l.y+.7;w.bst(l.x,y,l.z,34,7,[[2.6,1.7,.5],[2.2,1.1,.3],[1.4,1.3,1.1]],.30,2,3);w.ring(l.x,l.z,'#ffb347',9,l.r0);sfx.star(Math.min(12,2+this.n));LJUD.stick('lykta',{n:this.n});LJUD.ljud('laga',{g:.8});for(let i=0;i<3;i++)w.stjarna(l.x,y,l.z,false,4);if(skicka&&w.N)w.N.send({t:'g',e:'ly',i:l.i})}
  // kungen blåser ut en lykta
- slack(l){if(!l.tand)return;l.tand=0;l.fl=0;const w=this.w,y=l.y+.7;for(let i=0;i<14;i++)w.P.add(w.C.x+l.x+R()*.5-.25,w.C.y+y,w.C.z+l.z+R()*.5-.25,(R()-.5)*3,1+R()*2,(R()-.5)*3,1.1+R()*.6,.4+R()*.3,.5,.56,.68,.5,1,-1);w.bst(l.x,y,l.z,16,8,[[.9,.95,1.1]],.3,0,2);LJUD.ljud('slocknar',{g:.6})}
+ slack(l,g=1){if(!l.tand)return;l.tand=0;l.fl=0;const w=this.w,y=l.y+.7;for(let i=0;i<14;i++)w.P.add(w.C.x+l.x+R()*.5-.25,w.C.y+y,w.C.z+l.z+R()*.5-.25,(R()-.5)*3,1+R()*2,(R()-.5)*3,1.1+R()*.6,.4+R()*.3,.5,.56,.68,.5,1,-1);w.bst(l.x,y,l.z,16,8,[[.9,.95,1.1]],.3,0,2);LJUD.ljud('slocknar',{g:.6*g})}
  // en skottsteg: snöbollen tar eld när den flyger genom ljuset, och tänder den lykta den träffar. Svarar true när skottet är slut
  skott(s){if(!s.glod){for(const l of this.l)if(l.k>.5&&Math.hypot(l.x-s.x,l.z-s.z)<2.4){this.glod(s);break}if(!s.glod)return false}
   const w=this.w;if(R()<.8)w.P.add(w.C.x+s.x,w.C.y+s.y,w.C.z+s.z,R()-.5,.6,R()-.5,.5,.26,2.4,1.4,.4,1,2,0);

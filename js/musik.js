@@ -29,7 +29,7 @@ export class Band{
  satt(l,v,tid=.35){const S=this.nu;if(!S||!(l in S.v)||Math.abs(S.v[l]-v)<.01)return;S.v[l]=v;const g=this.lager(S,l).gain;g.cancelScheduledValues(this.C.currentTime);g.setTargetAtTime(v,this.C.currentTime,tid)}
  stick(namn,o={}){const Q=STICK[namn];if(!Q)return 0;const C=this.C,N=C.currentTime,c=this.nu,S=this.spar({},namn);let t=N+.02;S.bpm=Q.bpm||c?.bpm||112;if(!Q.nu&&!o.nu&&c){const b=60/c.bpm;t=c.t;while(t<N+.04)t+=b}let l=0;this.skriv(S,T=>{T.bpm=S.bpm;l=Q.s(T,o)});const b=60/S.bpm;for(const q of S.ko)this.ut_(S,q,t+q[0]*b);const d=l*b;this.tyst=t+d*.85;
   // musiken går undan och kommer mjukt tillbaka
-  if(c&&!c.slut){const g=c.g.gain;g.cancelScheduledValues(N);g.setTargetAtTime(o.under??.28,Math.max(N,t-.03),.05);g.setTargetAtTime(1,t+d*.85,.35)}
+  if(c&&!c.slut){const g=c.g.gain;g.cancelScheduledValues(N);g.setTargetAtTime(o.under??Q.under??.28,Math.max(N,t-.03),.05);g.setTargetAtTime(1,t+d*.85,.35)}
   setTimeout(()=>S.g.disconnect(),(t-N+d+4)*1000);return t-N+d}
  // lägger ut mer i förväg, inför något som kommer att ta tid, till exempel när en ö byggs
  forut(s){this.fram=s;this.tick()}

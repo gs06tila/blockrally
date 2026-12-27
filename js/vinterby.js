@@ -91,7 +91,7 @@ export const VINTERVERB={
  svall(f){f.w.kung.sval(2.2,2.2)},
  fram(f){const w=f.w,k=w.kung,g=w.oppn.k[0],x=g.x-1,z=g.z-9;k.vq=6;Object.assign(k,{fx:k.x,fy:k.y,fz:k.z,tx:x,tz:z,ty:w.led.H(x,z),tt:.9,hh:7,pts:[]});k.stanna=true;k.byt('fly');sfx.boing({g:.6,r:.7})},
  // han drar in luft och blåser: vinden går genom byn och tar lyktorna i tur och ordning
- blas(f){const w=f.w,k=w.kung,o=w.oppn,g=w.gran;k.byt('arg');k.vq=7;LJUD.ljud('pust');const D=q=>Math.hypot(q.x-k.x,q.z-k.z);for(const l of w.lyktor.l)if(!l.start&&!l.kung)w.senare(f.hoppad?0:D(l)*.055,()=>w.lyktor.slack(l));for(const q of w.husen)w.senare(D(q)*.06,()=>{tandHus(w,q,false);sfx.thud(.12)});w.senare(D(g)*.055,()=>{g.on=0;g.pol.tand=0});
+ blas(f){const w=f.w,k=w.kung,o=w.oppn,g=w.gran;k.byt('arg');k.vq=7;LJUD.ljud('pust');const D=q=>Math.hypot(q.x-k.x,q.z-k.z),D0=w.lyktor.l.map(D);for(const l of w.lyktor.l)if(!l.start&&!l.kung)w.senare(f.hoppad?0:D(l)*.055,()=>w.lyktor.slack(l,/* de som är långt borta hörs inte */Math.max(0,1-D0[l.i]/75)));for(const q of w.husen)w.senare(D(q)*.06,()=>{tandHus(w,q,false);sfx.thud(.12)});w.senare(D(g)*.055,()=>{g.on=0;g.pol.tand=0});
   for(let i=0;i<90;i++)w.senare(R()*1.3,()=>{const a=Math.atan2(g.x-k.x,g.z-k.z)+(R()-.5)*1.5,v=16+R()*14;w.P.add(w.C.x+k.x,w.C.y+k.y+2.6+R(),w.C.z+k.z,Math.sin(a)*v,1+R()*3,Math.cos(a)*v,1.2+R()*.8,.35+R()*.4,.85,.93,1.15,.7,1,1)})},
  radda(f){for(const g of f.w.oppn.k)g.dans=0},
  // isen växer upp runt dem
