@@ -9,10 +9,10 @@ import {vol,motor,get,say,song,paLat,kungrost,lugn} from './audio.js';
 import {Band} from './musik.js';
 import {CAST} from './models.js';
 const R=Math.random,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),TAU=Math.PI*2;
-let band=null,bank=null,idx=null,nolla=0,laddar=null,igen=0,w=null,vill=null,S=null,hall=null,klocka=0,ledig=0;const fil={};const sist={},sling={};
+let band=null,bank=null,idx=null,nolla=0,laddar=null,igen=0,w=null,vill=null,S=null,hall=null,botten=null,prat=null,klocka=0,ledig=0;const fil={};const sist={},sling={};
 // ---------- ladda ----------
 const packa=async(M,n)=>[await M.C.decodeAudioData(await get(n+'.mp3')),await get(n+'.json',1)];
-export function ladda(){const M=motor();if(!M)return Promise.resolve();ledig=0;return laddar||(laddar=(async()=>{const[[b,I],[e,J]]=await Promise.all([packa(M,'band'),packa(M,'aventyr')]);bank=e;idx=J;const d=e.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.35)i++;nolla=i<d.length*.02?i/e.sampleRate:.06;hall||(hall=M.C.createGain(),hall.gain.value=0,M.mus.connect(hall),hall.connect(M.rev));band=new Band(M.C,M.mus,b,I);if(vill&&w){const v=vill;vill=null;musik(v)}})().catch(e=>{console.warn('ljud',e);laddar=null;igen=Date.now()+20000}))}
+export function ladda(){const M=motor();if(!M)return Promise.resolve();ledig=0;return laddar||(laddar=(async()=>{const[[b,I],[e,J]]=await Promise.all([packa(M,'band'),packa(M,'aventyr')]);bank=e;idx=J;const d=e.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.35)i++;nolla=i<d.length*.02?i/e.sampleRate:.06;hall||(hall=M.C.createGain(),hall.gain.value=0,M.mus.connect(hall),hall.connect(M.rev));botten=M.C.createBiquadFilter();botten.type='highpass';botten.frequency.value=140;botten.Q.value=.7;botten.connect(M.mus);band=new Band(M.C,botten,b,I);if(vill&&w){const v=vill;vill=null;musik(v)}})().catch(e=>{console.warn('ljud',e);laddar=null;igen=Date.now()+20000}))}
 // på paddor med ont om minne släpps instrumenten när man har lämnat äventyret
 function slapp(){tysta();band=bank=idx=laddar=null}
 // ---------- musik ----------
@@ -26,7 +26,9 @@ function tysta(){if(band)band.spela(null,{vid:'nu',ton:.3});if(hall)hall.gain.se
 // spelets vanliga låtar: utanför äventyret tystnar bandet, och inne i äventyret väljer folj() musiken i stället
 paLat((m,minne)=>{if(!w){if(band){if(minne)slapp();else tysta()}return false}return!!band});
 // ---------- effekter ----------
-export function ljud(n,{g=1,p=0,r=1,d=0}={}){const M=motor();if(!bank||tyst()||g<.02)return;let q=idx[n];if(!q){let k=0;while(idx[n+k])k++;if(!k)return;let i=R()*k|0;if(k>1&&i===sist[n])i=(i+1)%k;sist[n]=i;q=idx[n+i]}const C=M.C,s=C.createBufferSource(),a=C.createGain(),t=C.currentTime+d;s.buffer=bank;s.playbackRate.value=r*(1+(R()-.5)*.07);a.gain.value=g;s.connect(a);let e=a;if(p&&C.createStereoPanner){e=C.createStereoPanner();e.pan.value=cl(p,-.8,.8);a.connect(e)}e.connect(M.fx);s.start(t,nolla+q[0],q[1]);s.onended=()=>e.disconnect();return s}
+export function ljud(n,{g=1,p=0,r=1,d=0}={}){const M=motor();if(!bank||tyst()||g<.02)return;let q=idx[n];if(!q){let k=0;while(idx[n+k])k++;if(!k)return;let i=R()*k|0;if(k>1&&i===sist[n])i=(i+1)%k;sist[n]=i;q=idx[n+i]}const C=M.C,s=C.createBufferSource(),a=C.createGain(),t=C.currentTime+d;s.buffer=bank;s.playbackRate.value=r*(1+(R()-.5)*.07);a.gain.value=g;s.connect(a);if(n[0]=='k'&&n[1]=='_'){a.gain.value=g*1.3;kungPratar(n,a,t,q[1]/r)}let e=a;if(p&&C.createStereoPanner){e=C.createStereoPanner();e.pan.value=cl(p,-.8,.8);a.connect(e)}e.connect(M.fx);s.start(t,nolla+q[0],q[1]);s.onended=()=>e.disconnect();return s}
+// kungen säger en sak i taget, och musiken går undan så att orden hörs
+function kungPratar(n,a,t,l){const C=motor().C;if(prat&&prat.slut>t){if(/^k_(aj|mm)/.test(n)){a.gain.value=0;return}prat.a.gain.setTargetAtTime(0,t,.02)}prat={a,slut:t+l};if(!n.startsWith('k_aj'))lugn(t-C.currentTime+l,.3)}
 // en slinga som hörs olika starkt beroende på var man är
 function slinga(n,g){if(!bank)return;const M=motor(),C=M.C;let q=sling[n];if(!q||q.bank!==bank){if(g<.01)return;const s=C.createBufferSource(),a=C.createGain(),[o,l]=idx[n];s.buffer=bank;s.loop=true;s.loopStart=nolla+o;s.loopEnd=nolla+o+l;a.gain.value=0;s.connect(a);a.connect(M.fx);s.start(0,nolla+o+R()*l*.9);q=sling[n]={g:a,s,bank,v:0}}if(Math.abs(q.v-g)>.004||!g&&q.v){q.v=g;q.g.gain.setTargetAtTime(g,C.currentTime,.25)}}
 // ---------- röster ----------
@@ -73,7 +75,7 @@ function valj(run,dt){const L=band.lage,k=w.kung;
  const s=Math.max(...w.sp.filter(p=>!p.borta).map(p=>p.s||0)),nara=cl((s-(w.led.gardS-48))/36,0,1);L.kung=k.lage=='skratt'?1:nara;S.ror=w.egna.some(p=>p.v>1.6)?1.4:(S.ror||0)-dt;
  band.satt('fara',L.fara*.95,L.fara?.18:.7);band.satt('kung',L.kung>.5?.9:L.kung,.6);band.satt('ror',run&&S.ror>0?1:.12,.5)}
 // ---------- en gång per steg ----------
-export function folj(W,dt){if(!bank||!band){w=W;if(!laddar&&Date.now()>igen)ladda();return}if(w!==W||!S){w=W;S=nytt();effekter(.6)}ledig=0;if(tyst())return;S.dt=dt;const film=!!w.film,run=(w.lage=='kor'||w.lage=='boss')&&!film;
+export function folj(W,dt){if(!bank||!band){w=W;if(!laddar&&Date.now()>igen)ladda();return}if(w!==W||!S){w=W;S=nytt();effekter(.46)}ledig=0;if(tyst())return;S.dt=dt;const film=!!w.film,run=(w.lage=='kor'||w.lage=='boss')&&!film;
  valj(run,dt);
  if(!film&&w.lage!='intro'){for(const p of w.sp)if(!p.borta&&!p.lyft)fot(p,.62,dt,p.luft);if(w.van.length)for(const v of w.van)fot(v,.22,dt,v.y>w.led.H(v.x,v.z)+.25);if(w.gaster)for(const g of w.gaster)if(g.lage=='hemma')fot(g,.30,dt,g.vy>0||g.y>w.led.H(g.x,g.z)+.2)}
  if(!film||w.film.namn!='kuppen')for(const m of w.mon)monster(m);for(const[i,q]of S.mon)if(q.m&&(q.m.dod||!w.mon.includes(q.m))){S.mon.delete(i);if(q.m.dod)vid('m_dor',q.m.x,q.m.z,.9,cl((.95/q.m.s)**.5,.7,1.4),16)}
