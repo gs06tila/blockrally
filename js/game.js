@@ -6,6 +6,7 @@ import {sfx,say} from './audio.js';
 import {CAST,okRide} from './models.js';
 import {starGeo} from './prylar.js';
 import {okX,trail} from './present.js';
+import {Svep} from './lod.js';
 import {N,DS,at,locate,ground,wrap} from './track.js';
 const ang=a=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI},cl=(v,a,b)=>Math.min(b,Math.max(a,v)),R=Math.random;
 export const ITEMS=['rocket','snowball','shield','jelly','giant','chicken','tornado','balloon','horn','pie','bubbles','fireworks'];
@@ -39,17 +40,18 @@ const D=new THREE.Object3D(),STARM=new THREE.MeshPhysicalMaterial({color:0xffc02
 export class Game{
  constructor(scene,M,W){this.scene=scene;this.M=M;this.W=W;this.karts=[];this.time=0;this.state='menu';this.parts=new Parts(scene);this.shots=[];this.jellies=[];this.onEvent=()=>{};this.send=()=>{};this.myId=1;this.amHost=true;
   // paket
-  this.boxes=[];for(const s of T.ROWS)for(let k=0;k<4;k++){const p=at(s,-4.8+k*3.2),o=M.make('parcel');o.scale.setScalar(.92);scene.add(o);this.boxes.push({s,lat:-4.8+k*3.2,x:p.x,y:p.y+.55,z:p.z,o,t:0,ph:k})}
+  this.svep={paket:new Svep(scene,M,'parcel',T.ROWS.length*4),tavla:new Svep(scene,M,'target',9),crate:new Svep(scene,M,'crate',W.stacks.length*4),barrel:new Svep(scene,M,'barrel',W.stacks.length*2)};
+  this.boxes=[];for(const s of T.ROWS)for(let k=0;k<4;k++){const p=at(s,-4.8+k*3.2),o=this.svep.paket.ny();o.scale.setScalar(.92);this.boxes.push({s,lat:-4.8+k*3.2,x:p.x,y:p.y+.55,z:p.z,o,t:0,ph:k})}
   // stjärnor att samla och ballonger att skjuta på
   this.G=W.theme.g||24;this.stars=[];for(let r=0;r<11;r++){const s0=(.034+r/11)*N,a=(r%3-1)*2.6;for(let i=0;i<6;i++){const s=wrap(Math.round(s0+i*3.4)),lat=cl(a+Math.sin(i*.55+r)*1.9,-5,5),p=at(s,lat);this.stars.push({s,x:p.x,y:ground(s,lat)+1.0,z:p.z,t:0,k:1})}}
   this.starM=new THREE.InstancedMesh(STARG||(STARG=starGeo()),STARM,this.stars.length);this.starM.frustumCulled=false;this.starM.castShadow=true;scene.add(this.starM);
-  this.targets=[];for(let i=0;i<9;i++){const s=wrap(Math.round((.065+i/9)*N)),o=M.make('target');scene.add(o);this.targets.push({s,o,t:0,k:1,ph:i*1.7,lat:0,x:0,y:0,z:0})}
+  this.targets=[];for(let i=0;i<9;i++){const s=wrap(Math.round((.065+i/9)*N)),o=this.svep.tavla.ny();this.targets.push({s,o,t:0,k:1,ph:i*1.7,lat:0,x:0,y:0,z:0})}
   // fysiktravar
   const w=this.phys=new CANNON.World({gravity:new CANNON.Vec3(0,-16,0)});w.allowSleep=true;w.broadphase=new CANNON.SAPBroadphase(w);w.solver.iterations=8;w.defaultContactMaterial.friction=.5;w.defaultContactMaterial.restitution=.12;
-  this.stacks=W.stacks.map(q=>{const p=at(q.s,q.lat),b=[];const gb=new CANNON.Body({mass:0,shape:new CANNON.Box(new CANNON.Vec3(26,.5,26))});gb.position.set(p.x,p.y-.47,p.z);w.addBody(gb);const cr=Math.cos(p.h),sr=Math.sin(p.h);const put=(n,u,v,y)=>{const o=M.make(n);scene.add(o);const bar=n=='barrel';const bd=new CANNON.Body({mass:bar?5:4,shape:bar?new CANNON.Cylinder(.44,.44,1,10):new CANNON.Box(new CANNON.Vec3(.5,.5,.5)),angularDamping:.25,linearDamping:.08});bd.allowSleep=true;bd.sleepSpeedLimit=.35;bd.sleepTimeLimit=.4;const x=p.x+u*cr+v*sr,z=p.z-u*sr+v*cr;bd.home=[x,p.y+.04+y+.5,z,p.h+(R()-.5)*.12];w.addBody(bd);b.push({o,bd})};
+  this.stacks=W.stacks.map(q=>{const p=at(q.s,q.lat),b=[];const gb=new CANNON.Body({mass:0,shape:new CANNON.Box(new CANNON.Vec3(26,.5,26))});gb.position.set(p.x,p.y-.47,p.z);w.addBody(gb);const cr=Math.cos(p.h),sr=Math.sin(p.h);const put=(n,u,v,y)=>{const o=this.svep[n].ny();const bar=n=='barrel';const bd=new CANNON.Body({mass:bar?5:4,shape:bar?new CANNON.Cylinder(.44,.44,1,10):new CANNON.Box(new CANNON.Vec3(.5,.5,.5)),angularDamping:.25,linearDamping:.08});bd.allowSleep=true;bd.sleepSpeedLimit=.35;bd.sleepTimeLimit=.4;const x=p.x+u*cr+v*sr,z=p.z-u*sr+v*cr;bd.home=[x,p.y+.04+y+.5,z,p.h+(R()-.5)*.12];w.addBody(bd);b.push({o,bd})};
    for(let i=0;i<3;i++)put(i==1?'barrel':'crate',0,(i-1)*1.12,0);put('crate',0,-.56,1.01);put('crate',0,.56,1.01);put('barrel',0,0,2.02);const st={x:p.x,z:p.z,b,hit:0};this.resetStack(st);return st});
  }
- dispose(){this.clear();this.scene.remove(this.starM);this.starM.dispose();for(const t of this.targets)this.scene.remove(t.o);for(const b of this.boxes)this.scene.remove(b.o);for(const st of this.stacks)for(const q of st.b)this.scene.remove(q.o);const p=this.parts;this.scene.remove(p.obj);p.geo.dispose();p.mat.dispose()}
+ dispose(){this.clear();this.scene.remove(this.starM);this.starM.dispose();for(const k in this.svep)this.svep[k].bort();const p=this.parts;this.scene.remove(p.obj);p.geo.dispose();p.mat.dispose()}
  resetStack(st){for(const{bd}of st.b){bd.position.set(...bd.home.slice(0,3));bd.quaternion.setFromEuler(0,bd.home[3],0);bd.velocity.setZero();bd.angularVelocity.setZero();bd.sleep()}st.hit=0}
  // roster: [{char,owner,ctrl}] ctrl: spelarnummer på den datorn, eller -1 för datorstyrd
  setup(roster,{easy=true,laps=2,seed=1,ai=1}={}){this.clear();this.lvl=ai;this.easy=easy;this.laps=laps;this.time=0;this.finished=0;this.rng=seed;this.state='grid';
