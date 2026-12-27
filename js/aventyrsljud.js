@@ -5,7 +5,7 @@
    stick(namn, {char})  ett kort stycke ovanpå: fri, hemma, landar, tittut, flyr, faller, port, last, krona, nyckel, titel
    ljud(namn, {g, p, r, d})  en effekt ur aventyr.mp3: styrka, sida, tonläge, fördröjning
    replik(namn, figur)   en inspelad replik, när sådana finns (REPLIKER). Annars figurens vanliga läte */
-import {vol,motor,get,say,song,paLat,kungrost,lugn} from './audio.js';
+import {vol,motor,get,say,song,paLat,kungrost,egna,lugn} from './audio.js';
 import {Band} from './musik.js';
 import {CAST} from './models.js';
 const R=Math.random,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),TAU=Math.PI*2;
@@ -41,16 +41,19 @@ export async function replik(namn,char,annars='hej'){const M=motor(),f=REPLIKER[
 // figurens röst: l = lägre, h = högre, och hur fort den spelas
 const ROST=[['l',1.06],['h',1.06],['l',1.16],['l',.94],['l',.88],['h',1.12],['l',.99],['h',.97],['h',1.0]];
 const BUBBLA=[[/^\d+,bur,utrop$/,'hjalp'],[/^\d+,bur$/,'fler'],[/^nyckel,pil/,'nyckel'],[/^\d+,oppen,pil,mur$/,'b_buren'],[/^\d+,pokal,utrop$/,'hjalpa'],[/^pokal,utrop$/,'kungen'],[/^kung,pokal$/,'pokal'],[/^las$/,'last'],[/^hopp$/,'b_hoppa']];
-const TEXT={'i morgon är det final':'b_final','rädda vännerna':'b_radda','välkomna hem':'b_valkomna','du vann':'b_duvann','ni vann':'b_nivann','vännerna är fria':'b_alla','tårtor':'b_v_pie','bubblor':'b_v_bubbles','raketer':'b_v_fireworks','jättestor':'b_v_giant','sköld':'b_v_shield','hönsattack':'b_v_chicken','megatuta':'b_v_horn'};
+const TEXT={'i morgon är det final':'b_final','rädda vännerna':'b_radda','välkomna hem':'b_valkomna','alla är hemma eller saknas det någon':'b_saknas','jag blev aldrig bjuden på festen':'k_bjuden','jag ville ju bara vara med':'k_med','alla är på festen':'b_utanfor','inget brev till mig':'b_brev','min dröm':'b_drom','du vann':'b_duvann','ni vann':'b_nivann','vännerna är fria':'b_alla','tårtor':'b_v_pie','bubblor':'b_v_bubbles','raketer':'b_v_fireworks','jättestor':'b_v_giant','sköld':'b_v_shield','hönsattack':'b_v_chicken','megatuta':'b_v_horn'};
 const senast={};
-function saga(n,char,g=1,d=0){const M=motor();if(!bank||tyst())return;const t=M.C.currentTime,k=n+(char??'');if(senast[n]>t)return;const vanta=prat?prat.slut-t:0;if(vanta>(n[2]=='v'&&n[3]=='_'?.1:1.6))return;/* vapnens namn är minst viktiga */d=Math.max(d,vanta+.12);senast[n]=t+(n[0]=='b'?6:14);
- if(REPLIKER[k])return setTimeout(()=>replik(k),d*1000);if(n[0]=='b')return ljud(n,{g:.95*g,d});const[s,r]=ROST[char]||ROST[0];ljud('p_'+s+'_'+n,{g:.95*g,r,d})}
+function saga(n,char,g=1,d=0){const M=motor();if(!bank||tyst())return;const t=M.C.currentTime,k=n+(char??'');if(senast[n]>t)return;const vanta=prat&&n[0]!='k'?prat.slut-t:0;if(vanta>(n[2]=='v'&&n[3]=='_'?.1:1.6))return;/* vapnens namn är minst viktiga */d=Math.max(d,vanta+.12);senast[n]=t+(n[0]=='b'?6:14);
+ if(REPLIKER[k])return setTimeout(()=>replik(k),d*1000);if(n[0]!='b'&&n[0]!='k'){const[s,r]=ROST[char]||ROST[0];return ljud('p_'+s+'_'+n,{g:.95*g,r,d})}ljud(n,{g:.95*g,d})}
 // en pratbubbla visas: o är den som pratar och l är bilderna
-export function tala(o,l){if(!w)return;const s=l.join(),q=BUBBLA.find(q=>q[0].test(s));if(s=='hjarta'&&o.van&&!(o.tackat>w.t)){o.tackat=1e9;return saga('tack',o.char,1,.1)}if(q)saga(q[1],o.char??l[0],o.x==null||w.film?1:cl(rum(o.x,o.z,22).g,.35,1),.35)}
-export function berattar(t){const n=TEXT[t.toLowerCase().replace(/[!.]/g,'')];if(n)saga(n,null,1,.15)}
+export function tala(o,l){if(!w)return;/* ensam bakom porten på festen: bara en suck */if(l[0]=='ledsen'){if(o.kung&&w.hem&&!(senast.suck>motor()?.C.currentTime)){senast.suck=motor()?.C.currentTime+12;ljud('k_suck',{g:.5*rum(o.x,o.z,14).g})}return}const s=l.join(),q=BUBBLA.find(q=>q[0].test(s));if(s=='hjarta'&&o.van&&!(o.tackat>w.t)){o.tackat=1e9;return saga('tack',o.char,1,.1)}if(q)saga(q[1],o.char??l[0],o.x==null||w.film?1:cl(rum(o.x,o.z,22).g,.35,1),.35)}
+export function berattar(t){const n=TEXT[t.toLowerCase().replace(/[!.?]/g,'')];if(n)saga(n,null,1,.15)}
 // kungen skrattar med sin egen röst i stället för tutan
 const skratta=g=>{if(!(S.kR>w.t)&&!['dod','arg','yr'].includes(w.kung.lage)){S.kR=w.t+1.6;ljud('k_skratt',{g:cl(g*1.5,.6,1)})}};
 kungrost(({g=.6})=>{if(!bank||!w||!S)return false;if((!w.hem||w.fas!='fest')&&!(w.lage=='intro'&&w.t<1))/* på festen vet ingen att han kommer */skratta(g);return true});
+
+// kast och träffar i fyra varianter var, så att det inte är samma ljud om och om igen
+const EGNA={kast:'v_kast',snosmack:'v_traff'};egna((n,o)=>{if(!w||!bank||!EGNA[n])return false;ljud(EGNA[n],o);return true});
 
 // ---------- följa spelet ----------
 const nytt=()=>({fot:new Map(),mon:new Map(),lat:undefined,far:0,rorT:0,kung:'',bur:[],mur:[],guld:[],klot:0,gast:new Map()});
@@ -63,7 +66,7 @@ const YTA=[null,'sno','sten','sand','sten'];/* per värld. Skogen har sand på s
 function yta(p){for(const k of w.kl)if(k.t>1&&(k.x-p.x)**2+(k.z-p.z)**2<k.s*k.s*.7)return'kladd';const D=w.led.d;if(w.hem){if(p.z<D.sand)return'sand';return Math.hypot(p.x,p.z-18)<8.3||Math.abs(p.x)<1.4?'sten':'gras'}const n=w.led.near(p.x,p.z);if(n.g.bro||p.y>n.y+.5)return'tra';return YTA[w.varld]||(n.s<D.sand?'sand':'gras')}
 function fot(o,g,dt,luft){let q=S.fot.get(o);if(!q)S.fot.set(o,q={ph:0,n:0,luft:false});const L=CAST[o.char]?.id=='L',v=o.v||0;if(luft){q.luft=true;return}if(q.luft){q.luft=false;ljud('steg_'+yta(o),{g:g*1.5,r:.88})}if(v>.3)q.ph+=dt*(L?3.2+v*1.2:3.4+v*1.35);const n=Math.floor(q.ph/Math.PI+(L?0:.5));if(n!==q.n){q.n=n;if(v>.5){const r=o.i!=null&&!o.van?{g:o.egen?1:rum(o.x,o.z).g,p:0}:rum(o.x,o.z),y=yta(o);ljud('steg_'+y,{g:g*r.g*cl(.45+v*.075,.4,1),p:r.p,r:o.big>1.5?.62:1});if(y=='tra'&&glesa('pl',.9+R()))ljud('plank',{g:.5*g,p:r.p})}}}
 function monster(m){let q=S.mon.get(m.id);const l=m.lage,tl=cl((.95/m.s)**.5,.72,1.4);if(!q){S.mon.set(m.id,q={l,luft:m.luft,sn:R()*2,i:0});return}q.m=m;
- if(l!==q.l){q.l=l;q.sats=false;const n={vakna:'m_vakna',traff:'m_aj',radd:'m_radd',yr:'m_yr'}[l];if(n)vid(n,m.x,m.z,.85,tl)}
+ if(l!==q.l){q.l=l;q.sats=false;const n={vakna:'m_vakna',traff:'m_aj',radd:'m_radd',yr:'m_yr',kladd:'m_kladd'}[l];if(n)vid(n,m.x,m.z,.85,tl)}
  if(l=='attack'&&m.sats&&!q.sats){q.sats=true;vid('m_arg',m.x,m.z,.75,tl)}
  if(m.fl>.75&&!q.fl){q.fl=1;m.s>1.2?vid('tungsmack',m.x,m.z,.6,1.1,16):vid('smack',m.x,m.z,.65,tl,16)}else if(m.fl<.4)q.fl=0;
  if(l=='sov'&&(q.sn-=S.dt)<0){q.sn=1.35;const r=rum(m.x,m.z,5);if(r.d<15)ljud('m_sov'+(q.i++&1),{g:.9*r.g,p:r.p,r:tl*.9})}
@@ -73,14 +76,14 @@ function kungen(k){const l=k.lage;if(l!==S.kung){const f=S.kung;S.kung=l;
   if(l=='skratt'&&!k.max&&!w.film?.k?.alltid){skratta(.65);if(w.lage=='kor'&&glesa('tit',20))stick('tittut')}
   if(l=='fly'&&f=='skratt'&&w.lage=='kor'&&!w.hem){ljud('k_va',{g:.8});stick('flyr')}
   if(l=='arg')ljud('k_arg',{g:.95});if(l=='yr')ljud('k_yr',{g:.8});if(l=='radd'&&glesa('kr',2.5))ljud('k_radd',{g:.8});if(l=='dod')ljud('k_nej',{g:1});
-  if(l=='borta'&&f=='dod'){ljud('landning',{g:.9,r:1.15});ljud('kladdvagg',{g:.8,d:.2});ljud('k_radd',{g:.7,d:1.3,r:1.2})}}
+  if(l=='borta'&&f=='dod'){ljud('landning',{g:.9,r:1.15});ljud('kladdvagg',{g:.8,d:.2})}}
  if(k.max&&k.fl>.8&&!S.kfl){S.kfl=1;ljud('smack',{g:.55,r:.82});if(glesa('ka',1.7))ljud('k_aj',{g:.7})}else if(k.fl<.5)S.kfl=0;
  if(k.max&&k.n!==S.kn){if(S.kn!=null&&k.n>S.kn){ljud(k.stor?'landning':'kladdvagg',{g:k.stor?.8:.7});if(k.stor&&R()<.5)ljud('k_mm',{g:.6,d:.3})}S.kn=k.n}}
 // ---------- vilken musik det ska vara ----------
 function valj(run,dt){const L=band.lage,k=w.kung;
  if(w.hem){if(w.film&&w.fas=='kupp')return;/* kuppen sköter klippet själv */L.van=w.fas=='fest'?w.gaster.map(g=>g.char).concat(w.sp.map(p=>p.char)):w.gaster.filter(g=>g.lage=='hemma').map(g=>g.char);L.fest=false;const n=w.fas=='fest'?'fest':'hem';if(S.lat!==n)musik(n);return}
  L.van=w.van.map(v=>v.char);
- if(w.lage=='vinst'){if(k.lage=='borta'){if(S.lat!='seger'){musik('seger',{vid:'nu'})}}else if(S.lat)musik(null,{vid:'nu',ton:.5});return}
+ if(w.lage=='vinst'){if(k.lage=='borta'&&!w.film/* fanfaren väntar tills kungen har sagt det han ville säga */){if(S.lat!='seger'){musik('seger',{vid:'nu'})}}else if(S.lat)musik(null,{vid:'nu',ton:.5});return}
  if(w.lage=='boss'){const h=k.max?k.hp/k.max:1;L.fas=h<.34?2:h<.67?1:0;L.radd=h<.18?1:0;if(S.lat!='boss'){if(!(k.n>0)){if(S.lat!='skugga')musik('skugga',{vid:'nu'})}else{stick('landar');musik('boss',{vid:'slag'})}}return}
  if(S.lat!='skog')musik('skog');
  // faran: något är vaket i närheten. Den dröjer kvar en stund, så att musiken inte fladdrar

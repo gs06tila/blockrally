@@ -1,5 +1,5 @@
 // Ljudmotorn: inspelad musik, effekter, röster, motorer och omgivning i lager.
-// Musiken görs av ljud/musik.py och ljud/musik_ny.py, effekterna av ljud/effekter.py.
+// Musiken görs av ljud/musik.py och ljud/musik_ny.py, effekterna av ljud/effekter.py och packa_effekter.py.
 export const vol={music:.55,fx:.85,all:.92};
 const LEN={meny:71.1111,skog:76.8,vinter:67.6056,vulkan:78.9041,oken:60.95238,rymd:64,gele:58.18182},THEME=['skog','vinter','vulkan','oken','rymd','gele'],EXT={oken:'.m4a',rymd:'.m4a',gele:'.m4a'};
 // omgivningsljud per bana: [slinga, styrka, tonläge]
@@ -17,7 +17,7 @@ function init(){if(C)return;const A=window.AudioContext||window.webkitAudioConte
  rev=mk('Convolver');rev.buffer=ir;send=mk('Gain',{gain:.05});send.connect(rev);rev.connect(master);fx.connect(send)}
 const music=n=>songs[n]=songs[n]||get(n+(EXT[n]||'.mp3')).then(b=>C.decodeAudioData(b)).catch(e=>{console.warn('ljud',n,e);return null});
 // laddar ljuden medan spelet laddar, så att de är klara direkt
-export async function load(prog){init();if(!C)return;const q=[Promise.all([get('effekter.json',1),get('effekter.wav').then(b=>C.decodeAudioData(b))]).then(([j,b])=>{idx=j;bank=b}).catch(e=>console.warn('ljud',e)),music('meny')];q.forEach(p=>p.then(()=>prog&&prog()));await Promise.all(q);if(!lite)THEME.forEach(music);music('seger');C.resume().catch(()=>{});await new Promise(r=>setTimeout(r,60))}
+export async function load(prog){init();if(!C)return;const q=[Promise.all([get('effekter.json',1),get('effekter.mp3').then(b=>C.decodeAudioData(b))]).then(([j,b])=>{/* ett klick 60 ms in visar var ljudet börjar: mp3 lägger till olika mycket tystnad i olika webbläsare */const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.35)i++;const n=i/b.sampleRate+.06;for(const k in j)j[k][0]+=n;idx=j;bank=b}).catch(e=>console.warn('ljud',e)),music('meny')];q.forEach(p=>p.then(()=>prog&&prog()));await Promise.all(q);if(!lite)THEME.forEach(music);music('seger');C.resume().catch(()=>{});await new Promise(r=>setTimeout(r,60))}
 export const running=()=>!C||C.state=='running';
 export function start(){init();if(C&&C.state!='running')C.resume().catch(()=>{})}
 export const setAll=on=>{vol.all=on?.92:0;sess();if(C)master.gain.setTargetAtTime(vol.all,C.currentTime,.03)};
@@ -35,9 +35,11 @@ export function song(m,egen){if(!C||!egen&&hor(m,lite))return;if(want===m&&(cur|
 export const motor=()=>C&&{C,mus,fx,rev};export const lugn=(s,ner=.45)=>{const t=C.currentTime;duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(ner,t,.05);duck.gain.setTargetAtTime(1,t+s,.25)};
 // tutan i lågt tonläge är Kung Gelé. Har äventyret laddat hans röst används den
 let kungR=()=>false;export const kungrost=f=>{kungR=f};
+// äventyret har egna, varierade kast och träffar eftersom de hörs flera gånger i sekunden
+let eget=()=>false;export const egna=f=>{eget=f};
 // ---- effekter ----
 const lastOf={},nyss={};
-export function play(n,{g=1,p=0,r=1,d=0,out}={}){if(!bank||!C||C.state!='running'||!idx[n]||g<.015)return;const t=C.currentTime+d;/* samma ljud flera gånger i samma ögonblick blir bara för starkt */if(Math.abs(t-(nyss[n]??-9))<.03)return;nyss[n]=t;const s=mk('BufferSource'),a=mk('Gain',{gain:g}),[o,l]=idx[n];s.buffer=bank;s.playbackRate.value=r;s.connect(a);let e=a;if(p&&C.createStereoPanner){const q=mk('StereoPanner',{pan:Math.max(-1,Math.min(1,p))});a.connect(q);e=q}e.connect(out||fx);s.start(t,o,l);return s}
+export function play(n,{g=1,p=0,r=1,d=0,out}={}){if(!bank||!C||C.state!='running'||!idx[n]||g<.015)return;const t=C.currentTime+d;/* samma ljud flera gånger i samma ögonblick blir bara för starkt */if(Math.abs(t-(nyss[n]??-9))<.03)return;nyss[n]=t;if(!out&&eget(n,{g,p,r,d}))return;const s=mk('BufferSource'),a=mk('Gain',{gain:g}),[o,l]=idx[n];s.buffer=bank;s.playbackRate.value=r;s.connect(a);let e=a;if(p&&C.createStereoPanner){const q=mk('StereoPanner',{pan:Math.max(-1,Math.min(1,p))});a.connect(q);e=q}e.connect(out||fx);s.start(t,o,l);return s}
 const vary=(n,k)=>{let i=Math.random()*k|0;if(i===lastOf[n])i=(i+1)%k;lastOf[n]=i;return n+i},rr=(a=.05)=>1+(Math.random()*2-1)*a;
 const at=q=>typeof q=='object'&&q?q:{g:q??1};
 const E=(n,g=1,v=0,k=0)=>q=>{const o=at(q);play(k?vary(n,k):n,{...o,g:g*(o.g??1),r:(o.r||1)*rr(v)})};
