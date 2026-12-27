@@ -13,6 +13,10 @@ export const HANDER={
  ropet(w){const b=w.bur[0];if(!b||b.dod)return;w.senare(.7,()=>{if(b.dod)return;say(b.char,'hej');w.visaBubbla(b,[b.char,'bur','utrop'],3.4);w.blick(b,1.7)})},
  tack(w,i){const b=w.bur[i],v=()=>w.van.find(q=>q.char===b.char);w.senare(.5,()=>v()&&w.visaBubbla(v(),['hjarta'],1.8));const m=w.murar.find(q=>q.v===i);if(m)w.senare(1.5,()=>w.blick(m,1.5));w.senare(4,()=>v()&&w.visaBubbla(v(),i==w.bur.length-1?['pokal','utrop']:[w.bur[i+1].char,'bur'],2.6))},
  proppen(w){const m=w.mon.find(q=>q.T.propp);if(m)w.visaBubbla(m,['haha'],2)},
+ // kungen står på andra sidan bron, kastar klet och smiter när han har kastat klart
+ 'kungen kastar'(w,s){const k=w.kung;w.senare(.6,()=>{if(w.lage!='kor')return;k.stall(...punkt(w,s));w.visaBubbla(k,['haha'],1.3);sfx.mega({r:.7,g:.5});const kvar=()=>w.lage=='kor'&&k.lage=='skratt'&&!w.klotar;for(let i=0;i<3;i++)w.senare(1.1+i*.95,()=>{if(!kvar())return;k.vq=7;if(w.vard)w.kasta(k,w.narmast(k)[0])});w.senare(4.4,()=>{if(!kvar())return;w.visaBubbla(k,['utrop'],.8);k.ivag([punkt(w,s+9)])})})},
+ // kungen ropar på den stora vakten som har nyckeln
+ 'kungen väcker'(w,i){const k=w.kung,m=w.mon.find(q=>q.id===i+1);w.klotar=false;if(!m||m.dod)return;k.pts=[];k.stall(...punkt(w,w.led.near(m.x,m.z).s+9));w.visaBubbla(k,['utrop'],1.2);sfx.mega({r:.6,g:.6});w.blick(m,1.8);w.senare(.9,()=>{if(w.vard&&!m.dod&&m.lage=='sov')w.vack(m);w.visaBubbla(m,['nyckel'],2.4)});w.senare(2.6,()=>{if(w.lage=='kor'&&k.lage=='skratt')k.ivag([])})},
  'fri bro'(w){sfx.win();const v=w.van[0];if(v)w.visaBubbla(v,['stjarna'],1.6)},
  // kungen står överst i backen och rullar klot tills man är uppe
  kloten(w){const k=w.kung;k.stall(...punkt(w,w.led.d.klot[1]));w.visaBubbla(k,['haha'],1.5);sfx.mega({r:.7,g:.5});w.klotT=.9;w.klotar=true},
