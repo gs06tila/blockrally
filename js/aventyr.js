@@ -112,7 +112,7 @@ export class Aventyr{
    if(s.ty=='snowball'){s.o.rotation.set(this.t*14,h,0,'YXZ');if(R()<dt*45)this.P.add(X,Y,Z,0,.3,0,.34,.38,.93,.96,1,.45,0,0)}else if(s.ty=='pie'){s.o.rotation.set(.6,h+this.t*9,0,'YXZ');if(R()<dt*30)this.P.add(X,Y,Z,R()*2-1,R(),R()*2-1,.45,.2,1,.96,.88,.9,0,4)}else if(s.ty=='fireworks'){s.o.rotation.set(0,h,this.t*8,'YXZ');this.P.add(X,Y,Z,R()*2-1,R()*2,R()*2-1,.5,.24,...[[3,1.2,.3],[.6,2,3],[2.4,.6,3]][s.c],1,2,3)}else s.o.scale.setScalar(s.s*(1+.08*Math.sin(this.t*9+s.x)));
    const ut=(m)=>{this.small(s,m);this.root.remove(s.o);return false},ex=(s.ty=='pie'?.7:s.ty=='bubbles'?.75:.45)*(s.p.big>1.4?1.6:1);
    for(const m of L){const H=m.kung?2.2:m.s,r=m.r+ex;if(!m.dod&&(m.x-s.x)**2+(m.z-s.z)**2<r*r&&Math.abs(m.y+H-s.y)<H+.8)return ut(m)}
-   for(const m of this.mon)if(m.lage=='bubbla'&&m.lt>.5&&!m.dod&&s.ty!='bubbles'&&(m.x-s.x)**2+(m.z-s.z)**2<2.6&&Math.abs(m.y+m.s-s.y)<2){if(s.p.egen)this.sprack(m,s.p);return ut(null)}
+   for(const m of this.mon)if(m.lage=='bubbla'&&m.lt>.5&&!m.dod&&!s.p.van/* vännerna låter bubblan vara, så att man hinner studsa på den */&&s.ty!='bubbles'&&(m.x-s.x)**2+(m.z-s.z)**2<2.6&&Math.abs(m.y+m.s-s.y)<2){if(s.p.egen)this.sprack(m,s.p);return ut(null)}
    for(const m of B)if((m.x-s.x)**2+(m.z-s.z)**2<3.6&&s.y<m.y+(m.ball?8.6:4.4)&&s.y>m.y-1)return ut(m);
    for(const m of this.klot)if((m.x-s.x)**2+(m.z-s.z)**2<(m.r+ex)**2&&s.y<m.y+2*m.r+.5){m.hp-=s.ty=='snowball'?1:3;m.fl=1;this.bst(s.x,s.y,s.z,8,5,[rgb(this.O.gel[m.c],1.3)],.28,0,8);sfx.hit({g:.6});this.root.remove(s.o);return false}
    for(const w of this.murar)if(!w.borta){const dz=(s.x-w.x)*Math.sin(w.h)+(s.z-w.z)*Math.cos(w.h);if(Math.abs(dz)<1.2&&Math.hypot(s.x-w.x,s.z-w.z)<11&&s.y<w.y+4.5){w.fl=1;return ut(null)}}
