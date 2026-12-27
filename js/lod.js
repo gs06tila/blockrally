@@ -7,7 +7,7 @@ function grov(g,c){const P=g.attributes.position,N=g.attributes.normal,U=g.attri
  const key=(x,y,z)=>r(P.getX(x)/c)+','+r(P.getY(x)/c)+','+r(P.getZ(x)/c),pl=new Map(),pos=i=>{let v=pl.get(i);if(v===undefined)pl.set(i,v=key(i));return v},ut=[],sett=new Set();
  for(let i=0;i<n;i+=3){const a=of[I?I.getX(i):i],b=of[I?I.getX(i+1):i+1],d=of[I?I.getX(i+2):i+2],A=pos(a),B=pos(b),D=pos(d);if(A===B||B===D||A===D)continue;const s=A<B&&A<D?A+B+D:B<D?B+D+A:D+A+B;if(sett.has(s))continue;sett.add(s);ut.push(a,b,d)}
  return ut}
-export function nivaer(g){let L=klar.get(g);if(L)return L;klar.set(g,L=[]);const n=(g.index?g.index.count:g.attributes.position.count)/3;if(n<150||n>9000||g.groups.length>1)return L;let f=n;if(!g.boundingSphere)g.computeBoundingSphere();
+export function nivaer(g,mest=9000){let L=klar.get(g);if(L)return L;klar.set(g,L=[]);const n=(g.index?g.index.count:g.attributes.position.count)/3;if(n<150||n>mest||g.groups.length>1)return L;let f=n;if(!g.boundingSphere)g.computeBoundingSphere();
  for(const c of[.05,.11,.24]){if(g.boundingSphere.radius<c*2.2)break;const ix=grov(g,c),t=ix.length/3;if(t<12||t>f*.72)continue;f=t;const o=new THREE.BufferGeometry();for(const k in g.attributes)o.setAttribute(k,g.attributes[k]);o.setIndex(ix);o.boundingSphere=g.boundingSphere;o.boundingBox=g.boundingBox;L.push({c,g:o})}return L}
 // en form som redan finns i enklare utföranden. L: [[ruta, form], …], finast först
 export const egnaNivaer=(g,L)=>klar.set(g,L.map(([c,g])=>({c,g})));
@@ -35,6 +35,10 @@ const skuggSyns=(c,r,sk)=>{if(!sk.intersectsSphere(kl.set(c,r)))return false;for
 export const solrikt=v=>sol.copy(v);
 // Hur grov får en form vara i skuggbilden? Rutorna där är 6 till 12 cm
 const skuggform=(g,L,s)=>{let u=g;for(const n of L)if(n.c*Math.min(s,1.5)<=.13&&n.c<g.boundingSphere.radius*.12)u=n.g;return u};
+// Egna samlingar, som lyktorna och stugorna, väljer också form och urval för varje bild. De har fyll(kamera, höjd, syns, skugga) och svarar på om ett klot syns
+const egna=new Set();
+export const egen={in:o=>egna.add(o),ut:o=>egna.delete(o),skugga:o=>skuggor.add(o),slapp:o=>skuggor.delete(o),form:(g,L,s)=>skuggform(g,L,s),get antal(){return egna.size}};
+export function fyllEgna(cam,h,fok){if(!egna.size)return;pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fr.setFromProjectionMatrix(pm);const k=h/(2*Math.tan(cam.fov*Math.PI/360));for(const o of egna)o.fyll(cam,k,(c,r)=>fr.intersectsSphere(kl.set(c,r)),(c,r)=>skuggSyns(c,r,fok))}
 const inst0=(g,m,max)=>{const o=new THREE.InstancedMesh(g,m,max);o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);o.count=0;o.visible=false;o.frustumCulled=false;o.matrixAutoUpdate=false;return o};
 // Banan är uppdelad i rutor, och varje ruta med stenar, träd eller räcken är en egen ritning. Här samlas alla synliga rutor med samma sak till en enda.
 // Stora former, som träd, väljs ett och ett. rot: där sakerna sitter. lista: bara de här (annars allt som står stilla i roten)
@@ -44,7 +48,7 @@ export class Samling{constructor(rot,lista){this.rot=rot;this.g=new Map();this.l
   for(const m of alla){const k=id(m.geometry)+id(m.material)+(m.instanceColor?1:0)+(m.receiveShadow?1:0)+(m.customDepthMaterial?.uuid||'');(this.g.get(k)||this.g.set(k,[]).get(k)).push(m)}
   this.nr=-1;const X=new THREE.Matrix4();
   for(const[k,L]of this.g){const m0=L[0],niv=nivaer(m0.geometry),tri=(m0.geometry.index||m0.geometry.attributes.position).count/3;if(L.length<2&&!niv.length){this.g.delete(k);continue}const grp={m0,max:L.reduce((a,m)=>a+m.count,0),niv,b:new Map(),nr:++this.nr};this.g.set(k,grp);if(!m0.geometry.boundingSphere)m0.geometry.computeBoundingSphere();
-   for(const m of L){const e=m.instanceMatrix.array,f=far(m),en=tri>600&&m.count>1;m.layers.mask=0;const lagg=(i0,n)=>{let s=0,b;for(let i=i0;i<i0+n;i++)s=Math.max(s,Math.hypot(e[i*16],e[i*16+1],e[i*16+2]),Math.hypot(e[i*16+4],e[i*16+5],e[i*16+6]));if(en)b=m0.geometry.boundingSphere.clone().applyMatrix4(X.fromArray(e,i0*16));else{if(!m.boundingSphere)m.computeBoundingSphere();b=m.boundingSphere.clone()}b.center.add(off);this.l.push({m,grp,s,b,far:f,i0,n})};if(en)for(let i=0;i<m.count;i++)lagg(i,1);else lagg(0,m.count)}
+   for(const m of L){const e=m.instanceMatrix.array,f=far(m),en=(tri>600||m0.geometry.userData.en)&&m.count>1;m.layers.mask=0;const lagg=(i0,n)=>{let s=0,b;for(let i=i0;i<i0+n;i++)s=Math.max(s,Math.hypot(e[i*16],e[i*16+1],e[i*16+2]),Math.hypot(e[i*16+4],e[i*16+5],e[i*16+6]));if(en)b=m0.geometry.boundingSphere.clone().applyMatrix4(X.fromArray(e,i0*16));else{if(!m.boundingSphere)m.computeBoundingSphere();b=m.boundingSphere.clone()}b.center.add(off);this.l.push({m,grp,s,b,far:f,i0,n})};if(en)for(let i=0;i<m.count;i++)lagg(i,1);else lagg(0,m.count)}
    grp.s=Math.max(...this.l.filter(q=>q.grp===grp).map(q=>q.s))}
   // fjärrbilderna av träden: hundratals små rutor blir en ritning
   if(imp.length>1){const m0=imp[0],G=m0.geometry,g=new THREE.InstancedBufferGeometry(),max=imp.reduce((a,m)=>a+m.geometry.instanceCount,0);g.index=G.index;for(const k of['position','uv','normal'])g.setAttribute(k,G.attributes[k]);for(const[k,n]of[['iA',4],['iB',3]])g.setAttribute(k,new THREE.InstancedBufferAttribute(new Float32Array(max*n),n).setUsage(THREE.DynamicDrawUsage));g.instanceCount=0;const o=new THREE.Mesh(g,m0.material);o.frustumCulled=false;o.matrixAutoUpdate=false;o.receiveShadow=m0.receiveShadow;rot.add(o);this.imp={o,var:[],nu:[],l:imp.map(m=>{m.layers.mask=0;return{m,far:far(m),b:m.geometry.boundingSphere}})}}}

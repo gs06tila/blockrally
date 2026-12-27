@@ -2,7 +2,7 @@
 // Lyktorna: ljuset är målat i materialet. Lågan ritas i glasrutorna, isen lyser inifrån och en gloria syns på långt håll. Inga riktiga lampor.
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {nivaer} from './lod.js';
+import {nivaer,egen} from './lod.js';
 import {uni} from './world.js';
 let hamtat=null,F=null;
 export const hamtaVinter=()=>hamtat||(hamtat=new GLTFLoader().loadAsync('assets/vinter.glb').then(g=>{F={};g.scene.traverse(o=>{if(!o.isMesh)return;const G=o.geometry,q=new THREE.BufferGeometry();/* namnen blir likadana vad filen än kallar dem */for(const k in G.attributes)q.setAttribute(k.toLowerCase().startsWith('_')?k.toLowerCase():k,G.attributes[k]);q.setIndex(G.index);F[o.name]=q});return F}).catch(e=>{hamtat=null;throw e}));
@@ -63,19 +63,23 @@ const X=new THREE.Matrix4(),Q=new THREE.Quaternion(),UPP=new THREE.Vector3(0,1,0
 /* En sort i många exemplar. lista: [{x,y,z,r,s}] i gruppens mått (y = marken, eller kroken för den hängande lyktan).
    satt(i,ljus) tänder mjukt, satt(i,ljus,true) direkt. spracka(i,varde): 0 hel is, 1 all is borta. steg(dt,t,kamera) varje bild. slapp() när ön lämnas */
 export class Lyktor{constructor(grupp,lista,sort='lykta'){const S=this.S=SORT[sort],n=lista.length;this.grupp=grupp;this.l=lista.map((p,i)=>({...p,s:p.s||1,r:p.r||0,ljus:0,mal:0,brist:0,fro:(i*.618+.13)%1}));this.n=n;this.m=[];
-  const G=F[sort],mat=material(S),skapa=(g,m,niv)=>{const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(g.index);const a=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(THREE.DynamicDrawUsage);q.setAttribute('aL',a);const o=new THREE.InstancedMesh(q,m,n);o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);o.frustumCulled=false;o.castShadow=!m.transparent;o.receiveShadow=true;o.count=0;grupp.add(o);this.m.push({o,a,niv,glas:m.transparent});return o};
-  this.niv=[{c:0,g:G},...(F[sort+'_l']?[{c:.07,g:F[sort+'_l']}]:nivaer(G))];this.niv.forEach((v,i)=>skapa(v.g,mat,i));if(S.glas){const o=skapa(F[S.glas],material(S,true),-1);o.renderOrder=3}
+  const G=F[sort],mat=material(S),skapa=(g,m,niv)=>{const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(g.index);const a=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(THREE.DynamicDrawUsage);q.setAttribute('aL',a);const o=new THREE.InstancedMesh(q,m,n);o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);o.frustumCulled=false;o.castShadow=niv==-2;o.receiveShadow=true;o.count=0;o.visible=false;grupp.add(o);this.m.push({o,a,niv,glas:m.transparent,nu:[],var:[]});return o};
+  if(!G.boundingSphere)G.computeBoundingSphere();const nv=nivaer(G,2e4);this.niv=[{c:0,g:G},...(F[sort+'_l']?[{c:.07,g:F[sort+'_l']}]:nv)];this.niv.forEach((v,i)=>skapa(v.g,mat,i));if(S.glas){const o=skapa(F[S.glas],material(S,true),-1);o.renderOrder=3}
+  // skuggan har en egen ritning med enklare form, och bara det som kan skugga något i bilden är med
+  egen.skugga(skapa(egen.form(G,nv,Math.max(...this.l.map(p=>p.s))),mat,-2));this.nr=1;egen.in(this);
   if(S.glod){const g=new THREE.InstancedBufferGeometry(),pl=new THREE.PlaneGeometry(1,1);g.index=pl.index;g.setAttribute('position',pl.attributes.position);this.iP=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4);this.iL=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(THREE.DynamicDrawUsage);this.l.forEach((p,i)=>this.glans(i));g.setAttribute('iP',this.iP);g.setAttribute('aL',this.iL);g.instanceCount=n;const o=this.glo=new THREE.Mesh(g,gloria());o.frustumCulled=false;o.renderOrder=8;grupp.add(o)}
   this.steg(0,0)}
  satt(i,ljus,direkt){const p=this.l[i];p.mal=ljus;if(direkt)p.ljus=ljus}
  spracka(i,v){this.l[i].brist=v}
  /* glorian sitter vid lågan, även när saken är vriden */glans(i){const p=this.l[i],[a,h,b]=this.S.laga,r=p.r||0,s=p.s,c=Math.cos(r),d=Math.sin(r);this.iP.setXYZW(i,p.x+(a*c+b*d)*s,p.y+h*s,p.z+(b*c-a*d)*s,this.S.glod*s)}
- flytta(i,x,y,z,r=this.l[i].r){Object.assign(this.l[i],{x,y,z,r});if(this.iP){this.glans(i);this.iP.needsUpdate=true}}
- steg(dt,t,kam){const h=kam?900/(2*Math.tan(kam.fov*Math.PI/360)):0;for(const q of this.m)q.o.count=0;if(kam)SK.setFromMatrixPosition(this.grupp.matrixWorld);
-  this.l.forEach((p,i)=>{p.ljus+=(p.mal-p.ljus)*Math.min(1,dt*3.2);if(Math.abs(p.mal-p.ljus)<.002)p.ljus=p.mal;X.compose(P.set(p.x,p.y,p.z),Q.setFromAxisAngle(UPP,p.r),new THREE.Vector3(p.s,p.s,p.s));let v=0;if(kam){const d=P.add(SK).distanceTo(kam.position)-4*p.s;for(let k=1;k<this.niv.length;k++)if(this.niv[k].c*p.s*h<d)v=k}
-   for(const q of this.m)if(q.glas?p.brist<1:q.niv===v){const j=q.o.count++;q.o.setMatrixAt(j,X);q.a.setXYZW(j,p.ljus,p.brist,p.fro,0)}if(this.iL)this.iL.setXYZW(i,p.ljus,this.S.hus?1:0,p.fro,0)});
-  for(const q of this.m)if(q.o.visible=q.o.count>0){q.o.instanceMatrix.needsUpdate=q.a.needsUpdate=true}if(this.iL)this.iL.needsUpdate=true}
- slapp(){for(const{o}of this.m){o.removeFromParent();o.geometry.dispose();o.material.dispose();o.dispose()}if(this.glo){this.glo.removeFromParent();this.glo.geometry.dispose();this.glo.material.dispose()}this.m=[]}}
+ flytta(i,x,y,z,r=this.l[i].r){Object.assign(this.l[i],{x,y,z,r});if(this.iP){this.glans(i);this.iP.needsUpdate=true}this.nr++}
+ steg(dt){this.l.forEach((p,i)=>{const a=p.ljus;p.ljus+=(p.mal-p.ljus)*Math.min(1,dt*3.2);if(Math.abs(p.mal-p.ljus)<.002)p.ljus=p.mal;if(a!==p.ljus||p.v1!==p.ljus||p.v2!==p.brist){p.v1=p.ljus;p.v2=p.brist;this.nr++;if(this.iL){this.iL.setXYZW(i,p.ljus,this.S.hus?1:0,p.fro,0);this.iL.needsUpdate=true}}})}
+ // väljs för varje kamera strax innan bilden ritas (lod.js): bara det som syns, och enklare former på håll
+ fyll(kam,k,syns,skugga){const W=this.grupp;W.updateWorldMatrix(true,false);const e=W.matrixWorld.elements,gs=Math.hypot(e[0],e[1],e[2]),b=this.niv[0].g.boundingSphere;for(const q of this.m)q.nu.length=0;
+  this.l.forEach((p,i)=>{const s=p.s*gs,c=Math.cos(p.r),d=Math.sin(p.r),x=b.center.x,z=b.center.z,r=b.radius*s*(p.brist>.2?2.2:1.05);P.set(p.x+(x*c+z*d)*p.s,p.y+b.center.y*p.s,p.z+(z*c-x*d)*p.s).applyMatrix4(W.matrixWorld);SK.copy(P);const i1=syns(P,r),i2=skugga(SK,r);let v=0;const a=SK.distanceTo(kam.position)-b.radius*s;for(let j=1;j<this.niv.length;j++)if(this.niv[j].c*s*k<a)v=j;
+   for(const q of this.m)if(q.niv==-2?i2:i1&&(q.glas?p.brist<1:q.niv===v))q.nu.push(i)});
+  for(const q of this.m){const N=q.nu,o=q.o;if(q.niv!=-2)o.visible=N.length>0;o.count=N.length;if(!N.length||q.gam===this.nr&&N.length===q.var.length&&N.every((v,j)=>v===q.var[j]))continue;N.forEach((i,j)=>{const p=this.l[i];X.compose(P.set(p.x,p.y,p.z),Q.setFromAxisAngle(UPP,p.r),SK.setScalar(p.s));o.setMatrixAt(j,X);q.a.setXYZW(j,p.ljus,p.brist,p.fro,0)});o.instanceMatrix.needsUpdate=q.a.needsUpdate=true;q.var=N.slice();q.gam=this.nr}}
+ slapp(){egen.ut(this);for(const{o}of this.m){egen.slapp(o);o.removeFromParent();o.geometry.dispose();o.material.dispose();o.dispose()}if(this.glo){this.glo.removeFromParent();this.glo.geometry.dispose();this.glo.material.dispose()}this.m=[]}}
 /* Kungens isrustning: ett skal av isbitar som följer hans kropp med samma skelett. const r=new Isrustning(kung.u.fig); r.spracka(v): 0 hel, upp till .3 tänds sprickorna,
    sedan lossnar bitarna uppifrån och ner tills allt är borta vid 1. r.slapp() */
 export class Isrustning{constructor(fig){const g=vinterForm('isrustning'),q=new THREE.BufferGeometry(),p=g.attributes.position,n=p.count,I=new Uint16Array(n*4),W=new Float32Array(n*4),nr=b=>fig.ma.ben.findIndex(x=>x.n==b),b=[nr('ned'),nr('mitt'),nr('topp')],mj=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(g.index);
