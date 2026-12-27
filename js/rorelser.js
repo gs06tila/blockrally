@@ -29,6 +29,8 @@ const s=Math.sin,ab=Math.abs;
    slinga: börjar om. sen: vad som kommer efter. mjuk: hur lång tid det tar att glida in i den */
 // kungens armar i vila: hänger lite framåt, som på någon som är ledsen men inte vill visa det
 const HANG={VU:-.12,HU:-.12,VL:.1,HL:.1,VX:.15,HX:.15};
+// så långt ner flyttas en vän med ben för att rumpan ska vila på dynan
+const AKY=-.36;
 export const KLIPP={
  /* Monstren. Hoppen, trycket mot marken och lutningen kommer från monster.js, här bor känslan: ansiktet, armarna och hur kroppen vrider sig */
  monster:{
@@ -104,6 +106,11 @@ export const KLIPP={
  },
  // L:en har inga armar, så hela kroppen får tala: böjer sig, sträcker på sig och skakar
  louisel:{
+  // i släden. L har inga armar, så hela kroppen åker med: guppar, lutar sig bakåt och hoppar till av glädje
+  aka:{slinga:1,T:4,mjuk:.2,m:[[0,'glad'],[2.4,'jublar'],[3.4,'glad']],k:{rx:(t,f)=>-.08+.03*s(f*7),q:(t,f)=>-.04+.03*s(f*14),boj:(t,f)=>.08*s(f*1.7),huv:(t,f)=>.08*s(f*1.7-.6),ta:(t,f)=>.2+.12*s(f*9)}},
+  aka2:{slinga:1,T:4,mjuk:.2,m:[[0,'jublar'],[1.6,'glad'],[3.2,'jublar']],k:{rx:(t,f)=>-.03+.03*s(f*7+1),q:(t,f)=>-.02+.03*s(f*14+2),boj:(t,f)=>.24*s(f*1.57),huv:(t,f)=>.14*s(f*1.57-.5),ta:(t,f)=>.2+.12*s(f*9)}},
+  akajubel2:{slinga:1,T:1,mjuk:.16,m:'jublar',k:{y:t=>.16*ab(s(t*6.283+.9)),q:t=>.08*s(t*12.566+.6),rx:-.16,nick:-.05,huv:t=>.14*s(t*6.283+.9),ta:t=>.35*s(t*12.566+1)}},
+  akajubel:{slinga:1,T:1,mjuk:.16,m:'jublar',k:{y:t=>.16*ab(s(t*6.283)),q:t=>.08*s(t*12.566-1.2),rx:-.12,nick:-.08,huv:t=>.12*s(t*6.283),ta:t=>.35*s(t*12.566)}},
   dansa:{slinga:1,T:2,mjuk:.2,m:[[0,'glad'],[1,'jublar']],k:{y:t=>.16*ab(s(t*6.283)),q:t=>.10*s(t*12.566-1.2),boj:t=>.42*s(t*6.283),huv:t=>.2*s(t*6.283-.7),x:t=>.10*s(t*6.283),ta:t=>.4*Math.max(0,s(t*12.566))}},
   dansa2:{slinga:1,T:2,mjuk:.2,m:[[0,'ler'],[1,'skratt']],k:{q:t=>.12*s(t*12.566),vrid:t=>.55*s(t*6.283),boj:t=>.2*s(t*6.283+1.5),nick:t=>.14*s(t*12.566+.6),rz:t=>.07*s(t*6.283),ta:t=>.35*s(t*12.566)}},
   tittaupp:{slinga:1,T:4,mjuk:.16,m:'forvanad',k:{q:[0,.16,.2,.09],nick:-.16,hals:-.06,by:.9}},
@@ -146,6 +153,11 @@ export const KLIPP={
   ledsen:{slinga:1,T:4,mjuk:.4,m:[[0,'ledsen'],[2,'orolig'],[3,'ledsen']],k:{nick:[0,.3,1.6,.34,2.1,.05,2.9,.08,4,.3],hals:.12,huk:.2,VU:.05,HU:.05,VB:.1,HB:.1,by:[0,-.6,1.8,-.5,2.2,.4,2.9,.3,4,-.6],q:t=>-.02+.012*s(t*3.1),sv:0}},
   sitta:{slinga:1,T:4,m:'glad',k:{y:-.43,VF:1.5,HF:1.5,VK:(t,f)=>.5+.35*s(f*5),HK:(t,f)=>.5-.35*s(f*5),VG:.12,HG:.12,VU:.3,HU:.3,VL:-.25,HL:-.25,rx:-.05,huv:(t,f)=>.12*s(f*1.7),los:.7,sv:.4}},
   // vid ratten och på motorcykeln: game.js och models.js lägger till styrningen
+  // i släden: gruppens nollpunkt är dynans ovansida. aka håller i repet, aka2 sitter bakom och håller i den som sitter framför, akajubel och akajubel2 släpper taget och jublar
+  aka:{slinga:1,T:4,mjuk:.2,m:[[0,'glad'],[2.4,'jublar'],[3.4,'glad']],k:{y:AKY,VF:1.40,HF:1.40,VK:.22,HK:.22,VG:.16,HG:.16,los:.35,VL:(t,f)=>.78+.05*s(f*9),HL:(t,f)=>.78+.05*s(f*9+1),VB:.34,HB:.34,VX:-.14,HX:-.14,rx:(t,f)=>-.07+.02*s(f*7),huv:(t,f)=>.06*s(f*1.7),q:(t,f)=>.012*s(f*14),sv:.3}},
+  aka2:{slinga:1,T:4,mjuk:.2,m:[[0,'jublar'],[1.6,'glad'],[3.2,'jublar']],k:{y:AKY,VF:1.30,HF:1.30,VK:.30,HK:.30,VG:.42,HG:.42,los:.35,VL:1.22,HL:1.22,VB:.10,HB:.10,VU:.14,HU:.14,VX:-.18,HX:-.18,rx:(t,f)=>-.13+.02*s(f*7+1),boj:(t,f)=>.10*s(f*1.57),huv:(t,f)=>.16*s(f*1.57),q:(t,f)=>.012*s(f*14+2),sv:.4}},
+  akajubel:{slinga:1,T:1,mjuk:.16,m:'jublar',k:{y:t=>AKY+.05*ab(s(t*6.283)),VF:1.40,HF:1.40,VK:.22,HK:.22,VG:.20,HG:.20,los:.5,VU:t=>2.45+.2*s(t*12.57),HU:t=>2.45-.2*s(t*12.57),VX:.2,HX:.2,nick:-.10,rx:-.10,sv:.8}},
+  akajubel2:{slinga:1,T:1,mjuk:.16,m:'jublar',k:{y:t=>AKY+.05*ab(s(t*6.283+.9)),VF:1.30,HF:1.30,VK:.30,HK:.30,VG:.42,HG:.42,los:.5,VU:t=>2.45+.2*s(t*12.57+2),HU:t=>2.45-.2*s(t*12.57+2),VX:.2,HX:.2,nick:-.06,rx:-.17,huv:t=>.14*s(t*6.283),sv:.8}},
   kor:{slinga:1,T:4,m:'fokus',k:{VF:1.42,HF:1.42,VK:.35,HK:.35,VG:.16,HG:.16,los:.3,VL:1.18,HL:1.18,VB:.30,HB:.30,VU:.06,HU:.06,VX:-.12,HX:-.12,rx:-.06,sv:0}},
   korjubel:{slinga:1,T:1,mjuk:.3,m:'jublar',k:{VF:1.42,HF:1.42,VK:.35,HK:.35,VG:.16,HG:.16,los:.3,VU:t=>2.5+.2*s(t*12.57),HU:t=>2.5-.2*s(t*12.57),VX:.2,HX:.2,nick:-.1,sv:0}},
   mc:{slinga:1,T:4,m:'fokus',k:{VF:1.15,HF:1.15,VK:1.35,HK:1.35,VG:.34,HG:.34,los:0,nick:.34,hals:-.24,rx:.12,VL:1.55,HL:1.55,VB:.10,HB:.10,VU:.1,HU:.1,sv:0}},
