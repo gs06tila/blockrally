@@ -12,7 +12,7 @@ import {RESA,Led,byggResa} from './resa.js';
 import {isbur,isburSteg,isburSprick} from './lyktor.js';import {hamtaVinter} from './vinter.js';
 // former som bara en ö behöver hämtas innan ön byggs
 export const forbered=i=>RESA[T.TRACKS[i].id]?.lyktor?hamtaVinter():null;
-import {byggVinter,husSteg,granSteg,tandHus,Oppning,VINTERVERB} from './vinterby.js';
+import {byggVinter,husSteg,granSteg,gubbSteg,tandHus,Oppning,VINTERVERB} from './vinterby.js';
 import {TYPER,LAGE,nytt,bort,byt,tank,rita,delatMonster} from './monster.js';
 import {Kung,KLAGE} from './kung.js';
 import {Film} from './film.js';
@@ -48,7 +48,7 @@ export class Aventyr{
  // ett filmklipp (klipp.js). Den som redan har klarat ön slipper dem, utom de som alltid visas. efter: det som gäller när klippet är slut
  klipp(namn,roller,efter){if(!KLIPP[namn].alltid&&this.niva_){efter&&efter();return}if(this.film)this.film.hoppa(),this.filmSlut();this.film=new Film(this,namn,roller);this.film.efter=efter;for(const p of this.egna){p.kombo=0;this.ui.kombo(p.i,0)}this.ui.film(true)}
  filmSlut(){const f=this.film;f.visa();for(const q of[...this.sp,...this.van,...(this.gaster||[])])if(q.f){q.f.akt=null;q.f.min=null;q.re=null;q.ser=null;q.f.mot?.(0,0);}this.film=null;this.ui.film(false);this.ui.filmtext('');this.ljusM=this.fas?this.ljusM:1;f.efter&&f.efter();this.klippt=this.t;for(const p of this.egna)p.inv=Math.max(p.inv,.9)}
- dispose(){LJUD.slut(this);if(this.lyktor){this.lyktor.slapp();for(const q of this.stugor)q.f.slapp();for(const b of this.bur)b.o.is?.slapp();for(const g of this.oppn?.k||[])if(g.is)g.o.is.slapp()}this.film=null;this.scene.remove(this.root);this.root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isSkinnedMesh&&o.userData.fig)o.skeleton.dispose();if(o.isMesh&&o.geometry&&!this.M.shared.has(o.geometry)&&!delad(o.geometry)&&!delatMonster(o.geometry)&&!delatStaffli(o.geometry))o.geometry.dispose()})}
+ dispose(){LJUD.slut(this);if(this.lyktor){this.lyktor.slapp();for(const q of this.stugor)q.f.slapp();this.palats.slapp();this.gubbe.f.slapp();for(const b of this.bur)b.o.is?.slapp();for(const g of this.oppn?.k||[])if(g.is)g.o.is.slapp()}this.film=null;this.scene.remove(this.root);this.root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isSkinnedMesh&&o.userData.fig)o.skeleton.dispose();if(o.isMesh&&o.geometry&&!this.M.shared.has(o.geometry)&&!delad(o.geometry)&&!delatMonster(o.geometry)&&!delatStaffli(o.geometry))o.geometry.dispose()})}
  visaVag(){this.ui.vag(this.lage=='boss'?1:0,2,this.bur.map(b=>[b.char,b.dod]))}
  // tryck under introt: hoppa till landningen
  hoppa(){if(!this.N&&this.lage=='intro'&&this.t>.6)this.t=Math.max(this.t,this.intT-LANDA)}
@@ -151,7 +151,7 @@ export class Aventyr{
   this.kung.steg(dt);this.kung.efter(dt);this.skottSteg(dt);for(const b of this.bur)this.burSteg(b,dt);for(const w of this.murar)this.murSteg(w,dt);if(this.vard&&run)this.hjalpSteg(dt);for(const v of this.van)this.vanSteg(v,dt,run);this.klotSteg(dt,run);for(const q of this.bollar)this.bollSteg(q,dt);bubblor(this,dt);this.smatt(dt,run);LJUD.folj(this,dt)}
  // vinterön: lyktorna, husen som vaknar och isen som smälter
  vinterSteg(dt,run){const Y=this.lyktor,D=this.led.d;if(this.intT==999&&this.t>.05&&!this.film&&!this.oppn){this.oppn=new Oppning(this);this.klipp(D.oppning,this.oppn.roller,()=>{this.oppn.slut();this.oppn=null;this.intT=this.t+LANDA})}
-  Y.steg(dt,run);if(this.oppn)this.oppn.steg(dt);for(const m of this.mon)Y.isSteg(m,dt);if(!this.oppn)for(const q of this.husen){const l=Y.l[q.l];if(l.tand==2&&l.k>.5&&(q.vt=(q.vt||0)+dt)>.25+(q.i%2)*.45&&!q.pol.tand){tandHus(this,q,true);sfx.pop();sfx.lap();for(let i=0;i<2;i++)this.stjarna(q.pol.x,q.y+1.5,q.pol.z,false,3)}}husSteg(this,dt);granSteg(this,dt);
+  Y.steg(dt,run);if(this.oppn)this.oppn.steg(dt);for(const m of this.mon)Y.isSteg(m,dt);if(!this.oppn)for(const q of this.husen){const l=Y.l[q.l];if(l.tand==2&&l.k>.5&&(q.vt=(q.vt||0)+dt)>.25+(q.i%2)*.45&&!q.pol.tand){tandHus(this,q,true);sfx.pop();sfx.lap();for(let i=0;i<2;i++)this.stjarna(q.pol.x,q.y+1.5,q.pol.z,false,3)}}husSteg(this,dt);granSteg(this,dt);gubbSteg(this,dt);this.palats.steg(dt);
   for(const w of this.murar)if(typeof w.v=='string'&&w.t==null&&!w.borta&&Y.klar(w.v))w.t=w.v=='byn'?2.6:1}
  // ön är inte färdig: berättelsen stannar här och fortsätter en annan kväll
  delSlut(){if(this.lage=='vinst')return;this.lage='vinst';this.vT=0;this.ui.hjalp?.(this.egna.map(p=>Math.round(p.hn*100)/100));for(const p of this.sp)p.skold=p.jatte=0;for(const m of this.mon)if(!m.dod)this.dor(m,null);this.visaVag();this.ui.alla('FORTSÄTTNING FÖLJER …','cup')}
