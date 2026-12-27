@@ -13,6 +13,7 @@ export const MINER={
  grater:{m_grat:.9,m_sur:.2,o_ledsen:1,b_ledsen:1.1,pupill:.9,blink:.16,tar:1,dar:1,fart:7},
  arg:{m_tander:1,o_arg:1,b_arg:1.1,pupill:-.35,stirrar:1,fart:20},
  bestamd:{m_sur:.45,o_arg:.75,b_arg:.9,pupill:.05,stirrar:1},
+ fokus:{m_le:.95,o_arg:.42,b_arg:.55,pupill:.05,stirrar:1},
  lurig:{m_le:.7,m_sned:.9,o_arg:.7,b_arg:.55,b_upp_H:.5,pupill:-.1},
  elak:{m_flin:1,m_le:.4,o_arg:.95,blink:.16,b_arg:1.05,b_upp_H:.5,pupill:-.35,stirrar:1},
  elakskratt:{m_skratt:.95,o_arg:1,blink:.24,b_arg:1.15,b_upp_H:.25,pupill:-.4,stirrar:1},
@@ -20,6 +21,8 @@ export const MINER={
  sover:{blink:1,m_o:.22},
  yr:{m_grat:.5,m_o:.3,blinkV:.25,o_vid:.4,b_upp_V:.8,pupill:-.5},
  ont:{m_tander:.8,m_grat:.3,blink:1,b_arg:.9,stirrar:1,fart:40}};
+// Öronen (och drakens fenor) för varje min: 1 rakt upp, -1 bakåt och ner
+export const ORON={glad:.5,ler:.3,jublar:.7,skratt:-.25,forvanad:1,radd:-1,orolig:-.6,ledsen:-.85,grater:-1,arg:-.75,bestamd:.35,fokus:.4,lurig:.2,sover:-.35,yr:-.4,ont:-.9};
 const s=Math.sin,ab=Math.abs;
 /* Rörelserna. k: kanalerna (figur.js) som kurvor [tid,värde, ...] eller som funktioner av tiden. m: minen, eller minerna [[från tid,min], ...].
    slinga: börjar om. sen: vad som kommer efter. mjuk: hur lång tid det tar att glida in i den */
@@ -71,6 +74,54 @@ export const KLIPP={
   ledsen:{T:4.2,mjuk:.5,m:[[0,'radd'],[.5,'orolig'],[1.1,'ledsen'],[2.5,'grater']],k:{q:[0,0,.6,-.02,1.3,-.10,1.9,-.12,2.1,-.06,2.2,-.09,2.35,-.04,2.45,-.08,2.7,-.02,3.2,-.14,4.2,-.13],nick:[0,-.05,.7,.02,1.3,.20,1.8,.22,2.5,.02,3,.05,3.6,.24,4.2,.22],huv:[0,0,1.3,.10,2.4,-.12,3.4,-.08,4.2,.06],boj:[0,0,1.4,.06,2.6,-.05,4.2,.03],VU:[0,.1,.8,-.35,4.2,-.4],HU:[0,.1,.8,-.35,2.3,-.3,2.8,.05,3.3,-.38],HL:[0,.2,1.2,.3,2.2,.4,2.8,.75,3.4,.3],HX:[0,.2,2.2,.4,2.8,1.1,3.4,.4],HB:[0,0,2.2,.1,2.8,.75,3.3,.1],VL:.35,VX:.7,by:[0,.25,1,.1,1.4,-.7,2.1,-.65,2.5,.5,3.1,.4,3.5,-.6],bx:[0,0,1.4,.25,2.1,.2,2.5,0,3.4,-.25]}},
   // på festen, utanför portarna: tittar längtansfullt, trampar, höjer handen för att vinka men ångrar sig, och suckar
   langta:{slinga:1,T:8,mjuk:.4,m:[[0,'orolig'],[1.2,'ler'],[2.9,'orolig'],[4.6,'ledsen'],[7,'orolig']],k:{q:[0,0,.4,-.05,.8,.01,1.2,-.05,1.6,.04,3.3,0,4.2,.02,4.9,.12,5.9,-.13,7.2,-.06,8,0],boj:[0,0,.4,.13,.9,-.13,1.4,.10,2,0,4.8,0,6,.06,7.2,.05,8,0],rz:[0,0,.4,.05,.9,-.05,1.4,.04,2,0],huv:[0,.08,1.6,.16,3,.14,3.5,-.05,6,.1,8,.08],nick:[0,0,1.6,-.12,3,-.10,3.6,.10,4.9,-.03,5.9,.2,7.2,.14,8,0],hals:[0,0,1.6,-.1,3,0],HU:[0,-.2,1.7,-.2,2.3,.45,2.8,.5,3.4,-.2],HL:[0,.2,1.7,.2,2.3,.55,2.8,.5,3.4,.2],HB:[0,.1,1.7,.1,2.25,.7,2.45,.4,2.65,.8,2.85,.45,3.4,.05],VU:-.3,VL:.3,VX:.5,HX:.3,by:[0,.15,1.6,.35,3,.3,3.5,-.4,4.8,.3,5.8,-.6,7.4,-.4,8,.15],bx:[0,-.1,.8,.15,1.6,0,3.4,.3,4.8,0,6,-.2,8,-.1]}},
+ },
+ // L:en har inga armar, så hela kroppen får tala: böjer sig, sträcker på sig och skakar
+ louisel:{
+  dansa:{slinga:1,T:2,mjuk:.2,m:[[0,'glad'],[1,'jublar']],k:{y:t=>.16*ab(s(t*6.283)),q:t=>.10*s(t*12.566-1.2),boj:t=>.42*s(t*6.283),huv:t=>.2*s(t*6.283-.7),x:t=>.10*s(t*6.283),ta:t=>.4*Math.max(0,s(t*12.566))}},
+  dansa2:{slinga:1,T:2,mjuk:.2,m:[[0,'ler'],[1,'skratt']],k:{q:t=>.12*s(t*12.566),vrid:t=>.55*s(t*6.283),boj:t=>.2*s(t*6.283+1.5),nick:t=>.14*s(t*12.566+.6),rz:t=>.07*s(t*6.283),ta:t=>.35*s(t*12.566)}},
+  tittaupp:{slinga:1,T:4,mjuk:.16,m:'forvanad',k:{q:[0,.16,.2,.09],nick:-.16,hals:-.06,by:.9}},
+  rygga:{T:1.15,mjuk:.06,sen:'radd',m:'radd',k:{q:[0,.18,.14,.22,.3,-.12,.5,.05,.7,-.08,1.15,-.15],y:[0,0,.12,.25,.26,0,.42,.12,.56,0,.72,.1,.86,0],z:[0,0,.26,-.4,.56,-.75,.86,-1,1.15,-1.05],rx:[0,-.1,.14,-.3,.6,-.14,1.15,-.06],nick:[0,-.2,.4,-.1,1.15,.2],ta:[0,-.5,1.15,.1]}},
+  radd:{slinga:1,T:2,mjuk:.18,m:'radd',k:{z:-1.05,q:-.15,x:t=>.016*s(t*52),nick:.2,hals:-.14,rx:-.06,boj:t=>.05*s(t*47),ta:.1}},
+  sprattla:{slinga:1,T:2,mjuk:.2,m:[[0,'radd'],[1.2,'orolig']],k:{rz:t=>.3*s(t*3.14),rx:t=>.25*s(t*3.14+1.2),boj:t=>.6*s(t*12.57),huv:t=>-.3*s(t*12.57-.8),q:t=>.08*s(t*25),ta:t=>.6*s(t*18.85)}},
+  stracka:{T:1.6,mjuk:.18,m:[[0,'radd'],[1.2,'orolig']],k:{z:[0,0,.5,.25],rx:[0,0,.5,.2,1.6,.16],nick:[0,.1,.5,-.18],hals:-.15,q:[0,-.12,.3,-.16,.55,.24,.8,.16,1.05,.25,1.6,.14],by:.7,ta:-.4}},
+  bestamd:{T:2.4,mjuk:.2,m:[[0,'ledsen'],[.85,'orolig'],[1.25,'bestamd']],k:{q:[0,-.1,.9,-.12,1.3,.13,1.7,.06],nick:[0,.35,.9,.36,1.3,-.10,2.4,-.04],hals:[0,.15,.9,.15,1.3,0],by:[0,-.6,.9,-.5,1.25,.25],ta:[0,0,1.6,0,1.75,.5,1.9,0,2.05,.5,2.2,0]}},
+  bur:{slinga:1,T:5,mjuk:.25,m:[[0,'orolig'],[2.2,'forvanad'],[2.6,'glad'],[4.5,'orolig']],k:{vrid:[0,0,.7,.45,1.5,-.45,2.2,0],y:t=>{const u=t%5;return u>2.6&&u<4.4?.22*ab(s(u*7)):0},boj:t=>{const u=t%5;return u>2.6&&u<4.4?.3*s(u*7):0},nick:.06,z:.15}},
+  skratta:{slinga:1,T:2.4,m:'skratt',k:{nick:[0,.1,.4,.4,1.4,.35,1.8,-.25,2.4,.1],q:t=>.06*s(t*24)}},
+  ledsen:{slinga:1,T:4,mjuk:.4,m:[[0,'ledsen'],[2,'orolig'],[3,'ledsen']],k:{nick:[0,.35,1.6,.4,2.1,.05,2.9,.08,4,.35],hals:.12,q:-.08,by:[0,-.6,1.8,-.5,2.2,.4,2.9,.3,4,-.6]}},
+ },
+ // Vännerna. VL/HL lyfter armen framåt, VU/HU ut åt sidan och upp, VB/HB böjer armbågen framåt, VX/HX underarmen utåt
+ djur:{
+  vila:{slinga:1,T:4,m:'vila',k:{q:(t,f)=>.012*s(f*2.4),boj:(t,f)=>.045*s(f*.9),huv:(t,f)=>.07*s(f*.63),VU:(t,f)=>.16+.03*s(f*2.4),HU:(t,f)=>.16+.03*s(f*2.4+.4),VB:.22,HB:.22,huk:(t,f)=>.10+.05*s(f*2.4),VG:.06,HG:.06,sv:.22}},
+  spring:{slinga:1,T:1,mjuk:.1,m:'bestamd',k:{VU:.14,HU:.14,VB:1.1,HB:1.1,sv:.1}},
+  luft:{slinga:1,T:1,mjuk:.1,m:'glad',k:{VU:t=>1.35+.18*s(t*22),HU:t=>1.35-.18*s(t*22),VX:.3,HX:.3,VF:.75,HF:-.25,VK:.9,HK:.7,VG:.12,HG:.12,los:1,nick:-.08}},
+  // hukar sig, skjuter ifrån och kastar upp armarna så högt det går
+  jubla:{slinga:1,T:.9,m:'jublar',k:{huk:[0,.55,.10,.75,.26,.0,.5,.10,.74,0,.82,.6,.9,.55],y:[0,0,.18,0,.48,.42,.76,0,.9,0],q:[0,-.05,.12,-.09,.28,.08,.5,.02,.76,.05,.84,-.09,.9,-.05],VU:[0,1.3,.12,.9,.34,2.25,.7,2.1,.9,1.3],HU:[0,1.3,.12,.9,.34,2.25,.7,2.1,.9,1.3],VB:.2,HB:.2,VX:t=>.1+.25*s(t*21),HX:t=>.1-.25*s(t*21),VG:[0,.06,.45,.3,.8,.06],HG:[0,.06,.45,.3,.8,.06],nick:[0,.1,.12,.18,.4,-.22,.9,.1],los:[0,0,.25,.4,.45,1,.72,0],sv:1.2}},
+  // i menyn: main.js och models.js styr kanalerna efter musiken
+  tom:{slinga:1,T:1,m:'glad',k:{VG:.08,HG:.08}},
+  // två danser till festen: vevar med armarna, och vickar på rumpan
+  dansa:{slinga:1,T:2,mjuk:.2,m:[[0,'glad'],[1,'ler']],k:{huk:t=>.22+.2*s(t*12.566),boj:t=>.24*s(t*6.283),rz:t=>.05*s(t*6.283),huv:t=>.18*s(t*6.283-.6),vrid:t=>.3*s(t*6.283),VU:t=>1.5+.9*s(t*6.283),HU:t=>1.5-.9*s(t*6.283),VX:t=>.5+.4*s(t*6.283-.8),HX:t=>.5-.4*s(t*6.283-.8),VF:t=>.5*Math.max(0,s(t*6.283)),VK:t=>.9*Math.max(0,s(t*6.283)),HF:t=>.5*Math.max(0,-s(t*6.283)),HK:t=>.9*Math.max(0,-s(t*6.283)),VG:.12,HG:.12,sv:.9}},
+  dansa2:{slinga:1,T:2,mjuk:.2,m:[[0,'jublar'],[1,'skratt']],k:{huk:t=>.4+.18*s(t*12.566),nick:t=>.16+.08*s(t*12.566+.5),hals:-.12,vrid:t=>.42*s(t*6.283),boj:t=>.12*s(t*6.283+1),VL:t=>1.0+.7*s(t*6.283),HL:t=>1.0-.7*s(t*6.283),VU:.35,HU:.35,VB:1.1,HB:1.1,VG:.24,HG:.24,x:t=>.05*s(t*6.283),sv:1.3}},
+  // något kommer uppifrån: stelnar till, följer det med blicken
+  tittaupp:{slinga:1,T:4,mjuk:.16,m:'forvanad',k:{q:[0,.05,.2,.02],nick:-.12,hals:-.06,VU:.4,HU:.4,VB:.7,HB:.7,huk:.05,by:.9,sv:.05}},
+  // kastar upp händerna, snubblar tre steg bakåt och kryper ihop
+  rygga:{T:1.15,mjuk:.06,sen:'radd',m:'radd',k:{y:[0,0,.1,.12,.22,0],z:[0,0,.25,-.25,.6,-.55,1.15,-.8],rx:[0,-.05,.15,-.25,.7,-.16,1.15,-.06],nick:[0,-.1,.4,.05,1.15,.2],VL:[0,.6,.14,1.5,1.15,1.35],HL:[0,.6,.14,1.5,1.15,1.35],VU:[0,.3,.14,.7,1.15,.3],HU:[0,.3,.14,.7,1.15,.3],VB:[0,.3,.2,.6,1.15,1.1],HB:[0,.3,.2,.6,1.15,1.1],VF:[0,0,.12,.4,.3,-.5,.55,-.2,.75,.1,.95,-.5,1.15,0],VK:[0,0,.12,.8,.3,.4,.75,.5,1.15,0],HF:[0,0,.3,.3,.42,.5,.6,-.5,.95,0,1.15,0],HK:[0,0,.42,.9,.6,.4,1.15,0],huk:[0,.1,.5,.15,1.15,.45],sv:0}},
+  radd:{slinga:1,T:2,mjuk:.18,z0:1,m:'radd',k:{z:-.8,huk:.5,nick:.22,hals:-.12,x:t=>.012*s(t*52),VL:t=>1.35+.05*s(t*47),HL:t=>1.35+.05*s(t*43),VU:.15,HU:.15,VB:1.35,HB:1.35,VX:-.25,HX:-.25,VG:.06,HG:.06,sv:0}},
+  // fast i en bubbla utan golv: sparkar och famlar efter något att hålla i
+  sprattla:{slinga:1,T:2,mjuk:.2,m:[[0,'radd'],[1.2,'orolig']],k:{rz:t=>.22*s(t*3.14),rx:t=>.18*s(t*3.14+1.2),VF:t=>.5+.75*s(t*12.57),HF:t=>.5-.75*s(t*12.57),VK:t=>.8+.6*s(t*12.57-1),HK:t=>.8-.6*s(t*12.57-1),VL:t=>1.1+.5*s(t*9.42),HL:t=>1.1-.5*s(t*9.42),VU:.9,HU:.9,VB:t=>.4+.3*s(t*15.7),HB:t=>.4-.3*s(t*15.7),huv:t=>.2*s(t*6.28),nick:-.1,los:1,sv:.5}},
+  // Nej, vänta! Sträcker sig efter den som försvinner, så långt det går
+  stracka:{T:1.6,mjuk:.18,m:[[0,'radd'],[1.2,'orolig']],k:{z:[0,0,.5,.25],rx:[0,0,.5,.16,1.6,.12],nick:[0,0,.5,-.2,1.6,-.12],hals:-.15,VL:[0,.6,.45,2.35,.7,2.2,.95,2.4,1.6,2.1],VU:.12,VB:[0,.8,.45,.05],HL:[0,.2,.5,-.35],HU:.35,HB:.3,VF:[0,0,.5,-.55],VK:.15,HF:[0,0,.5,.55],HK:[0,0,.5,.6],by:.7,los:.2,sv:0}},
+  // räds först, sväljer, och bestämmer sig: knyter nävarna och reser på sig
+  bestamd:{T:2.4,mjuk:.2,m:[[0,'ledsen'],[.85,'orolig'],[1.25,'bestamd']],k:{huk:[0,.4,.9,.45,1.35,.05,2.4,.08],nick:[0,.3,.9,.32,1.3,-.08,2.4,-.03],hals:[0,.15,.9,.15,1.3,0],q:[0,-.02,1.0,-.05,1.35,.05,1.7,.01],VU:[0,.12,1,.1,1.4,.42,2.4,.38],HU:[0,.12,1,.1,1.4,.42,2.4,.38],VB:[0,.2,1,.3,1.35,1.25,2.4,1.15],HB:[0,.2,1,.3,1.35,1.25,2.4,1.15],VG:[0,.03,1.3,.16],HG:[0,.03,1.3,.16],by:[0,-.6,.9,-.5,1.25,.25],sv:0}},
+  // i buren: håller i gallret, spanar, och vinkar när någon kommer
+  bur:{slinga:1,T:5,mjuk:.25,m:[[0,'orolig'],[2.2,'forvanad'],[2.6,'glad'],[4.5,'orolig']],k:{VL:1.35,VU:.25,VB:.25,HL:[0,1.35,2.2,1.35,2.6,.3,4.4,.3,4.8,1.35],HU:[0,.25,2.2,.25,2.6,2.45,4.4,2.45,4.8,.25],HB:.25,HX:t=>{const u=t%5;return u>2.4&&u<4.5?.45*s(u*17):0},vrid:[0,0,.7,.3,1.5,-.3,2.2,0],bx:[0,0,.7,.7,1.5,-.7,2.2,0],y:t=>{const u=t%5;return u>2.6&&u<4.4?.09*ab(s(u*7)):0},huk:.12,nick:.05,VG:.08,HG:.08,sv:[0,0,2.4,0,2.8,1,4.4,1,5,0]}},
+  vinka:{slinga:1,T:2,m:'glad',k:{HU:2.45,HB:.2,HX:t=>.5*s(t*15.7),VU:.2,VB:.3,boj:t=>.08*s(t*6.28),huv:.12,huk:.1,sv:.9}},
+  skratta:{slinga:1,T:2.4,m:'skratt',k:{nick:[0,.1,.4,.45,1.4,.4,1.8,-.2,2.2,-.1,2.4,.1],q:t=>.03*s(t*24),VL:.75,HL:.75,VB:1.5,HB:1.5,VX:-.5,HX:-.5,huk:[0,.2,.6,.4,1.6,.25,2.4,.2],sv:.7}},
+  ledsen:{slinga:1,T:4,mjuk:.4,m:[[0,'ledsen'],[2,'orolig'],[3,'ledsen']],k:{nick:[0,.3,1.6,.34,2.1,.05,2.9,.08,4,.3],hals:.12,huk:.2,VU:.05,HU:.05,VB:.1,HB:.1,by:[0,-.6,1.8,-.5,2.2,.4,2.9,.3,4,-.6],q:t=>-.02+.012*s(t*3.1),sv:0}},
+  sitta:{slinga:1,T:4,m:'glad',k:{y:-.43,VF:1.5,HF:1.5,VK:(t,f)=>.5+.35*s(f*5),HK:(t,f)=>.5-.35*s(f*5),VG:.12,HG:.12,VU:.3,HU:.3,VL:-.25,HL:-.25,rx:-.05,huv:(t,f)=>.12*s(f*1.7),los:.7,sv:.4}},
+  // vid ratten och på motorcykeln: game.js och models.js lägger till styrningen
+  kor:{slinga:1,T:4,m:'fokus',k:{VF:1.42,HF:1.42,VK:.35,HK:.35,VG:.16,HG:.16,los:.3,VL:1.18,HL:1.18,VB:.30,HB:.30,VU:.06,HU:.06,VX:-.12,HX:-.12,rx:-.06,sv:0}},
+  korjubel:{slinga:1,T:1,mjuk:.3,m:'jublar',k:{VF:1.42,HF:1.42,VK:.35,HK:.35,VG:.16,HG:.16,los:.3,VU:t=>2.5+.2*s(t*12.57),HU:t=>2.5-.2*s(t*12.57),VX:.2,HX:.2,nick:-.1,sv:0}},
+  mc:{slinga:1,T:4,m:'fokus',k:{VF:1.15,HF:1.15,VK:1.35,HK:1.35,VG:.34,HG:.34,los:0,nick:.34,hals:-.24,rx:.12,VL:1.55,HL:1.55,VB:.10,HB:.10,VU:.1,HU:.1,sv:0}},
  },
  alla:{vila:{slinga:1,T:4,m:'vila',k:{q:(t,f)=>.018*s(f*2.2),boj:(t,f)=>.05*s(f*.9),huv:(t,f)=>.05*s(f*.63)}},
   luft:{slinga:1,T:1,m:'glad',k:{}},
