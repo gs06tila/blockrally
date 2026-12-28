@@ -42,6 +42,8 @@ export const KLIPP={
   gomd:{slinga:1,T:2,m:'sover',k:{}},
   // ett öga öppnas, sedan båda: någon är här! Hela kroppen far upp, och först därefter blir det argt
   vakna:{T:.9,mjuk:.05,sen:'ga',m:[[0,'yrvaken'],[.16,'forvanad'],[.62,'arg']],k:{huv:[0,.2,.16,.1,.3,0,.9,0],nick:[0,.12,.18,.16,.34,-.2,.6,-.1,.75,.16,.9,.05],VU:[0,-.5,.18,-.5,.34,1.3,.6,.9,.75,-.2,.9,-.1],HU:[0,-.5,.18,-.5,.34,1.3,.6,.9,.75,-.2,.9,-.1],vrid:[0,-.25,.2,-.2,.34,0,.9,0]}},
+  // skjuten i sömnen: trycks ihop, far upp med armarna i vädret, landar, knyter nävarna och skakar av ilska
+  vackt:{T:1.2,mjuk:.03,sen:'ga',m:[[0,'ont'],[.12,'forvanad'],[.56,'arg']],k:{nick:[0,.3,.12,.1,.3,-.24,.54,-.05,.64,.26,.85,.14,1.2,.07],huv:[0,.2,.2,-.1,.5,0,1.2,0],vrid:[0,0,.62,0,.72,.22,.82,-.22,.92,.18,1.02,-.12,1.2,0],VU:[0,-.4,.12,.2,.26,1.35,.50,1.15,.62,-.35,1.0,-.45,1.2,-.1],HU:[0,-.4,.12,.2,.26,1.35,.50,1.15,.62,-.35,1.0,-.45,1.2,-.1],VL:[0,0,.5,-.2,.64,.6,1.2,.25],HL:[0,0,.5,-.2,.64,.6,1.2,.25]}},
   ga:{slinga:1,T:3,m:[[0,'bestamd'],[1.7,'lurig'],[2.4,'bestamd']],k:{nick:.07,boj:(t,f)=>.07*s(f*5),VU:(t,f)=>.15+.35*s(f*7),HU:(t,f)=>.15+.35*s(f*7+.6),VL:.25,HL:.25}},
   gafeg:{slinga:1,T:2,m:[[0,'jublar'],[1.2,'forvanad'],[1.6,'jublar']],k:{vrid:[0,0,.3,.9,.8,.9,1.1,0,2,0],VU:(t,f)=>.6+.5*s(f*16),HU:(t,f)=>.6+.5*s(f*16+2)}},
   galedsen:{slinga:1,T:3,m:'orolig',k:{nick:.14,boj:(t,f)=>.10*s(f*4),VU:-.4,HU:-.4,VL:.6,HL:.6}},

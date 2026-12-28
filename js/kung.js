@@ -42,6 +42,8 @@ export class Kung{
   this.rita(dt)}
  /* Isrustningen på vinterön: is går från 1 (hel) till 0 (borta). Så länge den sitter kvar tål han allt. Den smälter i lyktornas sken och spricker av glödande snöbollar.
     Han blåser ut gårdens lyktor och fryser till igen när två tredjedelar och en tredjedel av kraften är kvar */
+ // görs medan ön laddar, så att inget hackar till när striden börjar
+ isKlar(){if(this.is_)return;this.is=0;this.brist=1;this.is_=new Isrustning(this.u.fig);this.is_.spracka(1)}
  frys(){this.is=1;this.brist=1;this.is_??=new Isrustning(this.u.fig);LJUD.ljud('fryser',{g:.9});this.w.bst(this.x,this.y+2,this.z,40,9,[[.7,.95,1.4],[1,1.05,1.3]],.4,1,6)}
  isSteg(dt){const r=this.is_,w=this.w;if(!r)return;const m=this.is>0?(1-this.is)*.27:1;this.brist+=cl(m-this.brist,-dt*1.6,dt*(m==1?1.1:1.5));r.spracka(this.brist);
   if(this.is>0&&!w.film&&this.max&&this.lage!='hopp'&&w.lyktor.vid(this.x,this.z)>.35){if(R()<dt*26)w.P.add(w.C.x+this.x+(R()-.5)*3,w.C.y+this.y+1+R()*3,w.C.z+this.z+(R()-.5)*3,0,1.6,0,.8,.4,.8,.92,1.1,.5,1,-1);if(w.vard){this.is-=dt/3.4;if(this.is<=0)this.isBrast()}}}
