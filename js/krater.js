@@ -76,14 +76,17 @@ export class Krater{
 const LANGT=5.8,NARA=2.75;
 export class Brevet{
  constructor(w){this.w=w;this.pa=0}
- samlas(){const w=this.w,q=w.kung.flyr,y=w.krater.F;this.pa=1;this.gang=0;for(const q of w.kl)q.t=0;w.lava.l=[];w.lava.satt(y-7);for(const b of w.paket)if(b.i<0)b.o.visible=false;
+ // tårtan och lyktan görs medan ön laddar, så att inget hackar till i slutet
+ forbered(){if(this.F)return;const w=this.w;
+  const L=[],c=(r,h,y,f)=>L.push(tint(new THREE.CylinderGeometry(r,r,h,10,1,false,-.42,.84).translate(0,y,-r*.62),f));c(.62,.16,.12,'#fff1dc');c(.62,.10,.25,'#ff9ac2');c(.62,.16,.38,'#fff1dc');c(.63,.07,.49,'#ff6da0');L.push(tint(new THREE.SphereGeometry(.09,10,8).translate(0,.58,-.05),'#e8102e'),tint(new THREE.CylinderGeometry(.42,.34,.05,20).translate(0,.02,0),'#ffffff'));const t=this.tarta=new THREE.Mesh(mergeGeometries(L.map(g=>g.index?g.toNonIndexed():g)),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,side:THREE.DoubleSide}));t.castShadow=true;t.visible=false;t.scale.setScalar(.74);w.root.add(t);
+  this.F=new Form(w.root,[{x:0,y:-60,z:0,s:1.15}],'kungslykta');this.F.glo.visible=false}
+ samlas(){this.forbered();const w=this.w,q=w.kung.flyr,y=w.krater.F;this.pa=1;this.gang=0;for(const q of w.kl)q.t=0;w.lava.l=[];w.lava.satt(y-7);for(const b of w.paket)if(b.i<0)b.o.visible=false;
   const K=this.K={x:0,y:w.led.H(0,276.6),z:276.6};if(q){q.x=K.x;q.y=K.y;q.z=K.z}w.kung.h=Math.PI;w.kung.u.fig.spela('ledsen',{om:1});
   this.st=(o,x,z,h)=>{o.x=x;o.z=z;o.y=w.led.H(x,z);o.vx=o.vz=o.vy=0;o.v=0;o.luft=false;o.brand=null;o.skutt=null;o.fore=null;o.sten=null;o.sprang=null;o.lurar=null;o.h=h??Math.atan2(K.x-x,K.z-z);o.f.akt=null};
   this.st(w.egna[0],-.35,K.z-LANGT);w.sp.forEach(p=>{if(p!==w.egna[0]&&!p.borta)this.st(p,-2.3,K.z-LANGT-.3)});w.van.forEach((v,i)=>this.st(v,2.5+i*1.7,K.z-3.4-i*.8));
   // brevet, tårtbiten och bilen
   const b0=w.brev[0].o,G=new THREE.PlaneGeometry(1.5,1.03),b=this.brev=new THREE.Mesh(G,b0.material);b.scale.setScalar(.58);b.castShadow=true;w.root.add(b);
-  const L=[],c=(r,h,y,f)=>L.push(tint(new THREE.CylinderGeometry(r,r,h,10,1,false,-.42,.84).translate(0,y,-r*.62),f));c(.62,.16,.12,'#fff1dc');c(.62,.10,.25,'#ff9ac2');c(.62,.16,.38,'#fff1dc');c(.63,.07,.49,'#ff6da0');L.push(tint(new THREE.SphereGeometry(.09,10,8).translate(0,.58,-.05),'#e8102e'),tint(new THREE.CylinderGeometry(.42,.34,.05,20).translate(0,.02,0),'#ffffff'));const t=this.tarta=new THREE.Mesh(mergeGeometries(L.map(g=>g.index?g.toNonIndexed():g)),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,side:THREE.DoubleSide}));t.castShadow=true;t.visible=false;t.scale.setScalar(.74);w.root.add(t);
-  const k=this.bilO=w.M.kart(0,0,true),g=this.bil=k.g;k.drv&&(k.drv.visible=false);g.scale.setScalar(2);w.root.add(g);this.B={x:-11,z:276,y:0,h:0,v:0,vy:0,t:-1};this.B.y=w.led.H(this.B.x,this.B.z);const st=this.stolpe=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.3,8),w.guld);st.castShadow=true;w.root.add(st);this.F=new Form(w.root,[{x:0,y:-60,z:0,s:1.15}],'kungslykta');this.F.satt(0,1,true);this.lage='jag';this.bilSteg(0)}
+  const k=this.bilO=w.M.kart(0,0,true),g=this.bil=k.g;k.drv&&(k.drv.visible=false);g.scale.setScalar(2);w.root.add(g);this.B={x:-11,z:276,y:0,h:0,v:0,vy:0,t:-1};this.B.y=w.led.H(this.B.x,this.B.z);const st=this.stolpe=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.3,8),w.guld);st.castShadow=true;w.root.add(st);this.F.glo.visible=true;this.F.satt(0,1,true);this.lage='jag';this.bilSteg(0)}
  // mitt emellan kungens händer, framför magen
  hander(){const w=this.w,k=w.kung,f=k.u.fig;if(!this.pv){this.pv=[new THREE.Object3D(),new THREE.Object3D()];f.fast('hand_V',this.pv[0]);f.fast('hand_H',this.pv[1])}const q=k.flyr||this.K,a=[0,0,0];for(const o of this.pv){o.updateWorldMatrix(true,false);V.setFromMatrixPosition(o.matrixWorld);w.root.worldToLocal(V);a[0]+=V.x/2;a[1]+=V.y/2;a[2]+=V.z/2}const s=Math.sin(k.h),c=Math.cos(k.h);/* aldrig närmare än utanför magen */const fr=Math.max(1.42,(a[0]-q.x)*s+(a[2]-q.z)*c+.10);return[q.x+s*fr,cl(a[1],q.y+.20,q.y+.36),q.z+c*fr]}
  steg(dt){const w=this.w;if(!this.pa)return;const p=w.egna[0],k=w.kung,q=k.flyr,b=this.brev,K=this.K;
@@ -99,8 +102,8 @@ export class Brevet{
   // stolpen med lyktan sitter där bak på höger sida, och brevet under den
   const n=B.nos||0,P=(r,u,b)=>{const y=u*Math.cos(n)-b*Math.sin(n)*-1*-1,z=b*Math.cos(n)+u*Math.sin(n);V.set(r,y,z).applyAxisAngle(new THREE.Vector3(0,1,0),B.h);return[B.x+V.x,B.y+V.y,B.z+V.z]},a=P(1.25,1.95,-2.75),l=P(1.25,3.05,-2.62);this.stolpe.position.set(...a);this.stolpe.rotation.set(n,B.h,0,'YXZ');this.F.flytta(0,l[0],l[1],l[2],B.h);this.F.steg(dt);if(this.lage=='bil'){const q=P(1.25,1.95,-2.84);this.brev.position.set(...q);this.brev.rotation.set(.1,B.h+Math.PI+.10*Math.sin(w.t*15),.05*Math.sin(w.t*19),'YXZ')}}
  figur(p,dt){if(!this.pa)return false;const w=this.w;if(p.vy||p.y>w.led.H(p.x,p.z)+.01){p.vy-=w.G*dt;p.y+=p.vy*dt;const g=w.led.H(p.x,p.z);if(p.y<=g){p.y=g;p.vy=0}}p.luft=p.y>w.led.H(p.x,p.z)+.05;if(p.van)w.ritaVan(p,dt,false,p.luft);else w.ritaSp(p,dt,false);p.f.gun.visible=false;return true}
- slut(){const w=this.w,k=w.kung;if(!this.pa)return;this.pa=0;w.root.remove(this.brev,this.tarta,this.bil,this.stolpe);this.F.slapp();k.flyr=null;k.o.visible=false;k.x=0;k.z=278;k.y=this.K.y;w.segern()}
- slapp(){if(this.pa)this.F.slapp()}}
+ slut(){const w=this.w,k=w.kung;if(!this.pa)return;this.pa=0;w.root.remove(this.brev,this.tarta,this.bil,this.stolpe);this.F.slapp();this.F=null;k.flyr=null;k.o.visible=false;k.x=0;k.z=278;k.y=this.K.y;w.segern()}
+ slapp(){this.F?.slapp();this.F=null}}
 export const BREVVERB={
  stallfest(f){f.w.brevet.samlas()},
  gar(f){f.w.brevet.gang=.001;LJUD.stick('modig')},
