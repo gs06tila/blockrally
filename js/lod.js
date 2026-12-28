@@ -1,5 +1,6 @@
 // Långt bort räcker det med enklare former. Här görs de, och de byts in först när skillnaden är mindre än en bildpunkt.
 import * as THREE from 'three';
+import {BLAD} from './blad.js';
 // hörn i samma lilla ruta slås ihop. Hörnen själva delas med originalet, bara listan över trianglar är ny
 const klar=new WeakMap();
 function grov(g,c){const P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv,C=g.attributes.color,I=g.index,n=I?I.count:P.count,id=new Map(),of=new Int32Array(P.count),r=Math.round;
@@ -7,7 +8,15 @@ function grov(g,c){const P=g.attributes.position,N=g.attributes.normal,U=g.attri
  const key=(x,y,z)=>r(P.getX(x)/c)+','+r(P.getY(x)/c)+','+r(P.getZ(x)/c),pl=new Map(),pos=i=>{let v=pl.get(i);if(v===undefined)pl.set(i,v=key(i));return v},ut=[],sett=new Set();
  for(let i=0;i<n;i+=3){const a=of[I?I.getX(i):i],b=of[I?I.getX(i+1):i+1],d=of[I?I.getX(i+2):i+2],A=pos(a),B=pos(b),D=pos(d);if(A===B||B===D||A===D)continue;const s=A<B&&A<D?A+B+D:B<D?B+D+A:D+A+B;if(sett.has(s))continue;sett.add(s);ut.push(a,b,d)}
  return ut}
-export function nivaer(g,mest=9000){let L=klar.get(g);if(L)return L;klar.set(g,L=[]);const n=(g.index?g.index.count:g.attributes.position.count)/3;if(n<150||n>mest||g.groups.length>1)return L;let f=n;if(!g.boundingSphere)g.computeBoundingSphere();
+// Hörn som är exakt lika räknas bara en gång. Hörnen ligger kvar, bara listan över trianglar pekar om
+const tal=new Float32Array(1),bit=new Int32Array(tal.buffer);
+function svetsa(g){const I=g.index;if(!I||g.morphAttributes.position)return;const A=Object.values(g.attributes);if(A.some(a=>a.isInstancedBufferAttribute))return;const n=g.attributes.position.count;let M=1;while(M<n*2)M*=2;const T=new Int32Array(M).fill(-1),of=new Int32Array(n),lika=(a,b)=>{for(const q of A)for(let j=0;j<q.itemSize;j++)if(q.getComponent(a,j)!==q.getComponent(b,j))return false;return true},P=g.attributes.position,U=g.attributes.uv;
+ for(let i=0;i<n;i++){let h=0;for(const v of[P.getX(i),P.getY(i),P.getZ(i),U?U.getX(i):0,U?U.getY(i):0]){tal[0]=v+0;h=Math.imul(h^bit[0],0x9E3779B1);h^=h>>>15}h&=M-1;while(T[h]>=0&&!lika(T[h],i))h=h+1&M-1;if(T[h]<0)T[h]=i;of[i]=T[h]}
+ const a=I.array;let k=0;for(let i=0;i<I.count;i++){const v=a[i];if(of[v]!==v){a[i]=of[v];k++}}if(k)I.needsUpdate=true}
+// Trädens löv och barr: de som alltid sitter dolda bakom andra ritas inte på håll. Skuggan har kvar hela kronan
+function krona(g,n){const P=g.attributes.position;let f=0;for(let i=0;i<P.count;i+=7)f+=Math.abs(P.getX(i))+Math.abs(P.getY(i))*2+Math.abs(P.getZ(i))*3;const B=BLAD[n+'_'+P.count+'_'+Math.round(f)];if(!B)return;const a=g.index.array;
+ return B.map((b,j)=>{const m=atob(b),ut=[];for(let t=0;t<n;t++)if(m.charCodeAt(t>>3)>>(t&7)&1)ut.push(a[t*3],a[t*3+1],a[t*3+2]);const o=new THREE.BufferGeometry();for(const k in g.attributes)o.setAttribute(k,g.attributes[k]);o.setIndex(ut);o.boundingSphere=g.boundingSphere;o.boundingBox=g.boundingBox;return{c:[.022,.05,.11][j],g:o,krona:true}})}
+export function nivaer(g,mest=9000){let L=klar.get(g);if(L)return L;klar.set(g,L=[]);const n=(g.index?g.index.count:g.attributes.position.count)/3;if(g.index&&n>60){if(!g.boundingSphere)g.computeBoundingSphere();svetsa(g);const K=krona(g,n);if(K){L.push(...K);return L}}if(n<150||n>mest||g.groups.length>1)return L;let f=n;if(!g.boundingSphere)g.computeBoundingSphere();
  for(const c of[.05,.11,.24]){if(g.boundingSphere.radius<c*2.2)break;const ix=grov(g,c),t=ix.length/3;if(t<12||t>f*.72)continue;f=t;const o=new THREE.BufferGeometry();for(const k in g.attributes)o.setAttribute(k,g.attributes[k]);o.setIndex(ix);o.boundingSphere=g.boundingSphere;o.boundingBox=g.boundingBox;L.push({c,g:o})}return L}
 // en form som redan finns i enklare utföranden. L: [[ruta, form], …], finast först
 export const egnaNivaer=(g,L)=>klar.set(g,L.map(([c,g])=>({c,g})));
@@ -42,7 +51,7 @@ const LANG=70,sol=new THREE.Vector3(0,1,0);
 const skuggSyns=(c,r,sk)=>{if(!sk.intersectsSphere(kl.set(c,r)))return false;for(const p of fr.planes){const a=p.distanceToPoint(c);if(a<-r&&a-LANG*p.normal.dot(sol)<-r)return false}return true};
 export const solrikt=v=>sol.copy(v);
 // Hur grov får en form vara i skuggbilden? Rutorna där är 6 till 12 cm
-const skuggform=(g,L,s)=>{let u=g;for(const n of L)if(n.c*Math.min(s,1.5)<=.13&&n.c<g.boundingSphere.radius*.12)u=n.g;return u};
+const skuggform=(g,L,s)=>{let u=g;for(const n of L)if(!n.krona&&n.c*Math.min(s,1.5)<=.13&&n.c<g.boundingSphere.radius*.12)u=n.g;return u};
 // Egna samlingar, som lyktorna och stugorna, väljer också form och urval för varje bild. De har fyll(kamera, höjd, syns, skugga) och svarar på om ett klot syns
 const egna=new Set();
 export const egen={in:o=>egna.add(o),ut:o=>egna.delete(o),skugga:o=>skuggor.add(o),slapp:o=>skuggor.delete(o),form:(g,L,s)=>skuggform(g,L,s),get antal(){return egna.size}};
