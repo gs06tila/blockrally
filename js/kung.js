@@ -35,7 +35,7 @@ export class Kung{
   this.svalSteg(dt);if(this.lage=='borta')return;let[p]=w.narmast(this);this.trog-=dt;if((this.lurT-=dt)>0)p=this.lur;
   if(this.lage=='tron')this.h=Math.PI+Math.sin(w.t*.8)*.4;
   else if(this.lage=='skratt'&&!this.max){this.h+=ang(Math.atan2(p.x-this.x,p.z-this.z)-this.h)*Math.min(1,dt*5)}
-  else if(this.lage=='fly'){const n=cl(this.lt/this.tt,0,1),y0=this.y;this.x=this.fx+(this.tx-this.fx)*n;this.z=this.fz+(this.tz-this.fz)*n;this.y=this.fy+(this.ty-this.fy)*n+Math.sin(n*Math.PI)*this.hh;this.vy=(this.y-y0)/Math.max(dt,.001);this.h+=ang(Math.atan2(this.tx-this.x,this.tz-this.z)-this.h)*Math.min(1,dt*8);if(this.tt>1&&R()<.7)w.P.add(w.C.x+this.x+R()*2-1,w.C.y+this.y,w.C.z+this.z+R()*2-1,0,-2,0,.8,.45,...rgb(w.kf,1.4),1,0,3);if(n>=1){this.vq=-6;if(this.tt<1){sfx.squash({g:.6});w.kladd(this.x,this.z,2.2,w.kf);w.bst(this.x,this.y+.3,this.z,18,7,[rgb(w.kf,1.3)],.4,0,8)}this.nasta()}}
+  else if(this.lage=='fly'){const n=cl(this.lt/this.tt,0,1),y0=this.y;this.x=this.fx+(this.tx-this.fx)*n;this.z=this.fz+(this.tz-this.fz)*n;this.y=this.fy+(this.ty-this.fy)*n+Math.sin(n*Math.PI)*this.hh;this.vy=(this.y-y0)/Math.max(dt,.001);this.h+=ang(Math.atan2(this.tx-this.x,this.tz-this.z)-this.h)*Math.min(1,dt*8);if(this.tt>1&&R()<.7)w.P.add(w.C.x+this.x+R()*2-1,w.C.y+this.y,w.C.z+this.z+R()*2-1,0,-2,0,.8,.45,...rgb(w.kf,1.4),1,0,3);if(n>=1){this.vq=-6;if(this.tt<1&&!this.latt/* kikar bara fram, utan plask */){sfx.squash({g:.6});w.kladd(this.x,this.z,2.2,w.kf);w.bst(this.x,this.y+.3,this.z,18,7,[rgb(w.kf,1.3)],.4,0,8)}this.nasta()}}
   else if(this.max&&w.vard)this.strid(dt,p);else if(this.max)this.folj(dt);
   this.rita(dt)}
  strid(dt,p){const w=this.w,l=this.lage;

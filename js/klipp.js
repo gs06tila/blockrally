@@ -29,6 +29,11 @@ export const KLIPP={
   {T:2.4,vid:'port',fran:[3.4,1.5,12],till:[.6,2.2,8.4],se:[0,1.8,0],se2:[0,2.7,0],fov:48,gor:[[.2,'ljus',.86,1.4],[.4,'skaka',.7],[.5,'tand'],[.5,'stick','port'],[.5,'av','port'],[.7,'text','Rädda vännerna!']]}]},
  // räddade vänner flyttar hem, och färgen med dem
  hemkomst:{alltid:1,bilder:(w,r)=>[...r.nya.map((g,i)=>({T:i?1.9:2.4,vid:'n'+i,mot:'pokal',fran:[2.6,2.2,7.8],till:[1.2,2,6.6],se:[0,1.6,0],fov:46,gor:[[i?.05:.4,'hem',i],[i?.9:1.25,'plask',i],[i?1.0:1.35,'bubbla','n'+i,['hjarta'],.8,1.1]]})),{T:2.3,vid:'pokal',fran:[0,8,-17],till:[0,10,-20],se:[0,1,2],fov:54,gor:[[.2,'ljud','cheer'],[.2,'hurra'],[.2,'text',w.gaster.every(g=>g.lage=='hemma'||r.nya.includes(g))?'Alla är hemma! Eller saknas det någon?':'Välkomna hem!'],[2.2,'text','']]}]},
+ // alla öppna öar är klara: nästa port skakar, och kungen kikar ut. Han är inte färdig med oss än
+ snart:{alltid:1,bilder:[
+  {T:2.1,vid:'port',fran:[3.0,1.7,11.5],till:[1.6,1.9,8.8],se:[0,2.5,0],fov:46,gor:[[.35,'glod'],[.35,'skaka',.7],[.35,'ljud','thud',.6],[1.1,'skaka',1],[1.1,'ljud','thud',.9]]},
+  {T:3.0,vid:'port',behall:'kung',fran:[-1.7,1.8,7.0],till:[-1.1,1.6,5.8],se:[0,1.65,0],fov:42,gor:[[.2,'kika'],[.75,'av','k_fniss'],[.8,'bubbla','kung',['haha'],1.5,1.2],[2.4,'dyk']]},
+  {T:2.5,vid:'port',fran:[.8,1.9,8.2],till:[0,2.7,11.5],se:[0,3.4,0],fov:50,gor:[[.25,'snart'],[.25,'ljud','lap'],[.3,'text','Fortsättning följer …'],[2.4,'text','']]}]},
  // en vän blir fri
  fri:{bilder:[
   {T:1.15,vid:'van',mot:'jag',fran:[1.8,1.0,5.6],till:[1.2,1.2,4.6],se:[0,2,0],blick:1,fov:46,gor:[[.35,'bubbla','van',['hjarta'],.9,1.1]]},
