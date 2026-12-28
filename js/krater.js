@@ -21,15 +21,15 @@ export class Krater{
  borja(){const w=this.w,L=w.lava;w.jakt.pa=0;w.jakt.klar=1;w.vag.till(this.F-1.3,2);L.l=[];this.stor=this.ny(K0);this.l=STENAR.map(q=>this.ny({x:q[0],z:q[1],r:q[2]}));this.runda=0;this.byt('dans')}
  ny(q){const s=this.w.lava.sten(q.x,q.z,q.r,true);s.fast=1;s.golv=this.F+.02;return s}
  byt(f,fjarr){const w=this.w,V=w.vag;this.fas=f;this.t=0;if(f=='dans'){this.runda++;const n=Math.max(4,8-this.runda*1-(this.runda>1?1:0)),bort=this.l.splice(Math.max(n,w.sp.length+2));for(const s of bort)s.kvar=0;V.till(this.F-1.3,1)}
-  if(f=='stopp'){sfx.beep?.(false);LJUD.ljud('k_va',{g:.01});w.ui.alla('UPP PÅ EN STEN!','hit');for(const p of w.egna)w.visaBubbla(p,['pil','sten','utrop'],2.8);w.senare(2.1,()=>this.fas=='stopp'&&V.till(this.F+1.0,1.5));w.skaka(.5);sfx.thud(.8);LJUD.ljud('fallljud',{g:.45,r:.5})}
+  if(f=='stopp'){sfx.beep?.(false);w.ui.alla('UPP PÅ EN STEN!','hit');for(const p of w.egna)w.visaBubbla(p,['pil','sten','utrop'],2.8);w.senare(2.1,()=>this.fas=='stopp'&&V.till(this.F+1.0,1.5));w.skaka(.5);sfx.thud(.8);this.ton=0;LJUD.ljud('tvarstopp',{g:1});w.senare(1.9,()=>this.fas=='stopp'&&LJUD.ljud('lavastig',{g:.9}))}
   if(f=='uppe'){for(const q of this.slots)q.s=null;this.kastT=2.6}
   if(f=='fast'){sfx.bang({g:.5});LJUD.stick('modig');w.skaka(.7);const k=w.kung;w.bst(k.x,k.y+1,k.z,40,9,[[.9,.9,.95],[2.2,1.4,.5]],.4,0,8);w.ui.alla('HAN SITTER FAST!','hit')}
-  if(f=='ner'){V.till(this.F-1.3,1.5);for(const s of w.lava.l)if(!s.fast&&!s.vantar)s.kvar=Math.min(s.kvar??9,.6);LJUD.ljud('slocknar',{g:.7,r:.7})}}
+  if(f=='ner'){V.till(this.F-1.3,1.5);for(const s of w.lava.l)if(!s.fast&&!s.vantar)s.kvar=Math.min(s.kvar??9,.6);LJUD.ljud('lavaner',{g:.8});LJUD.stick('taupp')}}
  // ---- varje steg ----
  steg(dt,run){const w=this.w;if(this.fas=='vila'||w.film&&!this.slut)return;this.t+=dt;if(this.slut)return this.efter(dt);
   if(w.lage!='boss')return;
   // stenarna gungar till när det är dags, och en ring visar var de är
-  if(this.fas=='stopp'){this.r=(this.r||0)-dt;if(this.r<0){this.r=.45;for(const s of this.l)this.puls(s)}}
+  if(this.fas=='stopp'){this.r=(this.r||0)-dt;if(this.r<0){this.r=.45;LJUD.ljud('stenton',{g:.8,r:1+.09*(this.ton=(this.ton||0)+1)});for(const s of this.l)this.puls(s)}}
   if(!w.vard||!run)return;const f=this.fas,k=w.kung,hn=Math.max(...w.sp.map(p=>p.borta?0:p.hn));
   if(f=='dans'&&this.t>TID.dans&&k.lage!='hopp')this.byt('stopp');else if(f=='stopp'&&this.t>TID.stopp+.6*hn)this.byt('uppe');
   else if(f=='uppe'){if(this.slots.every(q=>q.s&&!q.s.vantar))this.fastna();else if(this.t>TID.uppe)this.byt('ner')}else if(f=='fast'&&this.t>TID.fast)this.byt('ner');else if(f=='ner'&&this.t>TID.ner)this.byt('dans')}
@@ -46,6 +46,14 @@ export class Krater{
    if(n<5&&(this.kastT-=dt)<0){this.kastT=2.8+2*(p.hn||0);k.vq=5;w.kasta(k,p)}return true}
   if(f=='fast'){if(k.lage!='yr')k.byt('yr');k.lt=Math.min(k.lt,1.9);return true}
   if(f=='ner'){if(k.lage!='yr'&&k.lage!='vila')k.byt('vila');k.vila=.4;return true}return false}
+ // ---- ingen får vara inne i kungen: han knuffar undan alla han kommer nära, och fort när han landar ----
+ undan(dt){const w=this.w,k=w.kung;if(this.fas=='vila'||this.slut||w.film||w.lage!='boss'||['dod','borta','tron'].includes(k.lage))return;const hopp=k.lage=='hopp'||k.lage=='vila'&&k.lt<.25;
+  const ut=(q,r)=>{const dx=q.x-k.x,dz=q.z-k.z,d=Math.hypot(dx,dz)||.01,m=k.r+r;if(d>=m||q.y>k.y+3.4||k.y>q.y+2.4)return;const e=Math.min(m-d,(hopp?30:11)*dt),a=d<.3?k.h+(q.nr||q.id||0):Math.atan2(dx,dz);q.x+=Math.sin(a)*e;q.z+=Math.cos(a)*e};
+  for(const p of w.egna)if(hopp&&!p.brand&&!p.lyft&&!(p.jatte>0)&&!(p.vy<-1&&p.y>k.y+2))ut(p,.42);
+  for(const v of w.van)if(!v.skutt&&!v.sprang)ut(v,.6);
+  if(w.vard)for(const m of w.mon)if(!m.dod&&!m.bur&&m.lage!='gomd'&&m.lage!='bubbla')ut(m,m.r+.1)}
+ // han siktar alltid en bit ifrån den han hoppar mot
+ bredvid(o,x,z){const w=this.w;for(const p of [...w.sp,...w.van]){if(p.borta||p.lyft)continue;const dx=o.x-p.x,dz=o.z-p.z,d=Math.hypot(dx,dz),m=w.kung.r+.6;if(d<m){const a=d>.6?Math.atan2(dx,dz):Math.atan2(x-p.x,z-p.z);o.x=p.x+Math.sin(a)*m;o.z=p.z+Math.cos(a)*m}}}
  // ---- den som skjuter mot kungen på hans sten gör lavan bredvid honom till sten ----
  slot(p,b){if(this.fas!='uppe'||b!==this.w.kung)return null;let q=null,d=1e9;for(const s of this.slots)if(!s.s){const e=Math.hypot(s.x-p.x,s.z-p.z);if(e<d){d=e;q=s}}return q}
  reservera(q,s){q.s=s;s.krans=1}
@@ -55,7 +63,7 @@ export class Krater{
  narmast(p,utom){let b=null,d=1e9;for(const s of this.l){const e=Math.hypot(s.x-p.x,s.z-p.z)+(this.w.sp.some(o=>o!==p&&!o.borta&&Math.hypot(o.x-s.x,o.z-s.z)<s.r)?5:0);if(e<d){d=e;b=s}}return b}
  // vännerna ställer sig på var sin sten i god tid
  van(v,dt){const w=this.w;if(this.slut||!['stopp','uppe','fast'].includes(this.fas)){v.sten=null;return false}if(v.skutt)return false;
-  if(!v.sten){const L=this.l.filter(s=>!w.van.some(o=>o!==v&&o.sten===s)&&!w.sp.some(p=>!p.borta&&Math.hypot(p.x-s.x,p.z-s.z)<s.r+1)),s=(L.length?L:this.l).slice().sort((a,b)=>Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z))[0];v.sten=s;const a=Math.atan2(s.x-K0.x,s.z-K0.z),x1=s.x+Math.sin(a)*s.r*.45,z1=s.z+Math.cos(a)*s.r*.45,d=Math.hypot(x1-v.x,z1-v.z);if(d>.6){v.skutt={t:-.28,T:.55+d*.035,x0:v.x,y0:v.y,z0:v.z,x1,z1,h:2+d*.16,a:Math.atan2(x1-v.x,z1-v.z)};return false}}
+  if(!v.sten){const L=this.l.filter(s=>!w.van.some(o=>o!==v&&o.sten===s)&&!w.sp.some(p=>!p.borta&&Math.hypot(p.x-s.x,p.z-s.z)<s.r+1)),s=(L.length?L:this.l).slice().sort((a,b)=>Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z))[0];v.sten=s;const a=Math.atan2(s.x-K0.x,s.z-K0.z),x1=s.x+Math.sin(a)*s.r*.45,z1=s.z+Math.cos(a)*s.r*.45,d=Math.hypot(x1-v.x,z1-v.z);if(d>.6){v.skutt={t:-.28,T:.55+d*.035,x0:v.x,y0:v.y,z0:v.z,x1,z1,/* går vägen över kungen hoppar han högt över honom */h:(q=>{const k=w.kung,t=cl(((k.x-v.x)*(x1-v.x)+(k.z-v.z)*(z1-v.z))/(d*d),0,1);return Math.hypot(v.x+(x1-v.x)*t-k.x,v.z+(z1-v.z)*t-k.z)<k.r+.9?q+4.5:q})(2+d*.16),a:Math.atan2(x1-v.x,z1-v.z)};return false}}
   v.v=0;v.vy=0;v.y=w.vag.golv(v.x,v.z);v.h+=ang(Math.atan2(w.kung.x-v.x,w.kung.z-v.z)-v.h)*Math.min(1,dt*9);v.sikt-=dt;w.ritaVan(v,dt,false,false);return true}
  // ---- slut: lavan sjunker undan, och stenen bär ner honom ----
  vunnen(){this.slut=1;this.fas='ner';this.w.vag.till(this.F-1.3,2.2)}
@@ -83,7 +91,7 @@ export class Brevet{
   // brevet: framför barnet, i en båge över till kungen, och sedan ligger det på bordet tills han åker
   const s=Math.sin(p.h),c=Math.cos(p.h),jag=[p.x+s*.66,p.y+.86+.02*Math.sin(w.t*3),p.z+c*.66];let m=jag,ry=p.h+Math.PI,rx=-.25;if(this.lage!='jag'){this.bt+=dt;const u=mj(this.bt/.75),h=this.hander();m=[lp(jag[0],h[0],u),lp(jag[1],h[1]+.06,u)+Math.sin(u*Math.PI)*.35,lp(jag[2],h[2],u)];ry=lp(p.h+Math.PI,k.h+Math.PI,u)+(0);rx=lp(-.25,-.75,u)}
   if(this.lage=='bord'){m=[1.5,K.y+1.80,282.75];b.rotation.set(-1.45,Math.PI+.3,0,'YXZ')}else b.rotation.set(rx,ry,.05,'YXZ');if(this.lage!='bil')b.position.set(...m);
-  if(this.tarta.visible){const T=this.tarta;if(this.tapp!=null){this.tapp+=dt;const g=this.tp?T.position.y:K.y+.03;this.tv-=(this.tp?0:11)*dt;if(this.tp)this.tv=0;T.position.y=Math.max(g,T.position.y+this.tv*dt);if(!this.tp&&q){/* den glider framåt ur händerna, inte ner genom magen */T.position.x+=(Math.sin(k.h)*.4+Math.cos(k.h)*1.7)*dt;T.position.z+=(Math.cos(k.h)*.4-Math.sin(k.h)*1.7)*dt}if(T.position.y>g){T.rotation.x+=dt*3.0;T.rotation.z+=dt*3.4}else if(!this.tp){/* den landar på sidan och mosas */this.tp=1;T.rotation.set(.12,k.h+Math.PI+.5,1.42,'YXZ');T.scale.set(.52,.80,.95);T.position.y+=.16;w.kladd(T.position.x,T.position.z,.75,'#ffb3d1');sfx.splat({g:.5});w.bst(T.position.x,T.position.y+.1,T.position.z,14,4,[[1,.96,.88],[1,.6,.76]],.24,0,8)}}else{const h=this.hander();T.position.set(h[0],h[1]-.06,h[2]);T.rotation.set(0,k.h+Math.PI,0)}}
+  if(this.tarta.visible){const T=this.tarta;if(this.tapp!=null){this.tapp+=dt;const g=this.tp?T.position.y:K.y+.03;this.tv-=(this.tp?0:11)*dt;if(this.tp)this.tv=0;T.position.y=Math.max(g,T.position.y+this.tv*dt);if(!this.tp&&q){/* den glider framåt ur händerna, inte ner genom magen */T.position.x+=(Math.sin(k.h)*.4+Math.cos(k.h)*1.7)*dt;T.position.z+=(Math.cos(k.h)*.4-Math.sin(k.h)*1.7)*dt}if(T.position.y>g){T.rotation.x+=dt*3.0;T.rotation.z+=dt*3.4}else if(!this.tp){/* den landar på sidan och mosas */this.tp=1;T.rotation.set(.12,k.h+Math.PI+.5,1.42,'YXZ');T.scale.set(.52,.80,.95);T.position.y+=.16;w.kladd(T.position.x,T.position.z,.75,'#ffb3d1');LJUD.ljud('tartplask',{g:1.2});w.bst(T.position.x,T.position.y+.1,T.position.z,14,4,[[1,.96,.88],[1,.6,.76]],.24,0,8)}}else{const h=this.hander();T.position.set(h[0],h[1]-.06,h[2]);T.rotation.set(0,k.h+Math.PI,0)}}
   this.bilSteg(dt);if(q&&this.B.t>=0){const B=this.B,S=Math.sin(B.h),C=Math.cos(B.h),L=this.lut||0;q.x=B.x-S*.55;q.z=B.z-C*.55;q.y=B.y+1.22;k.h=B.h}}
  bilSteg(dt){const w=this.w,B=this.B,g=this.bil;if(B.t>=0){B.t+=dt;B.v=Math.min(18,B.v+dt*(B.t<.25?0:15));const vx=B.v*dt;B.x+=Math.sin(B.h)*vx;B.z+=Math.cos(B.h)*vx;/* svänger ut mot kanten */B.h+=(cl(-.32*(B.t-.5),-.30,0)-B.h)*Math.min(1,dt*2);const m=(x,z)=>{const r=Math.hypot(x-BERG.x,z-BERG.z);return Math.max(r<24?w.led.mark(x,z).mark:-99,r>21?hojd(r)-2.2:-99)},y=Math.max(m(B.x,B.z),(m(B.x+Math.sin(B.h)*2.6,B.z+Math.cos(B.h)*2.6)+m(B.x-Math.sin(B.h)*2.2,B.z-Math.cos(B.h)*2.2))/2)+.06;B.vy-=34*dt;B.y+=B.vy*dt;if(B.y<=y){B.vy=Math.max(B.vy*-.25,dt?(y-(B.y0??y))/dt*.9:0);B.vy=cl(B.vy,-14,2.5);B.y=y}B.y0=y;const f=m(B.x+Math.sin(B.h)*2,B.z+Math.cos(B.h)*2),n=Math.atan2(y-f,2);B.nos=(B.nos||0)+((B.y>y+.3?cl(-B.vy*.04,-.3,.5):cl(n,-.5,.6))-(B.nos||0))*Math.min(1,dt*7);
    for(const e of[-1,1])if(R()<.8)w.P.add(w.C.x+B.x-Math.sin(B.h)*2.6+Math.cos(B.h)*e*1.5,w.C.y+B.y+.3,w.C.z+B.z-Math.cos(B.h)*2.6-Math.sin(B.h)*e*1.5,R()-.5,1+R(),-2,.8,.5+R()*.4,.72,.6,.55,.5,0,-.5)}
@@ -106,7 +114,7 @@ export const BREVVERB={
  besviken(f){f.w.kung.u.fig.spela('besviken',{om:1,mjuk:.15})},
  tappa(f){const T=f.w.brevet;T.tapp=0;T.tv=1.0},
  // lavan ligger långt där nere när han kör utför berget
- dystra(f){for(const q of[...f.w.sp,...f.w.van])if(q.f){q.f.akt='ledsen';q.re='ledsen'}},
- sjunker(f){f.w.lava.satt(f.w.led.d.lava);const T=f.w.brevet,B=T.B;while(Math.hypot(B.x-BERG.x,B.z-BERG.z)<31){B.x+=Math.sin(B.h)*.5;B.z+=Math.cos(B.h)*.5}/* klippet hoppar över kraterkanten */B.y=-99;B.y0=null;B.vy=0;T.bilSteg(0)},
+ dystra(f){const T=f.w.brevet;f.w.sp.forEach(p=>{if(p!==f.w.egna[0]&&!p.borta)T.st(p,-1.45,T.K.z-NARA-.35)});for(const q of[...f.w.sp,...f.w.van])if(q.f){q.f.akt='ledsen';q.re='ledsen'}},
+ sjunker(f){f.w.lava.satt(f.w.led.d.lava);const T=f.w.brevet,B=T.B;while(Math.hypot(B.x-BERG.x,B.z-BERG.z)<37.5){B.x+=Math.sin(B.h)*.5;B.z+=Math.cos(B.h)*.5}/* klippet hoppar över kraterkanten */B.y=-99;B.y0=null;B.vy=0;T.bilSteg(0)},
  blirarg(f){const k=f.w.kung;k.u.fig.spela('arg',{om:1});k.u.m.userData.elak.value=1},
- ibilen(f){const T=f.w.brevet,k=f.w.kung;k.ivagMed();k.u.fig.spela('korbil',{om:1,mjuk:.01});k.u.m.userData.elak.value=1;T.lage='bil';T.B.t=0;sfx.bang({g:.3});LJUD.ljud('uppfart',{g:.6})}};
+ ibilen(f){const T=f.w.brevet,k=f.w.kung;k.ivagMed();k.u.fig.spela('korbil',{om:1,mjuk:.01});k.u.m.userData.elak.value=1;T.lage='bil';T.B.t=0;LJUD.ljud('bilstart',{g:.9})}};
