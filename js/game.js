@@ -51,6 +51,7 @@ export class Game{
   this.stacks=W.stacks.map(q=>{const p=at(q.s,q.lat),b=[];const gb=new CANNON.Body({mass:0,shape:new CANNON.Box(new CANNON.Vec3(26,.5,26))});gb.position.set(p.x,p.y-.47,p.z);w.addBody(gb);const cr=Math.cos(p.h),sr=Math.sin(p.h);const put=(n,u,v,y)=>{const o=this.svep[n].ny();const bar=n=='barrel';const bd=new CANNON.Body({mass:bar?5:4,shape:bar?new CANNON.Cylinder(.44,.44,1,10):new CANNON.Box(new CANNON.Vec3(.5,.5,.5)),angularDamping:.25,linearDamping:.08});bd.allowSleep=true;bd.sleepSpeedLimit=.35;bd.sleepTimeLimit=.4;const x=p.x+u*cr+v*sr,z=p.z-u*sr+v*cr;bd.home=[x,p.y+.04+y+.5,z,p.h+(R()-.5)*.12];w.addBody(bd);b.push({o,bd})};
    for(let i=0;i<3;i++)put(i==1?'barrel':'crate',0,(i-1)*1.12,0);put('crate',0,-.56,1.01);put('crate',0,.56,1.01);put('barrel',0,0,2.02);const st={x:p.x,z:p.z,b,hit:0};this.resetStack(st);return st});
  }
+ synlig(v){this.starM.visible=v;if(!v)for(const k in this.svep)for(const n of this.svep[k].n)for(const m of n.m)m.visible=false}
  dispose(){this.clear();this.scene.remove(this.starM);this.starM.dispose();for(const k in this.svep)this.svep[k].bort();const p=this.parts;this.scene.remove(p.obj);p.geo.dispose();p.mat.dispose()}
  resetStack(st){for(const{bd}of st.b){bd.position.set(...bd.home.slice(0,3));bd.quaternion.setFromEuler(0,bd.home[3],0);bd.velocity.setZero();bd.angularVelocity.setZero();bd.sleep()}st.hit=0}
  // roster: [{char,owner,ctrl}] ctrl: spelarnummer på den datorn, eller -1 för datorstyrd

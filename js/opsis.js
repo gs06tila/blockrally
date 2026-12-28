@@ -790,15 +790,20 @@ var Fur = class {
     this.thick = 1;
     this.levels = 2;
     const mats = furMaterials();
+    if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+    const klot = geometry.boundingSphere.clone();
+    klot.radius *= 1.8;
     for (let i = 0; i < SHELLS; i++) {
       const material2 = mats[i];
       const mesh = new THREE3.SkinnedMesh(geometry, material2);
-      mesh.frustumCulled = false;
+      // klotet rymmer katten i alla ställningar. Är den utanför bilden ritas den inte alls
+      mesh.boundingSphere = klot;
       mesh.castShadow = false;
       // ytterst först: det som ligger bakom slipper då räknas ut
       mesh.renderOrder = -1 - i;
       // alla katter delar material, så att en ny katt i menyn inte kostar något. Varje katts egna värden sätts när den ritas
-      mesh.onBeforeRender = () => {
+      mesh.onBeforeRender = (r, s, cam) => {
+        if (!i) this.avstand(r, cam);
         const u = material2.uniforms, v = this.uniforms;
         for (const n of ["uTime", "uScale", "uLag", "uTouch"]) u[n].value = v[n].value;
         u.uThick.value = this.thick;
@@ -812,7 +817,24 @@ var Fur = class {
   }
   /** Antal lager. Färre lager får tjockare strån, så att pälsen ser lika tät ut. */
   setQuality(S) {
-    S = Math.min(S, SHELLS);
+    this.bas = S = Math.min(S, SHELLS);
+    for (const n of [5, 3]) if (n < S) furLevel(this.geometry, n);
+    this.lager(S);
+  }
+  /** På håll är hela pälsen ett par bildpunkter tjock, och då räcker färre lager. Körs när det innersta lagret ritas, som är sist, och gäller från nästa bild. Är det flera vyer gäller den närmaste */
+  avstand(r, cam) {
+    const m = this.meshes[0].matrixWorld.elements, c = cam.matrixWorld.elements, f = r.info.render.frame;
+    const px = 1.5 * Math.hypot(m[0], m[1], m[2]) * r.getContext().drawingBufferHeight * cam.projectionMatrix.elements[5] / 2 / Math.max(.1, Math.hypot(m[12] - c[12], m[13] - c[13], m[14] - c[14]));
+    if (f !== this.ruta) {
+      const p = this.px, n = this.levels, g = n < 4 ? 1.15 : 1, h = n < 6 ? 1.15 : 1;
+      if (p !== undefined) this.lager(Math.min(this.bas, p < 1.1 * g ? 3 : p < 2.4 * h ? 5 : SHELLS));
+      this.ruta = f;
+      this.px = px;
+    } else if (px > this.px) this.px = px;
+  }
+  lager(S) {
+    if (S === this.levels && this.klar) return;
+    this.klar = true;
     const g = furLevel(this.geometry, S);
     this.levels = S;
     this.thick = Math.min(1.3, Math.pow(20 / S, 0.28));
