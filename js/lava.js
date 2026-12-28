@@ -24,5 +24,8 @@ export class Lava{
   this.sM=new THREE.InstancedMesh(s,sm,STENAR);this.sM.count=0;this.sM.frustumCulled=false;this.sM.receiveShadow=true;w.root.add(this.sM);this.l=[];this.D=new THREE.Object3D()}
  satt(y){this.niva.value=this.till=y;this.o.position.y=y}
  // en sten: lavan stelnar här. r: hur bred den blir
- sten(x,z,r=1.7,direkt){if(this.l.length>=STENAR)this.l.shift();const s={x,z,r,t:direkt?9:0,a:(x*7+z*3)%TAU};this.l.push(s);return s}
- steg(dt){const v=this.niva,k=this.till-v.value;if(k)v.value+=cl(k,-this.fart*dt,this.fart*dt);this.o.position.y=v.value;const D=this.D;this.l.forEach((s,i)=>{s.t+=dt;const u=cl(s.t/.35,0,1),q=1-Math.pow(1-u,3)+.10*Math.sin(u*Math.PI);D.position.set(s.x,v.value+.08+.04*Math.sin(s.t*1.5+s.a),s.z);D.rotation.set(0,s.a,0);D.scale.set(s.r*q,1,s.r*q);D.updateMatrix();this.sM.setMatrixAt(i,D.matrix)});this.sM.count=this.l.length;this.sM.instanceMatrix.needsUpdate=true}}
+ sten(x,z,r=1.7,direkt){if(this.l.length>=STENAR)this.l.shift();const s={x,z,r,t:direkt?9:0,y:this.niva.value+.08,a:(x*7+z*3)%TAU};this.l.push(s);return s}
+ steg(dt){const v=this.niva,k=this.till-v.value;if(k)v.value+=cl(k,-this.fart*dt,this.fart*dt);this.o.position.y=v.value;const D=this.D;this.l.forEach((s,i)=>{if(s.vantar){D.scale.setScalar(.0001);D.position.set(s.x,v.value-3,s.z);D.updateMatrix();this.sM.setMatrixAt(i,D.matrix);return}s.t+=dt;const u=cl(s.t/.35,0,1),q=1-Math.pow(1-u,3)+.10*Math.sin(u*Math.PI);
+   /* ner: ger efter lite under den som kliver på. djup: en sten som inte orkar längre darrar först och sjunker sedan */
+   s.vner=(s.vner||0)+(((s.pa?.09:0)-(s.ner||0))*130-(s.vner||0)*13)*Math.min(dt,.034);s.ner=(s.ner||0)+s.vner*Math.min(dt,.034);const dar=s.kvar!=null&&s.kvar<1.8?1:0;if(s.kvar<=0)s.djup=(s.djup||0)+dt*.62;s.y=v.value+.08+.04*Math.sin(s.t*1.5+s.a)-s.ner-(s.djup||0);
+   D.position.set(s.x+dar*.05*Math.sin(s.t*47),s.y,s.z+dar*.05*Math.sin(s.t*39));D.rotation.set(dar*.03*Math.sin(s.t*31),s.a,dar*.03*Math.sin(s.t*27));D.scale.set(s.r*q,1,s.r*q);D.updateMatrix();this.sM.setMatrixAt(i,D.matrix)});this.sM.count=this.l.length;this.sM.instanceMatrix.needsUpdate=true}}

@@ -6,7 +6,7 @@
 export const OARNA=[
  ['Skogssjön',2],
  ['Vinterkvällen',2],
- ['Vulkanön',0],
+ ['Vulkanön',1],
  ['Röda kanjonen',0],
  ['Månbasen',0]];
 // Kung Gelé visas för alla först när det här är sant. Det bestämmer föräldern, ingen annan, och minst två öar ska vara klara

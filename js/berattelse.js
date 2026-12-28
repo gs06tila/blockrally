@@ -4,8 +4,9 @@ import {sfx,say} from './audio.js';
 import * as LJUD from './aventyrsljud.js';const{tala,stick}=LJUD;
 import {bubbla,skylt} from './resa.js';
 import {cl} from './gele.js';
+import {BERG} from './vulkan.js';
 // när: borjan, s15 (någon har kommit 15 meter), dog0 (monster 0 är borta), bur1 (bur 1 är öppnad), klot (nära klotbacken), slott (inne på gården)
-export function dags(w,n){if(n=='borjan')return true;if(n.startsWith('lyg:')){const g=n.slice(4);return isNaN(g)?w.lyktor.klar(g):w.lyktor.l[+g].tand==2}const s=Math.max(...w.sp.filter(p=>!p.borta).map(p=>p.s||0)),k=+n.replace(/\D/g,'');if(n=='klot')return s>w.led.d.klot[0]-6;if(n=='slott')return s>w.led.gardS+9;if(n[0]=='s')return s>k;if(n.startsWith('dog'))return w.doda.has(k+1);if(n.startsWith('bur'))return !!w.bur[k]?.dod;return false}
+export function dags(w,n){if(n=='borjan')return true;if(n.startsWith('lyg:')){const g=n.slice(4);return isNaN(g)?w.lyktor.klar(g):w.lyktor.l[+g].tand==2}const s=Math.max(...w.sp.filter(p=>!p.borta).map(p=>p.s||0)),k=+n.replace(/\D/g,'');if(n=='klot')return s>w.led.d.klot[0]-6;if(n=='slott')return s>w.led.gardS+9;if(n[0]=='s')return s>k;/* alla91: alla har kommit 91 meter */if(n.startsWith('alla'))return Math.min(...w.sp.filter(p=>!p.borta).map(p=>p.lyft||p.brand?0:p.s||0))>k;if(n.startsWith('dog'))return w.doda.has(k+1);if(n.startsWith('bur'))return !!w.bur[k]?.dod;return false}
 const punkt=(w,s)=>{const p=w.led.at(s);return[p.x,p.z]};
 export const HANDER={
  valkommen(w){w.ui.alla('RÄDDA VÄNNERNA!','cup');const b=w.bur[0];if(b)w.visaBubbla(w.sp[0],[b.char,'bur'],3)},
@@ -39,6 +40,16 @@ export const HANDER={
  'kungen halkar'(w){const k=w.kung;if(w.slador.start_)return;const a=punkt(w,302),b=punkt(w,316);k.pts=[];k.stall(...a);w.visaBubbla(k,['haha'],1.2);sfx.mega({r:.7,g:.5});const kvar=()=>w.lage=='kor'&&!w.slador.start_&&!w.film;w.senare(1.3,()=>{if(!kvar())return;k.stanna=false;k.pts=[[b[0],b[1],1]];k.nasta();k.stanna=true;LJUD.ljud('k_radd',{g:.9})});w.senare(2.85,()=>{if(!kvar())return;k.byt('yr');w.bst(k.x,k.y+.4,k.z,30,8,[[1,1.05,1.2],[.8,.9,1.1]],.4,0,8);sfx.thud(.8)});w.senare(4.9,()=>{if(!kvar()||k.lage!='yr')return;w.visaBubbla(k,['utrop'],.8);k.ivag([])})},
  // kungen sitter på sin stora släde. Bredvid står en till var och en
  'kungen har en släde'(w){const k=w.kung,q=w.slador.k;if(w.slador.start_)return;k.pts=[];k.stanna=false;k.stall(q.x,q.z);k.y=q.y+w.slador.sits;w.visaBubbla(k,['haha'],1.5);sfx.mega({r:.7,g:.5});const p=w.slador.p[w.egna[0].i];w.blick({x:p.x,y:p.y,z:p.z},1.9);w.senare(2.6,()=>!w.slador.start_&&w.visaBubbla(w.van[0]||w.sp[0],['pil','kung','utrop'],2.4))},
+ // ---- vulkanön ----
+ 'till festen'(w){w.ui.alla('RÄDDA VÄNNERNA!','cup');const b=w.bur[0];if(b)w.visaBubbla(w.sp[0],[b.char,'paket'],3)},
+ // han står bland vimplarna, får syn på er och brevet på marken, skrattar bort det och smiter
+ 'kungen bjuder'(w,s){const k=w.kung;k.stall(...punkt(w,s));w.klipp('flyr');w.visaBubbla(k,['kuvert','utrop'],1.2);k.u.fig.spela('upptackt');sfx.mega({r:.7,g:.5});w.senare(1.35,()=>k.lage=='skratt'&&(k.u.fig.spela('skratt'),w.visaBubbla(k,['haha'],1.2)));w.senare(2.7,()=>k.lage=='skratt'&&k.u.fig.spela('sats'));w.senare(3.05,()=>{if(w.lage!='kor'||k.lage!='skratt')return;k.ivag([punkt(w,s+9),punkt(w,s+17)])})},
+ 'vid lavan'(w){const a=w.led.at(66);w.blick({x:a.x,y:w.vag.y,z:a.z},1.7);w.senare(2.3,()=>w.vag.n||w.vag.tips(w.egna[0]))},
+ // berget kokar över: kungen skrattar på toppen, lavan stiger mot gläntan, och vännen ropar från paketet. y: så långt under marken stannar lavan
+ 'lavan stiger'(w,y){const k=w.kung,b=w.bur[0],V=w.vag,topp=()=>{for(let i=0;i<3;i++)w.senare(i*.35,()=>w.bst(BERG.x,BERG.y1+3,BERG.z-BERG.r0+8,60,20,[[3,1.2,.2],[2.6,.5,.05],[1.4,.15,.02]],1.0,1,16))};if(!b||b.dod)return;k.pts=[];k.stanna=false;k.stall(BERG.x,BERG.z-BERG.r0+1);w.visaBubbla(k,['haha'],1.7);sfx.mega({r:.7,g:.5});w.blick({x:k.x,y:k.y,z:k.z},2.3);topp();w.skaka(.8);sfx.thud(1);w.senare(.3,()=>{V.till(w.led.H(b.x,b.z)-y,b.dod?1:22);LJUD.ljud('fallljud',{g:.5,r:.5})});
+  w.senare(3.1,()=>{if(k.lage=='skratt')k.tillTronen();if(b.dod)return;w.skaka(.5);sfx.thud(.8);say(b.char,'hej');w.visaBubbla(b,[b.char,'paket','utrop'],2.6);w.blick(b,1.6)})},
+ 'paketet öppet'(w){HANDER.tack(w,0);w.senare(2.6,()=>{w.vag.till(w.vag.bas,5);LJUD.ljud('smalter',{g:.6,r:.7})})},
+ 'slut så länge'(w){w.delSlut()},
  'äntligen'(w){const v=w.van.find(q=>q.char===w.bur[1].char);w.senare(.5,()=>v&&w.visaBubbla(v,['hjarta'],1.6));const m=w.murar.find(q=>q.v===1);if(m)w.senare(1.4,()=>w.blick(m,1.5));w.senare(3.6,()=>v&&w.lage=='kor'&&w.visaBubbla(v,['kung','lykta','utrop'],2.8))}};
 
 // ---------- pratbubblor: följer den som pratar (ett ting med x, y, z) ----------

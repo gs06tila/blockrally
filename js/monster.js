@@ -116,10 +116,10 @@ const TANK={
  bubbla(w,m,dt){m.y+=(w.led.H(m.x,m.z)+.55+Math.sin(m.lt*2.4)*.18-m.y)*Math.min(1,dt*2.2);if(m.lt>7){sfx.pop();w.dor(m,m.bp)}},
  dod(){}};
 const u_kast=m=>m.u.fig.spela('kast');
-export function tank(w,m,dt){let[p,d]=w.narmast(m);m.trog-=dt*2/* dt är halverad medan den är seg */;if((m.lurT-=dt)>0&&m.lage!='sov'){p=m.lur;d=Math.hypot(p.x-m.x,p.z-m.z)}m.lt+=dt;TANK[m.lage](w,m,dt,p,d);if(m.dod||m.lage=='bubbla')return;
+export function tank(w,m,dt){const x0=m.x,z0=m.z;let[p,d]=w.narmast(m);m.trog-=dt*2/* dt är halverad medan den är seg */;if((m.lurT-=dt)>0&&m.lage!='sov'){p=m.lur;d=Math.hypot(p.x-m.x,p.z-m.z)}m.lt+=dt;TANK[m.lage](w,m,dt,p,d);if(m.dod||m.lage=='bubbla')return;
  if(m.kx||m.kz){m.x+=m.kx*dt;m.z+=m.kz*dt;const f=1-Math.min(1,dt*7);m.kx*=f;m.kz*=f}
  const g=w.mark(m.x,m.z,m.y);if(m.luft){m.vy-=w.G*dt;m.y+=m.vy*dt;m.x+=m.hx*dt;m.z+=m.hz*dt;if(m.y<=g&&m.vy<=0){m.y=g;m.luft=false;m.vq=-5;if(m.s>1.2){w.bst(m.x,g+.1,m.z,8,4,[rgb(m.c,1.2)],.3,0,4);sfx.squash({g:.3})}}}else if(m.lage!='sov'||Math.abs(m.y-g)>.02)m.y+=(g-m.y)*Math.min(1,dt*18);
- if(m.T.propp)return;for(const o of w.mon)if(o!==m&&!o.dod&&o.lage!='gomd'&&m.lage!='gomd'){const dx=m.x-o.x,dz=m.z-o.z,q=Math.hypot(dx,dz)||.01,r=(m.r+o.r)*.95;if(q<r){m.x+=dx/q*(r-q)*.5;m.z+=dz/q*(r-q)*.5}}if(m.lage!='sov'&&m.lage!='gomd')w.knuff(m,m.r*.9)}
+ if(m.T.propp)return;for(const o of w.mon)if(o!==m&&!o.dod&&o.lage!='gomd'&&m.lage!='gomd'){const dx=m.x-o.x,dz=m.z-o.z,q=Math.hypot(dx,dz)||.01,r=(m.r+o.r)*.95;if(q<r){m.x+=dx/q*(r-q)*.5;m.z+=dz/q*(r-q)*.5}}if(m.lage!='sov'&&m.lage!='gomd')w.knuff(m,m.r*.9);if(w.vag)w.vag.monster(m,x0,z0)}
 
 // ---------- rita ----------
 const FROST=new THREE.Color('#cfeeff'),up=new THREE.Vector3(0,1,0),qA=new THREE.Quaternion(),qB=new THREE.Quaternion(),ax=new THREE.Vector3(),eu=new THREE.Euler();

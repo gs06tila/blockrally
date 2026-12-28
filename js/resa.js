@@ -21,7 +21,7 @@ const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),TAU=Math.PI*2,sm=(a,b,x)=>{x=cl((x-a
  mal     vart pilen pekar, i ordning
  hander  berättelsen: [när, vad som händer]. Skrivs i berattelse.js
  lyktor  bara på vinterön, se lyktor.js. del: ön är inte färdig, så den slutar med en fortsättning och räknas inte som klar
- strom   vilka delar av stigen som korsas av en lavaström, som man gör stenar i. lava: höjden där lavan ligger från början. brev, vimplar: se vulkan.js
+ strom   vilka delar av stigen som korsas av en lavaström, som man gör stenar i. sjunker: i vilka av dem stenarna sjunker en stund efter att man har klivit på dem. lava: höjden där lavan ligger från början. brev, vimplar: se vulkan.js
  is      [från, till] på stigen: frusen sjö som man glider på. sjo: isens mitt och radie
  slade   [från, till] på stigen: backen man åker släde i. hoppen: guppen, [hur långt in i backen, åt sidan]. Allt om isen och backen finns i isen.js */
 // en mjuk väg genom punkterna, en ny punkt var sjätte meter. Backen ska svänga utan hörn
@@ -69,14 +69,15 @@ export const RESA={
   mal:[['lyg','byn'],['mon',0],['lyg','bron'],['lyg','glanta'],['bur',0],['lyg','kung'],['lyg','is'],['slade'],['lyg','missan'],['bur',1],['kung']],
   hander:[['borjan','gnistan'],['lyg:0','huset vaknar'],['lyg:byn','granen'],['s84','kungen blåser',[6,7,8]],['lyg:bron','fri bro'],['s176','vännen ropar'],['bur0','vännen fri'],['lyg:kung','inte den'],['s270','vid isen'],['s286','kungen halkar'],['s371','kungen har en släde'],['bur1','äntligen'],['slott','kungen kommer']]},
  // Vulkanön: stranden, palmdalen, lavaströmmarna, vägen runt berget och kratern. Kungen har dukat till fest, men han vågade aldrig skicka inbjudningarna
- vulkan:{c:[0,70,-140],lava:-1.6,
-  led:[[0,0,10,0,0,0],[0,13,10,.2,1,1],[2,28,8,.8,4,4],[-4,46,7,1.6,4,4],[-3,58,6,2,0,0],[2,72,6,2.2,0,0],[4,84,8,2.8,3,3],[14,100,14,3.4,3,3],[20,120,7,4,2,2],[20,130,6,4.2,0,0],[14,146,6,4.8,0,0],[8,158,8,5.6,3,3],
+ vulkan:{c:[0,70,-140],lava:-1.6,del:1,
+  led:[[0,0,10,0,0,0],[0,13,10,.1,1,1],[2,28,8,.4,4,4],[-4,46,7,0,4,4],[-3,58,6,-.7,0,0],[2,72,6,-.7,0,0],[4,84,8,.2,3,3],[14,100,14,.9,3,0],[20,120,7,.2,2,0],[20,130,6,-.7,0,0],[14,146,6,-.7,0,0],[8,158,8,2.4,3,3],
    ...[[2,100,8],[22,93,6.5],[42,87,6.5],[56,79,7.5],[42,70,6.5],[20,66,6.5],[-4,62,6.5],[-28,58,6.5],[-50,51,7.5],[-34,43,6.5],[-6,38,6.5],[6,31,7]].map(([a,r,w],i)=>paBerget(a,r,w,i<3?4:i<8?0:4,i<3?0:i<8?4:0)),[0,252,8,42.5,1,1],[0,272,19,42,1,1]],
-  bro:[],strom:[4,9],sand:0,gard:24,slott:[0,284],
-  bur:[[22,101,'skjut']],mur:[],mon:[[0,0,37,'sov'],[4,-6,46,'sov'],[2,8,96,'kast'],[0,14,112,'vakt'],[4,10,160,'sov']],
-  gummi:[],plat:[],paket:[[3,22,'pie'],[8,104,'bubbles']],guld:[[0,-7,.4]],teckningar:[],klot:[9998,9999],
+  bro:[],strom:[4,9],sjunker:[9],sand:0,gard:24,slott:[0,284],
+  bur:[[21.5,103,'paket']],mur:[{p:[19.6,118.5],v:0}],mon:[[0,0,37,'sov'],[4,-7,45,'sov'],[4,1,86,'sov'],[0,7,103,'vakt'],[0,16,111,'vakt'],[4,22,125,'sov']],
+  gummi:[],plat:[],paket:[[3,22,'pie'],[8,104,'bubbles']],guld:[[0,-7,.4]],teckningar:[[35,1,'dukat'],[84,-1,'brevlada']],klot:[9998,9999],
   vimplar:[17,38,96,132,182,262,342,420],brev:[[-3,9,.4],[4,34,-.3],[9,92,.5],[10,150,-.4]],
-  mal:[['mon',0],['bur',0],['kung']],hander:[]}};
+  mal:[['bur',0],['kung']],
+  hander:[['borjan','till festen'],['s14','kungen bjuder',30],['s50','vid lavan'],['alla91','lavan stiger',.35],['bur0','paketet öppet'],['s161','slut så länge']]}};
 // stigen: avstånd till kanten, höjd och hur långt man har kommit
 export class Led{
  constructor(d){this.d=d;const p=d.led;this.seg=[];let s=0;for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);this.seg.push({i,x:a[0],z:a[1],dx:dx/l,dz:dz/l,l,a,b,w0:a[2],w1:b[2],y0:a[3],y1:b[3],s,bro:d.bro.includes(i)||!!d.strom?.includes(i),strom:!!d.strom?.includes(i)});s+=l}this.L=s;this.gardS=this.seg[d.gard].s}
@@ -198,6 +199,10 @@ const RIT={hjarta:g=>{g.fillStyle='#ff2f55';g.fill(new Path2D(HJ))},stjarna:g=>{
  snoboll:g=>{g.fillStyle='#ffb02e';g.beginPath();g.arc(54,50,40,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(54,50,26,0,7);g.fill();g.strokeStyle='#ffb02e';g.lineWidth=8;g.lineCap='round';for(const y of[30,50,70]){g.beginPath();g.moveTo(2,y);g.lineTo(y==50?6:14,y);g.stroke()}},
  is:g=>{g.strokeStyle='#2f9bff';g.lineWidth=9;g.lineCap='round';for(let i=0;i<3;i++){g.save();g.translate(50,50);g.rotate(i*Math.PI/3);g.beginPath();g.moveTo(0,-42);g.lineTo(0,42);for(const s of[-1,1]){g.moveTo(-13,s*36);g.lineTo(0,s*23);g.lineTo(13,s*36)}g.stroke();g.restore()}},
  fonster:g=>{g.fillStyle='#ffd23a';g.fillRect(12,12,76,76);g.strokeStyle='#7a2f1c';g.lineWidth=11;g.strokeRect(12,12,76,76);g.lineWidth=7;g.beginPath();g.moveTo(50,12);g.lineTo(50,88);g.moveTo(12,50);g.lineTo(88,50);g.stroke()},
+ // vulkanön: ett brev med hjärta, ett paket och en sten i lavan
+ kuvert:g=>{g.fillStyle='#fffdf4';g.strokeStyle='#17406f';g.lineWidth=7;g.lineJoin='round';g.beginPath();g.roundRect(6,20,88,62,6);g.fill();g.stroke();g.beginPath();g.moveTo(8,24);g.lineTo(50,58);g.lineTo(92,24);g.stroke();g.save();g.translate(36,44);g.scale(.28,.28);RIT.hjarta(g);g.restore()},
+ paket:g=>{g.fillStyle='#ff3f7e';g.beginPath();g.roundRect(12,38,76,56,6);g.fill();g.fillStyle='#fff4e0';g.fillRect(42,38,16,56);g.strokeStyle='#e8b84a';g.lineWidth=9;for(const s of[-1,1]){g.beginPath();g.ellipse(50+s*17,24,16,11,s*.35,0,7);g.stroke()}},
+ sten:g=>{g.fillStyle='#ff6a12';g.beginPath();g.roundRect(0,52,100,42,12);g.fill();g.strokeStyle='#ffd23a';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(8,82);g.quadraticCurveTo(28,72,46,84);g.quadraticCurveTo(70,96,92,80);g.stroke();g.fillStyle='#5b5866';g.beginPath();g.ellipse(50,50,40,19,0,0,7);g.fill();g.fillStyle='#8b8896';g.beginPath();g.ellipse(50,44,38,15,0,0,7);g.fill()},
  jam:g=>{g.fillStyle='#17406f';g.font='700 40px Lilita,sans-serif';g.fillText('MJAU',0,64)},
  haha:g=>{g.fillStyle='#17800a';g.font='700 46px Lilita,sans-serif';g.fillText('HA',2,46);g.fillText('HA!',22,92)}};
 // bilder: namn ur RIT, eller numret på en figur

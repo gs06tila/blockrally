@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {uni} from './world.js';
-import {cl,TAU,tint,rgb} from './gele.js';
+import {cl,TAU,tint,rgb,bur} from './gele.js';import {sfx} from './audio.js';
 import {inst,tex,byggDelat} from './resa.js';
 import {Lava} from './lava.js';
 /* Berget: mitt, kraterns radie, foten och hur högt det är. Vägen i RESA.vulkan följer samma lutning */
@@ -44,7 +44,7 @@ function fest(st){const{root,led,jm}=st,D=led.d,DO=new THREE.Object3D(),FK=new T
  // ballongerna sitter i knippen vid stolparna
  {const L=[];S.forEach((p,i)=>{if(i%2)return;for(let j=0;j<3;j++)L.push({x:p.x+Math.sin(j*2.1+i)*.62,y:p.y+.5+j*.42,z:p.z+Math.cos(j*2.1+i)*.62,s:.62,r:0,c:LJUSA[(i+j)%5]})});inst(st,[{geometry:new THREE.SphereGeometry(1,14,10).scale(.88,1.08,.88),material:new THREE.MeshPhysicalMaterial({roughness:.16,clearcoat:1,emissive:0xffffff,emissiveIntensity:.03})}],L,{skugga:false})}
  // kuverten: vitt papper med ett rött hjärta. Hans inbjudningar, som han aldrig vågade skicka
- {const k=tex('kuvert',128,88,g=>{g.fillStyle='#fffdf4';g.fillRect(0,0,128,88);g.strokeStyle='#cbb79a';g.lineWidth=4;g.strokeRect(2,2,124,84);g.beginPath();g.moveTo(3,4);g.lineTo(64,50);g.lineTo(125,4);g.stroke();g.fillStyle='#e8203c';g.beginPath();g.arc(56,46,10,0,7);g.arc(72,46,10,0,7);g.fill();g.beginPath();g.moveTo(47,51);g.lineTo(64,72);g.lineTo(81,51);g.fill()}),m=new THREE.MeshStandardMaterial({map:k,side:THREE.DoubleSide,roughness:.8,emissive:0xffffff,emissiveMap:k,emissiveIntensity:.25});st.brev=D.brev.map(([x,z,r=0])=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.03),m);o.position.set(x,led.H(x,z)+.85,z);o.rotation.set(-.35,Math.PI+r,.10,'YXZ');o.castShadow=true;root.add(o);return{o,x,z}})}
+ {const k=tex('kuvert',128,88,g=>{g.fillStyle='#fffdf4';g.fillRect(0,0,128,88);g.strokeStyle='#cbb79a';g.lineWidth=4;g.strokeRect(2,2,124,84);g.beginPath();g.moveTo(3,4);g.lineTo(64,50);g.lineTo(125,4);g.stroke();g.fillStyle='#e8203c';g.beginPath();g.arc(56,46,10,0,7);g.arc(72,46,10,0,7);g.fill();g.beginPath();g.moveTo(47,51);g.lineTo(64,72);g.lineTo(81,51);g.fill()}),m=new THREE.MeshStandardMaterial({map:k,side:THREE.DoubleSide,roughness:.8,emissive:0xffffff,emissiveMap:k,emissiveIntensity:.25});st.brev=D.brev.map(([x,z,r=0])=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.03),m);o.position.set(x,led.H(x,z)+.85,z);o.rotation.set(-.35,Math.PI+r,.10,'YXZ');o.castShadow=true;root.add(o);return{o,x,z,y0:o.position.y,r0:Math.PI+r}})}
  // bordet i kratern: en plats till varje vän, och ingen har kommit
  {const[x,z]=D.slott,y=led.H(x,z),L=[],b=(w,h,d,X,Y,Z,c,r=0)=>L.push(tint(new THREE.BoxGeometry(w,h,d).rotateY(r).translate(X,Y,Z),c)),cy=(a,c,h,X,Y,Z,f,n=18)=>L.push(tint(new THREE.CylinderGeometry(a,c,h,n).translate(X,Y,Z),f));
   b(13,.28,3.4,0,1.55,0,'#ffffff');b(13.1,.9,.08,0,1.15,-1.72,'#ff4f8f');b(13.1,.9,.08,0,1.15,1.72,'#ff4f8f');for(const s of[-5.6,5.6])b(.5,1.5,2.6,s,.75,0,'#7a3d24');
@@ -54,8 +54,23 @@ function fest(st){const{root,led,jm}=st,D=led.d,DO=new THREE.Object3D(),FK=new T
   b(2.6,.3,2,0,1.2,3.3,'#c8102e');b(2.6,3.6,.3,0,2.9,4.2,'#c8102e');for(const s of[-1.4,1.4]){cy(.16,.16,4.9,s,2.45,4.2,'#ffc21a',10);L.push(tint(new THREE.SphereGeometry(.32,14,10).translate(s,5.05,4.2),'#ffc21a'))}
   const o=new THREE.Mesh(mergeGeometries(L.map(g=>g.index?g.toNonIndexed():g)),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55}));o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;root.add(o);st.tron={x,y:y+1.35,z:z+3.2};st.hinder.push(...[-5,-1.7,1.7,5].map(a=>({x:x+a,z,y,r:1.9,h:2})))}}
 
-// ett stort öppnat paket med rosett. Den kungen har bjudit in sitter i det och får inte gå hem
-let pakG=null;export function paket(){if(!pakG){const L=[],b=(w,h,d,x,y,z,c)=>L.push(tint(new THREE.BoxGeometry(w,h,d).translate(x,y,z),c)),r='#ff3f7e',v='#fff4e0';b(3.4,.2,3.4,0,.1,0,r);for(const s of[-1,1]){b(.18,1.5,3.4,s*1.65,.8,0,r);b(3.4,s<0?1.5:.95,.18,0,s<0?.8:.55,s*1.65,r);b(.22,1.54,.7,s*1.66,.8,0,v);b(.7,s<0?1.54:1.0,.22,0,s<0?.8:.56,s*1.66,v)}
-  // rosetten sitter på framkanten, nedanför ansiktet
-  for(const s of[-1,1])L.push(tint(new THREE.TorusGeometry(.42,.14,8,20).scale(1.15,.75,1).rotateZ(s*.35).translate(s*.52,1.02,1.86),v));L.push(tint(new THREE.SphereGeometry(.23,12,10).translate(0,1.0,1.92),v));pakG=mergeGeometries(L.map(g=>g.index?g.toNonIndexed():g))}
- const o=new THREE.Mesh(pakG,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.45}));o.castShadow=o.receiveShadow=true;return o}
+// Paketet som den enda gästen sitter i. Fyra sidor som står på var sin kant, och en rosett. Skotten knyter upp rosetten, och då faller sidorna utåt
+const SIDA=1.66,VAGG=.16;let pakG=null;
+function former(){if(pakG)return pakG;const r='#ff3f7e',v='#fff4e0',M=L=>mergeGeometries(L.map(g=>g.index?g.toNonIndexed():g)),b=(w,h,d,x,y,z,c)=>tint(new THREE.BoxGeometry(w,h,d).translate(x,y,z),c),sida=h=>M([b(3.36,h,VAGG,0,h/2,0,r),b(.72,h+.03,VAGG+.05,0,h/2,0,v),b(3.44,.12,VAGG+.08,0,h,0,'#ff6d9e')]);
+ const ogla=M([tint(new THREE.TorusGeometry(.40,.13,8,20).scale(1.2,.78,1).translate(.58,0,0),v)]),knut=M([tint(new THREE.SphereGeometry(.22,14,10),v)]),band=M([tint(new THREE.BoxGeometry(.2,.62,.07).translate(0,-.31,0),v)]);
+ return pakG={botten:M([b(3.5,.14,3.5,0,.07,0,r)]),lag:sida(.95),hog:sida(1.5),ogla,knut,band}}
+export function paketbur(w,x,y,z){const F=former(),m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.45}),g=new THREE.Group(),del=(q,till=g)=>{const o=new THREE.Mesh(q,m);o.castShadow=o.receiveShadow=true;till.add(o);return o},n=w.led.at(w.led.near(x,z).s-7);g.rotation.y=Math.atan2(n.x-x,n.z-z);const p=del(F.botten),
+ sidor=[0,1,2,3].map(i=>{const a=new THREE.Group(),o=new THREE.Group();a.rotation.y=i*Math.PI/2;o.position.set(0,.12,SIDA);a.add(o);g.add(a);del(i?F.hog:F.lag,o);return o}),ros=new THREE.Group();ros.position.set(0,.80,VAGG/2+.16);sidor[0].add(ros);const o=[-1,1].map(s=>{const q=del(F.ogla,ros);q.scale.x=s;return q}),k=del(F.knut,ros),t=[-1,1].map(s=>{const q=del(F.band,ros);q.position.set(s*.10,-.05,-.02);return q});
+ // ljuspelaren och pilen är desamma som på burarna
+ const l=bur(w.M,w.kf);l.p.position.y=4.6;g.add(l.s,l.p);return{g,sidor,ros,ogla:o,knut:k,band:t,p:l.p,s:l.s,botten:p}}
+export function paketSteg(w,b,dt){const o=b.o,t=w.t;if(b.klar)return;if(!b.dod){const L=1-b.k/* hur uppknuten den är */,d=(b.fl||0);b.fl=d*(1-Math.min(1,dt*8));o.p.position.y=4.6+Math.abs(Math.sin(t*4))*.7;o.p.rotation.y=t*2.5;o.p.visible=!w.bubblor.some(q=>q.o===b);
+  // öglorna slaknar, och paketet guppar när den som sitter i det hoppar
+  o.ogla.forEach((q,i)=>{const s=i?1:-1;q.scale.set(s*(1-.55*L),1-.35*L,1);q.rotation.z=s*(.32-1.15*L+b.q*.7)});o.knut.scale.setScalar(1+.35*d-.25*L);o.band.forEach((q,i)=>{q.rotation.z=(i?1:-1)*(.35-.1*L+b.q*.5);q.scale.y=1+.7*L});o.sidor.forEach((q,i)=>{q.rotation.x=.02+.10*L+Math.max(0,b.q)*.12+.012*Math.sin(t*9+i*1.7)*(1+2*L)});return}
+ b.ot=(b.ot||0)+dt;const u=b.ot;o.p.visible=o.s.visible=false;if(!b.smack){b.smack=1;o.ros.visible=false;const s=Math.sin(o.g.rotation.y),c=Math.cos(o.g.rotation.y);w.bst(b.x+s*2,b.y+1,b.z+c*2,30,8,[[1,.95,.85],[1,.3,.5]],.34,1,6)}
+ // sidorna faller utåt med tyngd: långsamt först, sedan slår de i och studsar till
+ o.sidor.forEach((q,i)=>{const v=Math.max(0,u-.05*i),f=.12+4.6*v*v+.5*v,M=Math.PI/2-.02;if(f<M)q.rotation.x=f;else{const e=v-.52;q.rotation.x=M-.22*Math.abs(Math.sin(Math.max(0,e)*13))*Math.exp(-Math.max(0,e)*6)}});if(u>.55&&!b.dunk){b.dunk=1;sfx.wood({g:.7});sfx.thud({g:.6});w.bst(b.x,b.y+.2,b.z,20,8,[[.9,.85,.75]],.4,0,3)}
+ if(u>3.2){const k=cl((u-3.2)/.35,0,1);o.g.scale.setScalar(Math.max(.001,1-k));if(k>=1){b.klar=1;w.root.remove(o.g);sfx.pop();w.bst(b.x,b.y+.4,b.z,40,8,[[1,.25,.5],[1,.95,.85],[1,.8,.2]],.3,1,6)}}}
+// ---------- breven ----------
+// Den som går fram till ett brev får det: det far upp, snurrar ett varv och kommer med. Det är hans inbjudan, och på toppen får han den tillbaka
+export function brevSteg(w,dt,run){w.brev.forEach((b,i)=>{if(b.borta)return;if(!b.p){b.o.position.y=b.y0+Math.sin(w.t*1.8+i)*.10;b.o.rotation.y=b.r0+Math.sin(w.t*.9+i)*.25;if(run)for(const p of w.egna)if(!p.lyft&&!p.brand&&Math.hypot(p.x-b.x,p.z-b.z)<1.9&&Math.abs(p.y-b.y0)<2.5){b.p=p;b.t=0;b.f=b.o.position.clone();w.brevN=(w.brevN||0)+1;sfx.pick();sfx.flip();w.senare(.75,()=>w.visaBubbla(p,w.brevN>1?['kung','hjarta']:['kung','kuvert','ledsen'],2.8));break}return}
+  b.t+=dt;const p=b.p,a=cl(b.t/.35,0,1),k=a*a*(3-2*a),s=cl((b.t-1.0)/.3,0,1);b.o.position.set(b.f.x+(p.x-b.f.x)*k,b.f.y+(p.y+3.5*p.big-b.f.y)*k-1.6*s*s,b.f.z+(p.z-b.f.z)*k);b.o.rotation.set(0,p.yaw+Math.PI+TAU*cl(b.t/.9,0,1),0);b.o.scale.setScalar(Math.max(.001,1-s));if(s>=1){b.borta=1;w.root.remove(b.o);w.bst(p.x,p.y+2.4*p.big,p.z,16,4,[[2.2,.3,.5],[1,1,1]],.24,2,3);sfx.star(5)}})}
