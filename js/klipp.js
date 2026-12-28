@@ -113,7 +113,7 @@ export const KLIPP={
   {T:4.4,vid:'smit',mot:'jag',fran:[2.0,1.9,5.0],till:[1.6,1.75,4.4],se:[0,1.2,.1],fov:46,gor:[[.6,'text','Ni … ni kom?'],[1.7,'bubbla','hjarta',['hjarta'],2.0,.9],[2.5,'ljus',1,1.2],[2.4,'musik','vinter',{vid:'nu',ton:.8,lage:{ljus:.8}}],[4.35,'text','']]},
   {T:3.2,vid:'smit',mot:'jag',fran:[-2.3,1.7,4.6],till:[-1.9,1.55,4.0],se:[0,1.05,.2],fov:44,gor:[[0,'tarta'],[.4,'text','Vill ni ha tårta?'],[1.6,'svar','glad',2,.4]]},
   // vännen menar inget illa
-  {T:2.8,vid:'pokal',fran:[-6.4,2.3,3.4],till:[-5.8,2.2,3.0],se:[0,2.0,1.5],se2:[0,1.9,1.3],fov:52,gor:[[0,'text',''],[.05,'ser'],[.3,'bubbla','van',['pokal','utrop'],2.2,1.1],[.35,'prata','van','glad'],[.5,'text','Titta! Guldpokalen!'],[1.2,'hoppa3']]},
+  {T:2.8,vid:'pokal',fran:[-6.4,2.3,3.4],till:[-5.8,2.2,3.0],se:[0,2.3,1.5],se2:[0,2.2,1.3],fov:52,gor:[[0,'text',''],[.05,'ser'],[.3,'bubbla','van',['pokal','utrop'],2.2,1.1],[.35,'prata','van','glad'],[.5,'text','Titta! Guldpokalen!'],[1.2,'hoppa3']]},
   {T:1.75,vid:'smit',mot:'jag',fran:[1.3,1.8,4.8],till:[1.0,1.7,4.3],se:[0,1.15,.1],fov:44,gor:[[0,'text',''],[.05,'besviken'],[0,'musik',null,{vid:'nu',ton:.6}],[1.2,'stick','ledsen']]},
   // tårtbiten faller och går sönder
   {T:1.3,vid:'smit',mot:'jag',fran:[1.7,.95,4.3],till:[1.8,.85,3.9],se:[.35,.45,1.5],fov:42,gor:[[.05,'tappa'],[.3,'ljus',.85,1]]},
