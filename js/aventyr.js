@@ -16,6 +16,7 @@ import {byggVinter,husSteg,granSteg,gubbSteg,gubbSnap,gubbTa,gubbSkada,tandHus,O
 import {TYPER,LAGE,nytt,bort,byt,tank,rita,delatMonster} from './monster.js';
 import {Kung,KLAGE} from './kung.js';
 import {Film} from './film.js';
+import {byggVulkan} from './vulkan.js';
 import {KLIPP} from './klipp.js';
 import {HANDER,dags,visaBubbla,bubblor} from './berattelse.js';
 export {RESA};
@@ -44,7 +45,7 @@ export class Aventyr{
   D.paket.forEach(([x,z,vad],i)=>this.paketNy(x,z,i,vad));this.stigStjarnor();
   // första gången flyger man över hela ön och ser kungen. Sedan går det fort
   this.flyg=this.niva_?0:4.8;this.intT=(this.niva_?.3:this.flyg+2.3)+LANDA;if(D.lyktor)this.byte=0;if(this.lyktor)this.verb=VINTERVERB;if(D.oppning&&!this.niva_){this.flyg=0;this.intT=999}this.visaVag()}
- bygg(){this.led.d.lyktor?byggVinter(this):byggResa(this)}
+ bygg(){const d=this.led.d;d.lyktor?byggVinter(this):d.lava!=null?byggVulkan(this):byggResa(this)}
  // ett filmklipp (klipp.js). Den som redan har klarat ön slipper dem, utom de som alltid visas. efter: det som gäller när klippet är slut
  klipp(namn,roller,efter){if(!KLIPP[namn].alltid&&this.niva_){efter&&efter();return}if(this.film)this.film.hoppa(),this.filmSlut();this.film=new Film(this,namn,roller);this.film.efter=efter;for(const p of this.egna){p.kombo=0;this.ui.kombo(p.i,0)}this.ui.film(true)}
  filmSlut(){const f=this.film;f.visa();for(const q of[...this.sp,...this.van,...(this.gaster||[])])if(q.f){q.f.akt=null;q.f.min=null;q.re=null;q.ser=null;q.f.mot?.(0,0);}this.film=null;this.ui.film(false);this.ui.filmtext('');this.ljusM=this.fas?this.ljusM:1;f.efter&&f.efter();this.klippt=this.t;for(const p of this.egna)p.inv=Math.max(p.inv,.9)}
@@ -141,7 +142,7 @@ export class Aventyr{
  kasta(m,p){const d=Math.hypot(p.x-m.x,p.z-m.z),t=Math.max(.95,d/10.5),y=m.y+m.s*2;this.klet([m.x,y,m.z,(p.x-m.x)/t,(p.y+.3-y)/t+this.G*t/2,(p.z-m.z)/t],true)}
  // ---------- ett steg ----------
  steg(dt){this.t+=dt;this.ljus+=(this.ljusM-this.ljus)*Math.min(1,dt*3/Math.max(.1,this.ljusT));if(this.film){this.film.steg(dt);if(this.film&&this.film.slut)this.filmSlut()}else if(this.lage=='kor'||this.lage=='boss')this.tid+=dt;if(this.fart<1)this.slo-=dt;if(this.slo<0)this.fart=1;dt*=this.fart;if(this.stopp>0){this.stopp-=dt;dt*=.15}const run=(this.lage=='kor'||this.lage=='boss')&&!this.film;
-  if(this.lyktor)this.vinterSteg(dt,run);if(this.vard&&this.lage=='intro'&&this.t>this.intT)this.kor();
+  if(this.lyktor)this.vinterSteg(dt,run);if(this.lava)this.lava.steg(dt);if(this.vard&&this.lage=='intro'&&this.t>this.intT)this.kor();
   {const l=this.vantar;this.vantar=[];for(const q of l)(q.t-=dt)>0?this.vantar.push(q):q.f()}
   if(this.vard&&run)this.led.d.hander.forEach(([nar],i)=>{if(!this.hant.has(i)&&this.dags(nar))this.hand_(i)});
   if(this.lage=='vinst'&&(this.vT+=dt)>7&&!this.film&&!this.slut){this.slut=true;this.ui.klar()}

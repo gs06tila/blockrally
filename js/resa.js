@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {uni} from './world.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {blob,tint,FM} from './gele.js';
+import {paBerget} from './vulkan.js';
 const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),TAU=Math.PI*2,sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 /* Så här beskrivs en ö. Alla punkter är [x, z] på ön, och man reser mot större z.
  led     stigen, punkt för punkt: x, z, halva bredden, höjden, och hur högt marken stiger på vänster och höger sida (0 = stup)
@@ -20,6 +21,7 @@ const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),TAU=Math.PI*2,sm=(a,b,x)=>{x=cl((x-a
  mal     vart pilen pekar, i ordning
  hander  berättelsen: [när, vad som händer]. Skrivs i berattelse.js
  lyktor  bara på vinterön, se lyktor.js. del: ön är inte färdig, så den slutar med en fortsättning och räknas inte som klar
+ strom   vilka delar av stigen som korsas av en lavaström, som man gör stenar i. lava: höjden där lavan ligger från början. brev, vimplar: se vulkan.js
  is      [från, till] på stigen: frusen sjö som man glider på. sjo: isens mitt och radie
  slade   [från, till] på stigen: backen man åker släde i. hoppen: guppen, [hur långt in i backen, åt sidan]. Allt om isen och backen finns i isen.js */
 // en mjuk väg genom punkterna, en ny punkt var sjätte meter. Backen ska svänga utan hörn
@@ -65,10 +67,19 @@ export const RESA={
   teckningar:[[53,1,'fonster'],[112,1,'fodelsedag'],[243,-1,'slocknat']],
   klot:[9998,9999],
   mal:[['lyg','byn'],['mon',0],['lyg','bron'],['lyg','glanta'],['bur',0],['lyg','kung'],['lyg','is'],['slade'],['lyg','missan'],['bur',1],['kung']],
-  hander:[['borjan','gnistan'],['lyg:0','huset vaknar'],['lyg:byn','granen'],['s84','kungen blåser',[6,7,8]],['lyg:bron','fri bro'],['s176','vännen ropar'],['bur0','vännen fri'],['lyg:kung','inte den'],['s270','vid isen'],['s286','kungen halkar'],['s371','kungen har en släde'],['bur1','äntligen'],['slott','kungen kommer']]}};
+  hander:[['borjan','gnistan'],['lyg:0','huset vaknar'],['lyg:byn','granen'],['s84','kungen blåser',[6,7,8]],['lyg:bron','fri bro'],['s176','vännen ropar'],['bur0','vännen fri'],['lyg:kung','inte den'],['s270','vid isen'],['s286','kungen halkar'],['s371','kungen har en släde'],['bur1','äntligen'],['slott','kungen kommer']]},
+ // Vulkanön: stranden, palmdalen, lavaströmmarna, vägen runt berget och kratern. Kungen har dukat till fest, men han vågade aldrig skicka inbjudningarna
+ vulkan:{c:[0,70,-140],lava:-1.6,
+  led:[[0,0,10,0,0,0],[0,13,10,.2,1,1],[2,28,8,.8,4,4],[-4,46,7,1.6,4,4],[-3,58,6,2,0,0],[2,72,6,2.2,0,0],[4,84,8,2.8,3,3],[14,100,14,3.4,3,3],[20,120,7,4,2,2],[20,130,6,4.2,0,0],[14,146,6,4.8,0,0],[8,158,8,5.6,3,3],
+   ...[[2,100,8],[22,93,6.5],[42,87,6.5],[56,79,7.5],[42,70,6.5],[20,66,6.5],[-4,62,6.5],[-28,58,6.5],[-50,51,7.5],[-34,43,6.5],[-6,38,6.5],[6,31,7]].map(([a,r,w],i)=>paBerget(a,r,w,i<3?4:i<8?0:4,i<3?0:i<8?4:0)),[0,252,8,42.5,1,1],[0,272,19,42,1,1]],
+  bro:[],strom:[4,9],sand:0,gard:24,slott:[0,284],
+  bur:[[22,101,'skjut']],mur:[],mon:[[0,0,37,'sov'],[4,-6,46,'sov'],[2,8,96,'kast'],[0,14,112,'vakt'],[4,10,160,'sov']],
+  gummi:[],plat:[],paket:[[3,22,'pie'],[8,104,'bubbles']],guld:[[0,-7,.4]],teckningar:[],klot:[9998,9999],
+  vimplar:[17,38,96,132,182,262,342,420],brev:[[-3,9,.4],[4,34,-.3],[9,92,.5],[10,150,-.4]],
+  mal:[['mon',0],['bur',0],['kung']],hander:[]}};
 // stigen: avstånd till kanten, höjd och hur långt man har kommit
 export class Led{
- constructor(d){this.d=d;const p=d.led;this.seg=[];let s=0;for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);this.seg.push({i,x:a[0],z:a[1],dx:dx/l,dz:dz/l,l,a,b,w0:a[2],w1:b[2],y0:a[3],y1:b[3],s,bro:d.bro.includes(i)});s+=l}this.L=s;this.gardS=this.seg[d.gard].s}
+ constructor(d){this.d=d;const p=d.led;this.seg=[];let s=0;for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);this.seg.push({i,x:a[0],z:a[1],dx:dx/l,dz:dz/l,l,a,b,w0:a[2],w1:b[2],y0:a[3],y1:b[3],s,bro:d.bro.includes(i)||!!d.strom?.includes(i),strom:!!d.strom?.includes(i)});s+=l}this.L=s;this.gardS=this.seg[d.gard].s}
  // sd: avstånd till kanten (minus = på stigen), d: till mitten, s: hur långt man har kommit, y: höjden, r: hur mycket marken stiger utanför
  near(x,z,utanBro){let g0=null,m=1e9,t0=0,d0=0,W=0,Y=0,Q=0;for(const g of this.seg){if(utanBro&&g.bro)continue;const t=cl((x-g.x)*g.dx+(z-g.z)*g.dz,0,g.l),k=t/g.l,d=Math.hypot(x-g.x-g.dx*t,z-g.z-g.dz*t),w=g.w0+(g.w1-g.w0)*k,sd=d-w,b=.25+Math.max(0,d/w),q=1/(b*b*b*b*b),v=((x-g.x)*g.dz-(z-g.z)*g.dx)>0?4:5;W+=q;Y+=q*(g.y0+(g.y1-g.y0)*k);Q+=q*(g.a[v]+(g.b[v]-g.a[v])*k);if(sd<m){m=sd;g0=g;t0=t;d0=d}}
   return{sd:m,d:d0,w:d0-m,px:g0.x+g0.dx*t0,pz:g0.z+g0.dz*t0,s:g0.s+t0,g:g0,y:Y/W,r:Q/W}}
@@ -148,13 +159,13 @@ export function byggResa(st){const{M,tx,root,led,jm,O}=st,D=led.d,P=D.led,rnd=(s
 // det som ser likadant ut på alla öar: broar, studsmattor, svävande öar, murar och buskar
 export function byggDelat(st){const{M,tx,root,led,jm,O}=st,D=led.d,P=D.led,rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(17);
  // polkagrisstolpar överallt där det är ett stup bredvid
- {const L=[],lagg=(x,y,z)=>{if(Math.hypot(x-D.slott[0],z-D.slott[1])>18&&!L.some(q=>(q.x-x)**2+(q.z-z)**2<3.4))L.push({x,y:y+.45,z})};
-  for(let s=0;s<=led.L;s+=.5){const p=led.at(s);for(const e of[-1,1]){const o=p.g.bro?.35:.55,x=p.x+Math.cos(p.h)*e*(p.w+o),z=p.z-Math.sin(p.h)*e*(p.w+o),n=led.near(x,z);if(p.g.bro?n.sd>.2:n.sd>.3&&n.r<1)lagg(x,n.y,z)}}
+ {const L=[],lagg=(x,y,z)=>{if(Math.hypot(x-D.slott[0],z-D.slott[1])>18&&!L.some(q=>(q.x-x)**2+(q.z-z)**2<3.4))L.push({x,y:y+.45,z,s:1})};
+  for(let s=0;s<=led.L;s+=.5){const p=led.at(s);for(const e of[-1,1]){const o=p.g.bro?.35:.55,x=p.x+Math.cos(p.h)*e*(p.w+o),z=p.z-Math.sin(p.h)*e*(p.w+o),n=led.near(x,z);if(p.g.strom)continue;if(p.g.bro?n.sd>.2:n.sd>.3&&n.r<1)lagg(x,n.y,z)}}
   for(const q of[P[0],P[P.length-1]])for(let a=0;a<TAU;a+=.03){const x=q[0]+Math.sin(a)*(q[2]+.55),z=q[1]+Math.cos(a)*(q[2]+.55),n=led.near(x,z);if(n.sd>.45)lagg(x,n.y,z)}
   const cg=new THREE.CylinderGeometry(.13,.15,1.15,12,8),p=cg.attributes.position,c=[];for(let i=0;i<p.count;i++)c.push(...(Math.sin(Math.atan2(p.getZ(i),p.getX(i))+p.getY(i)*9)>0?[1,1,1]:[.79,.015,.05]));cg.setAttribute('color',new THREE.Float32BufferAttribute(c,3));inst(st,[{geometry:cg,material:new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.25,clearcoat:1})}],L,{r:110});
-  inst(st,[{geometry:new THREE.SphereGeometry(.27,16,12),material:new THREE.MeshPhysicalMaterial({roughness:.12,clearcoat:1,emissive:0xffffff,emissiveIntensity:.06})}],L.map((q,i)=>({...q,y:q.y+.73,s:1,c:['#ff3f9e','#ffc21a','#22c7ff','#5fe03a','#a55bff'][i%5]})),{r:110});for(const q of L)q.s=1}
+  inst(st,[{geometry:new THREE.SphereGeometry(.27,16,12),material:new THREE.MeshPhysicalMaterial({roughness:.12,clearcoat:1,emissive:0xffffff,emissiveIntensity:.06})}],L.map((q,i)=>({...q,y:q.y+.73,s:1,c:['#ff3f9e','#ffc21a','#22c7ff','#5fe03a','#a55bff'][i%5]})),{r:110})}
  // broarna: plankor av polkagris och kaka
- for(const g of led.seg.filter(g=>g.bro)){const n=Math.floor((g.l+3)/.72),m=new THREE.InstancedMesh(new THREE.BoxGeometry(g.w0*2+.9,.26,.62),new THREE.MeshPhysicalMaterial({roughness:.45,clearcoat:.6}),n);for(let i=0;i<n;i++){const t=-1.5+i*.72,y=g.y0+(g.y1-g.y0)*cl(t/g.l,0,1);DO.position.set(g.x+g.dx*t,y-.13-(i%2)*.02,g.z+g.dz*t);DO.rotation.set(0,Math.atan2(g.dx,g.dz),(rnd()-.5)*.03);DO.scale.setScalar(1);DO.updateMatrix();m.setMatrixAt(i,DO.matrix);m.setColorAt(i,FK.set(['#c98046','#ffd9a0','#b56a35'][i%3]))}m.castShadow=m.receiveShadow=true;root.add(m)}
+ for(const g of led.seg.filter(g=>g.bro&&!g.strom)){const n=Math.floor((g.l+3)/.72),m=new THREE.InstancedMesh(new THREE.BoxGeometry(g.w0*2+.9,.26,.62),new THREE.MeshPhysicalMaterial({roughness:.45,clearcoat:.6}),n);for(let i=0;i<n;i++){const t=-1.5+i*.72,y=g.y0+(g.y1-g.y0)*cl(t/g.l,0,1);DO.position.set(g.x+g.dx*t,y-.13-(i%2)*.02,g.z+g.dz*t);DO.rotation.set(0,Math.atan2(g.dx,g.dz),(rnd()-.5)*.03);DO.scale.setScalar(1);DO.updateMatrix();m.setMatrixAt(i,DO.matrix);m.setColorAt(i,FK.set(['#c98046','#ffd9a0','#b56a35'][i%3]))}m.castShadow=m.receiveShadow=true;root.add(m)}
  // studsmattorna och de svävande öarna
  st.gummi=D.gummi.map(([x,z])=>{const y=led.H(x,z),o=new THREE.Mesh(blob(12),jm[1]);o.scale.set(1.75,.34,1.75);o.position.set(x,y,z);o.receiveShadow=true;const p=new THREE.Mesh(new THREE.TorusGeometry(1.95,.17,10,36).rotateX(Math.PI/2),st.vit);p.position.set(x,y+.12,z);p.castShadow=true;root.add(o,p);return{x,y,z,o,p,k:0}});
  st.plat=D.plat.map(([x,z,dy],i)=>{const r=2.5,y=led.H(x,z)+dy,o=new THREE.Group(),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.82,.5,36).translate(0,-.25,0),[jm[2],new THREE.MeshStandardMaterial({map:tx[O.mark[0]],normalMap:tx[O.mark[0]+'N'],color:new THREE.Color(...O.mark[2]),roughness:.9}),jm[2]]),k=new THREE.Mesh(new THREE.SphereGeometry(r*.82,24,12).scale(1,.42,1).translate(0,-.45,0),jm[2]);m.castShadow=m.receiveShadow=true;o.add(m,k);o.position.set(x,y,z);root.add(o);return{x,y,z,y0:y,r,ph:i*2,o}});
