@@ -43,7 +43,7 @@ export function gubbSteg(st,dt){const q=st.gubbe,f=q.f,l=st.lyktor.l[GUBBLYKTA],
    for(const e of st.egna)if(e.vy<-1&&e.y>q.y+1.7&&e.y<q.y+3.4&&(e.x-q.x)**2+(e.z-q.z)**2<2.4){e.vy=Math.sqrt(2*st.G*2.6);e.luft=true;e.mk=0;e.inv=Math.max(e.inv,.6);sfx.boing();gubbTraff(st,q,2)}
    if(f.lage!='vakna'){if(st.vard)jaga(st,q,dt);else if(q.til){const k=Math.min(1,dt*12);q.fart=Math.hypot(q.til.x-q.x,q.til.z-q.z)*12;q.x+=(q.til.x-q.x)*k;q.z+=(q.til.z-q.z)*k;q.h+=ang(q.til.h-q.h)*k;if(['vila','ga'].includes(f.lage))f.spela(q.fart>.5?'ga':'vila',{fart:2.8})}
     if(f.slag){sfx.pop();for(const e of st.egna)if(Math.hypot(e.x-q.x-Math.sin(q.h)*1.2,e.z-q.z-Math.cos(q.h)*1.2)<2.1&&e.y<q.y+2)st.aj(e,q.x,q.z)}}}
-  if(q.lag==2){if(q.lt<3&&R()<dt*14)st.P.add(st.C.x+q.x+R()*1.6-.8,st.C.y+q.y+.3+R()*1.6*(1-q.lt/3),st.C.z+q.z+R()*1.6-.8,0,-.8,0,.5,.13,.6,.85,1.2,.9,0,6)}
+  if(q.lag==2){/* pölen ska ligga på samma ställe på båda skärmarna */if(!st.vard&&q.til){const k=Math.min(1,dt*12);q.x+=(q.til.x-q.x)*k;q.z+=(q.til.z-q.z)*k}if(q.lt<3&&R()<dt*14)st.P.add(st.C.x+q.x+R()*1.6-.8,st.C.y+q.y+.3+R()*1.6*(1-q.lt/3),st.C.z+q.z+R()*1.6-.8,0,-.8,0,.5,.13,.6,.85,1.2,.9,0,6)}
   f.titta(d<16&&f.lage!='ga'?ang(Math.atan2(p.x-q.x,p.z-q.z)-q.h):0)}
  q.y=st.led.mark(q.x,q.z).mark-.05;q.hin.x=q.x;q.hin.z=q.z;q.hin.y=q.y;f.flytta(q.x,q.y,q.z,q.h);
  const hj=q.hj,vis=q.lag==1&&ser&&!st.film&&(q.syns>0||d<11);hj.visible=vis;if(vis){const n=Math.max(0,q.hp);if(q.hp0!==n){q.hp0=n;hj.material.map=hjartan(n,GHP)}hj.scale.set(.6*GHP,.6,1);hj.position.set(q.x,q.y+3.75,q.z)}
