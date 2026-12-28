@@ -83,9 +83,9 @@ export const KLIPP={
   {T:3.6,vid:'smit',mot:'jag',fran:[2.0,1.3,3.7],till:[1.7,1.2,3.2],se:[.25,1.0,.1],fov:40,gor:[[0,'spela','kung','langta',{mjuk:.01,t:.6}],[.3,'text','Den där … är den till mig?'],[1.7,'bubbla','kung',['lykta','pil','ledsen'],1.7,.9]]},
   {T:2.2,vid:'jag',mot:'smit',fran:[-1.7,1.5,2.3],till:[-1.4,1.4,1.9],se:[0,1.2,0],fov:46,gor:[[0,'text',''],[.2,'bubbla','jag',['hjarta'],1.7,1.0],[.3,'prata','jag','glad',{g:.7}]]},
   // han tar den, och då händer det något med himlen
-  {T:4.2,vid:'smit',mot:'jag',fran:[1.9,1.1,3.0],till:[2.4,.9,4.8],se:[.1,1.1,.2],se2:[0,2.4,-1],fov:42,fov2:56,gor:[[.15,'far'],[.8,'ljus',1,2.4],[1.0,'norrsken',1.1],[1.1,'varm'],[1.2,'musik','vinter',{vid:'nu',ton:.8,lage:{ljus:1}}],[2.4,'bubbla','kung',['hjarta'],1.4,1.0]]},
+  {T:4.2,vid:'smit',mot:'jag',fran:[1.7,1.2,3.7],till:[2.2,.9,5.0],se:[.42,1.05,.2],se2:[.2,2.4,-1],fov:42,fov2:56,gor:[[.15,'far'],[.8,'ljus',1,2.4],[1.0,'norrsken',1.1],[1.1,'varm'],[1.2,'musik','vinter',{vid:'nu',ton:.8,lage:{ljus:1}}],[2.4,'bubbla','kung',['hjarta'],1.4,1.0]]},
   // alla ser på honom. Så glad får ingen se honom, så han smiter. Men lyktan tar han med sig
-  {T:1.5,vid:'smit',mot:'jag',fran:[1.7,1.3,3.7],till:[1.5,1.3,3.3],se:[0,1.1,0],fov:42,hand:1,gor:[[.1,'spela','kung','upptackt'],[.15,'bubbla','kung',['utrop'],.8,1.0],[.2,'av','k_va',{g:.8}],[.8,'spela','kung','haller',{mjuk:.1}]]},
+  {T:1.5,vid:'smit',mot:'jag',fran:[1.5,1.3,4.3],till:[1.3,1.3,3.9],se:[.32,1.1,0],fov:42,hand:1,gor:[[.1,'spela','kung','hallervid'],[.15,'bubbla','kung',['utrop'],.8,1.0],[.2,'av','k_va',{g:.8}]]},
   {T:4.6,vid:'smit',mot:'jag',fran:[-1.7,1.6,8.0],till:[-2.1,1.0,10],se:[0,1.4,0],se2:[0,0,0],blick:1,fov:52,fov2:58,gor:[[.1,'flyg'],[.15,'av','k_fniss',{g:.9}],[.4,'norrsken',2.0],[1.6,'svar','glad',2,.5]]}]},
  // kungen står i vägen med pokalen, skrattar och smiter
  flyr:{bilder:[
