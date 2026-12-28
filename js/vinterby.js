@@ -7,7 +7,7 @@ import {cl,ang,TAU,tint,blob,rgb,R,loper} from './gele.js';
 import {sfx,say} from './audio.js';
 import * as LJUD from './aventyrsljud.js';
 import {LITEN} from './kung.js';
-import {inst,tex,byggDelat} from './resa.js';
+import {inst,tex,byggDelat,skylt,hjartan} from './resa.js';
 import {Lyktor as Form,SORT} from './vinter.js';import {egnaNivaer} from './lod.js';
 import {Lyktor,LYST,isbur,krok} from './lyktor.js';
 import {Snogubbe} from './snogubbe.js';
@@ -26,11 +26,35 @@ function husen(st){const{root,led,lyktor:Y}=st;st.husen=HUS.map(([x,z,k,l],i)=>{
   Y.pol.push(q.pol={x:q.x+s*4.8,z:q.z+c*4.8,r0:5,tand:0,k:0,m:0,fl:0,utan:1})}}
 const FK=new THREE.Color();
 export function tandHus(st,q,on){q.pol.tand=on?1:0}
-// snögubben vaknar av ljuset, tittar efter den som går förbi och skrattar bort en snöboll
-export function gubbSteg(st,dt){const q=st.gubbe,f=q.f,l=st.lyktor.l[GUBBLYKTA],[p,d]=st.narmast(q,st.egna),ser=st.film||d<62;f.g.visible=ser;if(!ser)return;
- if(f.lage=='stilla'){if(l.tand==2&&l.k>.6&&!st.film&&!st.oppn){f.spela('vakna');sfx.boing({g:.6,r:.8});st.bst(q.x,q.y+1.6,q.z,26,6,[[1,1.05,1.2],[.85,.95,1.2]],.3,1,8);st.senare(1.4,()=>st.visaBubbla(q,['hjarta'],1.6))}}
- else{f.titta(d<16?ang(Math.atan2(p.x-q.x,p.z-q.z)-f.g.rotation.y):0);for(const s of st.skott)if(s.l>0&&(s.x-q.x)**2+(s.z-q.z)**2<4.4&&s.y<q.y+3.4){s.l=0;if(f.lage!='traff'||f.lt>.3)f.spela('traff',{om:true});sfx.splat({g:.5});st.bst(s.x,s.y,s.z,22,6,[[1,1.05,1.2],[.8,.9,1.1]],.3,0,7)}}
- f.steg(dt,st.t,st.kam)}
+/* Snögubben på torget. lag: 0 snö, 1 arg (kungens frost), 2 ligger i en hög, 3 snäll.
+   Ljuset väcker honom, men frosten i ögonen gör honom arg: han skuttar efter den som går förbi. Fem träffar så rasar han, bygger upp sig själv igen och är glad.
+   Man behöver inte slåss med honom för att komma vidare. Värden bestämmer var han är, och den andra paddan följer efter */
+const GHP=5,GRAD=15;
+const rasa=(st,q)=>{if(q.lag!=1)return;q.lag=2;q.arg=false;q.lt=0;q.hp=0;q.f.spela('rasa');q.hin.h=.01;sfx.squash({g:.7});st.bst(q.x,q.y+1.6,q.z,44,8,[[1,1.05,1.2],[.55,.8,1.2]],.36,1,9);for(let i=0;i<6;i++)st.stjarna(q.x,q.y+1.6,q.z,false,6)};
+export function gubbSkada(st,n){const q=st.gubbe;if(q.lag!=1)return;q.hp-=n;if(q.hp<=0)rasa(st,q)}
+const gubbTraff=(st,q,n)=>{if(q.f.lage!='traff'||q.f.lt>.3)q.f.spela('traff',{om:true});sfx.splat({g:.5});q.syns=3;if(q.lag==1){if(st.vard)gubbSkada(st,n);else if(st.N)st.N.send({t:'g',e:'gu',n})}};
+export const gubbSnap=(q,r)=>[q.lag,r(q.x),r(q.z),r(q.h),q.hp,q.slar?1:0];
+export function gubbTa(st,[lag,x,z,h,hp,slar]){const q=st.gubbe;q.til={x,z,h};if(q.lag==1){q.hp=hp;if(slar&&!q.slar)q.f.spela('attack',{om:true});q.slar=!!slar;if(lag>1)rasa(st,q)}}
+export function gubbSteg(st,dt){const q=st.gubbe,f=q.f,l=st.lyktor.l[GUBBLYKTA],[p,d]=st.narmast(q,st.egna),ser=st.film||d<62;f.g.visible=ser;q.lt+=dt;q.syns-=dt;
+ if(q.lag==0){if(l.tand==2&&l.k>.6&&!st.film&&!st.oppn){q.lag=1;q.arg=true;q.lt=0;q.cd=1.2;f.spela('vakna');sfx.boing({g:.6,r:.8});st.bst(q.x,q.y+1.6,q.z,26,6,[[1,1.05,1.2],[.85,.95,1.2]],.3,1,8);q.syns=4}}
+ else{for(const s of st.skott)if(s.l>0&&q.lag!=2&&(s.x-q.x)**2+(s.z-q.z)**2<4.4&&s.y<q.y+3.4&&s.y>q.y-1){s.l=0;st.bst(s.x,s.y,s.z,22,6,[[1,1.05,1.2],[.8,.9,1.1]],.3,0,7);if(s.p.egen||q.lag==3)gubbTraff(st,q,s.ty=='pie'?3:s.ty=='snowball'?1:2)}
+  if(q.lag==1&&!st.film){
+   // ett hopp på hatten studsar och räknas som två träffar
+   for(const e of st.egna)if(e.vy<-1&&e.y>q.y+1.7&&e.y<q.y+3.4&&(e.x-q.x)**2+(e.z-q.z)**2<2.4){e.vy=Math.sqrt(2*st.G*2.6);e.luft=true;e.mk=0;e.inv=Math.max(e.inv,.6);sfx.boing();gubbTraff(st,q,2)}
+   if(f.lage!='vakna'){if(st.vard)jaga(st,q,dt);else if(q.til){const k=Math.min(1,dt*12);q.fart=Math.hypot(q.til.x-q.x,q.til.z-q.z)*12;q.x+=(q.til.x-q.x)*k;q.z+=(q.til.z-q.z)*k;q.h+=ang(q.til.h-q.h)*k;if(['vila','ga'].includes(f.lage))f.spela(q.fart>.5?'ga':'vila',{fart:2.8})}
+    if(f.slag){sfx.pop();for(const e of st.egna)if(Math.hypot(e.x-q.x-Math.sin(q.h)*1.2,e.z-q.z-Math.cos(q.h)*1.2)<2.1&&e.y<q.y+2)st.aj(e,q.x,q.z)}}}
+  if(q.lag==2){if(q.lt>2.4&&f.lage=='rasa')f.spela('bygg');if(q.lt>5.2){q.lag=3;q.lt=0;q.hin.h=2.6;f.spela('glad',{mjuk:.5});sfx.win?.();st.visaBubbla(q,['hjarta'],2.4)}}
+  if(q.lag==3&&f.lage=='vila')f.spela('glad',{mjuk:.3});
+  f.titta(d<16&&f.lage!='ga'?ang(Math.atan2(p.x-q.x,p.z-q.z)-q.h):0)}
+ q.y=st.led.mark(q.x,q.z).mark-.05;q.hin.x=q.x;q.hin.z=q.z;q.hin.y=q.y;f.flytta(q.x,q.y,q.z,q.h);
+ const hj=q.hj,vis=q.lag==1&&ser&&!st.film&&(q.syns>0||d<11);hj.visible=vis;if(vis){const n=Math.max(0,q.hp);if(q.hp0!==n){q.hp0=n;hj.material.map=hjartan(n,GHP)}hj.scale.set(.6*GHP,.6,1);hj.position.set(q.x,q.y+3.75,q.z)}
+ if(ser)f.steg(dt,st.t,st.kam)}
+// skuttar mot den som är närmast men lämnar inte torget. Står alla långt bort går han hem
+function jaga(st,q,dt){const f=q.f;q.cd-=dt;q.slar=f.lage=='attack';if(q.slar||f.lage=='traff')return;
+ const[p,d]=st.narmast(q),jakt=p&&d<13&&Math.hypot(p.x-GUBBE[0],p.z-GUBBE[1])<GRAD&&st.lage=='kor',m=jakt?p:{x:GUBBE[0],z:GUBBE[1]},e=Math.hypot(m.x-q.x,m.z-q.z);
+ if(jakt||e>.6)q.h+=ang(Math.atan2(m.x-q.x,m.z-q.z)-q.h)*Math.min(1,dt*4);
+ if(jakt&&e<2.5){if(q.cd<=0&&!(p.inv>0)){q.cd=2.6;f.spela('attack',{om:true});q.slar=true}else f.spela('vila');return}
+ if(e>.6){const v=2.8;f.spela('ga',{fart:v});q.x+=Math.sin(q.h)*v*dt;q.z+=Math.cos(q.h)*v*dt;q.hin.r=0;st.knuff(q,1);q.hin.r=1.15}else f.spela('vila')}
 export function husSteg(st,dt,direkt){for(const{L,f}of st.stugor){L.forEach((q,i)=>f.satt(i,q.pol.tand,direkt));f.steg(dt,st.t,st.kam)}for(const q of st.husen)if(q.pol.k>.6&&R()<dt*3&&st.narmast(q,st.egna)[1]<45)st.P.add(st.C.x+q.rok.x,st.C.y+q.rok.y,st.C.z+q.rok.z,.3,1.1,.2,2.6,.45,.55,.60,.72,.35,1,-.3)}
 // ---------- marken ----------
 function marken(st){const{tx,root,led}=st,D=led.d,P=D.led,xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs)-44,x1=Math.max(...xs)+44,z0=Math.min(...zs)-24,z1=Math.max(...zs)+34,q=1.35,nx=Math.ceil((x1-x0)/q),nz=Math.ceil((z1-z0)/q),id=new Int32Array((nx+1)*(nz+1)).fill(-1),V=[],U=[],A=[],I=[];
@@ -59,7 +83,7 @@ export function byggVinter(st){const{M,tx,root,led,jm,O}=st,D=led.d,P=D.led,rnd=
   // palatset är samma form som man kommer fram till senare. Porten är vänd mot byn, och det är mörkt i alla fönster
   const y0=ya-.4,x0=D.slott[0],z0=D.slott[1]+22,k=PALATS,t=SORT.ispalats.tron;st.palats=new Form(root,[{x:x0,y:y0,z:z0,r:Math.PI,s:k}],'ispalats');st.tron={x:x0-t[0]*k,y:y0+t[1]*k,z:z0-t[2]*k-1}}
  // snögubben på torget. Han är bara snö tills lyktan bredvid lyser
- {const[x,z]=GUBBE,n=led.near(x,z),y=led.mark(x,z).mark-.05;st.gubbe={x,y,z,big:1.15,f:new Snogubbe(root,{x,y,z,r:Math.atan2(n.px-x,n.pz-6-z),s:1.15,lage:'stilla'})};st.hinder.push({x,z,y,r:1.15,h:2.6})}
+ {const[x,z]=GUBBE,n=led.near(x,z),y=led.mark(x,z).mark-.05;const h=Math.atan2(n.px-x,n.pz-6-z),hin={x,z,y,r:1.15,h:2.6},hj=skylt(hjartan(GHP,GHP),.6);hj.visible=false;root.add(hj);/* s, r och lage läser siktet */st.gubbe={x,y,z,h,big:1.15,s:1.3,r:1.2,lage:'ga',lag:0,arg:false,hp:GHP,lt:0,cd:0,syns:0,hin,hj,f:new Snogubbe(root,{x,y,z,r:h,s:1.15,lage:'stilla'})};st.hinder.push(hin)}
  // granarna, tätare ju längre in i skogen man kommer
  {const T={},B=[],sort=['spruce1','spruce2','spruce3','spruce1','pine1'];for(let i=0;i<2800;i++){const s=rnd()*(led.L-16),p=led.at(s),o=1.2+rnd()*13,e=rnd()<.5?-1:1,x=p.x+Math.cos(p.h)*e*(p.w+o),z=p.z-Math.sin(p.h)*e*(p.w+o),n=led.mark(x,z);if(n.r<.8||n.sd<1.1||n.sd>n.kant-.5||p.g.bro||!ledigt(x,z))continue;const g=s<62?5.6:n.r<3.5?4.4:3.5;if(st.trad.some(q=>(q.x-x)**2+(q.z-z)**2<g*g))continue;const sp=sort[rnd()*sort.length|0],S=.44+rnd()*.24;(T[sp]||(T[sp]=[])).push({x,y:n.mark-.25,z,s:S});st.trad.push({x,z,l:1.5})}for(const n in T)M.make(n)&&inst(st,M.make(n).children,T[n])}
  // den stora granen på torget. Slingorna tänds när hela byn lyser

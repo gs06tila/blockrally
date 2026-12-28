@@ -42,7 +42,7 @@ export const RESA={
   bro:[10],sand:0,gard:16,slott:[0,352],
   bur:[[12,199,'is']],
   mur:[{p:[5,70],v:'byn'},{p:[-5.5,139.5],v:'bron'},{p:[6.5,216.5],v:0}],
-  // de tänds när man går fram. hog: sitter för högt och måste träffas av en glödande snöboll. tand: lyser tills kungen blåser ut dem
+  // de tänds när man går fram. hog: sitter högt, så gnistan får klättra en stund. En glödande snöboll går fortare. tand: lyser tills kungen blåser ut dem
   lyktor:[[2.6,11,'byn'],[-8.5,25,'byn'],[10.5,31,'byn'],[-10,45,'byn'],[11.5,50,'byn'],[9.6,79,'stig'],[-10.5,97,'stig',{tand:1}],[-19.5,113,'stig',{tand:1}],[-3.2,124,'stig',{tand:1}],[-2.6,136,'bron'],[-13.6,137,'bron',{hog:1,h:7}],[2.4,176,'glanta'],[22.5,186,'glanta'],[1.6,198,'glanta'],[14,210.5,'glanta'],[-2.8,232,'slut'],[0,267.5,'kung',{kung:1,h:2.2,r:7}]],
   mon:[[0,4,87,'vakt'],[4,-8,93,'sov'],[4,-4,101,'sov'],[0,-16,120,'vakt'],[4,-10,118,'sov'],[0,-7,129,'vakt'],[1,15,186,'vakt'],[2,17,204,'kast'],[0,5,189,'sov'],[4,17,178,'sov'],[4,7,204,'sov'],[3,4,226,'sov']],
   tuffare:[[1,1,0],[1,8,5],[2,3,5],[2,0,1]],

@@ -11,7 +11,7 @@ import {Lyktor as Form,SORT} from './vinter.js';
 const mj=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},DO=new THREE.Object3D(),FK=new THREE.Color();
 const VARM=[2.5,1.55,.5],KALL=[.10,.16,.30];
 /* Lägen: 0 släckt, 1 lyser från början, 2 tänd av någon som spelar. Bara 2 skickas till den andra paddan, så det kungen blåser ut kommer inte tillbaka av sig självt.
-   l i RESA: [x, z, grupp, {h stolpens höjd, r hur långt skenet når, tand: lyser från början, hog: för högt upp för att nå, kung: hans egen}] */
+   l i RESA: [x, z, grupp, {h stolpens höjd, r hur långt skenet når, tand: lyser från början, hog: högt upp, så gnistan klättrar en stund innan den tänds, kung: hans egen}] */
 export class Lyktor{
  constructor(w){this.w=w;const D=w.led.d,P=D.led;this.l=D.lyktor.map(([x,z,g,o={}],i)=>{const st=o.hog?2.1:1.15,h=o.kung?o.h:2*st+.1,y=w.led.mark(x,z).mark-.05,n=w.led.near(x,z);return{lykta:1,i,x,z,g,h,st,/* kroken pekar in mot stigen */r:Math.atan2(z-n.pz,n.px-x),y0:y,/* sikte: y är foten och s halva höjden, som på ett monster */y:y+h-.75,s:.75,r0:o.r||(o.hog?7:8.5),hog:!!o.hog,kung:!!o.kung,tand:o.tand?1:0,k:o.tand?1:0,m:o.tand?1:0,fl:0,start:!!o.tand,get dod(){return this.tand>0}}});
   // hus som vaknar lyser också på snön
@@ -35,8 +35,8 @@ export class Lyktor{
  klar(g){return this.l.every(l=>l.g!=g||l.tand==2)}
  // hur många av byns lyktor som lyser: musiken lägger till ett instrument för varje
  andel(){const l=this.l.filter(l=>!l.kung);return l.filter(q=>q.tand).length/l.length}
- // släckta lyktor som går att sikta på när man står i ljuset
- mal(p){return this.ljus(p)?this.l.filter(l=>!l.tand&&!l.kung):[]}
+ // släckta lyktor som går att sikta på när man står i ljuset. De höga går alltid att sikta på, så att ingen lykta kan stänga vägen
+ mal(p){const i=this.ljus(p);return this.l.filter(l=>!l.tand&&!l.kung&&(i||l.hog&&Math.hypot(l.x-p.x,l.z-p.z)<16))}
  tand(l,p,skicka=true){if(l.tand)return;const w=this.w;l.tand=2;l.fl=1;this.n++;if(p){p.vilse=0;if(p.hj)p.hj=Math.max(0,p.hj-.03);if(!l.hog)p.gnT=.35}
   const y=l.y+.7;w.bst(l.x,y,l.z,34,7,[[2.6,1.7,.5],[2.2,1.1,.3],[1.4,1.3,1.1]],.30,2,3);w.ring(l.x,l.z,'#ffb347',9,l.r0);sfx.star(Math.min(12,2+this.n));LJUD.stick('lykta',{n:this.n});LJUD.ljud('laga',{g:.8});for(let i=0;i<3;i++)w.stjarna(l.x,y,l.z,false,4);if(skicka&&w.N)w.N.send({t:'g',e:'ly',i:l.i})}
  // kungen blåser ut en lykta
@@ -56,12 +56,14 @@ export class Lyktor{
  // ---------- ett steg ----------
  steg(dt,run){const w=this.w;let nytt=false;this.vanl.forEach((l,i)=>this.form.satt(i,l.tand?1:0));this.form.steg(dt,w.t,w.kam);this.stolpar.steg(dt,w.t,w.kam);
   if(run)for(const p of w.egna)if(!p.lyft&&!p.borta)for(const l of this.l)if(!l.tand&&!l.hog&&(l.x-p.x)**2+(l.z-p.z)**2<9.6)this.tand(l,p);
+  // en hög lykta: gnistan klättrar upp för stolpen så länge någon står vid den
+  for(const l of this.vanl)if(l.hog){const p=run&&!l.tand?w.egna.find(p=>!p.lyft&&!p.borta&&(l.x-p.x)**2+(l.z-p.z)**2<14):null,a=l.upp||0;l.upp=p?a+dt/1.5:Math.max(0,a-dt*2);l.av=p;if(p){p.vilse=0;if(Math.floor(l.upp*4)>Math.floor(a*4))sfx.star(1+Math.floor(l.upp*4),{g:.5});if(l.upp>=1){l.upp=0;l.av=null;this.tand(l,p)}}}
   for(const l of[...this.l,...this.pol]){const a=l.k,b=l.m;l.k+=(l.tand?1:-1)*dt/(l.tand?.9:.35);l.k=cl(l.k,0,1);l.m=cl(l.m+(l.tand?dt/2.6:-dt/1.2),0,1);if(a!==l.k||b!==l.m)nytt=true;l.fl*=1-Math.min(1,dt*2.5)}
   if(nytt)this.mala();this.gnistSteg(dt);this.rita()}
  mala(){const{W,H,q,x0,z0,data}=this;data.fill(0);for(const l of[...this.l,...this.pol]){if(l.k<=0&&l.m<=0)continue;const r=l.r0*(.35+.65*mj(0,1,l.k)),rm=l.r0*.86*mj(0,1,l.m),i0=Math.max(0,Math.floor((l.x-r-x0)/q)),i1=Math.min(W-1,Math.ceil((l.x+r-x0)/q)),j0=Math.max(0,Math.floor((l.z-r-z0)/q)),j1=Math.min(H-1,Math.ceil((l.z+r-z0)/q));
    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=Math.hypot((i+.5)*q+x0-l.x,(j+.5)*q+z0-l.z),o=(j*W+i)*2,a=l.k*mj(r,r*.12,d)*255,b=l.utan?0:mj(rm,rm*.45,d)*255;if(a>data[o])data[o]=a;if(rm>0&&b>data[o+1])data[o+1]=b}}this.karta.needsUpdate=true}
  // gnistan flyger runt den som bär den och slår ner i lyktan när den tänds
- gnistSteg(dt){const w=this.w,G=this.gnistor;w.sp.forEach((p,i)=>{const g=G[i]||(G[i]={x:p.x,y:p.y+2,z:p.z,a:i*3,s:0});g.a+=dt*(2.6+(p.ljus?3.5:0));p.ljus=!p.borta&&this.ljus(p);const syns=!p.borta&&p.f.g.visible&&w.lage!='intro';g.s+=((syns?1:0)-g.s)*Math.min(1,dt*4);if(p.gnT>0)p.gnT-=dt;const tx=p.x+Math.cos(g.a)*.95*p.big,ty=p.y+(1.75+.35*Math.sin(g.a*1.7))*p.big,tz=p.z+Math.sin(g.a)*.95*p.big,k=Math.min(1,dt*11);if(Math.hypot(tx-g.x,tz-g.z)>9){g.x=tx;g.y=ty;g.z=tz}g.x+=(tx-g.x)*k;g.y+=(ty-g.y)*k;g.z+=(tz-g.z)*k;if(syns&&R()<dt*16)w.P.add(w.C.x+g.x,w.C.y+g.y,w.C.z+g.z,(R()-.5)*.6,.3,(R()-.5)*.6,.6,.12,2.4,1.5,.5,1,2,1)});if(this.los){const g=G[2]||(G[2]={});Object.assign(g,this.los)}else if(G[2])G[2].s=0}
+ gnistSteg(dt){const w=this.w,G=this.gnistor;w.sp.forEach((p,i)=>{const g=G[i]||(G[i]={x:p.x,y:p.y+2,z:p.z,a:i*3,s:0});g.a+=dt*(2.6+(p.ljus?3.5:0));p.ljus=!p.borta&&this.ljus(p);const syns=!p.borta&&p.f.g.visible&&w.lage!='intro';g.s+=((syns?1:0)-g.s)*Math.min(1,dt*4);if(p.gnT>0)p.gnT-=dt;const upp=this.vanl.find(l=>l.av===p),tx=upp?upp.x+Math.cos(g.a*3)*.5:p.x+Math.cos(g.a)*.95*p.big,ty=upp?upp.y0+1+(upp.h-.4)*upp.upp:p.y+(1.75+.35*Math.sin(g.a*1.7))*p.big,tz=upp?upp.z+Math.sin(g.a*3)*.5:p.z+Math.sin(g.a)*.95*p.big,k=Math.min(1,dt*11);if(Math.hypot(tx-g.x,tz-g.z)>9){g.x=tx;g.y=ty;g.z=tz}g.x+=(tx-g.x)*k;g.y+=(ty-g.y)*k;g.z+=(tz-g.z)*k;if(syns&&R()<dt*16)w.P.add(w.C.x+g.x,w.C.y+g.y,w.C.z+g.z,(R()-.5)*.6,.3,(R()-.5)*.6,.6,.12,2.4,1.5,.5,1,2,1)});if(this.los){const g=G[2]||(G[2]={});Object.assign(g,this.los)}else if(G[2])G[2].s=0}
  rita(){const T=this.w.t,l=this.K;if(l){const f=l.k*(1+.10*Math.sin(T*9)*Math.sin(T*5.3)+l.fl*.8);this.glas.material.color.setRGB(...VARM.map((v,j)=>KALL[j]+(v*.7-KALL[j])*f));DO.position.set(l.x-.18,l.y0+l.h-.38,l.z);DO.scale.setScalar(.01+3.4*(.4+.6*l.k)*(1+l.fl*.6));DO.updateMatrix();this.sken.setMatrixAt(8,DO.matrix);this.sken.setColorAt(8,FK.setRGB(1.0*f,.58*f,.18*f))}
   const gn=this.u.gn.value;let k=0;for(let i=0;i<8;i++){let x=0,y=-99,z=0,s=0,q=0;if(i<3){const g=this.gnistor[i];if(g){x=g.x;y=g.y;z=g.z;s=g.s||0}q=.75}else{const o=this.w.skott.filter(s=>s.glod)[i-3];if(o){x=o.x;y=o.y;z=o.z;s=1}q=1.1}const f=s*(1+.15*Math.sin(T*13+i));DO.position.set(x,y,z);DO.scale.setScalar(.001+(i<3?.10:.02)*f);DO.updateMatrix();this.gM.setMatrixAt(i,DO.matrix);DO.scale.setScalar(.001+q*f*1.5);DO.updateMatrix();this.sken.setMatrixAt(i,DO.matrix);this.sken.setColorAt(i,FK.setRGB(1.1*f,.66*f,.22*f));if(s>.01&&k<4)gn[k++].set(x,z,i<3?4.2:5,.62*f)}for(;k<4;k++)gn[k].w=0;
   this.sken.instanceColor.needsUpdate=this.sken.instanceMatrix.needsUpdate=this.gM.instanceMatrix.needsUpdate=true}
