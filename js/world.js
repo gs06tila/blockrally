@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {Nivaer,Samling,nivaer,matta} from './lod.js';
 import * as T from './track.js';
 import {N,X,Y,Z,TX,TZ,bridge,tunnel,WATER,at,wrap} from './track.js';
-import {skyBody} from './sky.js';
+import {skyBody,norr} from './sky.js';
 import {buildProps} from './props.js';
 import {godisHimmel} from './godis.js';
 export const SUN=new THREE.Vector3(.62,.56,-.42).normalize();
@@ -138,7 +138,7 @@ export async function buildWorld(scene,renderer,tx,M,prog){
  await rast();TH=THEMES[T.cur.id];marks();SUN.set(...TH.sun).normalize();snowU.value=TH.snow||0;tintU.value.setRGB(...(TH.tint||[1,1,1]));seed=1;const FC=TH.fog,fogS=v3(FC),skyG=skyBody[TH.sky],isl=!!TH.sea;
  await rast();const lc=new THREE.Color(TH.light[0]),fm=Math.max(...FC),SF=[lc.r*lc.r*fm*1.35,lc.g*lc.g*fm*1.35,lc.b*lc.b*fm*1.35];const W={theme:TH,stacks:[],cells:[],flags:[]};const root=W.root=new THREE.Group();scene.add(root);const own=new Set();
  // himmel + omgivningsljus
- await rast();const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{sun:{value:SUN},time:uni.time,disc:{value:1}},vertexShader:'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',fragmentShader:skyG+'uniform float disc;void main(){vec3 d=normalize(vD);vec3 c=sky(d,disc);float fSa=max(dot(d,sun),0.);vec3 fc=mix('+fogS+','+v3(SF)+',.75*pow(fSa,5.)+.25*fSa*fSa);c=mix(c,fc,smoothstep(.10,-.02,d.y)*.9);gl_FragColor=vec4(c,1.);}'});
+ await rast();const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{sun:{value:SUN},time:uni.time,disc:{value:1},norr},vertexShader:'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',fragmentShader:skyG+'uniform float disc;void main(){vec3 d=normalize(vD);vec3 c=sky(d,disc);float fSa=max(dot(d,sun),0.);vec3 fc=mix('+fogS+','+v3(SF)+',.75*pow(fSa,5.)+.25*fSa*fSa);c=mix(c,fc,smoothstep(.10,-.02,d.y)*.9);gl_FragColor=vec4(c,1.);}'});
  await rast();const sky=new THREE.Mesh(new THREE.SphereGeometry(10,48,24),skyMat);sky.frustumCulled=false;sky.renderOrder=1.5/* efter allt tätt, se ordna i lod.js */;scene.add(sky);
  await rast();{const es=new THREE.Scene(),em=skyMat.clone();em.uniforms.disc={value:0};em.uniforms.sun={value:SUN};em.uniforms.time={value:3};em.fragmentShader=skyG+'void main(){vec3 d=normalize(vD);vec3 c=sky(d,0.);'+(TH.fill?'c+='+TH.fill+';':'')+'if(d.y<0.)c=mix(c*.8,'+(TH.gnd||(TH.snow?'vec3(.34,.40,.56)':'vec3(.16,.18,.09)'))+',smoothstep(0.,-.12,d.y));gl_FragColor=vec4(c,1.);}';em.vertexShader='varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';es.add(new THREE.Mesh(new THREE.SphereGeometry(10,48,24),em));const pm=new THREE.PMREMGenerator(renderer);W.envRT=pm.fromScene(es,0,.1,100);scene.environment=W.envRT.texture;pm.dispose()}
  await rast();scene.fog=new THREE.FogExp2(new THREE.Color(...FC),TH.fogD);
