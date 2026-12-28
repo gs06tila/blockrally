@@ -38,7 +38,7 @@ export class Kung{
   if(this.lage=='tron')this.h=Math.PI+Math.sin(w.t*.8)*.4;
   else if(this.lage=='skratt'&&!this.max){this.h+=ang(Math.atan2(p.x-this.x,p.z-this.z)-this.h)*Math.min(1,dt*5)}
   else if(this.lage=='fly'){const n=cl(this.lt/this.tt,0,1),y0=this.y;this.x=this.fx+(this.tx-this.fx)*n;this.z=this.fz+(this.tz-this.fz)*n;this.y=this.fy+(this.ty-this.fy)*n+Math.sin(n*Math.PI)*this.hh;this.vy=(this.y-y0)/Math.max(dt,.001);if(this.hal)/* halt! */this.h+=dt*11;else this.h+=ang(Math.atan2(this.tx-this.x,this.tz-this.z)-this.h)*Math.min(1,dt*8);if(this.tt>1&&R()<.7)w.P.add(w.C.x+this.x+R()*2-1,w.C.y+this.y,w.C.z+this.z+R()*2-1,0,-2,0,.8,.45,...rgb(w.kf,1.4),1,0,3);if(n>=1){this.vq=-6;if(this.tt<1&&!this.latt/* kikar bara fram, utan plask */){sfx.squash({g:.6});w.kladd(this.x,this.z,2.2,w.kf);w.bst(this.x,this.y+.3,this.z,18,7,[rgb(w.kf,1.3)],.4,0,8)}this.nasta()}}
-  else if(this.max&&w.vard)this.strid(dt,p);else if(this.max)this.folj(dt);
+  else if(this.max&&w.vard){if(!w.krater?.kung(this,dt,p))this.strid(dt,p)}else if(this.max)this.folj(dt);
   this.rita(dt)}
  /* Isrustningen på vinterön: is går från 1 (hel) till 0 (borta). Så länge den sitter kvar tål han allt. Den smälter i lyktornas sken och spricker av glödande snöbollar.
     Han blåser ut gårdens lyktor och fryser till igen när två tredjedelar och en tredjedel av kraften är kvar */
@@ -85,7 +85,7 @@ export class Kung{
     Sedan kramar han pokalen, suger i sig gelé så att han blir stor igen, och hoppar hem mot nästa ö. På den sista ön (w.sista) stannar han liten */
  // lyktan i handen, pokalen på huvudet och iväg. Resten sköter Tillmig
  ivagMed(){const q=this.flyr,pk=this.pok;if(!q)return;q.med=1;this.u.topp.add(pk);pk.scale.setScalar(1.25);pk.position.set(0,2.35,0);pk.rotation.set(0,0,0);this.u.fig.spela('haller',{om:1,mjuk:.15})}
- efter(dt){const w=this.w,o=this.o,q=this.flyr,u_=this.u,fig=u_.fig;if(!q)return;const f=q.u,u=q.u+=dt,vid=t=>f<t&&u>=t,pk=this.pok,lykt=!!w.lyktor;
+ efter(dt){const w=this.w,o=this.o,q=this.flyr,u_=this.u,fig=u_.fig;if(!q)return;const f=q.u,u=q.u+=dt,vid=t=>f<t&&u>=t,pk=this.pok,lykt=!!w.lyktor||!!w.krater;
   if(q.med){o.position.set(q.x,q.y-.05*LITEN,q.z);o.rotation.set(0,this.h,0,'YXZ');this.kronan(1.34,2.07,-.1,.1)}else if(u<PLOCK.stor||lykt/* på vinterön är han liten tills han får sin lykta */){const n=mj(u/.95),s=lp(this.S0,LITEN,n)*(1+(u<1.1?.05*Math.sin(u*60)*(1-u/1.1):0)),el=u_.m.userData.elak;this.s=LITEN;el.value=1-n;u_.m.emissiveIntensity=.08+.3*(1-n);
    o.position.set(q.x+(u<.95?Math.sin(u*47)*.16*(1-n):0),q.y-.05*s,q.z);o.rotation.set(0,this.h,u<.95?Math.sin(u*31)*.10*(1-n):0,'YXZ');o.scale.setScalar(s);
    // kronan hänger kvar i luften ett ögonblick, faller och landar på nästippen

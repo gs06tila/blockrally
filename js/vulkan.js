@@ -8,7 +8,7 @@ import {Lava} from './lava.js';
 /* Berget: mitt, kraterns radie, foten och hur högt det är. Vägen i RESA.vulkan följer samma lutning */
 export const BERG={x:0,z:276,r0:25,r1:100,y0:7,y1:43};
 const sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
-const hojd=r=>BERG.y0+(BERG.y1-BERG.y0)*Math.pow(cl((BERG.r1-r)/(BERG.r1-BERG.r0),0,1),1.12);
+export const hojd=r=>BERG.y0+(BERG.y1-BERG.y0)*Math.pow(cl((BERG.r1-r)/(BERG.r1-BERG.r0),0,1),1.12);
 // en punkt på berget: vinkel i grader (0 = mot stranden), avstånd till mitten, halv bredd
 export const paBerget=(a,r,w,v,h)=>{const q=a*Math.PI/180;return[Math.round((BERG.x+Math.sin(q)*r)*10)/10,Math.round((BERG.z-Math.cos(q)*r)*10)/10,w,Math.round(hojd(r)*10)/10,v,h]};
 const LJUSA=['#ff5fae','#ffd21a','#35c8ff','#ffffff','#8dff5a'];
@@ -22,16 +22,16 @@ function sten(st,zon){const{tx}=st,m=new THREE.MeshStandardMaterial({roughness:.
    ${zon?`vec3 gr=texture2D(gs,q/3.2).rgb*vec3(1.9,2.5,1.0)*(.7+.8*n1);c=mix(c,gr,smoothstep(.35,.62,vZ.y*.9+(n2-.3)*.9));vec3 as=mix(vec3(.62,.40,.36),vec3(.78,.54,.45),n2*1.7);c=mix(c,as,smoothstep(.35,.65,vZ.x+(n2-.3)*.6)*.9);`:''}
    diffuseColor.rgb=mix(kl,c,up);`)
   .replace('#include <emissivemap_fragment>',`float g=vP.y-niva-(n2-.3)*1.6;totalEmissiveRadiance+=vec3(1.7,.36,.04)*(smoothstep(1.5,-.1,g)*.9+smoothstep(6.,0.,g)*.14);
-   ${zon?'':'float a=atan(vP.x,-vP.z),r=length(vP.xz),f=sin(a*5.+sin(r*.09)*1.3);float ra=smoothstep(.955,.995,f)*smoothstep(26.,34.,r);totalEmissiveRadiance+=vec3(1.9,.42,.04)*ra*(.7+.3*sin(time*1.6+r*.5));'}
+   ${zon?'':'float a=atan(vP.x,-vP.z),r=length(vP.xz),f=sin(a*5.+sin(r*.09)*1.3);float ra=smoothstep(.990,.9995,f+(n2-.4)*.012)*smoothstep(26.,34.,r)*smoothstep(.30,.52,n2+.25*sin(r*1.7));totalEmissiveRadiance+=vec3(1.9,.42,.04)*ra*(.7+.3*sin(time*1.6+r*.5));'}
    if(ma.w>0.){float r=length(vP.xz-ma.xy)/ma.z;totalEmissiveRadiance+=vec3(1.7,.25,.12)*ma.w*(smoothstep(1.,.96,r)*smoothstep(.80,.90,r)+step(r,.86)*.16);}`)};m.customProgramCacheKey=()=>'vulkan'+(zon?1:0);return m}
 export function byggVulkan(st){const{M,root,led,jm}=st,D=led.d,rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(53);st.bollar=[];st.lava=new Lava(st,[BERG.x,BERG.z*.5]);st.lava.satt(D.lava);
  marken(st);
  // hela berget bakom vägen är en enda form
  {const L=[],n=26;for(let i=0;i<=n;i++){const r=BERG.r1+16-(BERG.r1+16-BERG.r0-1)*i/n;L.push(new THREE.Vector2(r,(r>BERG.r1?BERG.y0-(r-BERG.r1)*.9:hojd(r))-2.4))}L.push(new THREE.Vector2(BERG.r0-3,BERG.y1-6));const g=new THREE.LatheGeometry(L,72),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(x,-z),b=sm(1.5,2.4,Math.abs(a));p.setY(i,p.getY(i)-.7*Math.abs(Math.sin(a*9+p.getY(i)*.2))+b*2.2*Math.sin(a*6+p.getY(i)*.13))}g.computeVertexNormals();const o=new THREE.Mesh(g,sten(st,false));o.position.set(BERG.x,0,BERG.z);o.receiveShadow=true;root.add(o)}
- const upptaget=[...D.bur.map(p=>[p[0],p[1],6]),...D.gummi.map(p=>[p[0],p[1],3]),...D.mon.map(m=>[m[1],m[2],1.6]),...D.paket.map(p=>[p[0],p[1],2])],ledigt=(x,z,r=0)=>upptaget.every(q=>Math.hypot(q[0]-x,q[1]-z)>q[2]+r);
+ const upptaget=[...(D.pust||[]).flatMap(([i,t0])=>{const g=led.seg[i],a=led.at(g.s+t0-3),b=led.at(g.s+g.l+3);return[[a.x,a.z,4],[b.x,b.z,4]]}),...D.bur.map(p=>[p[0],p[1],6]),...D.gummi.map(p=>[p[0],p[1],3]),...D.mon.map(m=>[m[1],m[2],1.6]),...D.paket.map(p=>[p[0],p[1],2])],ledigt=(x,z,r=0)=>upptaget.every(q=>Math.hypot(q[0]-x,q[1]-z)>q[2]+r);
  // palmer bara i dalen: löv är det dyraste som finns att rita
- {const T={};for(let i=0;i<900;i++){const s=8+rnd()*150,p=led.at(s),o=1+rnd()*8,e=rnd()<.5?-1:1,x=p.x+Math.cos(p.h)*e*(p.w+o),z=p.z-Math.sin(p.h)*e*(p.w+o),n=led.mark(x,z);if(n.sd<.9||n.sd>n.kant||n.mark<st.lava.niva.value+1||p.g.bro||!ledigt(x,z)||st.trad.some(q=>(q.x-x)**2+(q.z-z)**2<42))continue;const k=rnd()<.6?'palm1':'palm2';(T[k]||(T[k]=[])).push({x,y:n.mark-.2,z,s:.62+rnd()*.3});st.trad.push({x,z,l:1.2})}for(const n in T)inst(st,M.make(n).children,T[n])}
- {const T={};for(let s=6;s<led.L-30;s+=5.4)for(const e of[-1,1]){if(rnd()<.45)continue;const p=led.at(s);if(p.g.bro)continue;const o=.2+rnd()*.9,x=p.x+Math.cos(p.h)*e*(p.w+o),z=p.z-Math.sin(p.h)*e*(p.w+o),q=led.mark(x,z);if(q.sd<0||!ledigt(x,z))continue;const n=['rock1','rock3','rock4','rock5'][rnd()*4|0];(T[n]||(T[n]=[])).push({x,y:q.mark-.3,z,s:.8+rnd()*.8,c:'#6b5560'})}for(const n in T)inst(st,M.make(n).children,T[n])}
+ {const T={};for(let i=0;i<900;i++){const s=8+rnd()*150,p=led.at(s),o=1+rnd()*8,e=rnd()<.5?-1:1,x=p.x+Math.cos(p.h)*e*(p.w+o),z=p.z-Math.sin(p.h)*e*(p.w+o),n=led.mark(x,z);if(n.sd<.9||n.sd>n.kant||n.mark<st.lava.niva.value+1||p.g.bro||led.ranna(x,z)>0||!ledigt(x,z)||st.trad.some(q=>(q.x-x)**2+(q.z-z)**2<42))continue;const k=rnd()<.6?'palm1':'palm2';(T[k]||(T[k]=[])).push({x,y:n.mark-.2,z,s:.62+rnd()*.3});st.trad.push({x,z,l:1.2})}for(const n in T)inst(st,M.make(n).children,T[n])}
+ {const T={};for(let s=6;s<led.L-30;s+=5.4)for(const e of[-1,1]){if(rnd()<.45)continue;const p=led.at(s);if(p.g.bro)continue;const o=.2+rnd()*.9,x=p.x+Math.cos(p.h)*e*(p.w+o),z=p.z-Math.sin(p.h)*e*(p.w+o),q=led.mark(x,z);if(q.sd<0||led.ranna(x,z)>0||!ledigt(x,z))continue;const n=['rock1','rock3','rock4','rock5'][rnd()*4|0];(T[n]||(T[n]=[])).push({x,y:q.mark-.3,z,s:.8+rnd()*.8,c:'#6b5560'})}for(const n in T)inst(st,M.make(n).children,T[n])}
  fest(st);byggDelat(st)}
 // ---------- festen som ingen kom till ----------
 // vimplar mellan stolpar, ballonger, kuvert på marken och ett dukat bord. Allt i några få former

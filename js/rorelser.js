@@ -106,6 +106,14 @@ export const KLIPP={
   // håller sin egen lykta framför sig, tittar på den, tittar upp och ler
   haller:{slinga:1,T:5,mjuk:.35,m:[[0,'forvanad'],[.7,'ler'],[1.6,'glad'],[3.6,'ler']],k:{q:t=>.02+.03*s(t*3.2),VL:.35,VU:t=>.10+.06*s(t*2.1),VX:.3,VB:.1,HL:.25,HU:t=>LYFT+.04*s(t*3.2),HB:-.75,HX:.1,AL:.62,nick:[0,.10,1.2,.08,1.9,-.08,3.2,-.06,4,.08,5,.10],vrid:[0,.22,1.5,.25,2.1,-.08,3.3,-.05,3.9,.22,5,.22],bx:[0,.5,1.5,.55,2.1,-.1,3.3,0,3.9,.5,5,.5],boj:t=>BORT+.03*s(t*1.7),huv:[0,.06,1.5,-.06,3,.08,5,.06]}},
   // någon såg honom vara glad: han rycker till men släpper inte lyktan
+  // läser brevet han får: håller det framför magen med båda händerna, tittar ner, tittar upp och vågar nästan inte tro det. Sedan ler han
+  laser:{slinga:1,T:6,mjuk:.3,m:[[0,'forvanad'],[1.5,'orolig'],[2.4,'glad'],[4.6,'ler']],k:{q:t=>.02+.03*s(t*3.2),VL:1,HL:1,VX:.8,HX:.8,AL:.85,nick:[0,.22,1.3,.24,1.8,-.10,3.2,-.12,4,.18,5,.18,6,.22],huv:[0,0,1.6,.10,3,.12,4,0,6,0],boj:t=>.05*s(t*1.7)}},
+  // räcker fram tårtbiten och guppar av iver
+  bjuder:{slinga:1,T:2.4,mjuk:.2,m:[[0,'jublar'],[1.2,'ler']],k:{q:t=>.06*Math.abs(s(t*5.2)),rx:.10,VL:t=>1+.05*s(t*5.2),HL:t=>1+.05*s(t*5.2),VX:.8,HX:.8,AL:.85,nick:t=>-.08+.05*s(t*5.2),huv:t=>.10*s(t*2.6),boj:t=>.06*s(t*2.6)}},
+  // tittar bort mot pokalen, tillbaka på dem och förstår (tror han). Hela han sjunker ihop
+  besviken:{T:3.4,mjuk:.15,m:[[0,'ler'],[.5,'forvanad'],[1.3,'orolig'],[2.0,'ledsen'],[2.8,'bestamd']],k:{q:[0,.02,1.2,0,2,-.12,2.7,-.14,3.4,-.02],vrid:[0,0,.45,.55,1.1,.55,1.5,0,3.4,0],nick:[0,0,.45,.08,1.1,.08,1.6,-.10,2.3,.20,2.8,.16,3.4,.02],huv:[0,0,1.6,.08,2.4,-.08,3.4,0],VL:[0,1,1.4,.9,2.1,.2,3.4,.2],HL:[0,1,1.4,.9,2.1,.2,3.4,.2],AL:[0,.85,1.4,.85,2.1,0,3.4,0],VX:[0,.8,1.4,.8,2.1,.1,3.4,.1],HX:[0,.8,1.4,.8,2.1,.1,3.4,.1],VU:[0,0,1.4,0,2.2,-.4,3.4,-.35],HU:[0,0,1.4,0,2.2,-.4,3.4,-.35],VB:[0,0,2.1,.1,3.4,.5],HB:[0,0,2.1,.1,3.4,.5]}},
+  // vid ratten: båda händerna framåt, framåtlutad och sur
+  korbil:{slinga:1,T:2,mjuk:.1,m:[[0,'arg'],[1.2,'ledsen'],[1.7,'arg']],k:{q:t=>-.05+.03*s(t*22),rx:.08,VL:.8,HL:.8,VX:.55,HX:.55,VU:.05,HU:.05,VB:.25,HB:.25,boj:t=>.05*s(t*6)}},
   hallervid:{T:.7,mjuk:.06,sen:'haller',m:'forvanad',k:{q:[0,.02,.09,-.08,.2,.16,.38,0,.7,.02],y:[0,0,.09,0,.24,.22,.42,0],VL:.2,VU:[0,.1,.2,.9,.7,.5],VB:.3,HL:.25,HU:[0,LYFT,.2,LYFT+.12,.7,LYFT],HB:-.75,HX:.1,AL:.62,boj:BORT,vrid:.10}},
   // på festen, utanför portarna: tittar längtansfullt, trampar, höjer handen för att vinka men ångrar sig, och suckar
   langta:{slinga:1,T:8,mjuk:.4,m:[[0,'orolig'],[1.2,'ler'],[2.9,'orolig'],[4.6,'ledsen'],[7,'orolig']],k:{q:[0,0,.4,-.05,.8,.01,1.2,-.05,1.6,.04,3.3,0,4.2,.02,4.9,.12,5.9,-.13,7.2,-.06,8,0],boj:[0,0,.4,.13,.9,-.13,1.4,.10,2,0,4.8,0,6,.06,7.2,.05,8,0],rz:[0,0,.4,.05,.9,-.05,1.4,.04,2,0],huv:[0,.08,1.6,.16,3,.14,3.5,-.05,6,.1,8,.08],nick:[0,0,1.6,-.12,3,-.10,3.6,.10,4.9,-.03,5.9,.2,7.2,.14,8,0],hals:[0,0,1.6,-.1,3,0],HU:[0,-.2,1.7,-.2,2.3,.45,2.8,.5,3.4,-.2],HL:[0,.2,1.7,.2,2.3,.55,2.8,.5,3.4,.2],HB:[0,.1,1.7,.1,2.25,.7,2.45,.4,2.65,.8,2.85,.45,3.4,.05],VU:-.3,VL:.3,VX:.5,HX:.3,by:[0,.15,1.6,.35,3,.3,3.5,-.4,4.8,.3,5.8,-.6,7.4,-.4,8,.15],bx:[0,-.1,.8,.15,1.6,0,3.4,.3,4.8,0,6,-.2,8,-.1]}},
@@ -117,6 +125,7 @@ export const KLIPP={
   aka2:{slinga:1,T:4,mjuk:.2,m:[[0,'jublar'],[1.6,'glad'],[3.2,'jublar']],k:{rx:(t,f)=>-.03+.03*s(f*7+1),q:(t,f)=>-.02+.03*s(f*14+2),boj:(t,f)=>.24*s(f*1.57),huv:(t,f)=>.14*s(f*1.57-.5),ta:(t,f)=>.2+.12*s(f*9)}},
   akajubel2:{slinga:1,T:1,mjuk:.16,m:'jublar',k:{y:t=>.16*ab(s(t*6.283+.9)),q:t=>.08*s(t*12.566+.6),rx:-.16,nick:-.05,huv:t=>.14*s(t*6.283+.9),ta:t=>.35*s(t*12.566+1)}},
   akajubel:{slinga:1,T:1,mjuk:.16,m:'jublar',k:{y:t=>.16*ab(s(t*6.283)),q:t=>.08*s(t*12.566-1.2),rx:-.12,nick:-.08,huv:t=>.12*s(t*6.283),ta:t=>.35*s(t*12.566)}},
+  flyger:{slinga:1,T:2,mjuk:.18,m:[[0,'forvanad'],[.45,'jublar']],k:{rx:t=>.5+.06*s(t*6.28),nick:-.4,rz:t=>.22*s(t*6.28),boj:t=>.2*s(t*6.28+1),q:t=>.05*s(t*12.57),ta:t=>.5*s(t*18.85)}},
   balans:{slinga:1,T:2,mjuk:.1,m:[[0,'forvanad'],[.5,'radd']],k:{rx:t=>.08+.16*s(t*9.42),rz:t=>.16*s(t*6.28),q:t=>.06*s(t*18.85),nick:t=>.1-.1*s(t*9.42),ta:t=>.6*s(t*18.85)}},
   dansa:{slinga:1,T:2,mjuk:.2,m:[[0,'glad'],[1,'jublar']],k:{y:t=>.16*ab(s(t*6.283)),q:t=>.10*s(t*12.566-1.2),boj:t=>.42*s(t*6.283),huv:t=>.2*s(t*6.283-.7),x:t=>.10*s(t*6.283),ta:t=>.4*Math.max(0,s(t*12.566))}},
   dansa2:{slinga:1,T:2,mjuk:.2,m:[[0,'ler'],[1,'skratt']],k:{q:t=>.12*s(t*12.566),vrid:t=>.55*s(t*6.283),boj:t=>.2*s(t*6.283+1.5),nick:t=>.14*s(t*12.566+.6),rz:t=>.07*s(t*6.283),ta:t=>.35*s(t*12.566)}},
@@ -141,6 +150,8 @@ export const KLIPP={
   tom:{slinga:1,T:1,m:'glad',k:{VG:.08,HG:.08}},
   // två danser till festen: vevar med armarna, och vickar på rumpan
   // på kanten till lavan: armarna går runt som kvarnvingar och kroppen svajar fram och tillbaka
+  // flyger på en varm pust: ligger på luften med armarna utsträckta, vaggar och njuter
+  flyger:{slinga:1,T:2,mjuk:.18,m:[[0,'forvanad'],[.45,'jublar']],k:{rx:t=>.75+.06*s(t*6.28),nick:-.55,hals:-.1,rz:t=>.20*s(t*6.28),VU:t=>1.45+.16*s(t*12.57),HU:t=>1.45-.16*s(t*12.57),VL:.1,HL:.1,VB:.05,HB:.05,VF:t=>-.35+.22*s(t*18.85),HF:t=>-.35-.22*s(t*18.85),VK:.35,HK:.35,los:1,sv:.9}},
   balans:{slinga:1,T:2,mjuk:.1,m:[[0,'forvanad'],[.5,'radd']],k:{rx:t=>.10+.16*s(t*9.42),huk:t=>.28+.10*s(t*9.42+1),nick:t=>.14-.12*s(t*9.42),VU:t=>1.25+.75*s(t*18.85),HU:t=>1.25+.75*s(t*18.85+1.6),VL:t=>.7*Math.cos(t*18.85),HL:t=>.7*Math.cos(t*18.85+1.6),VB:.15,HB:.15,rz:t=>.07*s(t*6.28),sv:.8}},
   dansa:{slinga:1,T:2,mjuk:.2,m:[[0,'glad'],[1,'ler']],k:{huk:t=>.22+.2*s(t*12.566),boj:t=>.24*s(t*6.283),rz:t=>.05*s(t*6.283),huv:t=>.18*s(t*6.283-.6),vrid:t=>.3*s(t*6.283),VU:t=>1.5+.9*s(t*6.283),HU:t=>1.5-.9*s(t*6.283),VX:t=>.5+.4*s(t*6.283-.8),HX:t=>.5-.4*s(t*6.283-.8),VF:t=>.5*Math.max(0,s(t*6.283)),VK:t=>.9*Math.max(0,s(t*6.283)),HF:t=>.5*Math.max(0,-s(t*6.283)),HK:t=>.9*Math.max(0,-s(t*6.283)),VG:.12,HG:.12,sv:.9}},
   dansa2:{slinga:1,T:2,mjuk:.2,m:[[0,'jublar'],[1,'skratt']],k:{huk:t=>.4+.18*s(t*12.566),nick:t=>.16+.08*s(t*12.566+.5),hals:-.12,vrid:t=>.42*s(t*6.283),boj:t=>.12*s(t*6.283+1),VL:t=>1.0+.7*s(t*6.283),HL:t=>1.0-.7*s(t*6.283),VU:.35,HU:.35,VB:1.1,HB:1.1,VG:.24,HG:.24,x:t=>.05*s(t*6.283),sv:1.3}},

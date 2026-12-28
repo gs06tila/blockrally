@@ -69,15 +69,15 @@ export const RESA={
   mal:[['lyg','byn'],['mon',0],['lyg','bron'],['lyg','glanta'],['bur',0],['lyg','kung'],['lyg','is'],['slade'],['lyg','missan'],['bur',1],['kung']],
   hander:[['borjan','gnistan'],['lyg:0','huset vaknar'],['lyg:byn','granen'],['s84','kungen blåser',[6,7,8]],['lyg:bron','fri bro'],['s176','vännen ropar'],['bur0','vännen fri'],['lyg:kung','inte den'],['s270','vid isen'],['s286','kungen halkar'],['s371','kungen har en släde'],['bur1','äntligen'],['slott','kungen kommer']]},
  // Vulkanön: stranden, palmdalen, lavaströmmarna, vägen runt berget och kratern. Kungen har dukat till fest, men han vågade aldrig skicka inbjudningarna
- vulkan:{c:[0,70,-140],lava:-1.6,del:1,
+ vulkan:{c:[0,70,-140],lava:-1.6,
   led:[[0,0,10,0,0,0],[0,13,10,.1,1,1],[2,28,8,.4,4,4],[-4,46,7,0,4,4],[-3,58,6,-.7,0,0],[2,72,6,-.7,0,0],[4,84,8,.2,3,3],[14,100,14,.9,3,0],[20,120,7,.2,2,0],[20,130,6,-.7,0,0],[14,146,6,-.7,0,0],[8,158,8,2.4,3,3],
-   ...[[2,100,8],[22,93,6.5],[42,87,6.5],[56,79,7.5],[42,70,6.5],[20,66,6.5],[-4,62,6.5],[-28,58,6.5],[-50,51,7.5],[-34,43,6.5],[-6,38,6.5],[6,31,7]].map(([a,r,w],i)=>paBerget(a,r,w,i<3?4:i<8?0:4,i<3?0:i<8?4:0)),[0,252,8,42.5,1,1],[0,272,19,42,1,1]],
-  bro:[],strom:[4,9],sjunker:[9],sand:0,gard:24,slott:[0,284],
-  bur:[[21.5,103,'paket']],mur:[{p:[19.6,118.5],v:0}],mon:[[0,0,37,'sov'],[4,-7,45,'sov'],[4,1,86,'sov'],[0,7,103,'vakt'],[0,16,111,'vakt'],[4,22,125,'sov']],
-  gummi:[],plat:[],paket:[[3,22,'pie'],[8,104,'bubbles']],guld:[[0,-7,.4]],teckningar:[[35,1,'dukat'],[84,-1,'brevlada']],klot:[9998,9999],
-  vimplar:[17,38,96,132,182,262,342,420],brev:[[-3,9,.4],[-8,31,-.3],[9,92,.5],[10,150,-.4]],
+   ...[[2,100,8],[12,97,7],[21,94,7],[31,91,7],[40,88,7],[49,86,7],[60,80,7.5],[53,62,6],[20,60,6],[-4,57.5,6],[-28,55,6],[-50,50,7],[-34,42,5.5],[-6,37,5.5],[6,31,6.5]].map(([a,r,w],i)=>paBerget(a,r,w,i<6?0:i<11?4:0,i<6?4:i<11?0:4)),[0,252,8,42.5,1,1],[0,272,19,42,1,1]],
+  bro:[],strom:[4,9],sjunker:[9],pust:[[13,0],[15,0],[18,6.5]],jakt:[270,436],sand:0,gard:27,slott:[0,284],
+  bur:[[21.5,103,'paket']],mur:[{p:[19.6,118.5],v:0}],mon:[[0,0,37,'sov'],[4,-7,45,'sov'],[4,1,86,'sov'],[0,7,103,'vakt'],[0,16,111,'vakt'],[4,22,125,'sov'],[4,42,195,'sov'],[0,60,214,'vakt'],[4,36,219,'sov'],[4,8,216,'sov'],[0,-16,218,'vakt'],[4,-36,236,'sov'],[4,-14,241,'sov']],
+  gummi:[],plat:[],paket:[[3,22,'pie'],[8,104,'bubbles']],guld:[[0,-7,.4]],teckningar:[[35,1,'dukat'],[84,-1,'brevlada'],[345,-1,'ensambord']],klot:[9998,9999],
+  vimplar:[17,38,96,132,182,266,342,420],brev:[[-3,9,.4],[-8,31,-.3],[9,92,.5],[10,150,-.4],[66.5,228,.6]],
   mal:[['bur',0],['kung']],
-  hander:[['borjan','till festen'],['s14','kungen bjuder',30],['s50','vid lavan'],['alla91','lavan stiger',.35],['bur0','paketet öppet'],['s161','slut så länge']]}};
+  hander:[['borjan','till festen'],['s14','kungen bjuder',30],['s50','vid lavan'],['alla91','lavan stiger',.35],['bur0','paketet öppet'],['alla297','kungen häller'],['s376','kungen kastar',411],['slott','kungen kommer']]}};
 // stigen: avstånd till kanten, höjd och hur långt man har kommit
 export class Led{
  constructor(d){this.d=d;const p=d.led;this.seg=[];let s=0;for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);this.seg.push({i,x:a[0],z:a[1],dx:dx/l,dz:dz/l,l,a,b,w0:a[2],w1:b[2],y0:a[3],y1:b[3],s,bro:d.bro.includes(i)||!!d.strom?.includes(i),strom:!!d.strom?.includes(i)});s+=l}this.L=s;this.gardS=this.seg[d.gard].s}
@@ -90,8 +90,10 @@ export class Led{
  H(x,z){return this.near(x,z).y}
  // marken även utanför stigen: skogsbackar eller stup
  mark(x,z){const n=this.near(x,z,true),S=this.d.slott,vid=Math.hypot(x-S[0],z-S[1])-21/* slottet står på egen mark */;if(vid<n.sd){n.sd=Math.max(vid,-3);n.w=n.d-n.sd;n.r*=sm(-6,0,vid)}const kn=.35*Math.sin(x*.9)+.35*Math.sin(z*1.1+x*.4),b=n.sd+kn,rand=1+13*sm(.4,2,n.r),e=Math.max(0,b-rand);n.kant=rand;n.mark=n.y+n.r*(sm(.2,6,b)+.45*sm(5,13,b))+(n.r>.5?sm(1,5,b)*(.5*Math.sin(x*.37+1)*Math.sin(z*.41)+.3*Math.sin(x*.8)):0)-(e?Math.min(32,Math.pow(e,1.5)*2.3+e*.8):0)-this.ravin(x,z);return n}
+ // lavan som rinner nerför berget och korsar stigen, där man flyger över på en varm pust. Svaret är hur djup fåran är
+ ranna(x,z){let r=0;if(this.d.pust)for(const[i,t0]of this.d.pust){const g=this.seg[i],t=(x-g.x)*g.dx+(z-g.z)*g.dz+.3*Math.sin(x*.9+z*.7),l=(x-g.x)*g.dz-(z-g.z)*g.dx,v=Math.abs(l),m=t0&&l<0?9:16/* den tredje slutar i en grop, för nedanför går stigen */;if(t>t0&&t<g.l&&v<m)r=Math.max(r,1.8*sm(.1,1.3,Math.min(t-t0,g.l-t))*sm(m,m*.8,v))}return r}
  // under en bro går en djup ravin rakt genom ön
- ravin(x,z){let r=0;for(const g of this.seg)if(g.bro){const t=(x-g.x)*g.dx+(z-g.z)*g.dz+.5*Math.sin(x*.5+z*.3),v=Math.abs((x-g.x)*g.dz-(z-g.z)*g.dx);r=Math.max(r,13*sm(.3,4.5,Math.min(t,g.l-t))*sm(75,55,v))}return r}
+ ravin(x,z){let r=0;for(const g of this.seg)if(g.bro){const t=(x-g.x)*g.dx+(z-g.z)*g.dz+.5*Math.sin(x*.5+z*.3),v=Math.abs((x-g.x)*g.dz-(z-g.z)*g.dx);r=Math.max(r,13*sm(.3,4.5,Math.min(t,g.l-t))*sm(75,55,v))}return this.d.pust?Math.max(r,this.ranna(x,z)):r}
  at(s){s=cl(s,0,this.L);let g=this.seg[0];for(const q of this.seg)if(q.s<=s)g=q;const t=s-g.s,k=t/g.l;return{x:g.x+g.dx*t,z:g.z+g.dz*t,y:g.y0+(g.y1-g.y0)*k,h:Math.atan2(g.dx,g.dz),w:g.w0+(g.w1-g.w0)*k,g,s}}
  // åt vilket håll stigen går, utjämnat så att kameran svänger mjukt
  riktning(s){const a=this.at(s-2),b=this.at(s+9);return Math.atan2(b.x-a.x,b.z-a.z)}}
@@ -161,7 +163,7 @@ export function byggResa(st){const{M,tx,root,led,jm,O}=st,D=led.d,P=D.led,rnd=(s
 export function byggDelat(st){const{M,tx,root,led,jm,O}=st,D=led.d,P=D.led,rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(17);
  // polkagrisstolpar överallt där det är ett stup bredvid
  {const L=[],lagg=(x,y,z)=>{if(Math.hypot(x-D.slott[0],z-D.slott[1])>18&&!L.some(q=>(q.x-x)**2+(q.z-z)**2<3.4))L.push({x,y:y+.45,z,s:1})};
-  for(let s=0;s<=led.L;s+=.5){const p=led.at(s);for(const e of[-1,1]){const o=p.g.bro?.35:.55,x=p.x+Math.cos(p.h)*e*(p.w+o),z=p.z-Math.sin(p.h)*e*(p.w+o),n=led.near(x,z);if(p.g.strom)continue;if(p.g.bro?n.sd>.2:n.sd>.3&&n.r<1)lagg(x,n.y,z)}}
+  for(let s=0;s<=led.L;s+=.5){const p=led.at(s);for(const e of[-1,1]){const o=p.g.bro?.35:.55,x=p.x+Math.cos(p.h)*e*(p.w+o),z=p.z-Math.sin(p.h)*e*(p.w+o),n=led.near(x,z);if(p.g.strom||D.pust?.some(q=>q[0]==p.g.i))continue;if(p.g.bro?n.sd>.2:n.sd>.3&&n.r<1)lagg(x,n.y,z)}}
   for(const q of[P[0],P[P.length-1]])for(let a=0;a<TAU;a+=.03){const x=q[0]+Math.sin(a)*(q[2]+.55),z=q[1]+Math.cos(a)*(q[2]+.55),n=led.near(x,z);if(n.sd>.45)lagg(x,n.y,z)}
   const cg=new THREE.CylinderGeometry(.13,.15,1.15,12,8),p=cg.attributes.position,c=[];for(let i=0;i<p.count;i++)c.push(...(Math.sin(Math.atan2(p.getZ(i),p.getX(i))+p.getY(i)*9)>0?[1,1,1]:[.79,.015,.05]));cg.setAttribute('color',new THREE.Float32BufferAttribute(c,3));inst(st,[{geometry:cg,material:new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.25,clearcoat:1})}],L,{r:110});
   inst(st,[{geometry:new THREE.SphereGeometry(.27,16,12),material:new THREE.MeshPhysicalMaterial({roughness:.12,clearcoat:1,emissive:0xffffff,emissiveIntensity:.06})}],L.map((q,i)=>({...q,y:q.y+.73,s:1,c:['#ff3f9e','#ffc21a','#22c7ff','#5fe03a','#a55bff'][i%5]})),{r:110})}
@@ -201,8 +203,9 @@ const RIT={hjarta:g=>{g.fillStyle='#ff2f55';g.fill(new Path2D(HJ))},stjarna:g=>{
  fonster:g=>{g.fillStyle='#ffd23a';g.fillRect(12,12,76,76);g.strokeStyle='#7a2f1c';g.lineWidth=11;g.strokeRect(12,12,76,76);g.lineWidth=7;g.beginPath();g.moveTo(50,12);g.lineTo(50,88);g.moveTo(12,50);g.lineTo(88,50);g.stroke()},
  // vulkanön: ett brev med hjärta, ett paket och en sten i lavan
  kuvert:g=>{g.fillStyle='#fffdf4';g.strokeStyle='#17406f';g.lineWidth=7;g.lineJoin='round';g.beginPath();g.roundRect(6,20,88,62,6);g.fill();g.stroke();g.beginPath();g.moveTo(8,24);g.lineTo(50,58);g.lineTo(92,24);g.stroke();g.save();g.translate(36,44);g.scale(.28,.28);RIT.hjarta(g);g.restore()},
+ pust:g=>{g.strokeStyle='#35b6ff';g.lineWidth=9;g.lineCap=g.lineJoin='round';for(const x of[22,50,78]){g.beginPath();g.moveTo(x,92);g.bezierCurveTo(x-20,72,x+20,58,x,32);g.stroke();g.beginPath();g.moveTo(x-12,34);g.lineTo(x,14);g.lineTo(x+12,34);g.stroke()}},
  paket:g=>{g.fillStyle='#ff3f7e';g.beginPath();g.roundRect(12,38,76,56,6);g.fill();g.fillStyle='#fff4e0';g.fillRect(42,38,16,56);g.strokeStyle='#e8b84a';g.lineWidth=9;for(const s of[-1,1]){g.beginPath();g.ellipse(50+s*17,24,16,11,s*.35,0,7);g.stroke()}},
- sten:g=>{g.fillStyle='#ff6a12';g.beginPath();g.roundRect(0,52,100,42,12);g.fill();g.strokeStyle='#ffd23a';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(8,82);g.quadraticCurveTo(28,72,46,84);g.quadraticCurveTo(70,96,92,80);g.stroke();g.fillStyle='#5b5866';g.beginPath();g.ellipse(50,50,40,19,0,0,7);g.fill();g.fillStyle='#8b8896';g.beginPath();g.ellipse(50,44,38,15,0,0,7);g.fill()},
+ sten:g=>{/* en liten figur på en sten i lavan. Bara stenen såg ut som en hamburgare */g.fillStyle='#ff5a0a';g.beginPath();g.roundRect(0,66,100,32,10);g.fill();g.strokeStyle='#ffd23a';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(8,82);g.quadraticCurveTo(28,72,46,84);g.quadraticCurveTo(70,96,92,80);g.stroke();g.fillStyle='#5b5866';g.beginPath();g.ellipse(50,68,44,15,0,0,7);g.fill();g.fillStyle='#8b8896';g.beginPath();g.ellipse(50,62,42,13,0,0,7);g.fill();/* figuren jublar */g.strokeStyle='#17406f';g.lineWidth=5;g.fillStyle='#fff4e0';g.beginPath();g.roundRect(36,14,24,48,10);g.fill();g.stroke();g.lineWidth=7;g.beginPath();g.moveTo(34,36);g.lineTo(20,20);g.moveTo(62,36);g.lineTo(76,20);g.stroke();g.fillStyle='#e8202e';g.beginPath();g.moveTo(34,16);g.lineTo(48,-4);g.lineTo(62,16);g.fill()},
  jam:g=>{g.fillStyle='#17406f';g.font='700 40px Lilita,sans-serif';g.fillText('MJAU',0,64)},
  haha:g=>{g.fillStyle='#17800a';g.font='700 46px Lilita,sans-serif';g.fillText('HA',2,46);g.fillText('HA!',22,92)}};
 // bilder: namn ur RIT, eller numret på en figur
