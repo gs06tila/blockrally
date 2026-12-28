@@ -148,11 +148,11 @@ export function byggResa(st){const{M,tx,root,led,jm,O}=st,D=led.d,P=D.led,rnd=(s
 // det som ser likadant ut på alla öar: broar, studsmattor, svävande öar, murar och buskar
 export function byggDelat(st){const{M,tx,root,led,jm,O}=st,D=led.d,P=D.led,rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(17);
  // polkagrisstolpar överallt där det är ett stup bredvid
- {const L=[],lagg=(x,y,z)=>{if(Math.hypot(x-D.slott[0],z-D.slott[1])>18&&!L.some(q=>(q.x-x)**2+(q.z-z)**2<3.4))L.push({x,y:y+.45,z})};
+ {const L=[],lagg=(x,y,z)=>{if(Math.hypot(x-D.slott[0],z-D.slott[1])>18&&!L.some(q=>(q.x-x)**2+(q.z-z)**2<3.4))L.push({x,y:y+.45,z,s:1})};
   for(let s=0;s<=led.L;s+=.5){const p=led.at(s);for(const e of[-1,1]){const o=p.g.bro?.35:.55,x=p.x+Math.cos(p.h)*e*(p.w+o),z=p.z-Math.sin(p.h)*e*(p.w+o),n=led.near(x,z);if(p.g.bro?n.sd>.2:n.sd>.3&&n.r<1)lagg(x,n.y,z)}}
   for(const q of[P[0],P[P.length-1]])for(let a=0;a<TAU;a+=.03){const x=q[0]+Math.sin(a)*(q[2]+.55),z=q[1]+Math.cos(a)*(q[2]+.55),n=led.near(x,z);if(n.sd>.45)lagg(x,n.y,z)}
   const cg=new THREE.CylinderGeometry(.13,.15,1.15,12,8),p=cg.attributes.position,c=[];for(let i=0;i<p.count;i++)c.push(...(Math.sin(Math.atan2(p.getZ(i),p.getX(i))+p.getY(i)*9)>0?[1,1,1]:[.79,.015,.05]));cg.setAttribute('color',new THREE.Float32BufferAttribute(c,3));inst(st,[{geometry:cg,material:new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.25,clearcoat:1})}],L,{r:110});
-  inst(st,[{geometry:new THREE.SphereGeometry(.27,16,12),material:new THREE.MeshPhysicalMaterial({roughness:.12,clearcoat:1,emissive:0xffffff,emissiveIntensity:.06})}],L.map((q,i)=>({...q,y:q.y+.73,s:1,c:['#ff3f9e','#ffc21a','#22c7ff','#5fe03a','#a55bff'][i%5]})),{r:110});for(const q of L)q.s=1}
+  inst(st,[{geometry:new THREE.SphereGeometry(.27,16,12),material:new THREE.MeshPhysicalMaterial({roughness:.12,clearcoat:1,emissive:0xffffff,emissiveIntensity:.06})}],L.map((q,i)=>({...q,y:q.y+.73,s:1,c:['#ff3f9e','#ffc21a','#22c7ff','#5fe03a','#a55bff'][i%5]})),{r:110})}
  // broarna: plankor av polkagris och kaka
  for(const g of led.seg.filter(g=>g.bro)){const n=Math.floor((g.l+3)/.72),m=new THREE.InstancedMesh(new THREE.BoxGeometry(g.w0*2+.9,.26,.62),new THREE.MeshPhysicalMaterial({roughness:.45,clearcoat:.6}),n);for(let i=0;i<n;i++){const t=-1.5+i*.72,y=g.y0+(g.y1-g.y0)*cl(t/g.l,0,1);DO.position.set(g.x+g.dx*t,y-.13-(i%2)*.02,g.z+g.dz*t);DO.rotation.set(0,Math.atan2(g.dx,g.dz),(rnd()-.5)*.03);DO.scale.setScalar(1);DO.updateMatrix();m.setMatrixAt(i,DO.matrix);m.setColorAt(i,FK.set(['#c98046','#ffd9a0','#b56a35'][i%3]))}m.castShadow=m.receiveShadow=true;root.add(m)}
  // studsmattorna och de svävande öarna
