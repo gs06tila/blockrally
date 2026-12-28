@@ -16,8 +16,8 @@ export const TYPER=[
  {namn:'sköld',hp:4,s:1.08,gel:2,min:1,stj:5,fart:3.0,hopp:.35,nara:9,ryck:9.4,skold:1},
  {namn:'propp',hp:3,s:1.35,bred:1.7,gel:1,min:0,stj:7,fart:0,hopp:0,nara:0,propp:1}];
 /* Lägen. Namnen är desamma som klippen från Blender ska ha: sov, vakna, ga, hopp, traff, radd, attack, dod.
-   vila (står och tittar), yr (snurrig), gomd (i busken), bubbla (i en såpbubbla) och kladd (tårta i ansiktet, ser ingenting) finns bara här. */
-export const LAGE=['sov','vakna','ga','hopp','traff','radd','attack','dod','vila','yr','gomd','bubbla','kladd'];
+   vackt (träffad i sömnen: far upp och blir arg), vila (står och tittar), yr (snurrig), gomd (i busken), bubbla (i en såpbubbla) och kladd (tårta i ansiktet, ser ingenting) finns bara här. */
+export const LAGE=['sov','vakna','ga','hopp','traff','radd','attack','dod','vila','yr','gomd','bubbla','kladd','vackt'];
 // vilket klipp i rorelser.js som hör till läget
 const klippFor=m=>{const l=m.lage,T=m.T,svag=m.hp<=1&&m.max>2;if(l=='vila')return svag?'galedsen':T.min==1||m.bet=='vakt'?'vakt':'vila';if(l=='ga')return T.feg?'gafeg':svag?'galedsen':'ga';if(l=='attack')return m.sats?'sats':'attack';return l=='hopp'?'ga':l};
 /* Så ser varje läge ut tills de riktiga klippen finns. m.lt är tiden i läget.
@@ -27,6 +27,7 @@ const RORELSE={
  sov:m=>({q:-.16+.07*Math.sin(m.lt*2.1+m.ph),rx:.10,rz:.07*Math.sin(m.lt*1.05+m.ph)}),
  gomd:m=>({q:-.2}),
  vakna:m=>{const k=cl((m.lt-.16)/.5,0,1);return{q:.34*Math.sin(k*Math.PI)-.1*Math.sin(k*TAU),y:Math.sin(k*Math.PI)*.75,rx:-.22*Math.sin(k*Math.PI)}},
+ vackt:m=>{const t=m.lt,k=cl((t-.10)/.46,0,1),n=cl((t-.56)/.5,0,1);return{q:t<.10?-.34*t/.10:k<1?.30*Math.sin(k*Math.PI)-.34*(1-k)**4:-.26*Math.exp(-n*7)*Math.cos(n*16),y:4*k*(1-k)*1.25,rx:-.26*Math.sin(k*Math.PI)+.14*Math.sin(Math.min(1,n*1.6)*Math.PI),sx:n>0?.05*Math.sin(t*64)*(1-n):0}},
  vila:m=>({q:.045*Math.sin(m.lt*3+m.ph),rz:.05*Math.sin(m.lt*1.4+m.ph)}),
  ga:m=>({q:m.luft?cl(m.vy*.03,-.14,.2):m.hop<.2?-.22*(1-m.hop/.2):0,rx:m.luft?cl(-m.vy*.03,-.2,.2):0}),
  hopp:m=>({q:cl(m.vy*.03,-.14,.24),rx:cl(-m.vy*.035,-.25,.3)}),
@@ -80,7 +81,8 @@ export function bort(w,m){w.root.remove(m.o,m.u.hj);m.u.m.dispose();m.u.fig.slap
 export function byt(w,m,l,tyst){const f=m.lage;if(f===l&&l!='traff'&&l!='attack')return;m.lage=l;m.lt=0;m.sats=l=='attack';const T=m.T;m.u.fig.spela(klippFor(m),{om:l=='traff',mjuk:tyst?.001:undefined});m.u.yr.visible=l=='yr';if(l=='kladd'&&!m.u.gr){m.u.fig.fast('mitt',m.u.gr=graddeMesh('monster'),m.u.form=new THREE.Mesh(formen(),GM()));m.u.form.castShadow=true};if(m.u.gr){m.u.gr.visible=m.u.form.visible=l=='kladd';m.u.grn=-1;if(l=='kladd')tartan(w,m)}
  if(tyst)return;
  if(f=='gomd'){m.o.visible=true;sfx.plop();w.bst(m.x,m.y+1,m.z,26,6,[[.25,.55,.15],[.4,.75,.2],rgb(m.c,1.2)],.3,1,7);const b=w.buskar.find(q=>q.i===m.id-1);if(b)b.sk=1.2}
- if(l=='vakna'){m.vis=4;m.vq=6;w.visaBubbla(m,['utrop'],.8,.8);sfx.boing({g:.45,r:1.3});if(m.u.mossa){w.slang(m.u.mossa,m);m.u.mossa=null}}
+ if(m.u.mossa&&l!='sov'&&l!='bubbla'){w.slang(m.u.mossa,m,l=='vackt'?m.lutH:m.h+Math.PI);m.u.mossa=null}
+ if(l=='vakna'||l=='vackt'){m.vis=4;if(l=='vakna')m.vq=6;m.skrek=0;w.visaBubbla(m,['utrop'],l=='vackt'?1.1:.8,l=='vackt'?1.05:.8);sfx.boing({g:.45,r:l=='vackt'?1.55:1.3})}
  if(l=='attack'&&!T.kastar)sfx.whiz({g:.25,r:.6});if(l=='yr'){sfx.boing({g:.5,r:.6})}
  if(l=='radd'){sfx.boing({g:.3,r:1.7})}}
 
@@ -89,8 +91,18 @@ const mot=(m,x,z)=>Math.atan2(x-m.x,z-m.z);
 const vand=(m,h,dt,k=7)=>{m.h+=ang(h-m.h)*Math.min(1,dt*k)};
 // ett skutt i riktning a. Hoppet sköts sedan av fysiken i steg()
 function skutt(w,m,a,fart,hojd){m.luft=true;m.vy=Math.sqrt(2*w.G*hojd);m.hx=Math.sin(a)*fart;m.hz=Math.cos(a)*fart;m.vq=4}
+/* Hur många som får jaga samma spelare innan de som sover ligger kvar. Den som har det svårt möter en i taget, och är man två orkar man en till */
+export const JAGAR=['ga','attack','traff','vakna','vackt','yr','radd','kladd'];
+const jagar=(w,p,m)=>w.mon.filter(o=>o!==m&&!o.dod&&!o.T.feg&&!o.T.propp&&JAGAR.includes(o.lage)&&Math.hypot(o.x-p.x,o.z-p.z)<13).length;
+const plats=(w,p,m)=>jagar(w,p,m)<((p.hn||0)>.4?1:2)+(w.sp.filter(q=>!q.borta&&Math.hypot(q.x-p.x,q.z-p.z)<14).length>1?1:0);
+// den som vaknar ropar på dem som sover bredvid. De vaknar en i taget, och de ropar inte vidare
+function ropa(w,m,n){const l=w.mon.filter(o=>o!==m&&!o.dod&&o.lage=='sov'&&!o.T.feg&&o.vT==null&&Math.hypot(o.x-m.x,o.z-m.z)<9.5).sort((a,b)=>Math.hypot(a.x-m.x,a.z-m.z)-Math.hypot(b.x-m.x,b.z-m.z));l.slice(0,n).forEach((o,i)=>{o.vT=.5+i*1.3;o.ropad=1})}
 const TANK={
- sov(w,m,dt,p,d){if(d<(m.T.feg?4.5:7)&&Math.abs(p.y-m.y)<4)byt(w,m,'vakna')},
+ // vaknar när någon kommer nära, eller när en kompis ropar. Är det redan flera som jagar ligger den kvar tills det är dess tur
+ sov(w,m,dt,p,d){if(Math.abs(p.y-m.y)>=4)return;if(m.vT!=null&&(m.vT-=dt)<0){if(d>20)m.vT=null;else if(plats(w,p,m)){byt(w,m,'vakna');return}}
+  if(d<4.5||!m.T.feg&&d<9.5&&w.t>(w.vakT||0)&&plats(w,p,m)){w.vakT=w.t+1.2;byt(w,m,'vakna')}},
+ // skjuten i sömnen: far rakt upp, vänder sig i luften mot den som sköt, landar och morrar. Först sedan går den att skada
+ vackt(w,m,dt,p){if(m.lt>.12)vand(m,mot(m,p.x,p.z),dt,11);if(m.lt>1.12){const n=jagar(w,p,m);m.cd=.7+.8*n;byt(w,m,plats(w,p,m)?'ga':'yr')}},
  gomd(w,m,dt,p,d){const b=w.buskar.find(q=>q.i===m.id-1);if(d<12&&b&&(m.sb-=dt)<0){m.sb=.7+R()*.8;b.sk=.5}if(d<6.2)byt(w,m,'vakna')},
  vakna(w,m,dt,p){vand(m,mot(m,p.x,p.z),dt,9);if(m.lt>.85)byt(w,m,'ga')},
  vila(w,m,dt,p,d){if(m.T.propp){vand(m,mot(m,p.x,p.z),dt,3);if(d>12)m.nara=0;else m.nara=(m.nara||0)+dt;return}
@@ -115,13 +127,20 @@ const TANK={
  // bubblan svävar i hopphöjd: hoppa på den och man studsar högt, annars spricker den till slut
  bubbla(w,m,dt){m.y+=(w.led.H(m.x,m.z)+.55+Math.sin(m.lt*2.4)*.18-m.y)*Math.min(1,dt*2.2);if(m.lt>7){sfx.pop();w.dor(m,m.bp)}},
  dod(){}};
+// de första ögonblicken efter att ha blivit väckt tål den allt, så att tre raketer på en gång inte tar den i sömnen.
+// Detsamma gäller den som just håller på att vakna av sig själv när någon hoppar på den
+export const nyvackt=m=>m.lt<.6&&(m.lage=='vackt'||m.lage=='vakna'&&m.bet=='sov');
 const u_kast=m=>m.u.fig.spela('kast');
 export function tank(w,m,dt){const x0=m.x,z0=m.z;let[p,d]=w.narmast(m);m.trog-=dt*2/* dt är halverad medan den är seg */;if((m.lurT-=dt)>0&&m.lage!='sov'){p=m.lur;d=Math.hypot(p.x-m.x,p.z-m.z)}m.lt+=dt;TANK[m.lage](w,m,dt,p,d);if(m.dod||m.lage=='bubbla')return;
+ if((m.lage=='vackt'||m.lage=='vakna')&&!m.skrek&&m.lt>.62){m.skrek=1;if(!m.ropad)ropa(w,m,m.lage=='vackt'?2:1)}
  if(m.kx||m.kz){m.x+=m.kx*dt;m.z+=m.kz*dt;const f=1-Math.min(1,dt*7);m.kx*=f;m.kz*=f}
  const g=w.mark(m.x,m.z,m.y);if(m.luft){m.vy-=w.G*dt;m.y+=m.vy*dt;m.x+=m.hx*dt;m.z+=m.hz*dt;if(m.y<=g&&m.vy<=0){m.y=g;m.luft=false;m.vq=-5;if(m.s>1.2){w.bst(m.x,g+.1,m.z,8,4,[rgb(m.c,1.2)],.3,0,4);sfx.squash({g:.3})}}}else if(m.lage!='sov'||Math.abs(m.y-g)>.02)m.y+=(g-m.y)*Math.min(1,dt*18);
  if(m.T.propp)return;for(const o of w.mon)if(o!==m&&!o.dod&&o.lage!='gomd'&&m.lage!='gomd'){const dx=m.x-o.x,dz=m.z-o.z,q=Math.hypot(dx,dz)||.01,r=(m.r+o.r)*.95;if(q<r){m.x+=dx/q*(r-q)*.5;m.z+=dz/q*(r-q)*.5}}if(m.lage!='sov'&&m.lage!='gomd')w.knuff(m,m.r*.9);if(w.vag)w.vag.monster(m,x0,z0)}
 
 // ---------- rita ----------
+// landningen efter att ha blivit väckt: marken dammar och det ryker ur öronen
+function arg(w,m,dt){const x=w.C.x+m.x,y=w.C.y+m.y,z=w.C.z+m.z,s=m.s;if(m.lt>.56&&!m.dunk){m.dunk=1;w.bst(m.x,m.y+.1,m.z,12,4,w.lyktor?[[.9,.96,1.1]]:[[.92,.88,.78],rgb(m.c,1.2)],.32,0,4);sfx.squash({g:.35})}else if(m.lt<.56)m.dunk=0;
+ if(m.lt>.62&&m.lt<1.05&&(m.rok=(m.rok||0)-dt)<0){m.rok=.045;const c=Math.cos(m.h),i=Math.sin(m.h);for(const e of[-1,1])w.P.add(x+c*e*s*.95,y+s*1.75,z-i*e*s*.95,c*e*2.6,1.5,-i*e*2.6,.5,.26*s+.08,1.05,1.05,1.1,.75,-1,0)}}
 const FROST=new THREE.Color('#cfeeff'),up=new THREE.Vector3(0,1,0),qA=new THREE.Quaternion(),qB=new THREE.Quaternion(),ax=new THREE.Vector3(),eu=new THREE.Euler();
 export function rita(w,m,dt,nara){const u=m.u,o=m.o;m.fl*=1-Math.min(1,dt*8);m.vis-=dt;/* seg av en väns snöboll: frostig och blek */if(m.trog>0||m.frost>.01){if(!w.vard)m.trog-=dt;m.frost+=((m.trog>0?1:0)-m.frost)*Math.min(1,dt*6);u.m.color.set(m.c).lerp(FROST,.6*m.frost);if(m.trog>0&&R()<dt*14)w.P.add(w.C.x+m.x+(R()-.5)*m.s*2,w.C.y+m.y+m.s*(1+R()),w.C.z+m.z+(R()-.5)*m.s*2,0,-.4,0,.8,.22,.95,1,1.15,.8,0,0)}m.puls*=1-Math.min(1,dt*7);if(m.lage=='gomd'){u.hj.visible=false;return}
  o.visible=nara<95;m.vq+=(-m.q*170-m.vq*9)*dt;m.q=cl(m.q+m.vq*dt,-.5,.55);m.vlut+=(-m.lut*130-m.vlut*9)*dt;m.lut=cl(m.lut+m.vlut*dt,-.7,.7);
@@ -129,11 +148,14 @@ export function rita(w,m,dt,nara){const u=m.u,o=m.o;m.fl*=1-Math.min(1,dt*8);m.v
  // det krymper lite för varje hjärta det tappar
  m.storlek+=((.78+.22*m.hp/m.max)-m.storlek)*Math.min(1,dt*7);const k=RORELSE[m.lage](m),s=m.s*m.storlek,q=cl(m.q+(k.q||0),-.55,.6);
  const sx=(k.sx||0)*m.s,ch=Math.cos(m.h),sh=Math.sin(m.h);o.position.set(m.x+ch*sx,m.y+(k.y||0),m.z-sh*sx);qA.setFromEuler(eu.set(k.rx||0,m.h,k.rz||0,'YXZ'));ax.set(Math.cos(m.lutH),0,-Math.sin(m.lutH));o.quaternion.copy(qB.setFromAxisAngle(ax,m.lut)).multiply(qA);o.scale.set(s*(1-q*.55)*(m.T.bred||1),s*(1+q),s*(1-q*.55));
- if(o.visible){/* ser på den närmaste, och rör sig glesare långt bort */const f=u.fig,kn=klippFor(m);if(f.regi.namn!=kn&&f.regi.namn!='kast'&&!(f.regi.namn=='vakna'||f.regi.namn=='traff'))f.spela(kn);m.ack=(m.ack||0)+dt;const L=m.lage;if(L=='sov'||L=='yr'||L=='kladd'||L=='gomd'||nara>18)f.mot(0,0);else{const p=w.narmast(m)[0],v=ang(mot(m,p.x,p.z)-m.h-(L=='radd'&&m.lt<.5?Math.PI:0));f.mot(Math.abs(v)<1.6?v:0,Math.atan2(p.y+1-m.y-m.s,Math.max(1,nara)))}if(nara<13||m.ack>(nara<30?.030:.066)){f.steg(m.ack);m.ack=0}if(L=='kladd'&&u.gr)tartan(w,m)}
+ if(o.visible){/* ser på den närmaste, och rör sig glesare långt bort */const f=u.fig,kn=klippFor(m);if(f.regi.namn!=kn&&f.regi.namn!='kast'&&!(f.regi.namn=='vakna'||f.regi.namn=='traff'))f.spela(kn);m.ack=(m.ack||0)+dt;const L=m.lage;if(L=='sov'||L=='yr'||L=='kladd'||L=='vackt'&&m.lt<.3||L=='gomd'||nara>18)f.mot(0,0);else{const p=w.narmast(m)[0],v=ang(mot(m,p.x,p.z)-m.h-(L=='radd'&&m.lt<.5?Math.PI:0));f.mot(Math.abs(v)<1.6?v:0,Math.atan2(p.y+1-m.y-m.s,Math.max(1,nara)))}if(nara<13||m.ack>(nara<30?.030:.066)){f.steg(m.ack);m.ack=0}if(L=='kladd'&&u.gr)tartan(w,m)}
  if(u.yr.visible)u.yr.rotation.y=m.lt*4;
  if(u.skold&&m.utan){w.slang(u.skold,m);u.skold=null;w.bst(m.x,m.y+m.s,m.z,30,9,[[.75,.45,.2],[.95,.65,.35],[.3,.14,.06]],.32,0,9);sfx.wood({g:.8});sfx.bang({g:.3})}
  if(u.skold){const ner=m.lage=='yr'||m.lage=='sov'?1:m.lage=='attack'&&m.sats?-.35:0;m.sk=(m.sk||0)+(ner-(m.sk||0))*Math.min(1,dt*9);u.skold.position.set((m.sk>0?m.sk*1.2:0),.95-Math.max(0,m.sk)*.72,1.35+m.sk*.1-(m.stot=(m.stot||0)*(1-Math.min(1,dt*10)))*.4);u.skold.rotation.set(-Math.max(0,m.sk)*1.35+Math.sin(w.t*40)*m.stot*.25,0,0)}
  if(m.lage=='bubbla'){if(!u.bo){u.bo=w.M.make('bubble');u.bo.scale.setScalar(1.75);u.bo.position.y=1;o.add(u.bo)}}else if(u.bo){o.remove(u.bo);u.bo=null}
+ if(m.lage=='vackt')arg(w,m,dt);
+ // den som sover märker att någon är på väg: rycker till lite då och då
+ if(m.lage=='sov'&&nara<14&&(m.ryT=(m.ryT??R())-dt)<0){m.ryT=1.1+R()*1.2;m.vq+=2.6;m.vlut+=R()<.5?1.6:-1.6}
  if(m.lage=='sov'&&nara<32&&(m.zz=(m.zz||0)-dt)<0){m.zz=1.7;w.visaBubbla(m,['zzz'],1.5,.62,true)}
  if(m.T.gel<0&&R()<dt*20)w.P.add(w.C.x+m.x+R()-.5,w.C.y+m.y+R(),w.C.z+m.z+R()-.5,0,1.2,0,.6,.16,2.4,1.7,.4,1,2,0);
  // hjärtana syns när monstret är vaket och nära, och hoppar till vid träff

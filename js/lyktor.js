@@ -6,10 +6,19 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {sfx} from './audio.js';
 import * as LJUD from './aventyrsljud.js';
 import {R,cl,TAU,tint,blob,crown,V3} from './gele.js';
-import {inst} from './resa.js';
+import {inst} from './resa.js';import {byt} from './monster.js';
 import {Lyktor as Form,SORT} from './vinter.js';
 const mj=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},DO=new THREE.Object3D(),FK=new THREE.Color();
 const VARM=[2.5,1.55,.5],KALL=[.10,.16,.30];
+const SKOTT=5;
+/* Sprickorna i isen, som tunna band utanpå skalet. Steg 1 till 4 har samma början och växer runt om. Formen görs en gång och delas av alla */
+const SPR=[],yta=(a,h)=>{const c=Math.cos(h),x=Math.sin(a)*c,y=Math.sin(h),z=Math.cos(a)*c,l=(Math.abs(x)**4.2+Math.abs(y)**4.2+Math.abs(z)**4.2)**(1/4.2),b=1.08-.16*y/l;return V3(x/l*b,y/l+1,z/l*b)};
+function sprickor(n){if(SPR[n])return SPR[n];let f=11;const r=()=>(f=(f*16807)%2147483647)/2147483647,V=[],C=[],I=[];
+ const band=(P,b,c,ut)=>{const o=V.length/3;P.forEach((p,i)=>{const q=P[Math.min(P.length-1,i+1)].clone().sub(P[Math.max(0,i-1)]),nn=p.clone().sub(V3(0,1,0)).normalize(),s=q.cross(nn).normalize().multiplyScalar(b*(1-.85*i/(P.length-1))),u=nn.multiplyScalar(ut);for(const e of[-1,1]){V.push(p.x+s.x*e+u.x,p.y+s.y*e+u.y,p.z+s.z*e+u.z);C.push(...c)}if(i<P.length-1){const k=o+i*2;I.push(k,k+1,k+2,k+2,k+1,k+3)}})};
+ const gren=(a,h,v,steg,b,dj)=>{const P=[yta(a,h)];for(let i=0;i<steg;i++){v+=(r()-.5)*1.1;a+=Math.cos(v)*.15/Math.max(.35,Math.cos(h));h=cl(h+Math.sin(v)*.15,-1.0,1.35);P.push(yta(a,h));const u=r();if(dj&&i%2==1)gren(a,h,v+(u<.5?-.9:.9),Math.ceil(steg*.45),b*.65,dj-1)}band(P,b,[1.15,1.35,1.6],.004);band(P,b*.36,[.10,.30,.58],.012)};
+ // [vinkel, höjd, antal grenar, steg, bredd] för varje nytt skott. Ansiktet ska synas, så det börjar i pannan
+ [[.12,.62,5,3,.040],[-.55,.15,5,5,.046],[.75,-.10,6,6,.052],[2.7,.45,7,8,.058]].slice(0,n).forEach(([a,h,m,st,b],i)=>{const v0=r()*6;for(let k=0;k<m;k++)gren(a,h,v0+k/m*TAU+(r()-.5)*.4,st+(n-1-i),b*(1+.12*(n-1-i)),i?1:n>1?1:0)});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);return SPR[n]=g}
 /* Lägen: 0 släckt, 1 lyser från början, 2 tänd av någon som spelar. Bara 2 skickas till den andra paddan, så det kungen blåser ut kommer inte tillbaka av sig självt.
    l i RESA: [x, z, grupp, {h stolpens höjd, r hur långt skenet når, tand: lyser från början, hog: högt upp, så gnistan klättrar en stund innan den tänds, kung: hans egen}] */
 export class Lyktor{
@@ -47,12 +56,28 @@ export class Lyktor{
   for(const l of this.l)if(!l.tand&&!l.kung&&(l.x-s.x)**2+(l.z-s.z)**2<1.7&&Math.abs(l.y+.7-s.y)<1.6){if(s.p.egen||s.p.van)this.tand(l,s.p.egen?s.p:null);return true}return false}
  glod(s){s.glod=1;const m=this.glM||(this.glM=new THREE.MeshBasicMaterial({color:new THREE.Color(2.6,1.55,.45)}));s.o.traverse(o=>{if(o.isMesh)o.material=m});sfx.star(3)}
  // ---------- is runt monstren ----------
- // skalet är tjockt i mörkret och smälter i ljuset. Ett hopp på huvudet spräcker det också
- skal(m){const o=m.skal=new THREE.Mesh(blob(5,4.2),this.isM||(this.isM=isMat()));o.scale.set(1.24,1.22,1.24);o.position.y=-.16;o.renderOrder=4;m.o.add(o);m.is=1}
- sprack(m){if(!m.is)return;m.is=0;m.o.remove(m.skal);m.skal=null;const w=this.w;w.bst(m.x,m.y+m.s,m.z,34,9,[[.75,.95,1.3],[.95,1.05,1.3],[.5,.8,1.2]],.32,1,11);if(!w.film)/* i öppningen pratar berättaren */LJUD.ljud('isknak',{g:.9});m.vq+=4;m.vis=4}
- isSteg(m,dt){if(!m.is||m.dod||this.w.film||this.w.lage=='intro')return;/* i öppningen lyser alla lyktor, men isen ska sitta kvar tills man själv tänder */const v=this.w.vard;if(this.vid(m.x,m.z)>.35){m.tina=(m.tina||0)+dt;if(R()<dt*20){const w=this.w;w.P.add(w.C.x+m.x+(R()-.5)*m.s*2,w.C.y+m.y+m.s*(.5+R()),w.C.z+m.z+(R()-.5)*m.s*2,0,-1.5,0,.6,.14,.7,.9,1.3,.9,0,6)}if(v&&m.tina>.9)this.sprack(m)}else m.tina=Math.max(0,(m.tina||0)-dt);if(m.skal){const k=1-.16*Math.min(1,(m.tina||0)/.9);m.skal.scale.set(1.24*k,1.22*k,1.24*k)}}
- // snöbollen studsar på isen. Var tredje gång får man veta vad som behövs
- studs(m,dx,dz){const w=this.w;m.vq-=1.2;m.vis=3;w.bst(m.x-dx*m.s,m.y+m.s,m.z-dz*m.s,9,6,[[.8,.95,1.2],[1,1,1]],.2,0,7);LJUD.ljud('isping',{g:.7});m.blockT=(m.blockT||0)+1;if(m.blockT%3==2)w.visaBubbla(w.narmast(m,w.egna)[0],['gnista','pil','lykta'],2.6)}
+ /* Skalet är tjockt i mörkret och smälter i ljuset. Ett hopp på huvudet spräcker det också. Den som inte har kommit på det kan skjuta sönder isen med fem snöbollar:
+    m.spr är hur många som har träffat, och sprickorna växer från pannan, för den vänder sig alltid mot den som skjuter */
+ skal(m){const o=m.skal=new THREE.Mesh(blob(5,4.2),this.isM||(this.isM=isMat({sp:.05})));o.scale.set(1.24,1.22,1.24);o.position.y=-.16;o.renderOrder=4;m.o.add(o);m.is=1;m.u.fig.inne=true}
+ sprack(m){if(!m.is)return;m.is=0;m.spr=0;if(m.lage=='sov')m.tinad=1;m.o.remove(m.skal);m.skal=null;m.u.fig.inne=false;const w=this.w;if(m.sprO){m.o.remove(m.sprO);m.sprO=null}this.bitar(m,8);w.bst(m.x,m.y+m.s,m.z,34,9,[[.75,.95,1.3],[.95,1.05,1.3],[.5,.8,1.2]],.32,1,11);if(!w.film)/* i öppningen pratar berättaren */LJUD.ljud('isknak',{g:.9});m.vq+=4;m.vis=4}
+ isSteg(m,dt){if(!m.is||m.dod||this.w.film||this.w.lage=='intro')return;/* i öppningen lyser alla lyktor, men isen ska sitta kvar tills man själv tänder */const v=this.w.vard;if(this.vid(m.x,m.z)>.35){m.tina=(m.tina||0)+dt;if(R()<dt*20){const w=this.w;w.P.add(w.C.x+m.x+(R()-.5)*m.s*2,w.C.y+m.y+m.s*(.5+R()),w.C.z+m.z+(R()-.5)*m.s*2,0,-1.5,0,.6,.14,.7,.9,1.3,.9,0,6)}if(v&&m.tina>.9)this.sprack(m)}else m.tina=Math.max(0,(m.tina||0)-dt);if(m.skal){const k=1-.16*Math.min(1,(m.tina||0)/.9);m.skak=(m.skak||0)*(1-Math.min(1,dt*9));const q=m.skak,v2=q*.05*Math.sin(this.w.t*70);m.skal.scale.set(1.24*k*(1+q*.05),1.22*k,1.24*k*(1+q*.05));m.skal.rotation.z=v2;if(m.sprO){m.sprO.scale.copy(m.skal.scale).multiplyScalar(1.012);m.sprO.rotation.z=v2}}}
+ // en vanlig snöboll: isen spricker lite mer för varje, och den femte krossar den
+ studs(m,dx,dz,p){const w=this.w;m.vq-=1.6;m.vis=3;m.skak=1;if(dx||dz){m.lutH=Math.atan2(dx,dz);m.vlut+=2.5}w.bst(m.x-dx*m.s,m.y+m.s,m.z-dz*m.s,9,6,[[.8,.95,1.2],[1,1,1]],.2,0,7);LJUD.ljud('isping',{g:.6,r:1+.07*(m.spr||0)});
+  // lyktan går fortare, och det får man veta en gång i taget
+  m.blockT=(m.blockT||0)+1;if(p?.egen&&m.blockT==2&&!(this.tipsT>w.t)){this.tipsT=w.t+40;w.visaBubbla(p,['gnista','pil','lykta'],1.8)}
+  if(!w.vard)return;const n=(m.spr||0)+1;
+  if(n>=SKOTT){this.sprack(m);m.kx=dx*4;m.kz=dz*4;if(m.lage!='sov'&&!m.T.propp)byt(w,m,'yr');else if(m.lage=='sov')byt(w,m,'vackt');return}
+  this.spricka(m,n);if(m.lage=='sov'){m.kx=dx*2;m.kz=dz*2;byt(w,m,'vackt')}else if(m.lage=='vila')byt(w,m,'vakna')}
+ sprMat(){return this.spM||(this.spM=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,side:THREE.DoubleSide,depthWrite:false}))}
+ // en isbit och en spricka som ritas en gång under laddningen, så att första träffen inte hackar till
+ prov(){const[g,m]=this.bitForm(),b=new THREE.Mesh(g[0],m),G=new THREE.Group();b.castShadow=true;G.add(b,new THREE.Mesh(sprickor(1),this.sprMat()));G.visible=false;return G}
+ // körs på båda paddorna: sprickorna växer till steg n och ett par isbitar lossnar
+ spricka(m,n){if(!m.skal)return;const w=this.w;m.spr=n;m.skak=1.4;m.vis=4;m.fl=Math.max(m.fl,.35);const M=this.sprM||(this.sprM=[1,2,3,4].map(i=>isMat({sp:.05,opacity:.42+.055*i,emissiveIntensity:.25+.05*i})));m.skal.material=M[n-1];if(!m.sprO){m.sprO=new THREE.Mesh(sprickor(n),this.sprMat());m.sprO.position.copy(m.skal.position);m.sprO.scale.copy(m.skal.scale).multiplyScalar(1.012);m.sprO.renderOrder=5;m.o.add(m.sprO)}else m.sprO.geometry=sprickor(n);
+  LJUD.ljud('isknak',{g:.35+.12*n,r:1.35-.09*n});w.bst(m.x,m.y+m.s*1.2,m.z,6+3*n,6,[[.75,.95,1.3],[1,1.05,1.3]],.24,0,10);if(n>1)this.bitar(m,n-1)}
+ // isbitar som flyger av, studsar och smälter bort
+ bitForm(){const g=this.biG||(this.biG=[0,1,2].map(i=>{const q=new THREE.IcosahedronGeometry(1,0),p=q.attributes.position;for(let j=0;j<p.count;j++){const x=p.getX(j),y=p.getY(j),z=p.getZ(j),k=1+.28*Math.sin(x*7+i*2)*Math.cos(z*5+y*3+i);p.setXYZ(j,x*k,y*k*(.55+.15*i),z*k*.42)}q.computeVertexNormals();return q})),mat=this.biM||(this.biM=new THREE.MeshPhysicalMaterial({color:0xbfe6ff,roughness:.12,clearcoat:1,emissive:0x3f8fd8,emissiveIntensity:.35,flatShading:true}));return[g,mat]}
+ bitar(m,n){const w=this.w,s=m.s*m.storlek;if(w.film||w.lage=='intro')return;const[g,mat]=this.bitForm();
+  for(let i=0;i<n;i++){const a=i/n*TAU+R(),o=new THREE.Mesh(g[i%3],mat);o.scale.setScalar(s*(.20+R()*.16));o.rotation.set(R()*6,R()*6,R()*6);o.castShadow=true;w.root.add(o);w.skrap.push({o,x:m.x+Math.sin(a)*s*1.2,y:m.y+s*(.5+R()*1.3),z:m.z+Math.cos(a)*s*1.2,vx:Math.sin(a)*(2.5+R()*2.5),vz:Math.cos(a)*(2.5+R()*2.5),vy:4+R()*4,t:1.3+R()*.7})}}
  // ---------- ett steg ----------
  steg(dt,run){const w=this.w;let nytt=false;this.vanl.forEach((l,i)=>this.form.satt(i,l.tand?1:0));this.form.steg(dt,w.t,w.kam);this.stolpar.steg(dt,w.t,w.kam);
   if(run)for(const p of w.egna)if(!p.lyft&&!p.borta)for(const l of this.l)if(!l.tand&&!l.hog&&!l.tagen&&(l.x-p.x)**2+(l.z-p.z)**2<9.6)this.tand(l,p);
@@ -76,7 +101,7 @@ export class Lyktor{
  slapp(){this.karta.dispose();this.form.slapp();this.stolpar.slapp()}}
 // ljuset i en skuggare: k.r är sken och k.g är smält snö
 export const LYST='uniform sampler2D lk;uniform vec4 lm,gn[4];vec2 lyst(vec2 p){vec2 k=texture2D(lk,(p-lm.xy)*lm.zw).rg;for(int i=0;i<4;i++)k.r=max(k.r,gn[i].w*smoothstep(gn[i].z,0.,length(p-gn[i].xy)));return k;}\n';
-export const isMat=(o={})=>{const m=new THREE.MeshPhysicalMaterial({color:0xa9dcff,roughness:.08,clearcoat:1,transparent:true,opacity:.42,depthWrite:false,emissive:0x3f8fd8,emissiveIntensity:.25,envMapIntensity:1.6,...o});m.onBeforeCompile=s=>{s.vertexShader='varying vec3 vI;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvI=position;');s.fragmentShader='varying vec3 vI;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat fr=1.-abs(dot(normalize(normal),normalize(vViewPosition)));float sp=smoothstep(.93,1.,abs(sin(vI.x*3.1+vI.y*2.3+sin(vI.z*2.7)*1.2)))+smoothstep(.95,1.,abs(sin(vI.z*2.9-vI.y*3.3+vI.x)));totalEmissiveRadiance+=vec3(.55,.85,1.2)*(pow(fr,2.)*.8+sp*.28);diffuseColor.a=min(1.,diffuseColor.a+pow(fr,1.6)*.5+sp*.2);')};m.customProgramCacheKey=()=>'is';return m};
+export const isMat=(o={})=>{const{sp:_,...p}=o,m=new THREE.MeshPhysicalMaterial({color:0xa9dcff,roughness:.08,clearcoat:1,transparent:true,opacity:.42,depthWrite:false,emissive:0x3f8fd8,emissiveIntensity:.25,envMapIntensity:1.6,...p});m.onBeforeCompile=s=>{s.vertexShader='varying vec3 vI;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvI=position;');s.fragmentShader='varying vec3 vI;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat fr=1.-abs(dot(normalize(normal),normalize(vViewPosition)));float sp=smoothstep(.93,1.,abs(sin(vI.x*3.1+vI.y*2.3+sin(vI.z*2.7)*1.2)))+smoothstep(.95,1.,abs(sin(vI.z*2.9-vI.y*3.3+vI.x)));totalEmissiveRadiance+=vec3(.55,.85,1.2)*(pow(fr,2.)*.8+sp*'+(o.sp??.28)+');diffuseColor.a=min(1.,diffuseColor.a+pow(fr,1.6)*.5+sp*'+(o.sp??.2)+');')};m.customProgramCacheKey=()=>'is'+(o.sp??'');return m};
 /* En vän i en islykta. Den hänger i en stor polkagriskrok, och varje glödande träff gör att den tinar och sänks en bit. Samma delar som bur() i gele.js svarar med */
 export function isbur(w,x,y,z){const g=new THREE.Group(),is=new Form(g,[{x:0,y:0,z:0}],'islykta'),p=new THREE.Mesh(new THREE.ConeGeometry(.55,1.0,4).rotateX(Math.PI),new THREE.MeshBasicMaterial({color:new THREE.Color('#ffc21a').multiplyScalar(1.25)}));g.add(p);return{g,is,p}}
 export const ISH=[0,1.5,3.0,4.5,6.0];

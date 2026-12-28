@@ -14,7 +14,7 @@ function ansikte(w,cam,o,h){const k=o.kung||o===w.kung?.flyr,a=skarm(w,cam,o.x,o
 const over=(a,b)=>Math.max(0,Math.min(a.h,b.h)-Math.max(a.v,b.v))*Math.max(0,Math.min(a.o,b.o)-Math.max(a.n,b.n)),yta=a=>(a.h-a.v)*(a.o-a.n)+1e-6;
 const SPETS=.2/* pilens del av bubblans höjd */;
 /* var bubblan ska vara. b.lage: 0 ovanför, 1 till höger och -1 till vänster om den som pratar. Svarar med mitt, halv storlek och skala */
-export function plats(w,b,cam,film){const o=b.o,h=b.hojd(o),R=ruta(film,cam.aspect),y1=o.y+h+(film&&!o.kung?.75:0),A=skarm(w,cam,o.x,y1,o.z);if(A[2]<.6)return null;const F=ansikte(w,cam,o,h);if(!film&&(!F||F.h<-cam.aspect||F.v>cam.aspect||F.o<-1||F.n>1))return null;
+export function plats(w,b,cam,film){const o=b.o,h=b.hojd(o),R=ruta(film,cam.aspect),y1=o.y+h+(film&&!o.kung?.75:0),A=skarm(w,cam,o.x,y1,o.z);if(!(A[2]>=.6))return null;const F=ansikte(w,cam,o,h);if(!film&&(!F||F.h<-cam.aspect||F.v>cam.aspect||F.o<-1||F.n>1))return null;
  const im=b.s.material.map.image,H0=b.h*A[3]/A[2],B0=H0*im.width/im.height,k0=Math.min(1,(film?.46:.8)*(R.o-R.n)/H0,.62*(R.h-R.v)/B0);
  const stall=(l,k)=>{const H=H0*k0*k/2,B=B0*k0*k/2,x=l?l>0?F.h+B+.02:F.v-B-.02:A[0],y=l?F.o-H*.35:A[1]+H;return{x:cl(x,R.v+B,Math.max(R.v+B,R.h-B)),y:cl(y,Math.min(R.n+H,R.o-H),R.o-H),B,H,k:k0*k,l,x0:x,y0:y}};
  const nyckel=film?film.namn+film.n:'spel',t=w.t;
