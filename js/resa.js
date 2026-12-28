@@ -69,7 +69,7 @@ export const RESA={
   mal:[['lyg','byn'],['mon',0],['lyg','bron'],['lyg','glanta'],['bur',0],['lyg','kung'],['lyg','is'],['slade'],['lyg','missan'],['bur',1],['kung']],
   hander:[['borjan','gnistan'],['lyg:0','huset vaknar'],['lyg:byn','granen'],['s84','kungen blåser',[6,7,8]],['lyg:bron','fri bro'],['s176','vännen ropar'],['bur0','vännen fri'],['lyg:kung','inte den'],['s270','vid isen'],['s286','kungen halkar'],['s371','kungen har en släde'],['bur1','äntligen'],['slott','kungen kommer']]},
  // Vulkanön: stranden, palmdalen, lavaströmmarna, vägen runt berget och kratern. Kungen har dukat till fest, men han vågade aldrig skicka inbjudningarna
- vulkan:{c:[0,70,-140],lava:-1.6,
+ vulkan:{c:[0,70,-140],lat:'vulkan',lava:-1.6,
   led:[[0,0,10,0,0,0],[0,13,10,.1,1,1],[2,28,8,.4,4,4],[-4,46,7,0,4,4],[-3,58,6,-.7,0,0],[2,72,6,-.7,0,0],[4,84,8,.2,3,3],[14,100,14,.9,3,0],[20,120,7,.2,2,0],[20,130,6,-.7,0,0],[14,146,6,-.7,0,0],[8,158,8,2.4,3,3],
    ...[[2,100,8],[12,97,7],[21,94,7],[31,91,7],[40,88,7],[49,86,7],[60,80,7.5],[53,62,6],[20,60,6],[-4,57.5,6],[-28,55,6],[-50,50,7],[-34,42,5.5],[-6,37,5.5],[6,31,6.5]].map(([a,r,w],i)=>paBerget(a,r,w,i<6?0:i<11?4:0,i<6?4:i<11?0:4)),[0,252,8,42.5,1,1],[0,272,19,42,1,1]],
   bro:[],strom:[4,9],sjunker:[9],pust:[[13,0],[15,0],[18,6.5]],jakt:[270,436],sand:0,gard:27,slott:[0,284],

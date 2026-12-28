@@ -105,24 +105,24 @@ export const KLIPP={
     Han blir så glad att han bjuder på tårta. Då får vännen syn på guldpokalen, och allt går sönder igen. Ska förstås utan ord: brev, glädje, tårta, pokal, besvikelse */
  nikom:{alltid:1,bilder:[
   {T:4.75,vid:'smit',mot:'jag',fran:[1.8,2.0,9.6],till:[.9,1.25,5.8],se:[0,3.2,0],se2:[0,1.15,0],folj:.2,fov:50,fov2:46,hand:1,gor:[[1.65,'skaka',1.4],[2.4,'ljus',.86,1.6]]},
-  {T:3.6,vid:'smit',mot:'gard',fran:[1.0,1.5,4.4],till:[.7,2.5,5.6],se:[0,1.1,0],se2:[0,1.4,-1],fov:52,gor:[[0,'stallfest'],[0,'musik','ensam',{vid:'nu',ton:.8}],[.2,'spela','kung','ledsen'],[.6,'text','Ingen kom till min fest …'],[2.4,'av','k_suck',{g:.8}]]},
+  {T:4.2,vid:'smit',mot:'gard',fran:[1.0,1.5,4.4],till:[.7,2.5,5.6],se:[0,1.1,0],se2:[0,1.4,-1],fov:52,gor:[[0,'stallfest'],[0,'musik','ensam',{vid:'nu',ton:.8}],[.2,'spela','kung','ledsen'],[.6,'text','Ingen kom till min fest …'],[3.0,'av','k_suck',{g:.8}]]},
   // de har kommit, och de har hans brev
   {T:3.0,vid:'jag',mot:'smit',fran:[-2.4,1.8,5.4],till:[-2.0,1.8,4.9],se:[.2,2.0,0],fov:50,gor:[[0,'text',''],[.3,'bubbla','jag',['kuvert','pil','kung'],2.2,1.05],[.4,'prata','jag','hej',{g:.6}],[1.8,'gar']]},
   // bakom hans rygg: någon kommer
   {T:3.2,vid:'smit',mot:'jag',fran:[4.6,1.7,2.2],till:[4.0,1.5,1.9],se:[0,1.0,2.0],se2:[0,.95,1.3],fov:50,gor:[[.5,'spela','kung','upptackt'],[1.5,'racker'],[2.3,'ge']]},
-  {T:4.4,vid:'smit',mot:'jag',fran:[2.0,1.9,5.0],till:[1.6,1.75,4.4],se:[0,1.2,.1],fov:46,gor:[[.6,'text','Ni … ni kom?'],[1.7,'bubbla','hjarta',['hjarta'],2.0,.9],[2.5,'ljus',1,1.2],[2.4,'musik','vinter',{vid:'nu',ton:.8,lage:{ljus:.8}}],[4.35,'text','']]},
-  {T:3.2,vid:'smit',mot:'jag',fran:[-2.3,1.7,4.6],till:[-1.9,1.55,4.0],se:[0,1.05,.2],fov:44,gor:[[0,'tarta'],[.4,'text','Vill ni ha tårta?'],[1.6,'svar','glad',2,.4]]},
+  {T:4.4,vid:'smit',mot:'jag',fran:[2.0,1.9,5.0],till:[1.6,1.75,4.4],se:[0,1.2,.1],fov:46,gor:[[.6,'text','Ni … ni kom?'],[1.7,'bubbla','hjarta',['hjarta'],2.0,.9],[2.5,'ljus',1,1.2],[2.4,'musik','kalas',{vid:'nu',ton:.8}],[4.35,'text','']]},
+  {T:3.5,vid:'smit',mot:'jag',fran:[-2.3,1.7,4.6],till:[-1.9,1.55,4.0],se:[0,1.05,.2],fov:44,gor:[[0,'tarta'],[.4,'text','Vill ni ha tårta?'],[2.2,'svar','glad',2,.4]]},
   // vännen menar inget illa
   {T:2.8,vid:'pokal',fran:[-6.4,2.3,3.4],till:[-5.8,2.2,3.0],se:[0,2.3,1.5],se2:[0,2.2,1.3],fov:52,gor:[[0,'text',''],[.05,'ser'],[.3,'bubbla','van',['pokal','utrop'],2.2,1.1],[.35,'prata','van','glad'],[.5,'text','Titta! Guldpokalen!'],[1.2,'hoppa3']]},
   {T:1.75,vid:'smit',mot:'jag',fran:[1.3,1.8,4.8],till:[1.0,1.7,4.3],se:[0,1.15,.1],fov:44,gor:[[0,'text',''],[.05,'besviken'],[0,'musik',null,{vid:'nu',ton:.6}],[1.2,'stick','ledsen']]},
   // tårtbiten faller och går sönder
   {T:1.3,vid:'smit',mot:'jag',fran:[1.7,.95,4.3],till:[1.8,.85,3.9],se:[.35,.45,1.5],fov:42,gor:[[.05,'tappa'],[.3,'ljus',.85,1]]},
-  {T:2.8,vid:'smit',mot:'jag',fran:[1.2,1.6,4.6],till:[.7,1.5,3.6],se:[0,1.1,.1],fov:42,gor:[[0,'spela','kung','ledsen'],[.2,'text','Jaha. Ni kom bara för pokalen.']]},
-  {T:2.2,vid:'smit',mot:'jag',fran:[-1.6,1.1,5.2],till:[-1.3,1.2,4.6],se:[0,1.2,0],fov:44,lut:-5,hand:1,gor:[[0,'text',''],[.05,'blirarg'],[.65,'skaka',1],[.5,'text','Då får ni ingen fest!'],[.6,'musik','kupp',{vid:'nu'}]]},
+  {T:3.4,vid:'smit',mot:'jag',fran:[1.2,1.6,4.6],till:[.7,1.5,3.6],se:[0,1.1,.1],fov:42,gor:[[0,'spela','kung','ledsen'],[0,'musik','ensam',{vid:'nu',ton:.5}],[.2,'text','Jaha. Ni kom bara för pokalen.']]},
+  {T:2.5,vid:'smit',mot:'jag',fran:[-1.6,1.1,5.2],till:[-1.3,1.2,4.6],se:[0,1.2,0],fov:44,lut:-5,hand:1,gor:[[0,'text',''],[.05,'blirarg'],[.65,'skaka',1],[.5,'text','Då får ni ingen fest!'],[.6,'musik','kupp',{vid:'nu'}]]},
   // iväg över kanten, med lyktan där bak och brevet på stolpen
   {T:1.9,vid:'bil',fran:[5.4,2.0,3.6],till:[5.0,2.5,4.4],se:[0,1.7,0],blick:1,fov:54,gor:[[0,'text',''],[.02,'ibilen'],[.1,'stick','flyr'],[.1,'ljus',1,1],/* först när bilden är slut */[9,'sjunker']]},
-  {T:3.4,vid:'bil',fran:[-9,5,4],till:[-10,8,9],se:[0,1.4,0],blick:1,fov:50,fov2:40,gor:[[.3,'text','Han kör mot Röda kanjonen!'],[3.3,'text','']]},
-  {T:2.6,vid:'jag',mot:'smit',fran:[-1.2,1.8,-5.4],till:[-1.0,1.9,-6.4],se:[.6,1.9,0],fov:50,gor:[[0,'dystra'],[.2,'bubbla','jag',['kung','ledsen'],2,1.05],[1.4,'stick','modig']]}]},
+  {T:3.4,vid:'bil',fran:[-9,5,4],till:[-10,8,9],se:[0,1.4,0],blick:1,fov:50,fov2:40,gor:[[0,'av','bilbort',{g:.9}],[.3,'text','Han kör mot Röda kanjonen!'],[3.3,'text','']]},
+  {T:2.6,vid:'jag',mot:'smit',fran:[-1.2,1.8,-5.4],till:[-1.0,1.9,-6.4],se:[.6,1.9,0],fov:50,gor:[[0,'dystra'],[.2,'bubbla','jag',['kung','ledsen'],2,1.05],[1.9,'stick','modig']]}]},
  // slottsgården: kungen hoppar ner från tronen
  moter:{bilder:[
   {T:1.6/* han landar vid 1,5: nästa bild mäts från marken */,vid:'gard',mot:'jag',fran:[5,1.0,11],till:[4,1.2,9.5],se:[0,9,0],se2:[0,3.4,0],blick:1,fov:62},

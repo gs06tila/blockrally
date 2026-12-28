@@ -20,7 +20,7 @@ export class Pustar{
   for(let j=0;j<=ny;j++){const q=13-j*(p===this.l[2]?1.12:1.45);for(let i=0;i<=nx;i++){const t=p.t0+(i/nx)*(g.l-p.t0+.6)-.3,x=g.x+g.dx*t+ux*q,z=g.z+g.dz*t+uz*q,n=L.mark(x,z);V.push(x,n.mark+L.ranna(x,z)-.55-(q>9?(q-9)*.5:0),z);A.push(q,t)}}
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;I.push(a,b,c,b,d,c)}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(V,3));G.setAttribute('rinn',new THREE.Float32BufferAttribute(A,2));G.setIndex(I);G.computeBoundingSphere();const o=new THREE.Mesh(G,lava.rM);o.renderOrder=1;this.w.root.add(o);this.w.delar.push({m:o,x:bx,z:bz,r:150})}
  // iväg! till: var man landar
- ivag(p,x1,z1,h,T){const w=this.w;p.kantT=p.kantK=0;if(p.f.akt=='balans')p.f.akt=null;p.brand={pust:1,t:0,T,x0:p.x,z0:p.z,y0:p.y,x1,z1,h,a:Math.atan2(x1-p.x,z1-p.z)};p.f.akt='flyger';p.vplatt-=5;LJUD.ljud('pust',{g:.75,r:1.5});sfx.hop();say(p.char,'glad');for(let i=0;i<16;i++){const a=R()*TAU;w.P.add(w.C.x+p.x+Math.sin(a)*1.1,w.C.y+p.y+.2,w.C.z+p.z+Math.cos(a)*1.1,Math.sin(a)*1.5,5+R()*6,Math.cos(a)*1.5,.5+R()*.4,.30,1,.97,.9,.5,1,0)}}
+ ivag(p,x1,z1,h,T){const w=this.w;p.kantT=p.kantK=0;if(p.f.akt=='balans')p.f.akt=null;p.brand={pust:1,t:0,T,x0:p.x,z0:p.z,y0:p.y,x1,z1,h,a:Math.atan2(x1-p.x,z1-p.z)};p.f.akt='flyger';p.vplatt-=5;LJUD.ljud('vind',{g:.9,r:.85});LJUD.stick('flyg');sfx.hop();say(p.char,'glad');for(let i=0;i<16;i++){const a=R()*TAU;w.P.add(w.C.x+p.x+Math.sin(a)*1.1,w.C.y+p.y+.2,w.C.z+p.z+Math.cos(a)*1.1,Math.sin(a)*1.5,5+R()*6,Math.cos(a)*1.5,.5+R()*.4,.30,1,.97,.9,.5,1,0)}}
  // lätta vita strimmor efter den som flyger
  svans(p,dt){const w=this.w,s=Math.sin(p.h),c=Math.cos(p.h);for(let i=R()+dt*22;i>=1;i--){const e=(R()<.5?-1:1)*(.5+R()*.3);w.P.add(w.C.x+p.x-s*.9+c*e,w.C.y+p.y+1.0,w.C.z+p.z-c*.9-s*e,0,-.3,0,.45,.18,1,.98,.94,.55,.5,0)}}
  steg(dt,run){const w=this.w,t=w.t;if(!this.l.length)return;let n=0;for(const p of this.l){p.k*=1-Math.min(1,dt*3);p.v.scale.set(1+.35*p.k,1+.8*p.k+.05*Math.sin(t*3+p.i),1+.35*p.k);const nara=Math.min(...w.egna.map(q=>Math.hypot(q.x-p.x,q.z-p.z)));
@@ -35,7 +35,7 @@ export class Pustar{
  /* Vännen springer före fram till pusten, flyger över och står och hoppar på andra sidan tills man kommer efter */
  fore(v,p,dt,run){const w=this.w;if(v!==w.van[0]||w.lage!='kor')return false;let f=v.fore;if(!f){if(!run||p.luft||p.brand||p.lyft)return false;const P=this.l.find(P=>p.s>P.s0-15&&p.s<P.s0-1&&Math.abs(w.led.near(v.x,v.z).s-p.s)<14);if(!P)return false;f=v.fore={P,t:0}}
   const P=f.P;f.t+=dt;if(p.s>P.s1-.5&&!p.brand||p.s<P.s0-26||P.y<w.vag.y){v.fore=null;v.f.akt=null;return false}const g=w.led.H(v.x,v.z);
-  if(!f.over){const dx=P.x-v.x,dz=P.z-v.z,d=Math.hypot(dx,dz),k=Math.min(d,9*dt);if(d<.5){f.over=1;f.t=0;P.k=1;v.f.akt='flyger';const e=w.sp.length>1?0:1.9;v.skutt={pust:1,t:-.001,T:.75+P.d*.052,x0:v.x,y0:v.y,z0:v.z,x1:P.x1+Math.sin(P.h)*1.6+Math.cos(P.h)*e,z1:P.z1+Math.cos(P.h)*1.6-Math.sin(P.h)*e,h:4.6+P.d*.10,a:P.h};LJUD.ljud('pust',{g:.5,r:1.5});return false}
+  if(!f.over){const dx=P.x-v.x,dz=P.z-v.z,d=Math.hypot(dx,dz),k=Math.min(d,9*dt);if(d<.5){f.over=1;f.t=0;P.k=1;v.f.akt='flyger';const e=w.sp.length>1?0:1.9;v.skutt={pust:1,t:-.001,T:.75+P.d*.052,x0:v.x,y0:v.y,z0:v.z,x1:P.x1+Math.sin(P.h)*1.6+Math.cos(P.h)*e,z1:P.z1+Math.cos(P.h)*1.6-Math.sin(P.h)*e,h:4.6+P.d*.10,a:P.h};LJUD.ljud('vind',{g:.5});return false}
    v.x+=dx/d*k;v.z+=dz/d*k;v.v=9;v.vy=0;v.y=g;v.h+=ang(Math.atan2(dx,dz)-v.h)*Math.min(1,dt*11);w.ritaVan(v,dt,false,false);return true}
   // framme: vänder sig om, hoppar och ropar
   v.v=0;v.vy-=w.G*dt;v.y+=v.vy*dt;if(v.y<=g){v.y=g;v.vy=0;if(f.t>.9){f.t=0;v.vy=6.5}}if(!f.ropat){f.ropat=1;w.senare(.5,()=>v.fore===f&&(say(v.char,'hej'),w.visaBubbla(v,['pust','pil','hjarta'],2.4)))}v.h+=ang(Math.atan2(p.x-v.x,p.z-v.z)-v.h)*Math.min(1,dt*9);w.ritaVan(v,dt,false,v.y>g+.05);return true}}
@@ -43,7 +43,7 @@ export class Pustar{
    Den som står still får en varm pust i baken och flyger en bit framåt. Värden räknar, och den andra paddan får läget i ögonblicksbilden */
 export class Jakten{
  constructor(w){this.w=w;this.pa=0;this.s=0;const D=w.led.d;this.s0=D.jakt?.[0];this.s1=D.jakt?.[1]}
- borja(){if(this.pa||this.klar)return;this.pa=1;const w=this.w;this.s=Math.max(this.s,Math.min(this.s0,this.min()-24));LJUD.ljud('fallljud',{g:.5,r:.5});sfx.thud(1);w.skaka(.8)}
+ borja(){if(this.pa||this.klar)return;this.pa=1;const w=this.w;this.s=Math.max(this.s,Math.min(this.s0,this.min()-24));LJUD.ljud('lavastig',{g:.8});sfx.thud(1);w.skaka(.8)}
  min(){return Math.min(...this.w.sp.filter(p=>!p.borta&&!p.lyft).map(p=>p.s))}
  steg(dt,run){const w=this.w,L=w.led;if(!this.pa)return;if(w.vard&&run){const d=this.min()-this.s,hn=Math.max(0,...w.egna.map(p=>p.hn));if(isFinite(d)&&!w.blickar){const v=(d>26?10:d>18?7.6:d>13?5.6:d>9?3:d>6?1.6:.8)*(1-.35*hn);this.s=Math.min(this.s1,this.s+v*dt)}{const y=Math.max(w.lava.till,L.at(this.s).y-.3);w.vag.till(y,Math.abs(y-w.vag.y)/4.5+.01)};if(this.s>=this.s1){this.pa=0;this.klar=1}}
   if(run&&w.lage=='kor'&&!w.blickar)for(const p of w.egna)if(!p.brand&&!p.lyft&&!p.luft&&p.s-this.s<3.4&&p.s<this.s1){const a=L.at(Math.min(L.gardS+3,p.s+15)),n=L.at(p.s),e=cl((p.x-n.x)*Math.cos(n.h)-(p.z-n.z)*Math.sin(n.h),-3,3);w.pustar.ivag(p,a.x+Math.cos(a.h)*e,a.z-Math.sin(a.h)*e,5.5,1.5);p.hj=Math.min(1,p.hj+.06)}
