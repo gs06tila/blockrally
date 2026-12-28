@@ -3,7 +3,7 @@
 // anslutningsuppgifterna. Själva loppet går krypterat direkt mellan skärmarna (WebRTC) och passerar aldrig förmedlingen.
 // Meddelandena till förmedlingen följer PeerJS eget format, för annat släpps inte fram.
 // Höj PROTO när meddelandena ändras så att en äldre version av spelet inte längre kan vara med.
-const PRE='k7q2xv9r-',Q=new URLSearchParams(location.search),TEST=Q.has('test'),PROTO=TEST&&+Q.get('proto')||12,RELAY=TEST&&Q.get('relay')||'wss://0.peerjs.com/peerjs?key=peerjs',ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}],...(TEST&&Q.has('block')?{iceTransportPolicy:'relay'}:{})};
+const PRE='k7q2xv9r-',Q=new URLSearchParams(location.search),TEST=Q.has('test'),PROTO=TEST&&+Q.get('proto')||13,RELAY=TEST&&Q.get('relay')||'wss://0.peerjs.com/peerjs?key=peerjs',ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}],...(TEST&&Q.has('block')?{iceTransportPolicy:'relay'}:{})};
 const rnd=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>(x%36).toString(36)).join(''),nap=ms=>new Promise(r=>setTimeout(r,ms));
 const fel=k=>Object.assign(new Error(k),{k});
 export const DIREKT=!!(self.RTCPeerConnection&&self.WebSocket);

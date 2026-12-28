@@ -87,8 +87,9 @@ const YTA=[null,'sno','sten','sand','sten'];/* per värld. Skogen har sand på s
 function yta(p){for(const k of w.kl)if(k.t>1&&(k.x-p.x)**2+(k.z-p.z)**2<k.s*k.s*.7)return'kladd';const D=w.led.d;if(w.hem){if(p.z<D.sand)return'sand';return Math.hypot(p.x,p.z-18)<8.3||Math.abs(p.x)<1.4?'sten':'gras'}const n=w.led.near(p.x,p.z);if(n.g.strom)return'sten';if(n.g.bro||p.y>n.y+.5)return'tra';return YTA[w.varld]||(n.s<D.sand?'sand':'gras')}
 function fot(o,g,dt,luft){let q=S.fot.get(o);if(!q)S.fot.set(o,q={ph:0,n:0,luft:false});const L=CAST[o.char]?.id=='L',v=o.v||0;if(luft){q.luft=true;return}if(q.luft){q.luft=false;ljud('steg_'+yta(o),{g:g*1.5,r:.88})}if(v>.3)q.ph+=dt*(L?3.2+v*1.2:3.4+v*1.35);const n=Math.floor(q.ph/Math.PI+(L?0:.5));if(n!==q.n){q.n=n;if(v>.5){const r=o.i!=null&&!o.van?{g:o.egen?1:rum(o.x,o.z).g,p:0}:rum(o.x,o.z),y=yta(o);ljud('steg_'+y,{g:g*r.g*cl(.45+v*.075,.4,1),p:r.p,r:o.big>1.5?.62:1});if(y=='tra'&&glesa('pl',.9+R()))ljud('plank',{g:.5*g,p:r.p})}}}
 function monster(m){let q=S.mon.get(m.id);const l=m.lage,tl=cl((.95/m.s)**.5,.72,1.4);if(!q){S.mon.set(m.id,q={l,luft:m.luft,sn:R()*2,i:0});return}q.m=m;
- if(l!==q.l){q.l=l;q.sats=false;const n={vakna:'m_vakna',traff:'m_aj',radd:'m_radd',yr:'m_yr',kladd:'m_kladd'}[l];if(n)vid(n,m.x,m.z,.85,tl)}
+ if(l!==q.l){q.l=l;q.sats=false;const n={vakna:'m_vakna',vackt:'m_vakna',traff:'m_aj',radd:'m_radd',yr:'m_yr',kladd:'m_kladd'}[l];if(n)vid(n,m.x,m.z,.85,tl)}
  if(l=='attack'&&m.sats&&!q.sats){q.sats=true;vid('m_arg',m.x,m.z,.75,tl)}
+ if(l=='vackt'&&m.lt>.58&&!q.sats){q.sats=true;vid('m_arg',m.x,m.z,.9,tl)}
  if(m.fl>.75&&!q.fl){q.fl=1;m.s>1.2?vid('tungsmack',m.x,m.z,.6,1.1,16):vid('smack',m.x,m.z,.65,tl,16)}else if(m.fl<.4)q.fl=0;
  if(l=='sov'&&(q.sn-=S.dt)<0){q.sn=1.35;const r=rum(m.x,m.z,5);if(r.d<15)ljud('m_sov'+(q.i++&1),{g:.9*r.g,p:r.p,r:tl*.9})}
  if((m.stot||0)>.7&&!q.st){q.st=1;vid('skoldstot',m.x,m.z,.7)}else if((m.stot||0)<.3)q.st=0;
@@ -111,7 +112,7 @@ function valj(run,dt){const L=band.lage,k=w.kung;
  if(w.lage=='boss'){const K=w.krater;if(K&&!w.film&&K.fas!='vila'){/* musiken är leken: den spelar bara när man ska springa */const n={dans:'stormar',fast:'heja'}[K.fas];L.runda=K.runda;if(n?S.lat!=n:S.lat)musik(n||null,{vid:'nu',ton:.1});return}const h=k.max?k.hp/k.max:1;L.fas=h<.34?2:h<.67?1:0;L.radd=h<.18?1:0;if(S.lat!='boss'){if(!(k.n>0)){if(S.lat!='skugga')musik('skugga',{vid:'nu'})}else if(!K){stick('landar');musik('boss',{vid:'slag'})}}return}
  const lat=w.led.d.lat||'skog';if(w.lyktor)L.ljus=w.lyktor.andel();if(S.lat!=lat)musik(lat);
  // faran: något är vaket i närheten. Den dröjer kvar en stund, så att musiken inte fladdrar
- let far=w.klotar?1:0;if(run)for(const m of w.mon)if(!far&&!m.dod&&!m.T.feg&&!m.T.propp&&['ga','attack','vakna','traff'].includes(m.lage)&&rum(m.x,m.z).d<17)far=1;S.far=far?2.2:S.far-dt;L.fara=S.far>0?1:0;
+ let far=w.klotar?1:0;if(run)for(const m of w.mon)if(!far&&!m.dod&&!m.T.feg&&!m.T.propp&&['ga','attack','vakna','vackt','traff'].includes(m.lage)&&rum(m.x,m.z).d<17)far=1;S.far=far?2.2:S.far-dt;L.fara=S.far>0?1:0;
  const s=Math.max(...w.sp.filter(p=>!p.borta).map(p=>p.s||0)),nara=cl((s-(w.led.gardS-48))/36,0,1);L.kung=k.lage=='skratt'?1:nara;S.ror=w.egna.some(p=>p.v>1.6)?1.4:(S.ror||0)-dt;
  band.satt('fara',L.fara*.95,L.fara?.18:.7);band.satt('kung',L.kung>.5?.9:L.kung,.6);band.satt('ror',run&&S.ror>0?1:.12,.5);const j=w.jakt?.pa?1:0;L.jakt=j;band.satt('jakt',j,j?.25:.8)}
 // platsens eget ljud medan ett klipp går: {sorl, vind, syrsor}, 0 till 1. null = som vanligt
