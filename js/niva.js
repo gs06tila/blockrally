@@ -6,6 +6,8 @@ const KOST=2,VIKT=[1,.97,.92,.84,.75,.70,.65,.62];
 // Öarna sänker mildare än rallyt: bara skärpan (se setQ), ett steg i taget, först när det har gått trögt i ungefär fem sekunder, och aldrig under golvet.
 // En mobil som har fått vila så här länge är sval igen och börjar om på nivån den hade innan den blev varm
 const TROGT=3,VILA=18e4;
+// Nödutgång för en äldre padda: går det under 30 bilder i sekunden så här länge på golvet får den sänka vidare ändå. Suddigare text är bättre än lagg. Det minns den till nästa ö (s.nod)
+const NOD=15e3,NODMS=33.5;
 const TOM={w:0,sum:0,k:0,jamna:0,kort:0};
 export class Niva{
  constructor(las,spara,forsta,max=7,nu=()=>Date.now()){const s=las();Object.assign(this,{spara,max,nu,tak:16.7,jamn:false,lopp:null,golv:max});
@@ -18,26 +20,30 @@ export class Niva{
  till(q,varfor){const f=this.q;this.q=q=Math.max(0,Math.min(this.max,q));if(this.s.fran!=null&&q<=this.s.fran)this.s.fran=null;if(q!==f)this.logg(`${f}→${q} ${varfor}`);return q}
  // lågeffektläget ger 30 bilder i sekunden. Det som händer då säger inget om vad mobilen orkar annars
  get sparlage(){return this.tak>25}
+ // så långt ner får en ö gå
+ get botten(){return Math.min(this.max,Math.max(this.golv,this.s.nod||0))}
  miss(q){if(this.sparlage)return;const s=this.s;s.miss[q]=(s.miss[q]||0)+1;s.vanta[q]=Math.min(12,2**s.miss[q])}
  // före ett lopp. tak: tiden mellan bilderna när inget ritas. ms: tiden att rita en bild på nuvarande nivå. forsok: 0 första gången
- fore(tak,ms,forsok,o){const max=o?this.golv:this.max;if(!forsok){this.tak=tak;if(o){const f=this.s.fran;if(f!=null&&this.nu()-(this.s.slut||0)>VILA){if(f<this.q){this.s.vanta={};return this.till(f,'har vilat')}}if(this.q>max)return this.till(max,'ö')}}const B=this.tak>25?42:26,u=this.q-1;
+ fore(tak,ms,forsok,o){const max=o?this.botten:this.max;if(!forsok){this.tak=tak;if(o){const f=this.s.fran;if(f!=null&&this.nu()-(this.s.slut||0)>VILA){if(f<this.q){this.s.vanta={};return this.till(f,'har vilat')}}if(this.q>max)return this.till(max,'ö')}}const B=this.tak>25?42:26,u=this.q-1;
   if(ms>B){if(forsok&&ms>this.fm*.96){this.lopp=null;return this.till(this.fq,'enklare hjälpte inte')}if(forsok>1||this.q>=max)return this.q;if(!forsok)this.fq=this.q;this.fm=ms;this.jamn=false;this.miss(this.q);if(o)this.minns();return this.till(this.q+(ms>B*2&&!o?2:1),`före start ${ms|0} ms`)}
   if(!forsok&&this.jamn&&u>=0&&!(this.s.vanta[u]>0)&&ms*VIKT[u]/VIKT[this.q]<B*.9){this.jamn=false;return this.till(u,'gick jämnt')}return this.q}
  // under loppet, varje bild. Svarar med ny nivå, -1 för ingen ändring eller -2 för att hoppa över att rita just nu
- bild(ms,namn,o){const max=o?this.golv:this.max;if(ms>400)return-1;const L=this.lopp||(this.lopp={t:0,sen:0,n:0,ner:0,q0:this.q,prov:0,p:[],nasta:0,spar:[],last:this.s.las?.[1]>0&&this.q<=this.s.las[0]+1,...TOM});L.t+=ms;
+ bild(ms,namn,o){const max=o?this.botten:this.max;if(ms>400)return-1;const L=this.lopp||(this.lopp={t:0,sen:0,n:0,ner:0,q0:this.q,prov:0,p:[],nasta:0,spar:[],last:this.s.las?.[1]>0&&this.q<=this.s.las[0]+1&&!(o&&this.q<this.s.las[0])/* finare än så är inte provat, och på en ö får den sänka därifrån */,...TOM});L.t+=ms;
   // skärmen provas i fem bilder utan att något ritas: är det ändå 30 är det lågeffektläge eller värme, och då hjälper det inte att rita enklare
   if(L.prov>0){L.p.push(ms);if(--L.prov)return-2;const m=Math.min(...L.p.slice(2));if(m>25){this.tak=33.3;this.logg('skärmen ger bara 30')}Object.assign(L,TOM);return-1}
   L.n++;if(ms>Math.max(25,this.tak*1.45))L.sen++;
   // en och en halv sekund i taget. Det första efter ett byte räknas inte
   if((L.w+=ms)<350)return-1;L.sum+=ms;L.k++;if(ms>30&&ms<37)L.jamna++;if(ms<22)L.kort=(L.kort||0)+1;if(L.sum<1500)return-1;
-  /* kommer många bilder tätare än 30 i sekunden finns inget tak */if(this.tak>25&&L.kort>L.k*.2){this.tak=16.7;this.logg('inget tak')}let m=L.sum/L.k;const j30=L.jamna>L.k*.9;Object.assign(L,TOM,{w:350});if(L.last)return-1;
+  /* kommer många bilder tätare än 30 i sekunden finns inget tak */if(this.tak>25&&L.kort>L.k*.2){this.tak=16.7;this.logg('inget tak')}let m=L.sum/L.k;const tid=L.sum,j30=L.jamna>L.k*.9;Object.assign(L,TOM,{w:350});
+  if(o&&!L.last&&this.q>=max&&this.q<this.max){L.nod=m>(this.sparlage?38:NODMS)?(L.nod||0)+tid:0;if(L.nod<NOD)return-1;/* hjälper det inte går den tillbaka, se nedan */L.nod=0;L.trogt=[];L.spar.push([this.q,m]);const s=this.s;s.nod=this.q+1;s.fran=Math.max(s.fran??0,this.golv);s.slut=this.nu();return this.byt(L,this.q+1,`${namn} ${m|0} ms, nödutgång`)}
+  if(L.last)return-1;
   if(j30&&!this.sparlage&&L.t>L.nasta){L.nasta=L.t+6e4;L.prov=5;L.p=[];return-2}
   const trog=this.sparlage?m>38:m>23&&!(j30&&this.q>=5&&!L.spar.length);
   if(o){const T=L.trogt||(L.trogt=[]);if(!trog)T.length=0;else{if(T.push(m)<TROGT)return-1;m=T.reduce((a,b)=>a+b)/T.length;T.length=0}}
   if(!trog){if(L.spar.length&&L.ner)L.spar=[];return-1}
   // blev det bättre av de förra stegen? Annars är det något annat än grafiken som tar tid, och då ska den inte offras
   const S=L.spar,hjalpte=!S.length||m<S[0][1]*.92;S.push([this.q,m]);
-  if(!hjalpte&&S.length>2){if(this.q<this.max&&!o)return this.byt(L,this.max,`${namn} ${m|0} ms, provar enklast`);/* den finaste av de nivåer som gick ungefär lika bra som den bästa */const b=Math.min(...S.map(x=>x[1])),q=S.find(x=>x[1]<=b*1.08)[0];for(const[k]of S){delete this.s.vanta[k];this.s.miss[k]=Math.max(0,(this.s.miss[k]||1)-1)}L.last=true;L.ner=0;this.s.las=[q,6];return q===this.q?-1:this.byt(L,q,'enklare hjälpte inte',1)}
+  if(!hjalpte&&S.length>2){if(this.q<this.max&&!o)return this.byt(L,this.max,`${namn} ${m|0} ms, provar enklast`);/* den finaste av de nivåer som gick ungefär lika bra som den bästa */const b=Math.min(...S.map(x=>x[1])),q=S.find(x=>x[1]<=b*1.08)[0];for(const[k]of S){delete this.s.vanta[k];this.s.miss[k]=Math.max(0,(this.s.miss[k]||1)-1)}L.last=true;L.ner=0;this.s.las=[q,6];if(o&&q<this.s.nod)this.s.nod=0;return q===this.q?-1:this.byt(L,q,'enklare hjälpte inte',1)}
   if(this.q>=max)return-1;if(o)this.minns();return this.byt(L,this.q+(m>60&&!o?2:1),`${namn} ${m|0} ms`)}
  // nivån att gå tillbaka till efter vila
  minns(){const s=this.s;s.slut=this.nu();if(s.fran==null||this.q<s.fran)s.fran=this.q}
