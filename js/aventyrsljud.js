@@ -98,7 +98,7 @@ function kungen(k){const l=k.lage;if(l!==S.kung){const f=S.kung;S.kung=l;
  if(k.max&&k.n!==S.kn){if(S.kn!=null&&k.n>S.kn){ljud(k.stor?'landning':'kladdvagg',{g:k.stor?.8:.7});if(k.stor&&R()<.5)ljud('k_mm',{g:.6,d:.3})}S.kn=k.n}}
 // ---------- vilken musik det ska vara ----------
 function valj(run,dt){const L=band.lage,k=w.kung;
- if(w.oppn||w.film?.namn=='inteden')return;/* de filmerna sköter musiken själva */if(w.hem){if(w.film&&w.fas=='kupp')return;/* kuppen sköter klippet själv */L.van=w.fas=='fest'?w.gaster.map(g=>g.char).concat(w.sp.map(p=>p.char)):w.gaster.filter(g=>g.lage=='hemma').map(g=>g.char);L.fest=false;const n=w.fas=='fest'?'fest':'hem';if(S.lat!==n)musik(n);return}
+ if(w.oppn||['inteden','tillmig'].includes(w.film?.namn))return;/* de filmerna sköter musiken själva */if(w.hem){if(w.film&&w.fas=='kupp')return;/* kuppen sköter klippet själv */L.van=w.fas=='fest'?w.gaster.map(g=>g.char).concat(w.sp.map(p=>p.char)):w.gaster.filter(g=>g.lage=='hemma').map(g=>g.char);L.fest=false;const n=w.fas=='fest'?'fest':'hem';if(S.lat!==n)musik(n);return}
  L.van=w.van.map(v=>v.char);
  if(w.lage=='vinst'&&!w.led.d.del){if(w.vT>=0/* fanfaren väntar tills kungen har sagt det han ville säga, se segern() */){if(S.lat!='seger'){musik('seger',{vid:'nu'})}}else if(S.lat)musik(null,{vid:'nu',ton:.5});return}
  if(w.lage=='boss'){const h=k.max?k.hp/k.max:1;L.fas=h<.34?2:h<.67?1:0;L.radd=h<.18?1:0;if(S.lat!='boss'){if(!(k.n>0)){if(S.lat!='skugga')musik('skugga',{vid:'nu'})}else{stick('landar');musik('boss',{vid:'slag'})}}return}

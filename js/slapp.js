@@ -5,7 +5,7 @@
 // En ö räknas bara om alla före den också är klara. Ändra till 2 när ön är färdig och provad.
 export const OARNA=[
  ['Skogssjön',2],
- ['Vinterkvällen',1],
+ ['Vinterkvällen',2],
  ['Vulkanön',0],
  ['Röda kanjonen',0],
  ['Månbasen',0]];

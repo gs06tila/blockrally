@@ -52,7 +52,7 @@ export const KLIPP={
   {T:2.3,vid:'torg',fran:[-1.5,3.2,25],till:[-1.5,4.6,27],se:[0,2.6,8],se2:[0,9,-6],fov:52,gor:[[.1,'ta'],[.25,'ivag'],[.25,'stick','flyr'],[.4,'av','k_skratt1',{g:.8}]]},
   // mörkt och tyst. Men något glimmar i snön
   {T:3.4,vid:'start',fran:[2.2,1.5,9.5],till:[1.4,1.9,9.5],se:[.4,.7,-3],se2:[0,1.7,1.5],fov:46,gor:[[0,'dagen'],[0,'miljo',{vind:.4}],[0,'musik','vinter',{vid:'nu',lage:{ljus:0}}],[.1,'ljus',1,1.2],[.5,'gnista'],[.7,'stick','modig'],[.9,'text','En liten gnista finns kvar.'],[3.3,'text','']]}]},
- // slutet på första delen: hans egen lykta. Någon har tänt den, och han vet inte vad han ska göra
+ // hans egen lykta. Någon har tänt den, och han vet inte vad han ska göra
  inteden:{alltid:1,bilder:(w,r)=>[
   {T:2.6,vid:'lykta',fran:[-1.6,1.9,-6.4],till:[-1.0,1.9,-5.2],se:[.2,1.5,0],fov:44,gor:[[0,'stallJag'],[0,'miljo',{vind:.3}],[0,'musik','ensam',{vid:'nu',ton:.8}],[.2,'text','Vems lykta är det här?'],[.5,'bubbla','jag',['lykta','kung'],1.8,1.1]]},
   {T:3.0,vid:'lykta',fran:[-3.4,1.7,6.6],till:[-3.0,1.8,5.6],se:[-1.3,1.9,-2.4],fov:50,gor:[[0,'text',''],[.05,'kika'],[.2,'stick','ledsen'],[1.3,'av','k_suck',{g:.7}]]},
@@ -61,8 +61,32 @@ export const KLIPP={
   {T:2.6,vid:'lykta',fran:[-2.4,2.6,8],till:[-2.0,3.6,9.5],se:[0,1.8,-6],se2:[0,9,-40],fov:54,gor:[[0,'text',''],[.1,'ivag'],[.1,'stick','flyr'],[.4,'miljo',{vind:.8}]]},
   // barnet tänder den igen, ifall han kommer tillbaka
   {T:3.0,vid:'lykta',fran:[1.5,1.7,-5.6],till:[.9,1.7,-4.6],se:[-.5,1.4,0],fov:42,gor:[[.7,'tand'],[.8,'miljo',{vind:.3}],[1.4,'musik','vinter',{vid:'nu',ton:.8,lage:{ljus:.1}}],[.7,'ljus',1,1],[1.5,'bubbla','jag',['hjarta'],1.2,1.1]]},
+  // och de tar den med sig
+  {T:2.6,vid:'van',mot:'lykta',fran:[1.5,1.6,5.2],till:[1.1,1.5,4.2],se:[0,1.3,0],fov:44,gor:[[0,'taLykta'],[.2,'text','Vi tar med den till honom.'],[.2,'bubbla','van',['lykta','pil','kung'],2.2,1.1]]},
   {T:3.2,vid:'van',mot:'sjo',fran:[3.6,1.5,3.4],till:[3.0,1.6,2.9],se:[0,1.4,0],fov:44,gor:[[.2,'mjau'],[.9,'text','Hör du? Någon jamar där borta.'],[.9,'bubbla','van',w.annan!=null?[w.annan,'jam']:['utrop'],2,1.2]]},
   {T:3.0,vid:'lykta',fran:[0,4.2,10],till:[0,6.5,7],se:[0,3,-10],se2:[0,7,-60],fov:52,gor:[[0,'text',''],[.3,'mjau'],[.3,'stick','modig']]}]},
+ // den andra katten blir fri, och de två hittar varandra igen
+ aterse:{alltid:1,bilder:[
+  {T:1.3,vid:'van',mot:'jag',fran:[1.8,1.0,5.6],till:[1.2,1.2,4.6],se:[0,2,0],blick:1,fov:46,gor:[[.35,'bubbla','van',['utrop'],.8,1.1],[1.29,'motas']]},
+  {T:2.8,vid:'van',mot:'kompis',fran:[-6.2,1.7,1.0],till:[-5.2,1.5,.9],se:[0,1.25,.85],fov:44,gor:[[.25,'prata','van','vinst'],[.7,'prata','kompis','glad'],[.5,'bubbla','van',['hjarta'],1.9,1.1],[.6,'stick','modig'],[.9,'hoppa2']]},
+  {T:2.4,vid:'kompis',mot:'van',fran:[2.6,1.5,-2.2],till:[2.2,1.4,-1.7],se:[0,1.1,.3],fov:46,gor:[[0,'vand2'],[.2,'bubbla','kompis',['lykta','pil','kung'],2,1.1],[.2,'text','Kom, nu går vi till kungen!'],[1.0,'prata','kompis','hej',{g:.6}]]},
+  {T:1.1,vid:'jag',mot:'van',fran:[2.0,1.7,3.7],till:[1.6,1.6,3.1],se:[0,1.3,0],blick:1,fov:42,gor:[[0,'text',''],[.05,'prata','jag','vinst'],[.05,'jubla']]}]},
+ /* Slutet på vinterön. Isen är borta och han är liten igen, i mörkret, precis som utanför fönstret. Då kommer någon med ett ljus, och det är hans.
+    Allt ska gå att förstå utan ord: mörkt, ett ljus som närmar sig, hans ansikte, och så hela himlen */
+ tillmig:{alltid:1,bilder:(w,r)=>[
+  {T:4.75,vid:'smit',mot:'jag',fran:[8.2,2.0,6.6],till:[3.4,1.25,4.4],se:[0,3.2,0],se2:[0,1.1,0],fov:50,fov2:46,hand:1,gor:[[1.65,'skaka',1.4],[2.4,'morker'],[2.4,'ljus',.55,1.8],[2.6,'miljo',{vind:.5}]]},
+  {T:3.2,vid:'smit',mot:'jag',fran:[-3.6,1.6,4.4],till:[-4.6,2.6,6.8],se:[0,.9,0],se2:[0,1.4,-1],fov:46,gor:[[0,'musik','ensam',{vid:'nu',ton:1.2}],[.6,'bubbla','kung',['ledsen'],1.6,1.1],[1.4,'av','k_suck',{g:.8}]]},
+  // vännen har burit den hela vägen
+  {T:2.7,vid:'van',mot:'smit',fran:[-2.2,1.5,4.3],till:[-1.7,1.4,3.5],se:[-.5,1.15,0],fov:46,gor:[[.3,'bubbla','van',['lykta','pil','kung'],1.9,1.05],[.4,'prata','van','hej',{g:.5}],[2.0,'ge']]},
+  // bakom hans rygg: ett ljus som kommer närmare
+  {T:3.2,vid:'smit',mot:'jag',fran:[2.7,1.9,-3.4],till:[2.2,1.7,-2.6],se:[.1,.9,2.6],fov:48,gor:[[.9,'spela','kung','upptackt'],[1.6,'spela','kung','langta']]},
+  {T:3.6,vid:'smit',mot:'jag',fran:[2.0,1.3,3.7],till:[1.7,1.2,3.2],se:[.25,1.0,.1],fov:40,gor:[[0,'spela','kung','langta',{mjuk:.01,t:.6}],[.3,'text','Den där … är den till mig?'],[1.7,'bubbla','kung',['lykta','pil','ledsen'],1.7,.9]]},
+  {T:2.2,vid:'jag',mot:'smit',fran:[-1.7,1.5,2.3],till:[-1.4,1.4,1.9],se:[0,1.2,0],fov:46,gor:[[0,'text',''],[.2,'bubbla','jag',['hjarta'],1.7,1.0],[.3,'prata','jag','glad',{g:.7}]]},
+  // han tar den, och då händer det något med himlen
+  {T:4.2,vid:'smit',mot:'jag',fran:[1.9,1.1,3.0],till:[2.4,.9,4.8],se:[.1,1.1,.2],se2:[0,2.4,-1],fov:42,fov2:56,gor:[[.15,'far'],[.8,'ljus',1,2.4],[1.0,'norrsken',1.1],[1.1,'varm'],[1.2,'musik','vinter',{vid:'nu',ton:.8,lage:{ljus:1}}],[2.4,'bubbla','kung',['hjarta'],1.4,1.0]]},
+  // alla ser på honom. Så glad får ingen se honom, så han smiter. Men lyktan tar han med sig
+  {T:1.5,vid:'smit',mot:'jag',fran:[1.7,1.3,3.7],till:[1.5,1.3,3.3],se:[0,1.1,0],fov:42,hand:1,gor:[[.1,'spela','kung','upptackt'],[.15,'bubbla','kung',['utrop'],.8,1.0],[.2,'av','k_va',{g:.8}],[.8,'spela','kung','haller',{mjuk:.1}]]},
+  {T:4.6,vid:'smit',mot:'jag',fran:[-1.7,1.6,8.0],till:[-2.1,1.0,10],se:[0,1.4,0],se2:[0,0,0],blick:1,fov:52,fov2:58,gor:[[.1,'flyg'],[.15,'av','k_fniss',{g:.9}],[.4,'norrsken',2.0],[1.6,'svar','glad',2,.5]]}]},
  // kungen står i vägen med pokalen, skrattar och smiter
  flyr:{bilder:[
   {T:1.6,vid:'kung',mot:'jag',fran:[2.4,1.1,11.8],till:[1.4,1.4,10.4],se:[0,3.2,0],fov:46,lut:-5,hand:1},

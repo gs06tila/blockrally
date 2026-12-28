@@ -1,7 +1,7 @@
 // Berättelsen medan man spelar. Varje ö har en lista, RESA.hander, med när något händer och vad.
 // Allt berättas med figurerna, ljud och bilder i pratbubblor, så att den som inte kan läsa förstår.
 import {sfx,say} from './audio.js';
-import {tala,stick} from './aventyrsljud.js';
+import * as LJUD from './aventyrsljud.js';const{tala,stick}=LJUD;
 import {bubbla,skylt} from './resa.js';
 import {cl} from './gele.js';
 // när: borjan, s15 (någon har kommit 15 meter), dog0 (monster 0 är borta), bur1 (bur 1 är öppnad), klot (nära klotbacken), slott (inne på gården)
@@ -32,7 +32,14 @@ export const HANDER={
  'vännen ropar'(w){const b=w.bur[0];if(!b||b.dod)return;say(b.char,'hej');w.visaBubbla(b,[b.char,'is','utrop'],3);w.blick({x:b.x,y:b.y,z:b.z},2);w.senare(3.4,()=>!b.dod&&w.visaBubbla(w.sp[0],['lykta','snoboll','pil',b.char],3.6))},
  // den som blev fri hör att någon fattas
  'vännen fri'(w){const v=()=>w.van[0];w.senare(.5,()=>v()&&w.visaBubbla(v(),['hjarta'],1.6));const m=w.murar.find(q=>q.v===0);if(m)w.senare(1.5,()=>w.blick(m,1.5));if(w.annan!=null)w.senare(4,()=>{say(w.annan,'hej',{g:.22});v()&&w.visaBubbla(v(),[w.annan,'jam'],3)})},
- 'inte den'(w){const l=w.lyktor.l.find(l=>l.kung);w.klipp('inteden',{lykta:{x:l.x,y:l.y0,z:l.z,h:Math.PI},sjo:{x:w.led.d.slott[0],y:l.y0,z:w.led.d.slott[1]-60,h:Math.PI},van:w.van[0]||w.sp[1]||w.sp[0],l},()=>w.delSlut())}};
+ 'inte den'(w){const l=w.lyktor.l.find(l=>l.kung);w.klipp('inteden',{lykta:{x:l.x,y:l.y0,z:l.z,h:Math.PI},sjo:{x:w.led.d.slott[0],y:l.y0,z:w.led.d.slott[1]-60,h:Math.PI},van:w.van[0]||w.sp[1]||w.sp[0],l},()=>{})},
+ // ---- isen, backen och Missan ----
+ 'vid isen'(w){const l=w.lyktor.l.find(l=>l.kung);/* hans lykta tänds om någon sprang förbi den, så att alla får se vems den är */if(!l.tand)w.lyktor.tand(l,null,false);w.senare(.6,()=>w.lage=='kor'&&w.van[0]&&w.visaBubbla(w.van[0],['utrop','is'],1.8))},
+ // han står mitt på isen och skrattar, tar sats och halkar
+ 'kungen halkar'(w){const k=w.kung;if(w.slador.start_)return;const a=punkt(w,302),b=punkt(w,316);k.pts=[];k.stall(...a);w.visaBubbla(k,['haha'],1.2);sfx.mega({r:.7,g:.5});const kvar=()=>w.lage=='kor'&&!w.slador.start_&&!w.film;w.senare(1.3,()=>{if(!kvar())return;k.stanna=false;k.pts=[[b[0],b[1],1]];k.nasta();k.stanna=true;LJUD.ljud('k_radd',{g:.9})});w.senare(2.85,()=>{if(!kvar())return;k.byt('yr');w.bst(k.x,k.y+.4,k.z,30,8,[[1,1.05,1.2],[.8,.9,1.1]],.4,0,8);sfx.thud(.8)});w.senare(4.9,()=>{if(!kvar()||k.lage!='yr')return;w.visaBubbla(k,['utrop'],.8);k.ivag([])})},
+ // kungen sitter på sin stora släde. Bredvid står en till var och en
+ 'kungen har en släde'(w){const k=w.kung,q=w.slador.k;if(w.slador.start_)return;k.pts=[];k.stanna=false;k.stall(q.x,q.z);k.y=q.y+w.slador.sits;w.visaBubbla(k,['haha'],1.5);sfx.mega({r:.7,g:.5});const p=w.slador.p[w.egna[0].i];w.blick({x:p.x,y:p.y,z:p.z},1.9);w.senare(2.6,()=>!w.slador.start_&&w.visaBubbla(w.van[0]||w.sp[0],['pil','kung','utrop'],2.4))},
+ 'äntligen'(w){const v=w.van.find(q=>q.char===w.bur[1].char);w.senare(.5,()=>v&&w.visaBubbla(v,['hjarta'],1.6));const m=w.murar.find(q=>q.v===1);if(m)w.senare(1.4,()=>w.blick(m,1.5));w.senare(3.6,()=>v&&w.lage=='kor'&&w.visaBubbla(v,['kung','lykta','utrop'],2.8))}};
 
 // ---------- pratbubblor: följer den som pratar (ett ting med x, y, z) ----------
 const hojd=o=>o.kung?Math.max(2.2,o.s*2.45):o.smaltbar?3.4:o.bur?4.9:o.T?o.T.s*2+(o.u.hatt||o.u.mossa?1.0:.25)+(o.lage=='sov'?0:.85):o.van?2.5:2.6*(o.big||1);
