@@ -115,6 +115,6 @@ export const BREVVERB={
  tappa(f){const T=f.w.brevet;T.tapp=0;T.tv=1.0},
  // lavan ligger långt där nere när han kör utför berget
  dystra(f){const T=f.w.brevet;f.w.sp.forEach(p=>{if(p!==f.w.egna[0]&&!p.borta)T.st(p,-1.45,T.K.z-NARA-.35)});for(const q of[...f.w.sp,...f.w.van])if(q.f){q.f.akt='ledsen';q.re='ledsen'}},
- sjunker(f){f.w.lava.satt(f.w.led.d.lava);const T=f.w.brevet,B=T.B;while(Math.hypot(B.x-BERG.x,B.z-BERG.z)<37.5){B.x+=Math.sin(B.h)*.5;B.z+=Math.cos(B.h)*.5}/* klippet hoppar över kraterkanten */B.y=-99;B.y0=null;B.vy=0;T.bilSteg(0)},
+ sjunker(f){f.w.lava.satt(f.w.led.d.lava);const T=f.w.brevet,B=T.B;while(Math.hypot(B.x-BERG.x,B.z-BERG.z)<37.5){B.x+=Math.sin(B.h)*.5;B.z+=Math.cos(B.h)*.5}/* klippet hoppar över kraterkanten */B.y=-99;B.y0=null;B.vy=0;T.steg(0);f.w.kung.efter(0)},
  blirarg(f){const k=f.w.kung;k.u.fig.spela('arg',{om:1});k.u.m.userData.elak.value=1},
- ibilen(f){const T=f.w.brevet,k=f.w.kung;k.ivagMed();k.u.fig.spela('korbil',{om:1,mjuk:.01});k.u.m.userData.elak.value=1;T.lage='bil';T.B.t=0;LJUD.ljud('bilstart',{g:.9})}};
+ ibilen(f){const T=f.w.brevet,k=f.w.kung;k.ivagMed();k.u.fig.spela('korbil',{om:1,mjuk:.01});k.u.m.userData.elak.value=1;T.lage='bil';T.B.t=0;/* kungen sitter i bilen redan i klippets första bildruta */T.steg(0);k.efter(0);LJUD.ljud('bilstart',{g:.9})}};

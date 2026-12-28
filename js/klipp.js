@@ -118,9 +118,9 @@ export const KLIPP={
   // tårtbiten faller och går sönder
   {T:1.3,vid:'smit',mot:'jag',fran:[1.7,1.15,5.2],till:[1.8,1.05,4.9],se:[.35,.55,1.0],fov:46,gor:[[.05,'tappa'],[.3,'ljus',.85,1]]},
   {T:3.4,vid:'smit',mot:'jag',fran:[1.2,1.6,4.9],till:[.7,1.5,4.0],se:[0,.92,.2],fov:44,gor:[[0,'spela','kung','ledsen'],[0,'musik','ensam',{vid:'nu',ton:.5}],[.2,'text','Jaha. Ni kom bara för pokalen.']]},
-  {T:2.5,vid:'smit',mot:'jag',fran:[-3.3,1.6,4.5],till:[-2.9,1.5,4.0],se:[0,1.15,0],fov:44,lut:-5,hand:1,gor:[[0,'text',''],[.05,'blirarg'],[.65,'skaka',1],[.5,'text','Då får ni ingen fest!'],[.6,'musik','kupp',{vid:'nu'}]]},
+  {T:2.5,vid:'smit',mot:'jag',fran:[-3.3,1.6,4.5],till:[-2.9,1.5,4.0],se:[0,1.15,0],fov:44,lut:-5,hand:1,gor:[[0,'text',''],[.05,'blirarg'],[.65,'skaka',1],[.5,'text','Då får ni ingen fest!'],[.6,'musik','kupp',{vid:'nu'}],/* när bilden är slut, så att han sitter i bilen från första rutan */[9,'ibilen']]},
   // iväg över kanten, med lyktan där bak och brevet på stolpen
-  {T:1.9,vid:'bil',fran:[5.4,2.0,3.6],till:[5.0,2.5,4.4],se:[0,1.7,0],blick:1,fov:54,gor:[[0,'text',''],[.02,'ibilen'],[.1,'stick','flyr'],[.1,'ljus',1,1],/* först när bilden är slut */[9,'sjunker']]},
+  {T:1.9,vid:'bil',fran:[5.4,2.0,3.6],till:[5.0,2.5,4.4],se:[0,1.7,0],blick:1,fov:54,gor:[[0,'text',''],[.1,'stick','flyr'],[.1,'ljus',1,1],/* först när bilden är slut */[9,'sjunker']]},
   {T:3.4,vid:'bil',fran:[-9,5,4],till:[-10,8,9],se:[0,1.4,0],blick:1,fov:50,fov2:40,gor:[[0,'av','bilbort',{g:.9}],[.3,'text','Han kör mot Röda kanjonen!'],[3.3,'text','']]},
   {T:2.6,vid:'jag',mot:'smit',fran:[-1.2,1.8,-5.4],till:[-1.0,1.9,-6.4],se:[.6,1.9,0],fov:50,gor:[[0,'dystra'],[.2,'bubbla','jag',['kung','ledsen'],2,1.05],[1.9,'stick','modig']]}]},
  // slottsgården: kungen hoppar ner från tronen
