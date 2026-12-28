@@ -1,22 +1,25 @@
 // Slutet på vinterön: lyktan som var hans. Vännen bär med sig den från sjön, och när kungen har krympt räcker barnet den till honom.
 // Klippet heter tillmig och står i klipp.js. Här finns lyktan, var alla står och norrskenet.
+import * as THREE from 'three';
 import {cl,ang,rgb,R} from './gele.js';
 import {sfx,say} from './audio.js';
 import * as LJUD from './aventyrsljud.js';
 import {norr} from './sky.js';
 import {Lyktor as Form} from './vinter.js';
-const mj=x=>{x=cl(x,0,1);return x*x*(3-2*x)},lp=(a,b,k)=>a+(b-a)*k,LANGT=5.6,NARA=2.9,STORLEK=1.15;
+const mj=x=>{x=cl(x,0,1);return x*x*(3-2*x)},lp=(a,b,k)=>a+(b-a)*k,LANGT=5.6,NARA=2.9,STORLEK=1.0,V=new THREE.Vector3(),HAND=new THREE.Vector3(1.64,.74,.40);
 /* lage: null (hänger kvar vid sjön), van (vännen bär den), jag (barnet bär den), kung (hans egen) */
 export class Tillmig{
  constructor(w){this.w=w;this.lage=null;this.F=new Form(w.root,[{x:0,y:-60,z:0,s:STORLEK}],'kungslykta');this.F.satt(0,1,true);this.sken=0;this.flyg=null;norr.value=0}
  // från och med nu är lyktan med på resan, och stolpen vid sjön står tom
  med(){const Y=this.w.lyktor;Y.K.tagen=true;Y.kungG.visible=Y.glas.visible=false;this.lage='van'}
+ // kungens hand, där bygeln hänger. Rörelsen 'haller' lyfter armen åt sidan så att lyktan går fri från kroppen
+ handen(k){if(!this.punkt){this.punkt=new THREE.Object3D();this.punkt.position.copy(HAND);k.u.fig.fast('hand_H',this.punkt)}this.punkt.updateWorldMatrix(true,false);const v=V.setFromMatrixPosition(this.punkt.matrixWorld);this.w.root.worldToLocal(v);return[v.x,v.y-.10,v.z]}
  // var lyktans bygel ska vara just nu
- plats(){const w=this.w,k=w.kung;if(this.lage=='kung'){const s=Math.sin(k.h),c=Math.cos(k.h),o=k.o.position;/* i luften hänger den under honom, så att man ser ljuset hela vägen upp */const u=this.flyg?mj((this.flyg.t-.5)/.8):0,f=.98*(1-u),e=.42*(1-u);return[o.x+s*f-c*e,o.y+lp(1.28,.08,u),o.z+c*f+s*e,k.h]}
+ plats(){const w=this.w,k=w.kung;if(this.lage=='kung')return[...this.handen(k),k.h]
   const p=this.lage=='jag'?w.egna[0]:w.van[0]||w.egna[0],g=p.f.g,h=p.slade?p.h:g.rotation.y,s=Math.sin(h),c=Math.cos(h),u=this.lage=='jag'?[.80,1.42,-.30]:[.72,1.36,-.34];return[g.position.x+s*u[0]+c*u[2],g.position.y+u[1],g.position.z+c*u[0]-s*u[2],h]}
  steg(dt){const w=this.w,k=w.kung;if(this.pa)this.scen(dt);norr.value+=(this.sken-norr.value)*(1-Math.exp(-dt*.9));
   if(!this.lage){return}const[x,y,z,h]=this.plats(),q=this.p||(this.p={x,y,z}),nu=w.t-(this.byttT??-9),e=this.byttT!=null&&nu<.7?mj(nu/.7):1;/* lyktan räcks över i en liten båge */
-  if(e<1){q.x=lp(this.fran.x,x,e);q.y=lp(this.fran.y,y,e)+Math.sin(e*Math.PI)*.25;q.z=lp(this.fran.z,z,e)}else{q.x=x;q.y=y;q.z=z}
+  if(e<1){q.x=lp(this.fran.x,x,e);q.y=lp(this.fran.y,y,e)+Math.sin(e*Math.PI)*.25;q.z=lp(this.fran.z,z,e);if(this.lage=='kung'){/* i en båge utanför hans kropp */const b=Math.sin(e*Math.PI)*.75;q.x+=(Math.cos(k.h)*.75+Math.sin(k.h)*.5)*b;q.z+=(Math.cos(k.h)*.5-Math.sin(k.h)*.75)*b}}else{q.x=x;q.y=y;q.z=z}
   this.F.flytta(0,q.x,q.y,q.z,h);this.F.steg(dt);if(R()<dt*5)w.P.add(w.C.x+q.x,w.C.y+q.y-.5,w.C.z+q.z,(R()-.5)*.5,.5,(R()-.5)*.5,.8,.09,2.4,1.5,.5,1,2,1)}
  till(l){this.fran={...(this.p||this.w.egna[0])};this.byttT=this.w.t;this.lage=l}
  // ---- slutet ----

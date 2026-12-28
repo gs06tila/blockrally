@@ -28,6 +28,8 @@ const s=Math.sin,ab=Math.abs;
 /* Rörelserna. k: kanalerna (figur.js) som kurvor [tid,värde, ...] eller som funktioner av tiden. m: minen, eller minerna [[från tid,min], ...].
    slinga: börjar om. sen: vad som kommer efter. mjuk: hur lång tid det tar att glida in i den */
 // kungens armar i vila: hänger lite framåt, som på någon som är ledsen men inte vill visa det
+// lyktarmen: så högt lyfter kungen den, och så mycket lutar han sig åt andra hållet, för att lyktan ska gå fri
+const LYFT=1.10,BORT=.13;
 const HANG={VU:-.12,HU:-.12,VL:.1,HL:.1,VX:.15,HX:.15};
 // så långt ner flyttas en vän med ben för att rumpan ska vila på dynan
 const AKY=-.36;
@@ -102,7 +104,9 @@ export const KLIPP={
   // Jag ville ju bara vara med. Ser upp på dem som vann, vågar inte, tittar ner och drar in luft så att det darrar
   ledsen:{T:4.2,mjuk:.5,m:[[0,'radd'],[.5,'orolig'],[1.1,'ledsen'],[2.5,'grater']],k:{q:[0,0,.6,-.02,1.3,-.10,1.9,-.12,2.1,-.06,2.2,-.09,2.35,-.04,2.45,-.08,2.7,-.02,3.2,-.14,4.2,-.13],nick:[0,-.05,.7,.02,1.3,.20,1.8,.22,2.5,.02,3,.05,3.6,.24,4.2,.22],huv:[0,0,1.3,.10,2.4,-.12,3.4,-.08,4.2,.06],boj:[0,0,1.4,.06,2.6,-.05,4.2,.03],VU:[0,.1,.8,-.35,4.2,-.4],HU:[0,.1,.8,-.35,2.3,-.3,2.8,.05,3.3,-.38],HL:[0,.2,1.2,.3,2.2,.4,2.8,.75,3.4,.3],HX:[0,.2,2.2,.4,2.8,1.1,3.4,.4],HB:[0,0,2.2,.1,2.8,.75,3.3,.1],VL:.35,VX:.7,by:[0,.25,1,.1,1.4,-.7,2.1,-.65,2.5,.5,3.1,.4,3.5,-.6],bx:[0,0,1.4,.25,2.1,.2,2.5,0,3.4,-.25]}},
   // håller sin egen lykta framför sig, tittar på den, tittar upp och ler
-  haller:{slinga:1,T:5,mjuk:.35,m:[[0,'forvanad'],[.7,'ler'],[1.6,'glad'],[3.6,'ler']],k:{q:t=>.05*s(t*3.2),VL:1.05,VU:.12,VB:.35,HL:.1,HU:.25,HB:.2,nick:[0,.18,1.2,.20,1.9,-.10,3.2,-.08,4,.16,5,.18],boj:t=>.05*s(t*1.7),huv:[0,.1,1.5,-.12,3,.12,5,.1]}},
+  haller:{slinga:1,T:5,mjuk:.35,m:[[0,'forvanad'],[.7,'ler'],[1.6,'glad'],[3.6,'ler']],k:{q:t=>.02+.03*s(t*3.2),VL:.35,VU:t=>.10+.06*s(t*2.1),VX:.3,VB:.1,HL:.25,HU:t=>LYFT+.04*s(t*3.2),HB:-.75,HX:.1,AL:.62,nick:[0,.10,1.2,.08,1.9,-.08,3.2,-.06,4,.08,5,.10],vrid:[0,.22,1.5,.25,2.1,-.08,3.3,-.05,3.9,.22,5,.22],bx:[0,.5,1.5,.55,2.1,-.1,3.3,0,3.9,.5,5,.5],boj:t=>BORT+.03*s(t*1.7),huv:[0,.06,1.5,-.06,3,.08,5,.06]}},
+  // någon såg honom vara glad: han rycker till men släpper inte lyktan
+  hallervid:{T:.7,mjuk:.06,sen:'haller',m:'forvanad',k:{q:[0,.02,.09,-.08,.2,.16,.38,0,.7,.02],y:[0,0,.09,0,.24,.22,.42,0],VL:.2,VU:[0,.1,.2,.9,.7,.5],VB:.3,HL:.25,HU:[0,LYFT,.2,LYFT+.12,.7,LYFT],HB:-.75,HX:.1,AL:.62,boj:BORT,vrid:.10}},
   // på festen, utanför portarna: tittar längtansfullt, trampar, höjer handen för att vinka men ångrar sig, och suckar
   langta:{slinga:1,T:8,mjuk:.4,m:[[0,'orolig'],[1.2,'ler'],[2.9,'orolig'],[4.6,'ledsen'],[7,'orolig']],k:{q:[0,0,.4,-.05,.8,.01,1.2,-.05,1.6,.04,3.3,0,4.2,.02,4.9,.12,5.9,-.13,7.2,-.06,8,0],boj:[0,0,.4,.13,.9,-.13,1.4,.10,2,0,4.8,0,6,.06,7.2,.05,8,0],rz:[0,0,.4,.05,.9,-.05,1.4,.04,2,0],huv:[0,.08,1.6,.16,3,.14,3.5,-.05,6,.1,8,.08],nick:[0,0,1.6,-.12,3,-.10,3.6,.10,4.9,-.03,5.9,.2,7.2,.14,8,0],hals:[0,0,1.6,-.1,3,0],HU:[0,-.2,1.7,-.2,2.3,.45,2.8,.5,3.4,-.2],HL:[0,.2,1.7,.2,2.3,.55,2.8,.5,3.4,.2],HB:[0,.1,1.7,.1,2.25,.7,2.45,.4,2.65,.8,2.85,.45,3.4,.05],VU:-.3,VL:.3,VX:.5,HX:.3,by:[0,.15,1.6,.35,3,.3,3.5,-.4,4.8,.3,5.8,-.6,7.4,-.4,8,.15],bx:[0,-.1,.8,.15,1.6,0,3.4,.3,4.8,0,6,-.2,8,-.1]}},
  },
