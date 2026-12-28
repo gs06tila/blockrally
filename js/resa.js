@@ -15,7 +15,7 @@ const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),TAU=Math.PI*2,sm=(a,b,x)=>{x=cl((x-a
  mon     monster: [sort (se TYPER i monster.js), x, z, beteende]. sov, vakt, gomd (i en buske), kast eller propp (spärrar en bro)
  teckningar [hur långt in på stigen, sida, bild ur teckning.js]
  tuffare [från vilket besök, numret på monstret, ny sort]
- gummi, plat, paket   studsmattor, svävande öar [x, z, höjd över marken] och paket [x, z, vapnet första gången]
+ gummi, plat, paket   studsmattor, svävande öar [x, z, höjd över marken] och paket [x, z, vapnet första gången, 1 = bara för den som har det svårt]
  guld    gömda guldkronor [x, z, höjd över marken]
  klot    backen där kungen rullar geléklot: från och till (meter längs stigen)
  mal     vart pilen pekar, i ordning
@@ -39,7 +39,7 @@ export const RESA={
   mon:[[0,0,37,'sov'],[4,-10.2,50,'gomd'],[4,-.6,57,'gomd'],[0,-16,82,'vakt'],[0,-6,73,'sov'],[4,-22.5,74,'gomd'],[6,10.6,123.6,'propp'],[5,32,156,'vakt'],[2,31,168,'kast'],[0,19,163,'sov'],[3,14.6,153,'sov'],[4,12.8,186.5,'gomd'],[0,-3,207,'vakt'],[5,-20,230,'vakt'],[2,-24,243,'kast'],[1,-17.5,238,'sov']],
   tuffare:[[1,3,5],[1,9,2],[1,13,1],[2,1,2],[2,7,1],[2,15,5]],
   gummi:[[-18,69.5],[18.5,146.5],[-30,271],[-7,271]],plat:[[-22.2,69.5,4.4],[14.6,153,4.4],[-34,277,4.6],[-2,277,4.6]],
-  paket:[[2.4,21,'pie'],[-9,67,'bubbles'],[21,152,'fireworks'],[14,186,'pie'],[-11,221,'bubbles'],[-17,257,'fireworks']],
+  paket:[[2.4,21,'pie',1],[-9,67,'bubbles'],[21,152,'fireworks',1],[14,186,'pie'],[-11,221,'bubbles',1],[-17,257,'fireworks']],
   guld:[[0,-9.4,.4],[-22.2,69.5,7.7],[18.5,146.5,6.4],[-34,277,7.9],[-18,300.2,.5]],
   teckningar:[[66,1,'utanfor'],[178,-1,'brev'],[262,1,'drom']],
   klot:[196,228],
@@ -62,7 +62,7 @@ export const RESA={
   mon:[[0,4,87,'vakt'],[4,-8,93,'sov'],[4,-4,101,'sov'],[0,-16,120,'vakt'],[4,-10,118,'sov'],[0,-7,129,'vakt'],[1,15,186,'vakt'],[2,17,204,'kast'],[0,5,189,'sov'],[4,17,178,'sov'],[4,7,204,'sov'],[3,4,226,'sov'],[4,2,294,'sov'],[0,-26,300,'vakt'],[4,-20,310,'sov'],[0,-60,335,'vakt']],
   tuffare:[[1,1,0],[1,8,5],[2,3,5],[2,0,1]],
   gummi:[[-11,34],[23.5,194]],plat:[[-10.8,38.5,4.4],[22.2,198.6,4.4]],
-  paket:[[-4,19,'pie'],[-12,107,'bubbles'],[8,178,'fireworks'],[4,234,'pie'],[-30,304,'bubbles'],[-79,345.5,'fireworks'],[-20,376,'pie']],
+  paket:[[-4,19,'pie',1],[-12,107,'bubbles'],[8,178,'fireworks',1],[4,234,'pie'],[-30,304,'bubbles',1],[-79,345.5,'fireworks'],[-20,376,'pie',1]],
   guld:[[0,-7.4,.4],[-10.8,38.5,7.7],[22.2,198.6,7.7],[8,276,.5],[31.5,392,.5]],
   teckningar:[[53,1,'fonster'],[112,1,'fodelsedag'],[243,-1,'slocknat']],
   klot:[9998,9999],
@@ -74,7 +74,7 @@ export const RESA={
    ...[[2,100,8],[12,97,7],[21,94,7],[31,91,7],[40,88,7],[49,86,7],[60,80,7.5],[53,62,6],[20,60,6],[-4,57.5,6],[-28,55,6],[-50,50,7],[-34,42,5.5],[-6,37,5.5],[6,31,6.5]].map(([a,r,w],i)=>paBerget(a,r,w,i<6?0:i<11?4:0,i<6?4:i<11?0:4)),[0,252,8,42.5,1,1],[0,272,19,42,1,1]],
   bro:[],strom:[4,9],sjunker:[9],pust:[[13,0],[15,0],[18,6.5]],jakt:[270,436],sand:0,gard:27,slott:[0,284],
   bur:[[21.5,103,'paket']],mur:[{p:[19.6,118.5],v:0}],mon:[[0,0,37,'sov'],[4,-7,45,'sov'],[4,1,86,'sov'],[0,7,103,'vakt'],[0,16,111,'vakt'],[4,22,125,'sov'],[4,42,195,'sov'],[0,60,214,'vakt'],[4,36,219,'sov'],[4,8,216,'sov'],[0,-16,218,'vakt'],[4,-36,236,'sov'],[4,-14,241,'sov']],
-  gummi:[],plat:[],paket:[[3,22,'pie'],[4.5,97,'bubbles']],guld:[[0,-7,.4],[16.8,97,.5],[6.9,150.2,.5],[51.4,203.6,7.3]/* mitt i flykten över den andra strömmen */,[-33.9,243.7,.5]],teckningar:[[35,1,'dukat'],[84,-1,'brevlada'],[345,-1,'ensambord']],klot:[9998,9999],
+  gummi:[],plat:[],paket:[[3,22,'pie',1],[4.5,97,'bubbles']],guld:[[0,-7,.4],[16.8,97,.5],[6.9,150.2,.5],[51.4,203.6,7.3]/* mitt i flykten över den andra strömmen */,[-33.9,243.7,.5]],teckningar:[[35,1,'dukat'],[84,-1,'brevlada'],[345,-1,'ensambord']],klot:[9998,9999],
   vimplar:[17,38,96,132,182,266,342,420],brev:[[-3,9,.4],[-8,31,-.3],[9,92,.5],[10,150,-.4],[66.5,228,.6]],
   mal:[['bur',0],['kung']],
   hander:[['borjan','till festen'],['s14','kungen bjuder',30],['s50','vid lavan'],['alla91','lavan stiger',.35],['bur0','paketet öppet'],['alla297','kungen häller'],['s376','kungen kastar',411],['slott','kungen kommer']]}};

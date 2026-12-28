@@ -21,12 +21,16 @@ export const SMAK={skog:['#35e020','#7dff4a','KUNG GELÉ!',0],vinter:['#1fa8ff',
 export const HEMO={skog:[2,3,4],vinter:[8,1],vulkan:[5],oken:[6],rymd:[7]},RESERV=[0];
 export const VANNER=[...Object.values(HEMO).flat(),...RESERV];
 /* Vilka som sitter på ön. Spelar någon som en av dem fylls platsen av reserven, och sedan av den som sitter längst bort.
+   Den som redan är fri, eller som barnen har spelat, sitter inte i en bur igen första gången ön spelas: då skulle den finnas både hemma och här.
    Den sista ön kan därför stå utan vän: där är det kungen själv som ska få komma med */
-export function burade(id,upptagna){const l=Object.entries(HEMO).map(([k,v])=>[k,v.map(c=>upptagna.includes(c)?-1:c)]),r=RESERV.filter(c=>!upptagna.includes(c));l.forEach(([,v],i)=>v.forEach((c,j)=>{if(c>=0)return;let n=r.shift();for(let k=l.length-1;n==null&&k>i;k--){const w=l[k][1],q=w.findLastIndex(c=>c>=0);if(q>=0){n=w[q];w[q]=-2}}v[j]=n??-2}));return(l.find(q=>q[0]==id)?.[1]||[]).filter(c=>c>=0)}
+export function burade(id,spelar,fria=[],klar=false){const egna=HEMO[id]||[],l=Object.values(HEMO),sist=l[l.length-1]===egna;
+ // de som ännu inte är fria, reserven först och sedan de som sitter längst bort. När ön spelas om tas i stället de vanliga vännerna, så att ingen från en senare ö råkar räddas här
+ const ny=c=>!spelar.includes(c)&&!fria.includes(c),kvar=[...RESERV,...l.slice().reverse().flatMap(v=>v.slice().reverse())].filter(c=>!egna.includes(c)),ut=egna.map(c=>klar&&!spelar.includes(c)||ny(c)?c:-1);
+ const fyll=f=>{for(const c of f){const j=ut.indexOf(-1);if(j<0)return;if(!ut.includes(c)&&!spelar.includes(c))ut[j]=c}};if(klar)fyll(kvar.filter(c=>fria.includes(c)));fyll(kvar.filter(ny));/* alla är redan fria: då har kungen tagit någon av dem igen */if(!sist)fyll([...egna,...kvar]);return ut.filter(c=>c>=0)}
 /* Så hjälper vännerna till. Ingen av dem tar några hjärtan: det gör bara barnen.
    lura: springer runt monstret så att det jagar vännen. broms: en snöboll som gör monstret segt. hopp: hoppar på huvudet så att det blir yrt */
 export const STIL={2:'lura',3:'hopp',4:'broms',8:'lura',1:'hopp',5:'hopp',6:'broms',7:'lura',0:'broms'};
-export const KRAFT={pie:9,bubbles:9,fireworks:7,giant:0,shield:0,chicken:0,horn:0};
+export const KRAFT={pie:4,bubbles:5,fireworks:3,giant:0,shield:0,chicken:0,horn:0};
 
 // ---------- gelé ----------
 const geoC={};

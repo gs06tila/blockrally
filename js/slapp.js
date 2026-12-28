@@ -10,7 +10,7 @@ export const OARNA=[
  ['Röda kanjonen',0],
  ['Månbasen',0]];
 // Kung Gelé visas för alla först när det här är sant. Det bestämmer föräldern, ingen annan, och minst två öar ska vara klara
-export const SLAPPT=false,MINST=2;
+export const SLAPPT=true,MINST=2;
 const rad=n=>{const i=OARNA.findIndex(o=>o[1]<n);return i<0?OARNA.length:i};
 /* lage: vad skärmen är inställd på, se versionsnumret i menyn. 0 som barnen har det nu, 1 allt som går att spela, 2 som barnen får det vid släppet, med egna framsteg.
    Svarar med hur många öar som är öppna, och 0 när Kung Gelé inte syns alls */
