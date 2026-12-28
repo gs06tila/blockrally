@@ -35,27 +35,36 @@ const GHP=5,GRAD=15;
 const smalt=(st,q)=>{if(q.lag!=1)return;q.lag=2;q.arg=false;q.lt=0;q.hp=0;q.f.spela('smalt');q.hin.h=.01;sfx.squash({g:.7});st.bst(q.x,q.y+1.6,q.z,44,8,[[1,1.05,1.2],[.55,.8,1.2]],.36,1,9);for(let i=0;i<6;i++)st.stjarna(q.x,q.y+1.6,q.z,false,6)};
 export function gubbSkada(st,n){const q=st.gubbe;if(q.lag!=1)return;q.hp-=n;if(q.hp<=0)smalt(st,q)}
 const gubbTraff=(st,q,n)=>{if(q.f.lage!='traff'||q.f.lt>.3)q.f.spela('traff',{om:true});sfx.splat({g:.5});q.syns=3;if(q.lag==1){if(st.vard)gubbSkada(st,n);else if(st.N)st.N.send({t:'g',e:'gu',n})}};
-export const gubbSnap=(q,r)=>[q.lag,r(q.x),r(q.z),r(q.h),q.hp,q.slar?1:0];
-export function gubbTa(st,[lag,x,z,h,hp,slar]){const q=st.gubbe;q.til={x,z,h};if(q.lag==1){q.hp=hp;if(slar&&!q.slar)q.f.spela('attack',{om:true});q.slar=!!slar;if(lag>1)smalt(st,q)}}
+export const gubbSnap=(q,r)=>[q.lag,r(q.x),r(q.z),r(q.h),q.hp,q.slar?1:0,q.f.lage=='ga'?r(q.f.fas%1):-1];
+export function gubbTa(st,[lag,x,z,h,hp,slar,fas]){const q=st.gubbe;q.til={x,z,h,fas:fas>=0?fas:-1};if(q.lag==1){q.hp=hp;if(slar&&!q.slar)q.f.spela('attack',{om:true});q.slar=!!slar;if(lag>1)smalt(st,q)}}
 export function gubbSteg(st,dt){const q=st.gubbe,f=q.f,l=st.lyktor.l[GUBBLYKTA],[p,d]=st.narmast(q,st.egna),ser=st.film||d<62;f.g.visible=ser;q.lt+=dt;q.syns-=dt;
  if(q.lag==0){if(l.tand==2&&l.k>.6&&!st.film&&!st.oppn){q.lag=1;q.arg=true;q.lt=0;q.cd=1.2;f.spela('vakna');sfx.boing({g:.6,r:.8});st.bst(q.x,q.y+1.6,q.z,26,6,[[1,1.05,1.2],[.85,.95,1.2]],.3,1,8);q.syns=4}}
  else{for(const s of st.skott)if(s.l>0&&q.lag==1&&(s.x-q.x)**2+(s.z-q.z)**2<4.4&&s.y<q.y+3.4&&s.y>q.y-1){s.l=0;st.bst(s.x,s.y,s.z,22,6,[[1,1.05,1.2],[.8,.9,1.1]],.3,0,7);if(s.p.egen)gubbTraff(st,q,s.ty=='pie'?3:s.ty=='snowball'?1:2)}
   if(q.lag==1&&!st.film){
    // ett hopp på hatten studsar och räknas som två träffar
    for(const e of st.egna)if(e.vy<-1&&e.y>q.y+1.7&&e.y<q.y+3.4&&(e.x-q.x)**2+(e.z-q.z)**2<2.4){e.vy=Math.sqrt(2*st.G*2.6);e.luft=true;e.mk=0;e.inv=Math.max(e.inv,.6);sfx.boing();gubbTraff(st,q,2)}
-   if(f.lage!='vakna'){if(st.vard)jaga(st,q,dt);else if(q.til){const k=Math.min(1,dt*12);q.fart=Math.hypot(q.til.x-q.x,q.til.z-q.z)*12;q.x+=(q.til.x-q.x)*k;q.z+=(q.til.z-q.z)*k;q.h+=ang(q.til.h-q.h)*k;if(['vila','ga'].includes(f.lage))f.spela(q.fart>.5?'ga':'vila',{fart:2.8})}
+   if(f.lage!='vakna'){if(st.vard)jaga(st,q,dt);else if(q.til){const k=Math.min(1,dt*12);q.x+=(q.til.x-q.x)*k;q.z+=(q.til.z-q.z)*k;q.h+=ang(q.til.h-q.h)*k;if(['vila','ga'].includes(f.lage)){const g=q.til.fas;f.takt=TAKT;f.spela(g>=0?'ga':'vila');/* samma skutt i samma stund på båda skärmarna */if(g>=0){const v=f.fas%1,o=((g-v+1.5)%1)-.5;f.fas+=o*k;if(v<LAND&&f.fas%1>=LAND)q.duns=1}}}
+    if(q.duns){q.duns=0;if(ser&&d<24){st.bst(q.x,q.y+.25,q.z,7,3,[[1,1.05,1.2],[.85,.92,1.1]],.26,0,6);sfx.squash({g:.22*(1-d/26),r:.7})}}
     if(f.slag){sfx.pop();for(const e of st.egna)if(Math.hypot(e.x-q.x-Math.sin(q.h)*1.2,e.z-q.z-Math.cos(q.h)*1.2)<2.1&&e.y<q.y+2)st.aj(e,q.x,q.z)}}}
   if(q.lag==2){/* pölen ska ligga på samma ställe på båda skärmarna */if(!st.vard&&q.til){const k=Math.min(1,dt*12);q.x+=(q.til.x-q.x)*k;q.z+=(q.til.z-q.z)*k}if(q.lt<3&&R()<dt*14)st.P.add(st.C.x+q.x+R()*1.6-.8,st.C.y+q.y+.3+R()*1.6*(1-q.lt/3),st.C.z+q.z+R()*1.6-.8,0,-.8,0,.5,.13,.6,.85,1.2,.9,0,6)}
   f.titta(d<16&&f.lage!='ga'?ang(Math.atan2(p.x-q.x,p.z-q.z)-q.h):0)}
  q.y=st.led.mark(q.x,q.z).mark-.05;q.hin.x=q.x;q.hin.z=q.z;q.hin.y=q.y;f.flytta(q.x,q.y,q.z,q.h);
  const hj=q.hj,vis=q.lag==1&&ser&&!st.film&&(q.syns>0||d<11);hj.visible=vis;if(vis){const n=Math.max(0,q.hp);if(q.hp0!==n){q.hp0=n;hj.material.map=hjartan(n,GHP)}hj.scale.set(.6*GHP,.6,1);hj.position.set(q.x,q.y+3.75,q.z)}
  if(ser)f.steg(dt,st.t,st.kam)}
-// skuttar mot den som är närmast men lämnar inte torget. Står alla långt bort går han hem
-function jaga(st,q,dt){const f=q.f;q.cd-=dt;q.slar=f.lage=='attack';if(q.slar||f.lage=='traff')return;
- const[p,d]=st.narmast(q),jakt=p&&d<13&&Math.hypot(p.x-GUBBE[0],p.z-GUBBE[1])<GRAD&&st.lage=='kor',m=jakt?p:{x:GUBBE[0],z:GUBBE[1]},e=Math.hypot(m.x-q.x,m.z-q.z);
- if(jakt||e>.6)q.h+=ang(Math.atan2(m.x-q.x,m.z-q.z)-q.h)*Math.min(1,dt*4);
- if(jakt&&e<2.5){if(q.cd<=0&&!(p.inv>0)){q.cd=2.6;f.spela('attack',{om:true});q.slar=true}else f.spela('vila');return}
- if(e>.6){const v=2.8;f.spela('ga',{fart:v});q.x+=Math.sin(q.h)*v*dt;q.z+=Math.cos(q.h)*v*dt;q.hin.r=0;st.knuff(q,1);q.hin.r=1.15}else f.spela('vila')}
+/* Skuttar tungt mot den som är närmast men lämnar inte torget. Står alla långt bort går han hem.
+   Varje skutt har en ansats på marken, där han vänder sig dit han ska. I luften går han rakt fram till en plats som är bestämd när han lyfter, så att man hinner se vart han är på väg */
+const TAKT=.8,LYFT=.22,LAND=.78,SKUTT=2.7;
+const vagen=(st,q,a,l)=>{const s=Math.sin(a),c=Math.cos(a);if(Math.hypot(q.x+s*l-GUBBE[0],q.z+c*l-GUBBE[1])>GRAD)return false;for(const h of st.hinder){if(h===q.hin||q.y>h.y+h.h-.3||q.y<h.y-6)continue;const dx=h.x-q.x,dz=h.z-q.z,t=Math.max(0,Math.min(l,dx*s+dz*c)),m=h.r+1;if(Math.hypot(dx-s*t,dz-c*t)<m&&(dx*s+dz*c>0))return false}return true};
+function jaga(st,q,dt){const f=q.f;q.cd-=dt;q.slar=f.lage=='attack';if(q.slar||f.lage=='traff'){q.sk=null;return}
+ const[p,d]=st.narmast(q),jakt=p&&d<13&&Math.hypot(p.x-GUBBE[0],p.z-GUBBE[1])<GRAD&&st.lage=='kor',m=jakt?p:{x:GUBBE[0],z:GUBBE[1]},e=Math.hypot(m.x-q.x,m.z-q.z),u=f.fas%1;
+ if(q.sk){const s=q.sk,h=Math.floor(f.fas)>s.n?1:Math.min(1,Math.max(0,(u-LYFT)/(LAND-LYFT)));q.x=s.x+s.dx*h;q.z=s.z+s.dz*h;q.h+=ang(s.a-q.h)*Math.min(1,dt*10);if(h<1)return;q.sk=null;q.duns=1}
+ if(jakt||e>.9)q.h+=ang(Math.atan2(m.x-q.x,m.z-q.z)-q.h)*Math.min(1,dt*6);
+ if(jakt&&e<2.6){if(q.cd<=0&&!(p.inv>0)){q.cd=2.6;f.spela('attack',{om:true});q.slar=true}else f.spela('vila');return}
+ if(e<(f.lage=='ga'?.9:jakt?3:1.4)){f.spela('vila');return}
+ f.takt=TAKT;f.spela('ga');const v=f.fas%1;if(v<LYFT||v>=LAND)return;
+ // lyfter: rakt fram om det är fritt, annars så lite åt sidan som det går
+ const l=Math.min(SKUTT,Math.max(.6,e-(jakt?2:0))),a0=Math.atan2(m.x-q.x,m.z-q.z);for(const o of[0,.5,-.5,1,-1,1.5,-1.5,2.2,-2.2])if(vagen(st,q,a0+o,l)){const a=a0+o;q.sk={x:q.x,z:q.z,dx:Math.sin(a)*l,dz:Math.cos(a)*l,a,n:Math.floor(f.fas)};return}
+ q.sk={x:q.x,z:q.z,dx:0,dz:0,a:a0,n:Math.floor(f.fas)}}
 export function husSteg(st,dt,direkt){for(const{L,f}of st.stugor){L.forEach((q,i)=>f.satt(i,q.pol.tand,direkt));f.steg(dt,st.t,st.kam)}for(const q of st.husen)if(q.pol.k>.6&&R()<dt*3&&st.narmast(q,st.egna)[1]<45)st.P.add(st.C.x+q.rok.x,st.C.y+q.rok.y,st.C.z+q.rok.z,.3,1.1,.2,2.6,.45,.55,.60,.72,.35,1,-.3)}
 // ---------- marken ----------
 function marken(st){const{tx,root,led}=st,D=led.d,P=D.led,xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs)-44,x1=Math.max(...xs)+44,z0=Math.min(...zs)-24,z1=Math.max(...zs)+34,q=1.35,nx=Math.ceil((x1-x0)/q),nz=Math.ceil((z1-z0)/q),id=new Int32Array((nx+1)*(nz+1)).fill(-1),V=[],U=[],A=[],I=[];

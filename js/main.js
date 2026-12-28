@@ -188,7 +188,7 @@ async function provrita(){const L=new Map();scene.traverse(o=>{if(!(o.isMesh||o.
   try{comp.render(1/60)}finally{for(const[o,n,v]of ater.reverse())o[n]=v}await nap(0)}}
 async function warm(bid){if(!WARM)return;busy=true;try{const gl=renderer.getContext(),px=new Uint8Array(4),one=()=>{const t=performance.now();comp.render(1/60);renderer.setRenderTarget(null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-t};
   msg('Gör i ordning banan …',9e4);await nap(30);renderer.setRenderTarget(comp.renderTarget2);try{await Promise.race([ready(p=>{msg(p<99?`Gör i ordning banan … ${p} %`:"Gör i ordning banan …",9e4)},[scene]),nap(45000)])}catch{}renderer.setRenderTarget(null);if(bid===beginId)await provrita();if(strid?.skymd)strid.skymd.vanta=false;
-  if(!TEST){/* grafikkortet ska vara klart med allt annat innan skärmen mäts */gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const tak=await takt();Tid.skarm(tak);for(let n=0;n<4&&bid===beginId;n++){one();await nap(0);one();const m=[];for(let i=0;i<3;i++){await nap(0);m.push(one())}const f=qual,q=niva.fore(tak,m.sort((a,b)=>a-b)[1],n,!!strid);if(q===f)break;setQ(q);if(q<f)break}}
+  if(!TEST){/* grafikkortet ska vara klart med allt annat innan skärmen mäts */gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const tak=await takt();Tid.skarm(tak);for(let n=0;n<4&&bid===beginId;n++){one();await nap(0);one();const m=[];for(let i=0;i<3;i++){await nap(0);m.push(one())}const f=qual,q=niva.fore(tak,m.sort((a,b)=>a-b)[1],n);if(q===f)break;setQ(q);if(q<f)break}}
  }finally{if(bid===beginId){busy=false;last=0;msg('',0)}}}
 let waitT=0;const goIfReady=()=>{if(net&&net.host&&cdT>1e6&&(waitT>60||[...owners()].every(i=>!net.peers.includes(i)||left.has(i)||readyN.has(i)))){goAt=netNow()+5000;net.send({t:'cd',at:goAt});msg('',0)}};
 // varför kan loppet inte starta än? tom text = klart att köra
@@ -493,7 +493,7 @@ function setQ(q){qual=q=Math.max(0,Math.min(QMAX,q));pr=PR0*(TOUCH?[1,.95,.9,.86
 // bara loppet får avgöra: i menyn och medan spelet sparas ner är det annat som tar tid
 const niva=new Niva(()=>store.get('niva5',null),q=>store.set('niva5',q),TOUCH?3:0,QMAX);try{localStorage.removeItem('blockrally.niva4')}catch{}
 const omgang=()=>screen=='race'?'Bana '+(T.id+1):screen=='strid'?strid?.hem?'Startön':'Ö '+(track+1):'';
-function adapt(ms){if(screen!='race'&&screen!='strid'){if(niva.lopp)niva.efter();return}if(/sparar|hamtar/.test(offl.s))return;const q=niva.bild(ms,omgang(),!!strid);if(q>=0&&q!==qual)setQ(q);return q==-2}
+function adapt(ms){if(screen!='race'&&screen!='strid'){if(niva.lopp)niva.efter();return}if(/sparar|hamtar/.test(offl.s))return;const q=niva.bild(ms,omgang());if(q>=0&&q!==qual)setQ(q);return q==-2}
 // hur tätt skärmen lämnar ut bilder när inget ritas
 async function takt(){const L=[];let a=0;for(let i=0;i<13;i++){const t=await Promise.race([new Promise(r=>requestAnimationFrame(r)),nap(200).then(()=>0)]);if(t&&a&&i>2)L.push(t-a);a=t}/* en skärm som bara ger 30 ger aldrig två bilder tätare än så, så de kortaste tiderna avgör. En trög stund ska inte se ut som ett tak */L.sort((x,y)=>x-y);return L.length>5?L[L.length*.3|0]:16.7}
 // en stund efter starten mäts skärmen utan att något ritas, och sedan hur lång tid menyns bild tar
@@ -509,7 +509,7 @@ function framme(){if(!borta||document.hidden)return;borta=false;last=0;pausT=0;i
 function fortsatt(){if(!pausad||borta)return;last=0;pausSida(false);A.pausa(false)}
 document.addEventListener('visibilitychange',()=>document.hidden?gomd():framme());addEventListener('pagehide',gomd);for(const n of['pageshow','focus'])addEventListener(n,framme);addEventListener('pointerdown',framme,true);
 $('#pausb').onclick=fortsatt;addEventListener('keydown',e=>{if(!pausad)return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&['Enter','Space','Escape'].includes(e.code))fortsatt()},true);
-function loop(t){requestAnimationFrame(loop);if(pausad||borta&&!net){last=0;/* bilden står still men ritas ibland, för den försvinner när telefonen vrids eller har varit borta länge */if(!borta&&t-pausT>400){pausT=t;ritaBild(0)}return}if(busy||mater||!last){last=t;return}const ms=t-last;if(ms<=0||lugnMeny(ms)||strid&&niva.las&&ms<28)return;last=t;if(adapt(ms))return;if(matT<1&&screen=='home'&&(matT+=ms/3500)>=1){matMeny();return}{rn=rt3=rms=0;const a=performance.now();frame(Math.min(ms/1000,.4));Tid.arbete(performance.now()-a-rms,rms,rn,rt3)}menybild(ms);Tid.bild(ms,omgang(),qual)}
+function loop(t){requestAnimationFrame(loop);if(pausad||borta&&!net){last=0;/* bilden står still men ritas ibland, för den försvinner när telefonen vrids eller har varit borta länge */if(!borta&&t-pausT>400){pausT=t;ritaBild(0)}return}if(busy||mater||!last){last=t;return}const ms=t-last;if(ms<=0||lugnMeny(ms))return;last=t;if(adapt(ms))return;if(matT<1&&screen=='home'&&(matT+=ms/3500)>=1){matMeny();return}{rn=rt3=rms=0;const a=performance.now();frame(Math.min(ms/1000,.4));Tid.arbete(performance.now()-a-rms,rms,rn,rt3)}menybild(ms);Tid.bild(ms,omgang(),qual)}
 // Starten: menyn syns direkt ovanpå en bild av sig själv, och spelet görs klart bakom den i små bitar.
 // Den som väljer något innan allt är klart får se laddstrecket en stund och kommer sedan dit hen ville.
 let klar=false,vantar=null,oppnad=0,sparr=0;if(document.hidden)gomd();
