@@ -19,7 +19,14 @@ const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),TAU=Math.PI*2,sm=(a,b,x)=>{x=cl((x-a
  klot    backen där kungen rullar geléklot: från och till (meter längs stigen)
  mal     vart pilen pekar, i ordning
  hander  berättelsen: [när, vad som händer]. Skrivs i berattelse.js
- lyktor  bara på vinterön, se lyktor.js. del: ön är inte färdig, så den slutar med en fortsättning och räknas inte som klar */
+ lyktor  bara på vinterön, se lyktor.js. del: ön är inte färdig, så den slutar med en fortsättning och räknas inte som klar
+ is      [från, till] på stigen: frusen sjö som man glider på. sjo: isens mitt och radie
+ slade   [från, till] på stigen: backen man åker släde i. hoppen: guppen, [hur långt in i backen, åt sidan]. Allt om isen och backen finns i isen.js */
+// en mjuk väg genom punkterna, en ny punkt var sjätte meter. Backen ska svänga utan hörn
+const mjukled=P=>{const c=new THREE.CatmullRomCurve3(P.map(p=>new THREE.Vector3(p[0],p[3],p[1])),false,'centripetal'),ut=[],n=P.length-1;for(let i=0;i<n;i++){const a=P[i],b=P[i+1],m=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/6));for(let j=0;j<m;j++){const k=j/m,q=c.getPoint((i+k)/n),g=v=>a[v]+(b[v]-a[v])*k;ut.push([q.x,q.z,g(2),q.y,g(4),g(5)].map(v=>Math.round(v*100)/100))}}return ut};
+const BACKE=mjukled([[-78,352,9,24,3,3],[-94,372,7,22.8,4,4],[-103,398,7,20.6,4,4],[-93,424,7.5,18.2,4,4],[-68,439,7.5,15.8,4,4],[-43,431,7,13.4,3,4],[-32,412,7,11.4,3,3],[-36,392,7,9.6,3,3],[-29,378,7.5,8.2,3,2],[-14,374,9,7,2,2]]);
+// lyktor varannan gång till vänster och höger i backen, så nära kanten att man får svänga för att nå dem
+const BACKLYKTOR=[5,10,15,20,24,28,32].map((i,k)=>{const a=BACKE[i-1],b=BACKE[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),e=(k%2?-1:1)*(BACKE[i][2]-3);return[BACKE[i][0]+(b[1]-a[1])/l*e,BACKE[i][1]-(b[0]-a[0])/l*e,'backe'].map(v=>typeof v=='number'?Math.round(v*10)/10:v)});
 export const RESA={
  // Skogssjön: stranden, skogsstigen, gläntan, bron, vattenfallet, backen, utsikten och slottsgården
  skog:{c:[8,74,-146],
@@ -36,29 +43,37 @@ export const RESA={
   klot:[196,228],
   mal:[['mon',0],['bur',0],['mon',6],['bur',1],['bur',2],['kung']],
   hander:[['borjan','valkommen'],['s15','kungen flyr',46],['dog0','ropet'],['bur0','tack',0],['s118','proppen'],['dog6','fri bro'],['dog6','kungen kastar',152],['bur1','tack',1],['klot','kloten'],['s244','kungen väcker',15],['bur2','tack',2],['slott','kungen kommer']]},
- // Vinterkvällen, del ett: byn, granskogen och gläntan, fram till isen. Kungen har blåst ut alla ljus för att inget var tänt för honom
- vinter:{c:[0,78,-140],del:1,lat:'vinter',oppning:'slacker',
-  led:[[0,0,9,0,0,0],[0,13,9,.2,1.5,1.5],[1,28,13,.6,4,4],[1,44,15,1,5,5],[5,62,7,1.6,5,5],[5,74,5.5,2.2,5,5],[-4,94,8,3,6,6],[-14,114,7.5,4.2,6,5],[-8,134,7,5.2,4,4],[-4,143,5,5.7,0,0],[-2,147.5,2.8,5.9,0,0],[5,168,2.8,6.9,0,0],[7,172.5,6,7,0,0],[12,192,15,7.6,6,6],[8,212,10,8.6,5,5],[2,230,6.5,9.2,3,3],[0,246,9,9,2,2],[0,262,15,8.8,0,0]],
-  bro:[10],sand:0,gard:16,slott:[0,352],
-  bur:[[12,199,'is']],
-  mur:[{p:[5,70],v:'byn'},{p:[-5.5,139.5],v:'bron'},{p:[6.5,216.5],v:0}],
+ // Vinterkvällen: byn, granskogen, gläntan, isen, berget, slädbacken och ispalatset. Kungen har blåst ut alla ljus för att inget var tänt för honom
+ vinter:{c:[0,78,-140],lat:'vinter',oppning:'slacker',
+  led:[[0,0,9,0,0,0],[0,13,9,.2,1.5,1.5],[1,28,13,.6,4,4],[1,44,15,1,5,5],[5,62,7,1.6,5,5],[5,74,5.5,2.2,5,5],[-4,94,8,3,6,6],[-14,114,7.5,4.2,6,5],[-8,134,7,5.2,4,4],[-4,143,5,5.7,0,0],[-2,147.5,2.8,5.9,0,0],[5,168,2.8,6.9,0,0],[7,172.5,6,7,0,0],[12,192,15,7.6,6,6],[8,212,10,8.6,5,5],[2,230,6.5,9.2,3,3],[0,246,9,9,2,2],[0,262,15,8.8,0,0],
+   // isen, och berget på andra sidan
+   [-6,278,15,8.3,0,0],[-18,297,16,8.3,0,0],[-34,312,13,8.3,0,0],[-47,322,8,8.9,2,2],[-58,331,6.5,12.4,5,5],[-70,342,6.5,18.4,5,5],
+   ...BACKE,[-14,374,9,7,2,2],[14,392,20,6,0,0]],
+  bro:[10],is:[17,20],sjo:[-16,306,50],slade:[24,24+BACKE.length-3],hoppen:[[46,-2.2],[92,2.4],[138,0],[176,-1.5]],sand:0,gard:24+BACKE.length,slott:[14,426],
+  bur:[[12,199,'is'],[-16,367.6,'is']],
+  mur:[{p:[5,70],v:'byn'},{p:[-5.5,139.5],v:'bron'},{p:[6.5,216.5],v:0},{p:[-50,324.5],v:'is'},{p:[-9,376.9],v:1}],
   // de tänds när man går fram. hog: sitter högt, så gnistan får klättra en stund. En glödande snöboll går fortare. tand: lyser tills kungen blåser ut dem
-  lyktor:[[2.6,11,'byn'],[-8.5,25,'byn'],[10.5,31,'byn'],[-10,45,'byn'],[11.5,50,'byn'],[9.6,79,'stig'],[-10.5,97,'stig',{tand:1}],[-19.5,113,'stig',{tand:1}],[-3.2,124,'stig',{tand:1}],[-2.6,136,'bron'],[-13.6,137,'bron',{hog:1,h:7}],[2.4,176,'glanta'],[22.5,186,'glanta'],[1.6,198,'glanta'],[14,210.5,'glanta'],[-2.8,232,'slut'],[0,267.5,'kung',{kung:1,h:2.2,r:7}]],
-  mon:[[0,4,87,'vakt'],[4,-8,93,'sov'],[4,-4,101,'sov'],[0,-16,120,'vakt'],[4,-10,118,'sov'],[0,-7,129,'vakt'],[1,15,186,'vakt'],[2,17,204,'kast'],[0,5,189,'sov'],[4,17,178,'sov'],[4,7,204,'sov'],[3,4,226,'sov']],
+  lyktor:[[2.6,11,'byn'],[-8.5,25,'byn'],[10.5,31,'byn'],[-10,45,'byn'],[11.5,50,'byn'],[9.6,79,'stig'],[-10.5,97,'stig',{tand:1}],[-19.5,113,'stig',{tand:1}],[-3.2,124,'stig',{tand:1}],[-2.6,136,'bron'],[-13.6,137,'bron',{hog:1,h:7}],[2.4,176,'glanta'],[22.5,186,'glanta'],[1.6,198,'glanta'],[14,210.5,'glanta'],[-2.8,232,'slut'],[0,267.5,'kung',{kung:1,h:2.2,r:7}],
+   [6,284,'is'],[-22,287,'is'],[-9,304,'is'],[-34,318,'is'],[-64.5,341,'berg'],[-73,356,'berg'],...BACKLYKTOR,[-22.5,370,'missan'],[-8,369,'missan'],
+   // runt gården. gard: kungen blåser ut dem, och bara värden vet vilka som lyser
+   [4,382,'gard',{gard:1,r:9.5}],[25,383,'gard',{gard:1,r:9.5}],[2,402,'gard',{gard:1,r:9.5}],[26,402,'gard',{gard:1,r:9.5}]],
+  mon:[[0,4,87,'vakt'],[4,-8,93,'sov'],[4,-4,101,'sov'],[0,-16,120,'vakt'],[4,-10,118,'sov'],[0,-7,129,'vakt'],[1,15,186,'vakt'],[2,17,204,'kast'],[0,5,189,'sov'],[4,17,178,'sov'],[4,7,204,'sov'],[3,4,226,'sov'],[4,2,294,'sov'],[0,-26,300,'vakt'],[4,-20,310,'sov'],[0,-60,335,'vakt']],
   tuffare:[[1,1,0],[1,8,5],[2,3,5],[2,0,1]],
   gummi:[[-11,34],[23.5,194]],plat:[[-10.8,38.5,4.4],[22.2,198.6,4.4]],
-  paket:[[-4,19,'pie'],[-12,107,'bubbles'],[8,178,'fireworks'],[4,234,'pie']],
-  guld:[[0,-7.4,.4],[-10.8,38.5,7.7],[22.2,198.6,7.7]],
+  paket:[[-4,19,'pie'],[-12,107,'bubbles'],[8,178,'fireworks'],[4,234,'pie'],[-30,304,'bubbles'],[-79,345.5,'fireworks'],[-20,376,'pie']],
+  guld:[[0,-7.4,.4],[-10.8,38.5,7.7],[22.2,198.6,7.7],[8,276,.5],[31.5,392,.5]],
   teckningar:[[53,1,'fonster'],[112,1,'fodelsedag'],[243,-1,'slocknat']],
   klot:[9998,9999],
-  mal:[['lyg','byn'],['mon',0],['lyg','bron'],['lyg','glanta'],['bur',0],['lyg','kung']],
-  hander:[['borjan','gnistan'],['lyg:0','huset vaknar'],['lyg:byn','granen'],['s84','kungen blåser',[6,7,8]],['lyg:bron','fri bro'],['s176','vännen ropar'],['bur0','vännen fri'],['lyg:kung','inte den']]}};
+  mal:[['lyg','byn'],['mon',0],['lyg','bron'],['lyg','glanta'],['bur',0],['lyg','kung'],['lyg','is'],['slade'],['lyg','missan'],['bur',1],['kung']],
+  hander:[['borjan','gnistan'],['lyg:0','huset vaknar'],['lyg:byn','granen'],['s84','kungen blåser',[6,7,8]],['lyg:bron','fri bro'],['s176','vännen ropar'],['bur0','vännen fri'],['lyg:kung','inte den'],['s270','vid isen'],['s286','kungen halkar'],['s371','kungen har en släde'],['bur1','äntligen'],['slott','kungen kommer']]}};
 // stigen: avstånd till kanten, höjd och hur långt man har kommit
 export class Led{
  constructor(d){this.d=d;const p=d.led;this.seg=[];let s=0;for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);this.seg.push({i,x:a[0],z:a[1],dx:dx/l,dz:dz/l,l,a,b,w0:a[2],w1:b[2],y0:a[3],y1:b[3],s,bro:d.bro.includes(i)});s+=l}this.L=s;this.gardS=this.seg[d.gard].s}
  // sd: avstånd till kanten (minus = på stigen), d: till mitten, s: hur långt man har kommit, y: höjden, r: hur mycket marken stiger utanför
  near(x,z,utanBro){let g0=null,m=1e9,t0=0,d0=0,W=0,Y=0,Q=0;for(const g of this.seg){if(utanBro&&g.bro)continue;const t=cl((x-g.x)*g.dx+(z-g.z)*g.dz,0,g.l),k=t/g.l,d=Math.hypot(x-g.x-g.dx*t,z-g.z-g.dz*t),w=g.w0+(g.w1-g.w0)*k,sd=d-w,b=.25+Math.max(0,d/w),q=1/(b*b*b*b*b),v=((x-g.x)*g.dz-(z-g.z)*g.dx)>0?4:5;W+=q;Y+=q*(g.y0+(g.y1-g.y0)*k);Q+=q*(g.a[v]+(g.b[v]-g.a[v])*k);if(sd<m){m=sd;g0=g;t0=t;d0=d}}
   return{sd:m,d:d0,w:d0-m,px:g0.x+g0.dx*t0,pz:g0.z+g0.dz*t0,s:g0.s+t0,g:g0,y:Y/W,r:Q/W}}
+ // är man ute på isen
+ paIs(n){const i=this.d.is;return !!i&&n.g.i>=i[0]&&n.g.i<i[1]}
  // höjden där man går
  H(x,z){return this.near(x,z).y}
  // marken även utanför stigen: skogsbackar eller stup

@@ -11,6 +11,8 @@ import {inst,tex,byggDelat,skylt,hjartan} from './resa.js';
 import {Lyktor as Form,SORT} from './vinter.js';import {egnaNivaer} from './lod.js';
 import {Lyktor,LYST,isbur,krok} from './lyktor.js';
 import {Snogubbe} from './snogubbe.js';
+import {Isen,Slador} from './isen.js';
+import {Tillmig,SLUTVERB} from './tillmig.js';
 const sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 /* Husen: [x, z, sort, lyktan som väcker det]. De tittar mot stigen. Det sista står ensamt: där såg kungen in genom fönstret */
 export const HUS=[[-11.5,12.5,1,0],[13.2,17,2,0],[-17.3,27,3,1],[18,33.5,1,2],[-19.5,42,2,3],[20,47,3,4],[-13.5,57,1,3],[14.5,62.5,2,4]];
@@ -57,7 +59,7 @@ function jaga(st,q,dt){const f=q.f;q.cd-=dt;q.slar=f.lage=='attack';if(q.slar||f
 export function husSteg(st,dt,direkt){for(const{L,f}of st.stugor){L.forEach((q,i)=>f.satt(i,q.pol.tand,direkt));f.steg(dt,st.t,st.kam)}for(const q of st.husen)if(q.pol.k>.6&&R()<dt*3&&st.narmast(q,st.egna)[1]<45)st.P.add(st.C.x+q.rok.x,st.C.y+q.rok.y,st.C.z+q.rok.z,.3,1.1,.2,2.6,.45,.55,.60,.72,.35,1,-.3)}
 // ---------- marken ----------
 function marken(st){const{tx,root,led}=st,D=led.d,P=D.led,xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs)-44,x1=Math.max(...xs)+44,z0=Math.min(...zs)-24,z1=Math.max(...zs)+34,q=1.35,nx=Math.ceil((x1-x0)/q),nz=Math.ceil((z1-z0)/q),id=new Int32Array((nx+1)*(nz+1)).fill(-1),V=[],U=[],A=[],I=[];
- for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+i*q,z=z0+j*q,n=led.mark(x,z);if(n.sd>n.kant+8.5)continue;id[j*(nx+1)+i]=V.length/3;const u=sm(.2,1.6,n.sd);V.push(x,n.mark+u*(.22+.20*Math.sin(x*.7+z*.3)*Math.sin(z*.6)),z);U.push(x/3.2,z/3.2);A.push(sm(2.4,1.0,n.d+.5*Math.sin(x*1.7)+.4*Math.sin(z*1.3))*(n.w>9.9&&n.d>4?.35:1))}
+ for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+i*q,z=z0+j*q,n=led.mark(x,z);if(n.sd>n.kant+8.5)continue;const un=st.isen.under(x,z,n);if(un==null)continue;id[j*(nx+1)+i]=V.length/3;const u=sm(.2,1.6,n.sd);V.push(x,n.mark-un+u*(.22+.20*Math.sin(x*.7+z*.3)*Math.sin(z*.6)),z);U.push(x/3.2,z/3.2);A.push(sm(2.4,1.0,n.d+.5*Math.sin(x*1.7)+.4*Math.sin(z*1.3))*(n.w>9.9&&n.d>4?.35:1))}
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=id[j*(nx+1)+i],b=id[j*(nx+1)+i+1],c=id[(j+1)*(nx+1)+i],d=id[(j+1)*(nx+1)+i+1];if(a<0||b<0||c<0||d<0)continue;I.push(a,c,b,b,c,d)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('zon',new THREE.Float32BufferAttribute(A,1));g.setIndex(I);g.computeVertexNormals();
  const m=new THREE.MeshStandardMaterial({map:tx.snow,normalMap:tx.snowN,roughness:.85,side:THREE.DoubleSide,normalScale:new THREE.Vector2(.55,.55)});
@@ -75,12 +77,11 @@ function marken(st){const{tx,root,led}=st,D=led.d,P=D.led,xs=P.map(p=>p[0]),zs=P
 // ett material som visar olika mycket beroende på hur ljust det är där saken står
 const vidLjus=(m,st,kod,namn)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,{time:uni.time},st.lyktor.u);s.vertexShader='uniform float time;varying float vL;\n'+LYST+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvec3 rot=instanceMatrix[3].xyz;vec2 lj=lyst(rot.xz);\n#else\nvec3 rot=vec3(0.);vec2 lj=vec2(0.);\n#endif\n'+kod);if(namn=='slinga')s.fragmentShader='varying float vL;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=.10+vL*2.2;\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'ljus'+namn;return m};
 export function byggVinter(st){const{M,tx,root,led,jm,O}=st,D=led.d,P=D.led,rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(53),Y=st.lyktor=new Lyktor(st),L=Y.l;st.bollar=[];
- marken(st);husen(st);Y.bygg();for(const l of L)st.hinder.push({x:l.x,z:l.z,y:l.y0,r:.45,h:4});
+ st.isen=new Isen(st);marken(st);husen(st);Y.bygg();for(const l of L)st.hinder.push({x:l.x,z:l.z,y:l.y0,r:.45,h:4});
  const upptaget=[...D.bur.map(p=>[p[0],p[1],5]),...D.gummi.map(p=>[p[0],p[1],3]),...D.mon.map(m=>[m[1],m[2],1.6]),...D.paket.map(p=>[p[0],p[1],2]),...L.map(l=>[l.x,l.z,1.6]),...HUS.map(h=>[h[0],h[1],4.6]),[...TORG,4]],ledigt=(x,z,r=0)=>upptaget.every(q=>Math.hypot(q[0]-x,q[1]-z)>q[2]+r);
- // sjön som har frusit, och kungens ispalats långt borta på andra sidan
- {const ya=P[P.length-1][3]-.55,g=new THREE.CircleGeometry(74,60).rotateX(-Math.PI/2),m=new THREE.MeshPhysicalMaterial({color:0x5d8fc4,roughness:.16,metalness:.1,clearcoat:1,envMapIntensity:1.5});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{nz:{value:tx.forest}},Y.u);s.vertexShader='varying vec3 vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=(modelMatrix*vec4(position,1.)).xyz-vec3('+[st.C.x,st.C.y,st.C.z].map(v=>v.toFixed(1)).join()+');');s.fragmentShader='uniform sampler2D nz;varying vec3 vP;\n'+LYST+s.fragmentShader.replace('#include <map_fragment>','float a=texture2D(nz,vP.xz/23.).g,b=texture2D(nz,vP.zx/7.).g,k=smoothstep(.03,.0,abs(a-.30))*.8+smoothstep(.02,.0,abs(b-.26))*.35;diffuseColor.rgb=mix(diffuseColor.rgb*(.6+a),vec3(.85,.93,1.),clamp(k*.5+smoothstep(.36,.6,a)*.8,0.,1.));').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vec3(1.2,.62,.2)*lyst(vP.xz).r*.45;')};m.customProgramCacheKey=()=>'sjois';const o=new THREE.Mesh(g,m);o.position.set(D.slott[0],ya,D.slott[1]-12);o.receiveShadow=true;root.add(o);
-  // palatset är samma form som man kommer fram till senare. Porten är vänd mot byn, och det är mörkt i alla fönster
-  const y0=ya-.4,x0=D.slott[0],z0=D.slott[1]+22,k=PALATS,t=SORT.ispalats.tron;st.palats=new Form(root,[{x:x0,y:y0,z:z0,r:Math.PI,s:k}],'ispalats');st.tron={x:x0-t[0]*k,y:y0+t[1]*k,z:z0-t[2]*k-1}}
+ // kungens ispalats. Det syns över sjön ända från stranden. Porten är vänd mot gården, och det är mörkt i alla fönster
+ {const x0=D.slott[0],z0=D.slott[1],y0=led.H(...D.slott),k=PALATS,t=SORT.ispalats.tron;st.palats=new Form(root,[{x:x0,y:y0,z:z0,r:Math.PI,s:k}],'ispalats');st.tron={x:x0-t[0]*k,y:y0+t[1]*k,z:z0-t[2]*k-1};for(const[a,b,r]of[[0,2,9],[-13,-2,8],[13,-2,8],[-24,3,9],[24,3,9]])st.hinder.push({x:x0+a,z:z0+b,y:y0,r,h:20})}
+ st.isen.bygg();st.slador=new Slador(st);st.tillmig=new Tillmig(st);
  // snögubben på torget. Han är bara snö tills lyktan bredvid lyser
  {const[x,z]=GUBBE,n=led.near(x,z),y=led.mark(x,z).mark-.05;const h=Math.atan2(n.px-x,n.pz-6-z),hin={x,z,y,r:1.15,h:2.6},hj=skylt(hjartan(GHP,GHP),.6);hj.visible=false;root.add(hj);/* s, r och lage läser siktet */st.gubbe={x,y,z,h,big:1.15,s:1.3,r:1.2,lage:'ga',lag:0,arg:false,hp:GHP,lt:0,cd:0,syns:0,hin,hj,f:new Snogubbe(root,{x,y,z,r:h,s:1.15,lage:'stilla'})};st.hinder.push(hin)}
  // granarna, tätare ju längre in i skogen man kommer
@@ -97,7 +98,7 @@ export function byggVinter(st){const{M,tx,root,led,jm,O}=st,D=led.d,P=D.led,rnd=
  // tre stora snöbollar att sparka på
  {const bm=new THREE.MeshStandardMaterial({map:tx.snow,color:0xe6eefc,roughness:.9}),bg=new THREE.IcosahedronGeometry(1,3);st.bollar=[[-5.5,33],[7.5,41],[-3,50]].map(([x,z],i)=>{const r=[.8,.62,.7][i],o=new THREE.Mesh(bg,bm);o.scale.setScalar(r);o.castShadow=true;root.add(o);return{o,x,z,y:led.H(x,z)+r,r,vx:0,vy:0,vz:0}})}
  // teckningen med fönstret står bredvid ett riktigt fönster
- byggDelat(st);{const[x,z]=D.bur[0];st.krok=krok(st,x,led.H(x,z),z,1)}}
+ byggDelat(st);st.krokar=D.bur.map(([x,z])=>krok(st,x,led.H(x,z),z,1))}
 // granen lyser när den är tänd. Kulorna får varsin färg och blinkar till en i taget nedifrån och upp
 const KULA=['#ff4f8f','#ffc83a','#3fc8ff','#7dff5a','#b57bff'];
 export function granSteg(st,dt){const g=st.gran;if(g.on&&g.k<1.35||!g.on&&g.k>0){g.k=cl(g.k+(g.on?dt*.75:-dt*3),0,1.35);const n=st.kulor.count-1;for(let i=0;i<=n;i++){const k=cl((g.k-i/n)*6,0,1);FK.set(i==n?'#ffc83a':KULA[i%5]).multiplyScalar(.06+k*(i==n?3.2:2.2));st.kulor.setColorAt(i,FK)}st.kulor.instanceColor.needsUpdate=true}}
@@ -118,7 +119,7 @@ export class Oppning{
  visaAllt(){for(const o of this.gomt)o.visible=true;this.gomt=[]}
  slut(){const w=this.w,b=w.bur[0];this.visaAllt();w.root.remove(this.pall);for(const l of w.lyktor.l){l.tand=l.tand0;l.k=l.m=l.tand}for(const q of w.husen){q.pol.tand=0;q.pol.k=0}husSteg(w,0,true);Object.assign(w.gran,{on:0,k:.01});Object.assign(w.gran.pol,{tand:0,k:0,m:0});w.lyktor.mala();w.lyktor.los=null;for(const g of this.k){if(g.is){g.o.is.slapp();w.root.remove(g.is)}g.f.akt=null;if(g.f!==b.f)w.root.remove(g.f.g)}b.f.g.position.set(b.x,b.y+.32,b.z);b.f.g.scale.setScalar(this.f0);b.o.g.visible=true;w.vantar=[];w.ljus=w.ljusM=1;
   const k=w.kung;k.s=2.2;k.liten=0;k.vx=null;k.o.visible=true;k.u.m.color.set(w.kf);k.u.m.emissive.set(w.kf);k.tillTronen()}}
-export const VINTERVERB={
+export const VINTERVERB={...SLUTVERB,
  // han vänder sig om mot torget, suger i sig snö och blir stor
  bort(f){f.w.oppn.vrid=f.w.kung.h+1.05;f.w.kung.u.fig.spela('ledsen',{om:1})},
  vand(f){const w=f.w,k=w.kung,g=w.gran;w.oppn.vrid=null;k.h=Math.atan2(g.x-k.x,g.z-k.z)},

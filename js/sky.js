@@ -9,11 +9,12 @@ vec3 sky(vec3 d,float disc){float y=max(d.y,0.);float mu=max(dot(d,sun),0.);
  if(d.y>.015){vec2 p=d.xz/(d.y+.10)*1.15+time*.006;float n=fb(p),m=fb(p+sun.xz*.12);float k=smoothstep(.50,.72,n);float lit=clamp(.62+(n-m)*4.2,0.,1.);vec3 cc=mix(vec3(.55,.62,.74),vec3(1.28,1.18,1.05),lit);cc+=vec3(1.,.8,.55)*pow(mu,8.)*.7*(1.-k*.6);c=mix(c,cc,k*.94*smoothstep(.015,.16,d.y));}
  c+=vec3(1.,.86,.66)*disc*smoothstep(.9993,.9997,dot(d,sun))*26.;return c;}`;
 // kvällshimmel med stjärnor, måne och norrsken / solnedgång över havet
-export const skyBody={0:skyGLSL,1:skyGLSL.replace(/vec3 sky\(vec3 d,float disc\)\{[\s\S]*return c;\}/,`vec3 sky(vec3 d,float disc){float y=max(d.y,0.);float mu=max(dot(d,sun),0.);
+/* norr: hur mycket starkare norrskenet är än vanligt. Bara himlen själv läser det, inte ljuset från den */export const norr={value:0};
+export const skyBody={0:skyGLSL,1:skyGLSL.replace(/vec3 sky\(vec3 d,float disc\)\{[\s\S]*return c;\}/,`uniform float norr;vec3 sky(vec3 d,float disc){float y=max(d.y,0.);float mu=max(dot(d,sun),0.);
  vec3 c=mix(vec3(.17,.27,.44),vec3(.016,.042,.14),pow(y,.42));c+=vec3(.42,.24,.20)*pow(1.-y,9.)*(.25+.75*pow(max(dot(normalize(d.xz+1e-4),normalize(-sun.xz)),0.),2.));
  vec2 sp=d.xz/(abs(d.y)+.35)*42.;vec2 id=floor(sp);float r=h2(id);vec2 o=fract(sp)-.5-.6*(vec2(h2(id+7.),h2(id+13.))-.5);c+=vec3(.9,.95,1.)*step(.86,r)*smoothstep(.10,.0,length(o))*(.5+.5*sin(time*2.+r*90.))*smoothstep(.05,.3,y)*1.6;
  float a=0.;vec3 ac=vec3(0.);for(int k=0;k<3;k++){float fk=float(k);vec2 q=d.xz/(d.y+.22);float w=q.y*.55-.35+fk*.55+.55*fb(vec2(q.x*.55+time*.03+fk*3.,fk))+.12*sin(q.x*2.2+time*.25+fk);float band=exp(-pow(w*4.6,2.))*(.55+.75*fb(vec2(q.x*5.+time*.12,fk*4.)));ac+=mix(vec3(.10,1.05,.48),vec3(.50,.22,1.05),smoothstep(.18,.75,d.y)+fk*.12)*band;}
- c+=ac*smoothstep(.06,.30,d.y)*.42;
+ c+=ac*smoothstep(.06,.30-.12*min(1.,norr),d.y)*(.42+norr);
  c+=vec3(.55,.65,.95)*(.18*pow(mu,60.)+.06*pow(mu,8.));c+=vec3(1.,.98,.9)*disc*smoothstep(.9982,.9986,mu)*(2.6-.9*fb(d.xy*60.));return c;}`),
  2:skyGLSL.replace('vec3(.60,.79,.97),vec3(.085,.29,.76)','vec3(1.02,.66,.44),vec3(.07,.25,.66)').replace('vec3(1.0,.80,.58),pow(1.-y,7.)*(.18+.62*pow(mu,3.))','vec3(1.25,.62,.32),pow(1.-y,5.)*(.42+.58*pow(mu,2.))').replace('vec3(.55,.62,.74),vec3(1.28,1.18,1.05)','vec3(.66,.38,.42),vec3(1.55,1.0,.66)'),
  // sen eftermiddag i öknen: turkos himmel, varmt dis och tunna moln
