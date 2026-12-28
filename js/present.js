@@ -5,7 +5,10 @@ export const KIND=['s','p','h'],MAXX=KIND.map(k=>GIFTS.filter(g=>g.k==k).length)
 // x = [lack, spår, tuta], där 0 är det vanliga
 export const okX=x=>MAXX.map((m,i)=>Array.isArray(x)&&Number.isInteger(x[i])&&x[i]>0&&x[i]<=m?x[i]:0);
 export const giftOf=(kind,v)=>GIFTS.find(g=>g.k==kind&&g.v==v);
-export const need=n=>n?Math.min(70,32+4*n):15;
+// ett rally ger 40 till 110 stjärnor, så det blir ett paket ungefär varannan bana. Det första kommer direkt
+export const need=n=>n?Math.min(150,90+15*n):15;
+// stjärnor från tiden då paketen var billigare: mätaren står kvar på samma ställe, och ett paket som var klart är fortfarande klart
+export const omrakna=(s,n)=>n?Math.min(need(n),Math.floor(s/Math.min(70,32+4*n)*need(n))):s;
 // det blir högst ett paket per rally eller ö: stjärnorna som blir över när man öppnar räcker som mest till halva nästa paket
 export const kvar=(s,n)=>Math.min(s,need(n)>>1);
 // nästa present: en överraskning, men gärna av ett annat slag än den förra. Den första är alltid ett spår

@@ -14,7 +14,7 @@ import {Net} from './net.js';
 import {Direkt,DIREKT} from './direkt.js';
 import {trycksparr} from './tryck.js';
 
-import {GIFTS,KIND,PIC,CUPSVG,okX,giftOf,need,kvar,draw,trail,trophy,step as pall} from './present.js';
+import {GIFTS,KIND,PIC,CUPSVG,okX,giftOf,need,kvar,omrakna,draw,trail,trophy,step as pall} from './present.js';
 import * as A from './audio.js';
 import {KRAFT,OAR,SMAK,VANNER,kung,blob} from './gele.js';import {Aventyr,forbered} from './aventyr.js';import {berattar} from './aventyrsljud.js';import {Hemma} from './hemma.js';import {ladda} from './aventyrsljud.js';
 import {WEB,STANDALONE,VERSION,uppdatera,missade,tidig,start as offline,state as offl} from './offline.js';
@@ -110,7 +110,7 @@ function chase(v,dt,snap){const k=v.kart,f=snap?1:1-Math.exp(-dt*5.2);let dh=k.d
 // ---------- läge ----------
 let mode='solo',players=1,picks=store.get('picks',[0,1]),easy=store.get('easy',true),screen='load',net=null,lan=null,thumbs=[],fthumbs=[],icons={},cdT=0,cdN=0,lobby={},hs=[],endT=0,snapT=0,cfg=null,track=store.get('track',0),rides=store.get('rides',[0,0]),tthumbs=T.TRACKS.map((_,i)=>i).map(i=>`assets/bana${i}.webp`),readyN=new Set(),busy=false;const NC=CAST.length,NR=RIDES.length,NT=T.TRACKS.length;const CUP=NT,NO=T.TRACKS.filter(t=>OAR[t.id]).length; /* NO: banor som har en ö i äventyret */if(!(track>=0&&track<=NT))track=0;
 // presenter: stjärnor mot nästa, vilka som är öppnade och vad varje spelare använder
-const gava=(q=>({s:Number.isInteger(q?.s)&&q.s>0?q.s:0,got:Array.isArray(q?.got)?[...new Set(q.got.filter(i=>GIFTS[i]))]:[]}))(store.get('gava',null)),ut=[0,1].map(i=>okX(store.get('ut',[])?.[i]));let gava0=0;
+const gava=(q=>({s:Number.isInteger(q?.s)&&q.s>0?q.s:0,got:Array.isArray(q?.got)?[...new Set(q.got.filter(i=>GIFTS[i]))]:[],pris:q?.pris}))(store.get('gava',null)),ut=[0,1].map(i=>okX(store.get('ut',[])?.[i]));if(gava.pris!==2){gava.s=omrakna(gava.s,gava.got.length);gava.pris=2;store.set('gava',gava)}let gava0=0;
 rides=[0,1].map(i=>okRide(rides[i]));if(TOUCH)easy=!Q.has('svar');picks=picks.map(p=>p>=0&&p<NC?p:0);
 const show=s=>{screen=s;document.body.dataset.s=s;document.querySelectorAll('#ui>section').forEach(e=>e.classList.toggle('on',e.id=='s-'+s));const kor=s=='race'||s=='strid';$('#touch').style.display=kor&&TOUCH?'block':'none';if(!kor)tchOff();mates();$('#map').style.display=s=='race'?'block':'none';$('#huds').style.display=kor||s=='end'?'block':'none';if(s=='home')nyRuta()};
 const msg=(t,ms=2600)=>{const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',ms)};
