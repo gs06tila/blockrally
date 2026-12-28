@@ -12,7 +12,7 @@ export class Tillmig{
  // från och med nu är lyktan med på resan, och stolpen vid sjön står tom
  med(){const Y=this.w.lyktor;Y.K.tagen=true;Y.kungG.visible=Y.glas.visible=false;this.lage='van'}
  // var lyktans bygel ska vara just nu
- plats(){const w=this.w,k=w.kung;if(this.lage=='kung'){const s=Math.sin(k.h),c=Math.cos(k.h),o=k.o.position;return[o.x+s*.98-c*.42,o.y+1.28,o.z+c*.98+s*.42,k.h]}
+ plats(){const w=this.w,k=w.kung;if(this.lage=='kung'){const s=Math.sin(k.h),c=Math.cos(k.h),o=k.o.position;/* i luften hänger den under honom, så att man ser ljuset hela vägen upp */const u=this.flyg?mj((this.flyg.t-.5)/.8):0,f=.98*(1-u),e=.42*(1-u);return[o.x+s*f-c*e,o.y+lp(1.28,.08,u),o.z+c*f+s*e,k.h]}
   const p=this.lage=='jag'?w.egna[0]:w.van[0]||w.egna[0],g=p.f.g,h=p.slade?p.h:g.rotation.y,s=Math.sin(h),c=Math.cos(h),u=this.lage=='jag'?[.80,1.42,-.30]:[.72,1.36,-.34];return[g.position.x+s*u[0]+c*u[2],g.position.y+u[1],g.position.z+c*u[0]-s*u[2],h]}
  steg(dt){const w=this.w,k=w.kung;if(this.pa)this.scen(dt);norr.value+=(this.sken-norr.value)*(1-Math.exp(-dt*.9));
   if(!this.lage){return}const[x,y,z,h]=this.plats(),q=this.p||(this.p={x,y,z}),nu=w.t-(this.byttT??-9),e=this.byttT!=null&&nu<.7?mj(nu/.7):1;/* lyktan räcks över i en liten båge */
