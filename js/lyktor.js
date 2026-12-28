@@ -49,7 +49,7 @@ export class Lyktor{
  // ---------- is runt monstren ----------
  // skalet är tjockt i mörkret och smälter i ljuset. Ett hopp på huvudet spräcker det också
  skal(m){const o=m.skal=new THREE.Mesh(blob(5,4.2),this.isM||(this.isM=isMat()));o.scale.set(1.24,1.22,1.24);o.position.y=-.16;o.renderOrder=4;m.o.add(o);m.is=1}
- sprack(m){if(!m.is)return;m.is=0;m.o.remove(m.skal);m.skal=null;const w=this.w;w.bst(m.x,m.y+m.s,m.z,34,9,[[.75,.95,1.3],[.95,1.05,1.3],[.5,.8,1.2]],.32,1,11);LJUD.ljud('isknak',{g:.9});m.vq+=4;m.vis=4}
+ sprack(m){if(!m.is)return;m.is=0;m.o.remove(m.skal);m.skal=null;const w=this.w;w.bst(m.x,m.y+m.s,m.z,34,9,[[.75,.95,1.3],[.95,1.05,1.3],[.5,.8,1.2]],.32,1,11);if(!w.film)/* i öppningen pratar berättaren */LJUD.ljud('isknak',{g:.9});m.vq+=4;m.vis=4}
  isSteg(m,dt){if(!m.is||m.dod)return;const v=this.w.vard;if(this.vid(m.x,m.z)>.35){m.tina=(m.tina||0)+dt;if(R()<dt*20){const w=this.w;w.P.add(w.C.x+m.x+(R()-.5)*m.s*2,w.C.y+m.y+m.s*(.5+R()),w.C.z+m.z+(R()-.5)*m.s*2,0,-1.5,0,.6,.14,.7,.9,1.3,.9,0,6)}if(v&&m.tina>.9)this.sprack(m)}else m.tina=Math.max(0,(m.tina||0)-dt);if(m.skal){const k=1-.16*Math.min(1,(m.tina||0)/.9);m.skal.scale.set(1.24*k,1.22*k,1.24*k)}}
  // snöbollen studsar på isen. Var tredje gång får man veta vad som behövs
  studs(m,dx,dz){const w=this.w;m.vq-=1.2;m.vis=3;w.bst(m.x-dx*m.s,m.y+m.s,m.z-dz*m.s,9,6,[[.8,.95,1.2],[1,1,1]],.2,0,7);LJUD.ljud('isping',{g:.7});m.blockT=(m.blockT||0)+1;if(m.blockT%3==2)w.visaBubbla(w.narmast(m,w.egna)[0],['gnista','pil','lykta'],2.6)}
