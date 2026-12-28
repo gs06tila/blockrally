@@ -191,7 +191,7 @@ async function provrita(){const L=new Map();scene.traverse(o=>{if(!(o.isMesh||o.
   try{comp.render(1/60)}finally{for(const[o,n,v]of ater.reverse())o[n]=v}await nap(0)}}
 async function warm(bid){if(!WARM)return;busy=true;try{const gl=renderer.getContext(),px=new Uint8Array(4),one=()=>{const t=performance.now();comp.render(1/60);renderer.setRenderTarget(null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-t};
   msg('Gör i ordning banan …',9e4);await nap(30);renderer.setRenderTarget(comp.renderTarget2);try{await Promise.race([ready(p=>{msg(p<99?`Gör i ordning banan … ${p} %`:"Gör i ordning banan …",9e4)},[scene]),nap(45000)])}catch{}renderer.setRenderTarget(null);if(bid===beginId)await provrita();if(strid?.skymd)strid.skymd.vanta=false;
-  if(!TEST){/* grafikkortet ska vara klart med allt annat innan skärmen mäts */gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const tak=await takt();Tid.skarm(tak);for(let n=0;n<4&&bid===beginId;n++){one();await nap(0);one();const m=[];for(let i=0;i<3;i++){await nap(0);m.push(one())}const f=qual,q=niva.fore(tak,m.sort((a,b)=>a-b)[1],n);if(q===f)break;setQ(q);if(q<f)break}}
+  if(!TEST){/* grafikkortet ska vara klart med allt annat innan skärmen mäts */gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const tak=await takt();Tid.skarm(tak);for(let n=0;n<4&&bid===beginId;n++){one();await nap(0);one();const m=[];for(let i=0;i<3;i++){await nap(0);m.push(one())}const f=qual,q=niva.fore(tak,m.sort((a,b)=>a-b)[1],n,!!strid);if(q===f)break;setQ(q);if(q<f)break}}
  }finally{if(bid===beginId){busy=false;last=0;msg('',0)}}}
 let waitT=0;const goIfReady=()=>{if(net&&net.host&&cdT>1e6&&(waitT>60||[...owners()].every(i=>!net.peers.includes(i)||left.has(i)||readyN.has(i)))){goAt=netNow()+5000;net.send({t:'cd',at:goAt});msg('',0)}};
 // varför kan loppet inte starta än? tom text = klart att köra
@@ -507,16 +507,20 @@ function ritaBild(dt){const a=performance.now();comp.render(dt);rms+=performance
 // nivå 0 är bäst. Varje dator väljer sin egen nivå, och den sparas till nästa gång.
 const QMAX=7,PR0=pr,SH0=sun.shadow.mapSize.x;
 // ljuspasset har kontaktskuggor, solstrålar och fartoskärpa. På öarna finns ingen fartoskärpa, så när de andra två är av hoppas hela steget över, och djupet behöver inte sparas
-function latt(){const e=fx.on||!strid||bloom.enabled;fx.enabled=e;const t=comp.renderTarget2;t.resolveDepthBuffer=e;
+function latt(){ytor();const e=fx.on||!strid||bloom.enabled;fx.enabled=e;const t=comp.renderTarget2;t.resolveDepthBuffer=e;
  // utan ljuspasset räcker ett färgformat som är hälften så stort. Det halverar minnestrafiken för färgen, som har fyra prov per punkt
  const y=!e&&smal()?THREE.UnsignedInt101111Type:THREE.HalfFloatType;if(t.texture.type!==y){t.texture.type=y;t.texture.format=y===THREE.HalfFloatType?THREE.RGBAFormat:THREE.RGBFormat;t.dispose()}}
 // klarar enheten att rita i det lilla formatet? Frågas en gång
 let smalt=null;function smal(){if(smalt!==null)return smalt;const gl=renderer.getContext(),f=gl.createFramebuffer(),b=gl.createRenderbuffer();while(gl.getError());gl.bindRenderbuffer(gl.RENDERBUFFER,b);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,4,gl.R11F_G11F_B10F,4,4);renderer.state.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,b);smalt=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE&&!gl.getError();renderer.state.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindRenderbuffer(gl.RENDERBUFFER,null);gl.deleteFramebuffer(f);gl.deleteRenderbuffer(b);return smalt}
-function setQ(q){qual=q=Math.max(0,Math.min(QMAX,q));pr=PR0*(TOUCH?[1,.95,.9,.86,.8,.72,.64,.56]:[1,.8,.8,.8,.75,.62,.5,.4])[q];const s=q<2?SH0:q<5?Math.min(SH0,1536):1024;if(sun.shadow.mapSize.x!==s){sun.shadow.mapSize.set(s,s);sun.shadow.map?.dispose();sun.shadow.map=null}fx.on=q<3;bloom.enabled=q<4;latt();grassR=q<4?78:q<6?42:28;const ms=TOUCH||q<5?4:0;{const t=comp.renderTarget2;if(t.samples!==ms){t.samples=ms;t.dispose()}}resize()}
+// På öarna sänks bara skärpan. Skuggor och hur långt bort småsaker syns stannar som på nivå 4, så att inget försvinner eller hoppar till
+function ytor(){const q=strid?Math.min(qual,4):qual,s=q<2?SH0:q<5?Math.min(SH0,1536):1024;if(sun.shadow.mapSize.x!==s){sun.shadow.mapSize.set(s,s);sun.shadow.map?.dispose();sun.shadow.map=null}grassR=q<4?78:q<6?42:28}
+function setQ(q){qual=q=Math.max(0,Math.min(QMAX,q));pr=PR0*(TOUCH?[1,.95,.9,.86,.8,.72,.64,.56]:[1,.8,.8,.8,.75,.62,.5,.4])[q];fx.on=q<3;bloom.enabled=q<4;latt();const ms=TOUCH||q<5?4:0;{const t=comp.renderTarget2;if(t.samples!==ms){t.samples=ms;t.dispose()}}resize()}
 // bara loppet får avgöra: i menyn och medan spelet sparas ner är det annat som tar tid
 const niva=new Niva(()=>store.get('niva5',null),q=>store.set('niva5',q),TOUCH?3:0,QMAX);try{localStorage.removeItem('blockrally.niva4')}catch{}
+// på en padda syns det när skärpan sänks mer än ett steg under 4: texten på skyltarna blir suddig. På en telefon syns det inte
+if(TOUCH&&!PHONE)niva.golv=5;
 const omgang=()=>screen=='race'?'Bana '+(T.id+1):screen=='strid'?strid?.hem?'Startön':'Ö '+(track+1):'';
-function adapt(ms){if(screen!='race'&&screen!='strid'){if(niva.lopp)niva.efter();return}if(/sparar|hamtar/.test(offl.s))return;const q=niva.bild(ms,omgang());if(q>=0&&q!==qual)setQ(q);return q==-2}
+function adapt(ms){if(screen!='race'&&screen!='strid'){if(niva.lopp)niva.efter();return}if(/sparar|hamtar/.test(offl.s))return;const q=niva.bild(ms,omgang(),!!strid);if(q>=0&&q!==qual)setQ(q);return q==-2}
 // hur tätt skärmen lämnar ut bilder när inget ritas
 async function takt(){const L=[];let a=0;for(let i=0;i<13;i++){const t=await Promise.race([new Promise(r=>requestAnimationFrame(r)),nap(200).then(()=>0)]);if(t&&a&&i>2)L.push(t-a);a=t}/* en skärm som bara ger 30 ger aldrig två bilder tätare än så, så de kortaste tiderna avgör. En trög stund ska inte se ut som ett tak */L.sort((x,y)=>x-y);return L.length>5?L[L.length*.3|0]:16.7}
 // en stund efter starten mäts skärmen utan att något ritas, och sedan hur lång tid menyns bild tar
