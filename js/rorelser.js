@@ -117,6 +117,7 @@ export const KLIPP={
   aka2:{slinga:1,T:4,mjuk:.2,m:[[0,'jublar'],[1.6,'glad'],[3.2,'jublar']],k:{rx:(t,f)=>-.03+.03*s(f*7+1),q:(t,f)=>-.02+.03*s(f*14+2),boj:(t,f)=>.24*s(f*1.57),huv:(t,f)=>.14*s(f*1.57-.5),ta:(t,f)=>.2+.12*s(f*9)}},
   akajubel2:{slinga:1,T:1,mjuk:.16,m:'jublar',k:{y:t=>.16*ab(s(t*6.283+.9)),q:t=>.08*s(t*12.566+.6),rx:-.16,nick:-.05,huv:t=>.14*s(t*6.283+.9),ta:t=>.35*s(t*12.566+1)}},
   akajubel:{slinga:1,T:1,mjuk:.16,m:'jublar',k:{y:t=>.16*ab(s(t*6.283)),q:t=>.08*s(t*12.566-1.2),rx:-.12,nick:-.08,huv:t=>.12*s(t*6.283),ta:t=>.35*s(t*12.566)}},
+  balans:{slinga:1,T:2,mjuk:.1,m:[[0,'forvanad'],[.5,'radd']],k:{rx:t=>.08+.16*s(t*9.42),rz:t=>.16*s(t*6.28),q:t=>.06*s(t*18.85),nick:t=>.1-.1*s(t*9.42),ta:t=>.6*s(t*18.85)}},
   dansa:{slinga:1,T:2,mjuk:.2,m:[[0,'glad'],[1,'jublar']],k:{y:t=>.16*ab(s(t*6.283)),q:t=>.10*s(t*12.566-1.2),boj:t=>.42*s(t*6.283),huv:t=>.2*s(t*6.283-.7),x:t=>.10*s(t*6.283),ta:t=>.4*Math.max(0,s(t*12.566))}},
   dansa2:{slinga:1,T:2,mjuk:.2,m:[[0,'ler'],[1,'skratt']],k:{q:t=>.12*s(t*12.566),vrid:t=>.55*s(t*6.283),boj:t=>.2*s(t*6.283+1.5),nick:t=>.14*s(t*12.566+.6),rz:t=>.07*s(t*6.283),ta:t=>.35*s(t*12.566)}},
   tittaupp:{slinga:1,T:4,mjuk:.16,m:'forvanad',k:{q:[0,.16,.2,.09],nick:-.16,hals:-.06,by:.9}},
@@ -139,6 +140,8 @@ export const KLIPP={
   // i menyn: main.js och models.js styr kanalerna efter musiken
   tom:{slinga:1,T:1,m:'glad',k:{VG:.08,HG:.08}},
   // två danser till festen: vevar med armarna, och vickar på rumpan
+  // på kanten till lavan: armarna går runt som kvarnvingar och kroppen svajar fram och tillbaka
+  balans:{slinga:1,T:2,mjuk:.1,m:[[0,'forvanad'],[.5,'radd']],k:{rx:t=>.10+.16*s(t*9.42),huk:t=>.28+.10*s(t*9.42+1),nick:t=>.14-.12*s(t*9.42),VU:t=>1.25+.75*s(t*18.85),HU:t=>1.25+.75*s(t*18.85+1.6),VL:t=>.7*Math.cos(t*18.85),HL:t=>.7*Math.cos(t*18.85+1.6),VB:.15,HB:.15,rz:t=>.07*s(t*6.28),sv:.8}},
   dansa:{slinga:1,T:2,mjuk:.2,m:[[0,'glad'],[1,'ler']],k:{huk:t=>.22+.2*s(t*12.566),boj:t=>.24*s(t*6.283),rz:t=>.05*s(t*6.283),huv:t=>.18*s(t*6.283-.6),vrid:t=>.3*s(t*6.283),VU:t=>1.5+.9*s(t*6.283),HU:t=>1.5-.9*s(t*6.283),VX:t=>.5+.4*s(t*6.283-.8),HX:t=>.5-.4*s(t*6.283-.8),VF:t=>.5*Math.max(0,s(t*6.283)),VK:t=>.9*Math.max(0,s(t*6.283)),HF:t=>.5*Math.max(0,-s(t*6.283)),HK:t=>.9*Math.max(0,-s(t*6.283)),VG:.12,HG:.12,sv:.9}},
   dansa2:{slinga:1,T:2,mjuk:.2,m:[[0,'jublar'],[1,'skratt']],k:{huk:t=>.4+.18*s(t*12.566),nick:t=>.16+.08*s(t*12.566+.5),hals:-.12,vrid:t=>.42*s(t*6.283),boj:t=>.12*s(t*6.283+1),VL:t=>1.0+.7*s(t*6.283),HL:t=>1.0-.7*s(t*6.283),VU:.35,HU:.35,VB:1.1,HB:1.1,VG:.24,HG:.24,x:t=>.05*s(t*6.283),sv:1.3}},
   // något kommer uppifrån: stelnar till, följer det med blicken

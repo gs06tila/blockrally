@@ -23,9 +23,9 @@ export class Lavavag{
   for(let d=.3;d<RACK;d+=.35){const x=p.x+s*d,z=p.z+c*d;if(!this.ar(x,z)||this.L.l.some(q=>(q.x-x)**2+(q.z-z)**2<(q.r*.80)**2))continue;const o={x:p.x+s*(d+BRED*.72),z:p.z+c*(d+BRED*.72),y:0};this.w.fri(o,1.2);return{x:o.x,z:o.z,r:BRED,d}}return null}
  // ett skott är på väg: platsen är upptagen, men stenen finns inte förrän det landar
  sikta(q,vap){const s=this.L.sten(q.x,q.z,q.r*(vap=='pie'?1.35:1));s.vantar=1;s.sjunker=!!this.w.led.d.sjunker?.includes(this.w.led.near(q.x,q.z).g.i);return s}
- stelna(s,skicka=true){if(!s.vantar)return;s.vantar=0;s.t=0;this.n++;const w=this.w,y=this.y;this.anga(s.x,s.z,26,s.r);w.bst(s.x,y+.2,s.z,14,6,[[2.6,1.1,.2],[2.2,.5,.05]],.22,0,12);LJUD.ljud('slocknar',{g:.8,r:.8});sfx.thud({g:.5,r:1.3});for(const p of w.egna)p.vilse=0;if(skicka&&w.N)w.N.send({t:'g',e:'sten',q:[s.x,s.z,s.r].map(v=>Math.round(v*100)/100)})}
+ stelna(s,skicka=true){if(!s.vantar)return;s.vantar=0;s.t=0;this.n++;const w=this.w,y=this.y;this.anga(s.x,s.z,9,s.r);w.bst(s.x,y+.2,s.z,14,6,[[2.6,1.1,.2],[2.2,.5,.05]],.22,0,12);LJUD.ljud('slocknar',{g:.8,r:.8});sfx.thud({g:.5,r:1.3});for(const p of w.egna)p.vilse=0;if(skicka&&w.N)w.N.send({t:'g',e:'sten',q:[s.x,s.z,s.r].map(v=>Math.round(v*100)/100)})}
  fjarrSten([x,z,r]){if(this.L.l.some(q=>Math.hypot(q.x-x,q.z-z)<.3))return;const s=this.sikta({x,z,r});this.stelna(s,false)}
- anga(x,z,n,r){const w=this.w;for(let i=0;i<n;i++){const a=R()*TAU,d=Math.sqrt(R())*r,g=.75+R()*.25;w.P.add(w.C.x+x+Math.sin(a)*d,w.C.y+this.y+.3,w.C.z+z+Math.cos(a)*d,Math.sin(a)*1.2,1.6+R()*2.6,Math.cos(a)*1.2,.7+R()*.7,.45+R()*.35,g,g,g*1.02,.55,0,-1.2)}}
+ anga(x,z,n,r){const w=this.w;for(let i=0;i<n;i++){const a=R()*TAU,d=r*(.75+R()*.35)/* längs kanten, så att stenen syns */,g=.75+R()*.25;w.P.add(w.C.x+x+Math.sin(a)*d,w.C.y+this.y+.3,w.C.z+z+Math.cos(a)*d,Math.sin(a)*1.6,1.2+R()*1.4,Math.cos(a)*1.6,.4+R()*.4,.28+R()*.22,g,g,g*1.02,.4,0,-1.2)}}
  // lavan stiger eller sjunker till höjden y på T sekunder
  till(y,T){this.L.till=y;this.L.fart=Math.max(.02,Math.abs(y-this.y)/T)}
  // ---------- spelaren ----------
@@ -35,9 +35,14 @@ export class Lavavag{
   w.kameraVrid(p,dt);w.ritaSp(p,dt,false);return true}
  // rök och gnistor från baken, bakom ryggen så att de aldrig går genom figuren
  rok(p,dt,n){const w=this.w,s=Math.sin(p.h),c=Math.cos(p.h),x=w.C.x+p.x-s*.62*p.big,y=w.C.y+p.y+.55*p.big,z=w.C.z+p.z-c*.62*p.big;for(let i=R()+dt*n;i>=1;i--){const g=.16+R()*.2;w.P.add(x,y,z,-s*1.6+R()-.5,1.2+R(),-c*1.6+R()-.5,.7+R()*.4,.30+R()*.2,g,g*.95,g*.95,.6,0,-1.5);if(R()<.4)w.P.add(x,y,z,-s*2+R()*2-1,1.5+R()*2,-c*2+R()*2-1,.4,.14,2.6,1.1,.2,1,1,6)}}
+ /* Den som går mot kanten utan en sten framför sig stannar där, vinglar och fäktar med armarna. Först efter en stund tippar man i.
+    Den som bara håller spaken framåt och skjuter kommer därför över. Man glider längs kanten, så att det aldrig känns som en vägg */
+ kant(p,x0,z0,dt,run){const ut=(x,z)=>this.ar(x,z)&&!this.sten(x,z);let pa=0;if(run&&!p.luft&&!p.brand&&!p.slade&&ut(p.x,p.z)&&!ut(x0,z0)){const dx=p.x-x0,dz=p.z-z0;let fri=0;for(const a of[.5,-.5,1,-1,1.4,-1.4]){const c=Math.cos(a),s=Math.sin(a),x=x0+(dx*c+dz*s)*c,z=z0+(dz*c-dx*s)*c;if(!ut(x,z)){p.x=x;p.z=z;fri=c;break}}if(!fri){p.x=x0;p.z=z0}pa=fri<.8;
+   if(pa&&(p.kantT=(p.kantT||0)+dt)>1.4+Math.min(1.4,(p.badat||0)*.35)){/* tippar i med ett litet skutt */const l=Math.hypot(dx,dz)||1;p.kantT=0;p.vx=dx/l*4.5;p.vz=dz/l*4.5;p.vy=4;p.luft=true;p.mk=0;p.y+=.03;p.x=x0+dx;p.z=z0+dz;pa=0;p.kantK=0}else{const k=Math.exp(-dt*9);p.vx=p.vx*k+(p.x-x0)/Math.max(dt,.001)*(1-k);p.vz=p.vz*k+(p.z-z0)/Math.max(dt,.001)*(1-k)}}
+  if(pa)p.kantK=.22;else{p.kantK=(p.kantK||0)-dt;if(p.kantK<0)p.kantT=Math.max(0,(p.kantT||0)-dt*2)}const v=p.kantK>0&&p.kantT>.3;if(v&&p.f.akt!='balans'){p.f.akt='balans';sfx.boing({g:.25,r:1.7})}else if(!v&&p.f.akt=='balans')p.f.akt=null}
  // efter varje steg: minns fast mark, och märker när någon trampar i lavan
  efter(p,dt,run){const w=this.w,g=this.grund(p.x,p.z);if(p.rok>0){p.rok-=dt;this.rok(p,dt,26*cl(p.rok,0,1))}if(!p.luft&&g>this.y+.7)p.sak={x:p.x,z:p.z};if(!run||p.brand||p.lyft||p.y>this.y+.16||g>=this.y+.02||this.sten(p.x,p.z))return;this.brinn(p)}
- brinn(p){const w=this.w,q=this.trygg(p);p.brand={t:0,T:1.0,x0:p.x,z0:p.z,y0:Math.max(p.y,this.y),x1:q.x,z1:q.z,h:3.6,a:Math.atan2(q.x-p.x,q.z-p.z)};p.f.akt='sprattla';p.jatte=0;p.kombo=0;p.kT=0;p.platt=-.2;w.ui.kombo(p.i,0);p.hj=Math.min(1,p.hj+.05);sfx.splat({g:.5});LJUD.ljud('slocknar',{g:.9,r:1.25});sfx.boing({g:.7,r:1.2});say(p.char,'aj');w.ui.skak(p.i,.5);w.bst(p.x,this.y+.2,p.z,34,9,[[2.8,1.2,.2],[2.4,.6,.06],[1.6,.2,.03]],.34,0,14);
+ brinn(p){const w=this.w,q=this.trygg(p);p.kantT=p.kantK=0;p.brand={t:0,T:1.0,x0:p.x,z0:p.z,y0:Math.max(p.y,this.y),x1:q.x,z1:q.z,h:3.6,a:Math.atan2(q.x-p.x,q.z-p.z)};p.f.akt='sprattla';p.jatte=0;p.kombo=0;p.kT=0;p.platt=-.2;w.ui.kombo(p.i,0);p.hj=Math.min(1,p.hj+.05);sfx.splat({g:.5});LJUD.ljud('slocknar',{g:.9,r:1.25});sfx.boing({g:.7,r:1.2});say(p.char,'aj');w.ui.skak(p.i,.5);w.bst(p.x,this.y+.2,p.z,34,9,[[2.8,1.2,.2],[2.4,.6,.06],[1.6,.2,.03]],.34,0,14);
   // den som inte har kommit på hur man gör får se det
   p.badat=(p.badat||0)+1;if(!this.n||p.badat%3==0)w.senare(1.1,()=>this.tips(p))}
  tips(p){if(this.w.lage=='kor'&&!this.w.film&&!p.lyft)this.w.visaBubbla(p,['snoboll','pil','sten'],3.2)}

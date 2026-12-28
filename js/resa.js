@@ -75,7 +75,7 @@ export const RESA={
   bro:[],strom:[4,9],sjunker:[9],sand:0,gard:24,slott:[0,284],
   bur:[[21.5,103,'paket']],mur:[{p:[19.6,118.5],v:0}],mon:[[0,0,37,'sov'],[4,-7,45,'sov'],[4,1,86,'sov'],[0,7,103,'vakt'],[0,16,111,'vakt'],[4,22,125,'sov']],
   gummi:[],plat:[],paket:[[3,22,'pie'],[8,104,'bubbles']],guld:[[0,-7,.4]],teckningar:[[35,1,'dukat'],[84,-1,'brevlada']],klot:[9998,9999],
-  vimplar:[17,38,96,132,182,262,342,420],brev:[[-3,9,.4],[4,34,-.3],[9,92,.5],[10,150,-.4]],
+  vimplar:[17,38,96,132,182,262,342,420],brev:[[-3,9,.4],[-8,31,-.3],[9,92,.5],[10,150,-.4]],
   mal:[['bur',0],['kung']],
   hander:[['borjan','till festen'],['s14','kungen bjuder',30],['s50','vid lavan'],['alla91','lavan stiger',.35],['bur0','paketet öppet'],['s161','slut så länge']]}};
 // stigen: avstånd till kanten, höjd och hur långt man har kommit

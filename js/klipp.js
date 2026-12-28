@@ -38,6 +38,10 @@ export const KLIPP={
  fri:{bilder:[
   {T:1.15,vid:'van',mot:'jag',fran:[1.8,1.0,5.6],till:[1.2,1.2,4.6],se:[0,2,0],blick:1,fov:46,gor:[[.35,'bubbla','van',['hjarta'],.9,1.1]]},
   {T:1.15,vid:'jag',mot:'van',fran:[2.0,1.7,3.7],till:[1.6,1.6,3.1],se:[0,1.3,0],blick:1,fov:42,gor:[[.05,'prata','jag','vinst'],[.05,'jubla']]}]},
+ /* paketet på vulkanön: sidorna faller utåt, och där står gästen. Kameran står utanför så långt som sidorna når */
+ urpaketet:{bilder:[
+  {T:2.3,vid:'van',mot:'jag',fran:[3.4,3.3,9.6],till:[2.4,2.3,7.2],se:[0,1.9,0],se2:[0,1.6,0],fov:50,gor:[[1.2,'bubbla','van',['hjarta'],1.0,1.1],[1.1,'prata','van','glad']]},
+  {T:1.15,vid:'jag',mot:'van',fran:[2.0,1.7,3.7],till:[1.6,1.6,3.1],se:[0,1.3,0],blick:1,fov:42,gor:[[.05,'prata','jag','vinst'],[.05,'jubla']]}]},
  // vinterön börjar: byn lyser, men ingen har tänt för kungen. Då blåser han ut allt och fryser in katterna. En gnista blir kvar
  slacker:{bilder:(w,r)=>[
   {T:3.4,vid:'torg',fran:[-3.5,7.4,31],till:[-2,5.2,21],se:[0,2.8,0],fov:50,gor:[[0,'musik','vinter',{vid:'nu',lage:{ljus:1}}],[0,'miljo',{vind:.25}],[.3,'text','I byn lyser det i alla fönster.']]},
