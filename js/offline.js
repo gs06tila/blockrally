@@ -29,11 +29,20 @@ const sag=async()=>{navigator.serviceWorker.controller?.postMessage('ny');(await
 export async function uppdatera(){try{sessionStorage['blockrally.uppfran']=VERSION}catch{}const byt=(async()=>{const c=await caches.open(C),ny=await las(c,NY);if(ny&&!(await missing(c,ny)).length){await skriv(c,ACT,ny);await c.delete(NY);await sag();try{sessionStorage['blockrally.uppdaterad']='1'}catch{}}})().catch(e=>console.warn('offline',e));/* spelet ska starta om även om minnet inte svarar */await Promise.race([byt,new Promise(r=>setTimeout(r,6000))]);location.reload()}
 // gick det inte att byta version nyss? Då ska det gå att spela ändå
 export const missade=()=>{try{return sessionStorage['blockrally.uppfran']===VERSION}catch{return false}};
-export function start(cb,lugnt){if(!WEB)return;on=cb;calm=lugnt||calm;const ios=/iPad|iPhone/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent);
+const ios=/iPad|iPhone/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent);
+/* Vid starten, medan spelet laddar: finns det en ny version? Då hämtas den på en gång, så att ingen hinner in i den gamla. Svarar true när den nya är redo att tas i bruk.
+   Utan nät svarar den direkt, och med dåligt nät ger den upp efter en stund. Då startar spelet som vanligt och resten hämtas i bakgrunden */
+export async function tidig(visa,svar=3000,hamta=15000){try{if(!WEB||ios&&!STANDALONE||navigator.onLine===false||!('serviceWorker'in navigator)||!self.caches||!crypto.subtle||missade()||sessionStorage['blockrally.uppdaterad'])return false;
+  const c=await caches.open(C),old=await las(c,ACT);if(!old||(await missing(c,old)).length||!navigator.serviceWorker.controller)return false;
+  const stopp=new AbortController(),t=setTimeout(()=>stopp.abort(),svar);let m;try{const r=await fetch(BASE+'filer.json',{cache:'no-store',signal:stopp.signal});if(!r.ok)return false;m=await r.json()}finally{clearTimeout(t)}
+  if(!m?.v||m.v===old.v)return false;visa();
+  return await new Promise(klar=>{const slut=setTimeout(()=>{on=()=>{};klar(false)},hamta);on=q=>{if(q.s=='hamtar')visa(q.k)};save().then(()=>{clearTimeout(slut);klar(state.s=='ny')})})
+ }catch(e){return false}}
+export function start(cb,lugnt){if(!WEB)return;on=cb;calm=lugnt||calm;
  // i Safari visas bara hur man lägger spelet på hemskärmen. Nedladdningen görs i appen, som kan ha ett eget minne
  if(ios&&!STANDALONE){set('safari');return}
  if(!('serviceWorker'in navigator)||!self.caches||!crypto.subtle){set('gar-inte');return}
- navigator.storage?.persist?.().catch(()=>{});navigator.serviceWorker.register('sw.js').then(save,e=>{console.warn('offline',e);save()});
+ on(state);navigator.storage?.persist?.().catch(()=>{});navigator.serviceWorker.register('sw.js').then(save,e=>{console.warn('offline',e);save()});
  // leta efter en ny version när nätet kommer tillbaka, när spelet öppnas igen och då och då medan det är öppet
  const igen=(ms=20000)=>{if(!document.hidden&&(state.s=='natlos'||Date.now()-koll>ms)){navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{});save()}};
  addEventListener('online',()=>igen(0));document.addEventListener('visibilitychange',()=>igen());addEventListener('pageshow',e=>{if(e.persisted)igen()});setInterval(()=>calm()&&igen(600000),60000)}
