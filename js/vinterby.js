@@ -26,25 +26,24 @@ function husen(st){const{root,led,lyktor:Y}=st;st.husen=HUS.map(([x,z,k,l],i)=>{
   Y.pol.push(q.pol={x:q.x+s*4.8,z:q.z+c*4.8,r0:5,tand:0,k:0,m:0,fl:0,utan:1})}}
 const FK=new THREE.Color();
 export function tandHus(st,q,on){q.pol.tand=on?1:0}
-/* Snögubben på torget. lag: 0 snö, 1 arg (kungens frost), 2 ligger i en hög, 3 snäll.
-   Ljuset väcker honom, men frosten i ögonen gör honom arg: han skuttar efter den som går förbi. Fem träffar så rasar han, bygger upp sig själv igen och är glad.
+/* Snögubben på torget. lag: 0 snö, 1 arg (kungens frost), 2 smält.
+   Ljuset väcker honom, men frosten i ögonen gör honom arg: han skuttar efter den som går förbi. Fem träffar så smälter han till en pöl. Pölen med hatten och halsduken ligger kvar, och han kommer inte tillbaka.
    Man behöver inte slåss med honom för att komma vidare. Värden bestämmer var han är, och den andra paddan följer efter */
 const GHP=5,GRAD=15;
-const rasa=(st,q)=>{if(q.lag!=1)return;q.lag=2;q.arg=false;q.lt=0;q.hp=0;q.f.spela('rasa');q.hin.h=.01;sfx.squash({g:.7});st.bst(q.x,q.y+1.6,q.z,44,8,[[1,1.05,1.2],[.55,.8,1.2]],.36,1,9);for(let i=0;i<6;i++)st.stjarna(q.x,q.y+1.6,q.z,false,6)};
-export function gubbSkada(st,n){const q=st.gubbe;if(q.lag!=1)return;q.hp-=n;if(q.hp<=0)rasa(st,q)}
+const smalt=(st,q)=>{if(q.lag!=1)return;q.lag=2;q.arg=false;q.lt=0;q.hp=0;q.f.spela('smalt');q.hin.h=.01;sfx.squash({g:.7});st.bst(q.x,q.y+1.6,q.z,44,8,[[1,1.05,1.2],[.55,.8,1.2]],.36,1,9);for(let i=0;i<6;i++)st.stjarna(q.x,q.y+1.6,q.z,false,6)};
+export function gubbSkada(st,n){const q=st.gubbe;if(q.lag!=1)return;q.hp-=n;if(q.hp<=0)smalt(st,q)}
 const gubbTraff=(st,q,n)=>{if(q.f.lage!='traff'||q.f.lt>.3)q.f.spela('traff',{om:true});sfx.splat({g:.5});q.syns=3;if(q.lag==1){if(st.vard)gubbSkada(st,n);else if(st.N)st.N.send({t:'g',e:'gu',n})}};
 export const gubbSnap=(q,r)=>[q.lag,r(q.x),r(q.z),r(q.h),q.hp,q.slar?1:0];
-export function gubbTa(st,[lag,x,z,h,hp,slar]){const q=st.gubbe;q.til={x,z,h};if(q.lag==1){q.hp=hp;if(slar&&!q.slar)q.f.spela('attack',{om:true});q.slar=!!slar;if(lag>1)rasa(st,q)}}
+export function gubbTa(st,[lag,x,z,h,hp,slar]){const q=st.gubbe;q.til={x,z,h};if(q.lag==1){q.hp=hp;if(slar&&!q.slar)q.f.spela('attack',{om:true});q.slar=!!slar;if(lag>1)smalt(st,q)}}
 export function gubbSteg(st,dt){const q=st.gubbe,f=q.f,l=st.lyktor.l[GUBBLYKTA],[p,d]=st.narmast(q,st.egna),ser=st.film||d<62;f.g.visible=ser;q.lt+=dt;q.syns-=dt;
  if(q.lag==0){if(l.tand==2&&l.k>.6&&!st.film&&!st.oppn){q.lag=1;q.arg=true;q.lt=0;q.cd=1.2;f.spela('vakna');sfx.boing({g:.6,r:.8});st.bst(q.x,q.y+1.6,q.z,26,6,[[1,1.05,1.2],[.85,.95,1.2]],.3,1,8);q.syns=4}}
- else{for(const s of st.skott)if(s.l>0&&q.lag!=2&&(s.x-q.x)**2+(s.z-q.z)**2<4.4&&s.y<q.y+3.4&&s.y>q.y-1){s.l=0;st.bst(s.x,s.y,s.z,22,6,[[1,1.05,1.2],[.8,.9,1.1]],.3,0,7);if(s.p.egen||q.lag==3)gubbTraff(st,q,s.ty=='pie'?3:s.ty=='snowball'?1:2)}
+ else{for(const s of st.skott)if(s.l>0&&q.lag==1&&(s.x-q.x)**2+(s.z-q.z)**2<4.4&&s.y<q.y+3.4&&s.y>q.y-1){s.l=0;st.bst(s.x,s.y,s.z,22,6,[[1,1.05,1.2],[.8,.9,1.1]],.3,0,7);if(s.p.egen)gubbTraff(st,q,s.ty=='pie'?3:s.ty=='snowball'?1:2)}
   if(q.lag==1&&!st.film){
    // ett hopp på hatten studsar och räknas som två träffar
    for(const e of st.egna)if(e.vy<-1&&e.y>q.y+1.7&&e.y<q.y+3.4&&(e.x-q.x)**2+(e.z-q.z)**2<2.4){e.vy=Math.sqrt(2*st.G*2.6);e.luft=true;e.mk=0;e.inv=Math.max(e.inv,.6);sfx.boing();gubbTraff(st,q,2)}
    if(f.lage!='vakna'){if(st.vard)jaga(st,q,dt);else if(q.til){const k=Math.min(1,dt*12);q.fart=Math.hypot(q.til.x-q.x,q.til.z-q.z)*12;q.x+=(q.til.x-q.x)*k;q.z+=(q.til.z-q.z)*k;q.h+=ang(q.til.h-q.h)*k;if(['vila','ga'].includes(f.lage))f.spela(q.fart>.5?'ga':'vila',{fart:2.8})}
     if(f.slag){sfx.pop();for(const e of st.egna)if(Math.hypot(e.x-q.x-Math.sin(q.h)*1.2,e.z-q.z-Math.cos(q.h)*1.2)<2.1&&e.y<q.y+2)st.aj(e,q.x,q.z)}}}
-  if(q.lag==2){if(q.lt>2.4&&f.lage=='rasa')f.spela('bygg');if(q.lt>5.2){q.lag=3;q.lt=0;q.hin.h=2.6;f.spela('glad',{mjuk:.5});sfx.win?.();st.visaBubbla(q,['hjarta'],2.4)}}
-  if(q.lag==3&&f.lage=='vila')f.spela('glad',{mjuk:.3});
+  if(q.lag==2){if(q.lt<3&&R()<dt*14)st.P.add(st.C.x+q.x+R()*1.6-.8,st.C.y+q.y+.3+R()*1.6*(1-q.lt/3),st.C.z+q.z+R()*1.6-.8,0,-.8,0,.5,.13,.6,.85,1.2,.9,0,6)}
   f.titta(d<16&&f.lage!='ga'?ang(Math.atan2(p.x-q.x,p.z-q.z)-q.h):0)}
  q.y=st.led.mark(q.x,q.z).mark-.05;q.hin.x=q.x;q.hin.z=q.z;q.hin.y=q.y;f.flytta(q.x,q.y,q.z,q.h);
  const hj=q.hj,vis=q.lag==1&&ser&&!st.film&&(q.syns>0||d<11);hj.visible=vis;if(vis){const n=Math.max(0,q.hp);if(q.hp0!==n){q.hp0=n;hj.material.map=hjartan(n,GHP)}hj.scale.set(.6*GHP,.6,1);hj.position.set(q.x,q.y+3.75,q.z)}
