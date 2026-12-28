@@ -26,9 +26,11 @@ export class Pustar{
  steg(dt,run){const w=this.w,t=w.t;if(!this.l.length)return;let n=0;for(const p of this.l){p.k*=1-Math.min(1,dt*3);p.v.scale.set(1+.35*p.k,1+.8*p.k+.05*Math.sin(t*3+p.i),1+.35*p.k);const nara=Math.min(...w.egna.map(q=>Math.hypot(q.x-p.x,q.z-p.z)));
    for(let i=0;i<RING;i++){const u=((i+t*.55)/RING)%1,a=this.bage(p,u),b=this.bage(p,u+.02);this.D.position.set(a[0],a[1],a[2]);this.D.lookAt(b[0],b[1],b[2]);this.D.scale.setScalar(nara>34||w.egna.some(q=>q.brand)||w.egna.every(q=>q.s>p.s1)/* den som flyger ska inte få en ring i ansiktet */||p.y<w.vag.y+.3?.001:(.55+.5*Math.sin(u*Math.PI))*mj(u*7)*mj((1-u)*7)+.001);this.D.updateMatrix();this.ringM.setMatrixAt(n++,this.D.matrix)}
    if(nara<40&&R()<dt*9){const a=R()*TAU;w.P.add(w.C.x+p.x+Math.sin(a),w.C.y+p.y+.3,w.C.z+p.z+Math.cos(a),0,4+R()*3,0,.8,.22,1,.96,.88,.35,1,0)}
-   if(run)for(const q of w.egna){const d=Math.hypot(q.x-p.x,q.z-p.z);if(!q.brand&&!q.lyft&&d<RAD&&q.y<p.y+1.6&&(q.v>.4||d<1.3)&&w.lage=='kor'){p.k=1;this.tagen++;q.undrat=0;const e=w.sp.length>1?(q.i?1.3:-1.3):0;this.ivag(q,p.x1+Math.cos(p.h)*e,p.z1-Math.sin(p.h)*e,4.6+p.d*.10,.75+p.d*.052)}
+   if(run)for(const q of w.egna){const d=Math.hypot(q.x-p.x,q.z-p.z);if(!q.brand&&!q.lyft&&this.over(p,q,d)&&q.y<p.y+1.6&&(q.v>.4||d<1.3)&&w.lage=='kor'){p.k=1;this.tagen++;q.undrat=0;const e=w.sp.length>1?(q.i?1.3:-1.3):0;this.ivag(q,p.x1+Math.cos(p.h)*e,p.z1-Math.sin(p.h)*e,4.6+p.d*.10,.75+p.d*.052)}
     else if(d<11&&q.s<p.s0+1&&!q.brand&&(q.undrat=(q.undrat||0)+dt)>5){q.undrat=0;w.visaBubbla(q,['pil','pust','hopp'],3)}}}
   this.ringM.instanceMatrix.needsUpdate=true}
+ // vinden drar in den som går bredvid hålet: hela stigens bredd räknas
+ over(p,q,d){if(d<RAD)return true;const g=p.g,dx=q.x-p.x,dz=q.z-p.z,l=dx*g.dx+dz*g.dz;return l>-1.1&&l<3.4&&Math.abs(dx*g.dz-dz*g.dx)<8}
  bage(p,u){return[p.x+(p.x1-p.x)*u,p.y+.9+(p.y1-p.y)*u+Math.sin(u*Math.PI)*(4.6+p.d*.10),p.z+(p.z1-p.z)*u]}
  /* Vännen springer före fram till pusten, flyger över och står och hoppar på andra sidan tills man kommer efter */
  fore(v,p,dt,run){const w=this.w;if(v!==w.van[0]||w.lage!='kor')return false;let f=v.fore;if(!f){if(!run||p.luft||p.brand||p.lyft)return false;const P=this.l.find(P=>p.s>P.s0-15&&p.s<P.s0-1&&Math.abs(w.led.near(v.x,v.z).s-p.s)<14);if(!P)return false;f=v.fore={P,t:0}}
