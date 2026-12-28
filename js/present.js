@@ -6,6 +6,8 @@ export const KIND=['s','p','h'],MAXX=KIND.map(k=>GIFTS.filter(g=>g.k==k).length)
 export const okX=x=>MAXX.map((m,i)=>Array.isArray(x)&&Number.isInteger(x[i])&&x[i]>0&&x[i]<=m?x[i]:0);
 export const giftOf=(kind,v)=>GIFTS.find(g=>g.k==kind&&g.v==v);
 export const need=n=>n?Math.min(70,32+4*n):15;
+// det blir högst ett paket per rally eller ö: stjärnorna som blir över när man öppnar räcker som mest till halva nästa paket
+export const kvar=(s,n)=>Math.min(s,need(n)>>1);
 // nästa present: en överraskning, men gärna av ett annat slag än den förra. Den första är alltid ett spår
 export function draw(got){const l=GIFTS.filter(g=>!got.includes(g.i));if(!l.length)return null;const p=got.length?GIFTS[got[got.length-1]].k:'',q=l.filter(g=>got.length?g.k!=p:g.k=='p'),a=q.length?q:l;return a[Math.random()*a.length|0]}
 const R=Math.random,hue=h=>[0,1/3,2/3].map(o=>.25+2.2*Math.max(0,Math.min(1,Math.abs(((h+o)%1+1)%1*6-3)-1)));
