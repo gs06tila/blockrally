@@ -23,6 +23,6 @@ export function plats(w,b,cam,film){const o=b.o,h=b.hojd(o),R=ruta(film,cam.aspe
   if(b.nyckel!==nyckel)b.fran=null;else if(val[0]!==nu[0]||val[1]!==nu[1])b.fran={...stall(...nu),t};b.nyckel=nyckel;b.val=val;b.valT=t}
  const p=stall(...b.val);if(b.fran){const u=cl((t-b.fran.t)/.22,0,1),e=1-u*u*(3-2*u);if(u>=1)b.fran=null;else for(const n of['x','y','B','H','k'])p[n]+=(b.fran?.[n]-p[n])*e}p.d=A[2];p.f=A[3];p.ram=R;p.ansikte=F;return p}
 // kopplas på bubblans skylt när den skapas
-export function hallKvar(w,b){const s=b.s;s.frustumCulled=false;s.onBeforeRender=(_,__,cam)=>{const p=plats(w,b,cam,w.film);b.p=p;const e=s.matrixWorld.elements;if(!p){if(w.film)e[0]=e[5]=0;return}
+export function hallKvar(w,b){const s=b.s;s.frustumCulled=false;s.onBeforeRender=(_,__,cam)=>{const p=plats(w,b,cam,w.film);b.p=p;const e=s.matrixWorld.elements;if(!p){if(w.film||w.blickar/* kameran far förbi bubblan på väg tillbaka */)e[0]=e[5]=0;return}
   if((b.sida||0)!==p.l){b.sida=p.l;s.material.map=bubbla(b.bilder,w.bild,b.kf,p.l)}
   const z=s.scale.y/b.h/* hur långt den har poppat upp. När den studsar till ska den också rymmas */,q=p.d/p.f,m=cam.matrixWorld.elements,R=p.ram,Hz=p.H*z,Bz=p.B*z,inom=(a,l,h)=>l<h?cl(a,l,h):(l+h)/2,x=inom(p.x,R.v+Bz,R.h-Bz)*q,y=inom(p.y-(1-Math.min(1,z))*p.H,R.n+Hz,R.o-Hz)*q,H=2*Hz*q,B=2*Bz*q;e.fill(0);e[0]=B;e[5]=H;e[10]=e[15]=1;for(let i=0;i<3;i++)e[12+i]=m[12+i]+m[i]*x+m[4+i]*y-m[8+i]*p.d}}
