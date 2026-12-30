@@ -7,6 +7,7 @@ import {CAST,okRide} from './models.js';
 import {starGeo} from './prylar.js';
 import {okX,trail} from './present.js';
 import {Svep} from './lod.js';
+import * as Forare from './forare.js';
 import {Spar,Sken,LADD,DBOOST,DFARG,LAGA} from './sladd.js';
 import {N,DS,at,locate,ground,wrap} from './track.js';
 const ang=a=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI},cl=(v,a,b)=>Math.min(b,Math.max(a,v)),R=Math.random;
@@ -60,7 +61,7 @@ export class Game{
   roster.forEach((r,i)=>{const xt=okX(r.x),v=this.M.ride(r.char,r.ride,xt[0]);this.scene.add(v.g);const row=Math.floor(i/2),s=N-6-row*4.2-(i%2)*2.1,lat=i%2?2.6:-2.6,p=at(s,lat);
    const body=new CANNON.Body({type:CANNON.Body.KINEMATIC,shape:new CANNON.Box(new CANNON.Vec3(.85,.7,1.6)),mass:0});this.phys.addBody(body);
    const k={i,xt,char:r.char,ride:okRide(r.ride),stars:0,bub:0,owner:r.owner,ctrl:r.ctrl,ai:r.ctrl<0,v3:v,x:p.x,z:p.z,y:ground(p.s??s,lat),h:p.h,dir:p.h,v:0,vy:0,py:0,idx:wrap(Math.round(s)),s,lat,lap:0,prog:s-N,steer:0,in:{l:0,r:0,b:0,h:0},drift:0,dt:0,dl:0,bl:0,hall:0,ute:0,vila:0,puls:0,hop0:0,trick:0,hopAir:false,boost:0,spin:0,shield:0,hop:0,air:false,item:null,itemT:0,roll:0,done:0,lane:lat,laneT:0,wheel:0,pitch:0,tilt:0,sq:0,net:null,body,aiT:4+R()*4,skill:.955+R()*.05,yaw:0,smoke:0,cool:0,giant:0,fly:0,flat:0,big:1,ny:0,held:null};
-   body.addEventListener('collide',e=>{if(e.body.mass>0&&this.local(k)){if(k.cool<=0){k.v*=.93;k.cool=.25;if(!k.ai)sfx.wood(.9);else sfx.wood(this.near(k)*.5)}}});this.karts.push(k)});
+   body.addEventListener('collide',e=>{if(e.body.mass>0&&this.local(k)){if(k.cool<=0){k.v*=.93;k.cool=.25;if(!k.ai)sfx.wood(.9);else sfx.wood(this.near(k)*.5)}}});this.karts.push(k)});Forare.rang(this);
   for(const k of this.karts)this.pose(k,0);for(const st of this.stacks)this.resetStack(st);for(const b of this.boxes){b.t=0;b.pop=1}for(const q of this.stars.concat(this.targets)){q.t=0;q.k=1}}
  clear(){this.spar.tom();for(const k of this.karts){this.scene.remove(k.v3.g);this.phys.removeBody(k.body)}this.karts=[];for(const s of this.shots.concat(this.jellies,this.rings||[]))this.scene.remove(s.o);this.rings=[];this.shots=[];this.jellies=[]}
  local(k){return k.ai?this.amHost:k.owner===this.myId}
@@ -70,7 +71,7 @@ export class Game{
  near(k){let d=1e9;for(const o of this.karts)if(!o.ai&&o.owner===this.myId)d=Math.min(d,Math.hypot(o.x-k.x,o.z-k.z));return cl(1-d/45,0,1)}
  order(){return this.karts.slice().sort((a,b)=>a.done&&b.done?a.done-b.done:a.done?-1:b.done?1:b.prog-a.prog)}
  step(dt){dt=Math.min(dt,.05);this.time+=dt;const run=this.state=='race'||this.state=='finish';
-  if(run){this.raceT=this.clock?Math.max(this.raceT,this.clock()):this.raceT+dt;for(const k of this.karts)this.local(k)?this.drive(k,dt):this.remote(k,dt);this.collide();this.shotsStep(dt)}
+  if(run){if(this.amHost)Forare.nivaSteg(this,dt);this.raceT=this.clock?Math.max(this.raceT,this.clock()):this.raceT+dt;for(const k of this.karts)this.local(k)?this.drive(k,dt):this.remote(k,dt);this.collide();this.shotsStep(dt)}
   for(const k of this.karts)this.pose(k,dt);this.sken.klar();this.boxStep(dt,run);this.funStep(dt,run);
   // travar
   for(const st of this.stacks){let far=true;for(const k of this.karts)if((k.x-st.x)**2+(k.z-st.z)**2<4900)far=false;if(!far)st.hit=1;else if(st.hit)this.resetStack(st)}
@@ -82,15 +83,15 @@ export class Game{
  drive(k,dt){
   const e=this.easy;if(k.cool>0)k.cool-=dt;for(const q of['boost','spin','shield','giant','fly','flat','bub'])k[q]=Math.max(0,k[q]-dt);
   let st=0,brake=0;const s=k.s+6+k.v*.42;let target,assist;
-  if(k.ai||k.done){k.laneT-=dt;if(k.laneT<0){k.laneT=1.2+R()*2.2;k.lane=cl(k.lane+(R()-.5)*5,-4.6,4.6);const ro=T.ROWS.find(r=>wrap(r-k.idx)<45&&wrap(r-k.idx)>8);if(ro!=null&&!k.item)k.lane=-4.8+3.2*Math.floor(R()*4);
-     for(const q of this.stacks){const l=this.W.stacks[this.stacks.indexOf(q)];if(wrap(l.s-k.idx)<40)k.lane=l.lat>0?-3:3}for(const j of this.jellies)if(wrap(j.s-k.idx)<35&&Math.abs(j.lat-k.lane)<1.6)k.lane+=k.lane>0?-3:3}
+  if(k.ai||k.done){k.laneT-=dt;if(k.ai&&!k.done)st=Forare.drifta(this,k,dt);if(k.laneT<0&&!(k.ai&&!k.done&&Forare.spar(this,k))){k.laneT=1.2+R()*2.2;k.lane=cl(k.lane+(R()-.5)*5,-4.6,4.6);const ro=T.ROWS.find(r=>wrap(r-k.idx)<45&&wrap(r-k.idx)>8);if(ro!=null&&!k.item)k.lane=-4.8+3.2*Math.floor(R()*4);
+     for(const q of this.stacks){const l=this.W.stacks[this.stacks.indexOf(q)];if(wrap(l.s-k.idx)<40)k.lane=l.lat>0?-3:3}}for(const j of this.jellies)if(wrap(j.s-k.idx)<35&&Math.abs(j.lat-k.lane)<1.6)k.lane+=k.lane>0?-3:3;
    const p=at(s,k.lane);target=Math.atan2(p.x-k.x,p.z-k.z);assist=4}
   else{st=k.in.r-k.in.l;brake=k.in.b;const p=at(s,cl(k.lat,-4.6,4.6));target=Math.atan2(p.x-k.x,p.z-k.z);const er=Math.abs(ang(target-k.dir));assist=e?3.1-1.0*Math.abs(k.steer):(er>1.2||Math.abs(k.lat)>8.2?2.2:st?0:.35)}
   // ratten vrids i jämn takt, så att ett kort tryck ger en liten sväng. Den rätas upp snabbare än den vrids ut
   if(k.ai||k.done)k.steer+=(st-k.steer)*Math.min(1,dt*9);
   else{const ut=st*k.steer>=0&&Math.abs(st)>Math.abs(k.steer),q=(ut?(e?3.4:5.5):(e?7:9))*dt;k.steer+=cl(st-k.steer,-q,q)}
-  if(!e&&!k.ai&&!k.done){const h=k.in.h&&k.spin<=0&&k.flat<=0,press=h&&!k.hop0;k.hop0=h;
-   if(press&&k.fly<=0){if(!k.air){k.vy=6.2;k.y+=.05;k.air=true;k.hopAir=true;sfx.hop()}else if(!k.hopAir&&!k.trick&&k.y-ground(k.s,k.lat)>.35){k.trick=1;k.tyaw=0;sfx.trick();this.say(k,'glad')}}
+  if(!e&&!k.done){const h=k.in.h&&k.spin<=0&&k.flat<=0,press=h&&!k.hop0;k.hop0=h;
+   if(press&&k.fly<=0){if(!k.air){k.vy=6.2;k.y+=.05;k.air=true;k.hopAir=true;if(!k.ai)sfx.hop()}else if(!k.hopAir&&!k.trick&&k.y-ground(k.s,k.lat)>.35){k.trick=1;k.tyaw=0;if(!k.ai)sfx.trick();this.say(k,'glad')}}
    if(h&&Math.abs(st)>.25)k.want=Math.sign(st);if(!h)k.want=0;if(h&&!k.air&&!k.drift&&k.want&&k.v>11){k.drift=k.want;k.dt=0;k.dl=0;k.dw=Math.abs(k.slip||0)<.6?0:.3}
    if(k.drift&&(!h||k.v<9||k.spin>0||k.flat>0))this.slapp(k,!h);this.ladda(k,dt,st)}
   // Lätt: ingen extra knapp. Håller man svängen genom en kurva börjar bilen sladda själv, och boosten kommer när man släpper eller när kurvan tar slut
@@ -101,7 +102,7 @@ export class Game{
   else k.drift=k.dl=0;
   const err=ang(target-k.h);
   // fart
-  let vm=e?21.5:26.5;if(k.ai){let best=-1e9;for(const o of this.karts)if(!o.ai)best=Math.max(best,o.prog);const gap=(k.prog-best)*DS;vm*=k.skill*this.lvl*(best<-1e8?1:gap>60?.80:gap>22?.92:gap<-70?1.12:gap<-25?1.05:1.0)}
+  let vm=e?21.5:26.5;if(k.ai){let best=-1e9;for(const o of this.karts)if(!o.ai)best=Math.max(best,o.prog);const gap=(k.prog-best)*DS;vm*=Forare.fart(this,k)*this.lvl*(best<-1e8?1:Forare.band(this,gap))}
   else if(e){let first=-1e9;for(const o of this.karts)first=Math.max(first,o.prog);const gap=(first-k.prog)*DS;if(gap>30)vm*=gap>90?1.13:1.07}
   if(k.done)vm*=.62;if(Math.abs(k.lat)>7.6&&k.boost<=0&&!k.air&&k.giant<=0)vm*=e?.80:.62;if(k.boost>0)vm*=DBOOST[k.bl][1];else k.bl=0;if(brake)vm=-5;if(k.fly>0)vm*=1.18;if(k.giant>0)vm*=1.14;if(k.flat>0)vm*=.45;if(k.bub>0)vm*=.55;if(k.spin>0)vm*=.18;
   vm*=1-Math.min(.12,Math.abs(k.steer)*.05+(k.drift?0:Math.abs(k.slip||0)*.25));
@@ -118,7 +119,7 @@ export class Game{
   else if(k.rec>0){k.rec-=dt;k.h+=ang(k.dir-k.h)*Math.min(1,dt*9);k.slip=ang(k.h-k.dir)}
   else {k.slip=ang(k.h-k.dir);k.dir+=k.slip*Math.min(1,dt*(k.boost>0?7:e?8:5.2));}
   k.x+=Math.sin(k.dir)*k.v*dt;k.z+=Math.cos(k.dir)*k.v*dt;this.place(k,dt,true);
-  if(k.item){k.itemT+=dt;if(k.ai&&(k.aiT-=dt)<0){this.use(k);k.aiT=3+R()*5}}
+  if(k.item){k.itemT+=dt;if(k.ai&&!k.done){const w=Forare.vass(this);if(w>0){const b=Forare.pryl(this,k,dt);if(b!==undefined)this.use(k,!!b)}else if((k.aiT-=dt)<0){this.use(k);k.aiT=3+R()*5}}}
   for(const s of T.PADS){const d=(k.s-s+N)%N;if((d<3.3||d>N-3.3)&&Math.abs(k.lat-(s%2?2.6:-2.6))<2.6&&k.boost<.9&&!k.air){k.boost=1.25;k.bl=0;if(!k.ai)sfx.boost()}}}
  // en datorstyrd bils ljud hörs bara när den är nära
  hors(k,f){const q=this.snd(k);if(q.g>.05)f(q)}
@@ -170,7 +171,7 @@ export class Game{
  // en träff på en motståndare ger två stjärnor
  credit(k){if(!k||k.ai||k.done||!this.local(k))return;this.star(-1,k,2);this.send({t:'star',i:-1,k:k.i,n:2});this.onEvent('hit',k)}
  pop(i,k){const q=this.targets[i];if(!q||q.t>0)return;q.t=5;q.k=0;q.o.visible=false;this.parts.burst(q.x,q.y,q.z,46,9,CONF,.30,1,5);this.parts.burst(q.x,q.y,q.z,16,6,[[2.8,1.9,.4]],.30,2,3);if(k){const o=this.snd(k);if(o.g>.1)sfx.pop(o);this.star(-1,k,3)}}
- hit(k,kind){if(k.spin>0||k.bub>0||k.done||k.giant>0||k.fly>0&&kind!='horn'||k.flat>0)return;if(k.shield>0){k.shield=0;this.puff(k,'sh');return}const me=!k.ai;k.boost=0;if(me)this.onEvent('aj',k);this.say(k,'aj',.08);
+ hit(k,kind){if(k.spin>0||k.bub>0||k.done||k.giant>0||k.fly>0&&kind!='horn'||k.flat>0)return;if(k.shield>0){k.shield=0;this.puff(k,'sh');return}const me=!k.ai;k.boost=0;k.traff=this.time;if(me)this.onEvent('aj',k);this.say(k,'aj',.08);
   if(kind=='pie'){k.spin=this.easy?.4:.7;k.v*=.7;me&&sfx.splat();if(me)this.onEvent('splat',k)}else if(kind=='bubble'){k.bub=this.easy?1.5:2.1;k.air=true;k.y+=.06;me&&sfx.bubble()}else if(kind=='fw'){k.vy=5.5;k.y+=.1;k.air=true;k.v*=.7;k.spin=.45;me&&sfx.bang()}
   else if(kind=='snow'){k.spin=this.easy?.8:1.15;me&&sfx.hit()}else if(kind=='flat'){k.flat=1.9;me&&sfx.squash()}else if(kind=='torn'){k.vy=12.5;k.y+=.1;k.air=true;k.v*=.55;k.spin=1.25;me&&sfx.wind()}
   else if(kind=='horn'){k.fly=0;k.vy=7;k.y+=.1;k.air=true;k.v*=.45;k.spin=.7;me&&sfx.boing()}else if(kind=='chicken'){k.v*=.6;k.spin=.35;me&&sfx.cluck()}else{k.vy=8.5;k.y+=.1;k.air=true;k.v*=.62;k.spin=.45;me&&sfx.boing()}
