@@ -288,7 +288,7 @@ function openTrack(){if(aven){openHem();return}if(!$('#tracks').children.length)
 const markT=()=>{document.querySelectorAll('.tcard').forEach((b,i)=>b.classList.toggle('sel',i==track));store.set('track',track);mark();$('#dnote').textContent=track===CUP?(q=>q?`Fortsätt cupen: bana ${q.n+1} av ${NT}`:'Alla banor i rad. Den med flest poäng får pokalen!')(getCup()):lattNu()?'Bilen styr med och stannar på banan. Två varv.':'Snabbare, ingen hjälp, tre varv. De andra driftar också, och blir bättre när du blir det!'};const pickTrack=k=>{track=k;A.sfx.click();markT();if(pad&&net)net.send({t:'trk',k})};
 $('#tracks').onclick=e=>{const b=e.target.closest('.tcard');if(b)pickTrack(+b.dataset.t)};
 // ---------- guide ----------
-const tang=(p,latt)=>strid?tangGele(p,icons.snowball):tangRally(p,latt,icons.rocket);
+const tang=(p,latt)=>strid?tangGele(p,icons.snowball):tangRally(p,latt,icons.rocket,icons.snowball);
 let helpFrom='home',helpG=null;function openHelp(){helpFrom=screen;visaGuide(helpG&&syns()?helpG:syns()?'gele':'rally');show('help')}
 function visaGuide(g){helpG=g;$('#helpb').innerHTML=guide(g,{icons,prylar:ITEMS,info:INFO,gele:syns()});$('#s-help').scrollTop=0}
 $('#helpb').onclick=e=>{const b=e.target.closest('[data-g].sel,button[data-g]');if(b&&b.tagName=='BUTTON'&&b.dataset.g!=helpG){A.sfx.click();visaGuide(b.dataset.g);$(`#helpb [data-g=${helpG}]`).focus({preventScroll:true})}};
