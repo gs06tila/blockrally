@@ -42,7 +42,7 @@ export function gubbSteg(st,dt){const q=st.gubbe,f=q.f,l=st.lyktor.l[GUBBLYKTA],
  else{for(const s of st.skott)if(s.l>0&&q.lag==1&&(s.x-q.x)**2+(s.z-q.z)**2<4.4&&s.y<q.y+3.4&&s.y>q.y-1){s.l=0;st.bst(s.x,s.y,s.z,22,6,[[1,1.05,1.2],[.8,.9,1.1]],.3,0,7);if(s.p.egen)gubbTraff(st,q,s.ty=='pie'?3:s.ty=='snowball'?1:2)}
   if(q.lag==1&&!st.film){
    // ett hopp på hatten studsar och räknas som två träffar
-   for(const e of st.egna)if(e.vy<-1&&e.y>q.y+1.7&&e.y<q.y+3.4&&(e.x-q.x)**2+(e.z-q.z)**2<2.4){e.vy=Math.sqrt(2*st.G*2.6);e.luft=true;e.mk=0;e.inv=Math.max(e.inv,.6);sfx.boing();gubbTraff(st,q,2)}
+   for(const e of st.egna)if(e.vy<-1&&e.y>q.y+1.7&&e.y<q.y+3.4&&(e.x-q.x)**2+(e.z-q.z)**2<2.4){e.vy=Math.sqrt(2*st.G*2.6);e.luft=true;e.mk=e.dub=0;e.inv=Math.max(e.inv,.6);sfx.boing();gubbTraff(st,q,2)}
    if(f.lage!='vakna'){if(st.vard)jaga(st,q,dt);else if(q.til){const k=Math.min(1,dt*12);q.x+=(q.til.x-q.x)*k;q.z+=(q.til.z-q.z)*k;q.h+=ang(q.til.h-q.h)*k;if(['vila','ga'].includes(f.lage)){const g=q.til.fas;f.takt=TAKT;f.spela(g>=0?'ga':'vila');/* samma skutt i samma stund på båda skärmarna */if(g>=0){const v=f.fas%1,o=((g-v+1.5)%1)-.5;f.fas+=o*k;if(v<LAND&&f.fas%1>=LAND)q.duns=1}}}
     if(q.duns){q.duns=0;if(ser&&d<24){st.bst(q.x,q.y+.25,q.z,7,3,[[1,1.05,1.2],[.85,.92,1.1]],.26,0,6);sfx.squash({g:.22*(1-d/26),r:.7})}}
     if(f.slag){sfx.pop();for(const e of st.egna)if(Math.hypot(e.x-q.x-Math.sin(q.h)*1.2,e.z-q.z-Math.cos(q.h)*1.2)<2.1&&e.y<q.y+2)st.aj(e,q.x,q.z)}}}
