@@ -112,7 +112,7 @@ export class Game{
    if(e&&k.steer*k.lat>0)rate*=cl((7.4-Math.abs(k.lat))/3.2,.12,1);let as=err*assist;if(e&&st&&Math.abs(err)>.75)as*=2.6;k.h+=(rate+cl(as,-2.2,2.2)*Math.abs(f))*dt}
   if(k.drift&&!k.air){const d=k.drift,cv=(T.CV[wrap(k.idx+4)]+T.CV[wrap(k.idx+9)]+T.CV[wrap(k.idx+15)])/3,need=k.v*cv*d,s2=k.steer*d;
    // spaken väljer vinkel mot vägen: neutral följer kurvan, inåt skär in, utåt pressar bilen mot ytterkanten medan den fortsätter sladda
-   const outE=-k.lat*d,oa=d*ang(k.dir-at(k.s,0).h),room=q=>cl(q/2.5,-.5,1);let tg=s2>0?-.30*s2:-s2*.26;if(tg>=0)tg=Math.min(tg+(s2<0?0:.0),.26*room((e?5.4:6.6)-outE));if(s2===0||Math.abs(s2)<.15)tg=cl((2.2-outE)*.045,-.22,.04);if(tg<0)tg=Math.max(tg,-.30*Math.max(0,room((e?5:5.8)+outE)));
+   const outE=-k.lat*d,oa=d*ang(k.dir-at(k.s,0).h),room=q=>cl(q/2.5,-.5,1);let tg=s2>0?-.30*s2:-s2*.26;if(tg>=0)tg=Math.min(tg+(s2<0?0:.0),.26*room((e?5.4:6.6)-outE));if(s2===0||Math.abs(s2)<.15)tg=cl((2.2-outE)*.045,-.22,.04);if(tg<0)tg=Math.max(tg,-.30*Math.max(0,room((e?4.3:5.8)+outE)));
    /* på Lätt håller vägen alltid i sladden, så att den inte bär ut i gräset */const A=e?1:cl((need-.06)/.30,0,1),hold=need+(oa-tg)*3.4,free=s2>0?.30+s2*.75:.30+s2*.42;let w=cl(hold*A+free*(1-A),-.5,2.6);
    k.dw+=(w-k.dw)*Math.min(1,dt*11);k.dir-=k.dw*d*dt;const vis=.46+.17*s2;const cur=ang(k.h-k.dir);k.h=k.dir+cur+(-d*vis-cur)*Math.min(1,dt*6.5);k.slip=ang(k.h-k.dir)}
   else if(k.rec>0){k.rec-=dt;k.h+=ang(k.dir-k.h)*Math.min(1,dt*9);k.slip=ang(k.h-k.dir)}
@@ -218,12 +218,12 @@ export class Game{
   {const b=k.boost>0?k.bl:0,z=[1,.8,1.15,1.6][b];for(const f of v.flames){f.visible=k.boost>0;if(f.visible){f.material.color.setRGB(...LAGA[b]);f.scale.set(.7+z*.3,z*(.8+R()*.6),.7+z*.3)}}}v.shield.visible=k.shield>0&&(k.shield>1.5||Math.sin(this.time*18)>0);if(k.shield>0)v.shield.scale.setScalar(1+Math.sin(this.time*4)*.02);
   if(dt&&k.xt[1]&&k.v>6&&this.state!='grid'){k.tr=(k.tr||0)+dt*30;while(k.tr>1){k.tr--;trail(this.parts,k.xt[1],k.x-sh*1.5,k.y,k.z-ch*1.5,Math.sin(k.dir)*k.v,Math.cos(k.dir)*k.v,this.time)}}
   // sladden: gnistor och sken vid bakhjulen, en smäll av ljus vid varje ny nivå och när boosten släpps, och spår på vägen
-  if(dt){const l=k.drift?k.dl:0,c=DFARG[l],P=this.parts,hj=q=>[k.x-sh*.95-ch*q*.85,k.z-ch*.95+sh*q*.85];
-   const fyr=(l,n,f)=>{const c=DFARG[l];for(const q of[-1,1]){const[x,z]=hj(q);P.add(x,k.y+.5,z,Math.sin(k.dir)*k.v,.4,Math.cos(k.dir)*k.v,.22,1,...c,.8,2,0);for(let i=0;i<n;i++){const a=R()*6.283;P.add(x,k.y+.15,z,Math.sin(k.dir)*k.v*f+Math.cos(a)*5,2+R()*(3+l),Math.cos(k.dir)*k.v*f+Math.sin(a)*5,.4+R()*.3,.18+.05*l,...c,1,2,9.5)}}};
+  if(dt){const l=k.drift?k.dl:0,c=DFARG[l],P=this.parts,mc=v.mc,bb=mc?.07:.85,sid=mc?[1]:[-1,1],hj=q=>[k.x-sh*.95-ch*q*bb,k.z-ch*.95+sh*q*bb];
+   const fyr=(l,n,f)=>{const c=DFARG[l];for(const q of sid){const[x,z]=hj(q);P.add(x,k.y+.5,z,Math.sin(k.dir)*k.v,.4,Math.cos(k.dir)*k.v,.22,1,...c,.8,2,0);for(let i=0;i<n;i++){const a=R()*6.283;P.add(x,k.y+.15,z,Math.sin(k.dir)*k.v*f+Math.cos(a)*5,2+R()*(3+l),Math.cos(k.dir)*k.v*f+Math.sin(a)*5,.4+R()*.3,.18+.05*l,...c,1,2,9.5)}}};
    if(l>(k.dl0||0)){fyr(l,5+l*3,.7);k.puls=1}k.dl0=l;const b=k.boost>0?k.bl:0;if(b>(k.bl0||0)){fyr(b,6+b*5,.35);k.puls=1}k.bl0=b;k.puls=Math.max(0,k.puls-dt*3.6);
    if(k.drift&&!k.air){k.sp=(k.sp||0)+dt*(l?46+l*16:28);while(k.sp>1){k.sp--;const s=R()<.5?-1:1,[x,z]=hj(s);if(l)P.add(x,k.y+.12,z,-sh*(3+R()*4)+R()*4-2,1.5+R()*(2.5+l),-ch*(3+R()*4)+R()*4-2,.35+R()*.2,.17+.05*l,...c,1,2,9.5);else P.add(x,k.y+.12,z,R()*1.4-.7,.6,R()*1.4-.7,.8,.55,.84,.84,.86,.35,0,-.3)}
-    const S=k.spr||(k.spr=[null,null]);for(const i of[0,1]){const q=i*2-1,[x,z]=hj(q);S[i]=this.spar.bit(S[i],x,k.y,z,k.s,k.lat,l?c:[0,0,0],this.time)}}else k.spr=null;
+    const S=k.spr||(k.spr=[null,null]);for(let i=0;i<sid.length;i++){const[x,z]=hj(sid[i]);S[i]=this.spar.bit(S[i],x,k.y,z,k.s,k.lat,l?c:[0,0,0],this.time)}}else k.spr=null;
    // skenet flämtar medan driften laddar och slår upp stort vid en ny nivå och när boosten släpps
-   const L=l||b,st=(l?.42+.12*l:0)*(.8+R()*.4)+k.puls*k.puls*1.1;if(L&&st>.02&&!k.air)for(const q of[-1,1]){const[x,z]=hj(q);this.sken.lys(x,k.y,z,k.h,k.pitch,(1.5+.5*L)*(1+k.puls*.9),DFARG[L],st)}}
+   const L=l||b,st=(l?.42+.12*l:0)*(.8+R()*.4)+k.puls*k.puls*1.1;if(L&&st>.02&&!k.air)for(const q of sid){const[x,z]=hj(q);this.sken.lys(x,k.y,z,k.h,k.pitch,(1.5+.5*L)*(1+k.puls*.9),DFARG[L],st)}}
   if(dt&&this.state!='grid'){const off=Math.abs(k.lat)>7.6,sl=Math.abs(k.slip||0)>.17&&k.v>12;k.smoke+=dt*(k.v>6?(off?34:sl?40:0):0)+(k.boost>0?dt*45:0);while(k.smoke>1){k.smoke--;const s=R()<.5?-1:1,x=k.x-sh*1.0+ -ch*s*.8,z=k.z-ch*1.0+sh*s*.8;if(k.boost>0&&R()<.6)this.parts.add(x,k.y+.8,z,-sh*4+R()*2-1,R(),-ch*4+R()*2-1,.35,.28+.05*k.bl,...(k.bl?DFARG[k.bl]:[2.4,1.1,.25]),.9,2,-1);else if(!k.air)off?this.parts.add(x,k.y+.15,z,R()*2-1,1+R()*1.6,R()*2-1,.8,.55,.46,.37,.25,.38,0,1):this.parts.add(x,k.y+.12,z,R()*1.4-.7,.5+R()*.6,R()*1.4-.7,.9,.55,.82,.82,.84,.26,0,-.3)}}}
 }
