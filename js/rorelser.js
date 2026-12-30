@@ -122,6 +122,8 @@ export const KLIPP={
  },
  // L:en har inga armar, så hela kroppen får tala: böjer sig, sträcker på sig och skakar
  louisel:{
+  // volten i dubbelhoppet: rullar ihop sig till en boll
+  volt:{slinga:1,T:1,mjuk:.07,m:'jublar',k:{q:-.20,nick:.55,hals:.15,rx:.05,ta:-.5}},
   // i släden. L har inga armar, så hela kroppen åker med: guppar, lutar sig bakåt och hoppar till av glädje
   aka:{slinga:1,T:4,mjuk:.2,m:[[0,'glad'],[2.4,'jublar'],[3.4,'glad']],k:{rx:(t,f)=>-.08+.03*s(f*7),q:(t,f)=>-.04+.03*s(f*14),boj:(t,f)=>.08*s(f*1.7),huv:(t,f)=>.08*s(f*1.7-.6),ta:(t,f)=>.2+.12*s(f*9)}},
   aka2:{slinga:1,T:4,mjuk:.2,m:[[0,'jublar'],[1.6,'glad'],[3.2,'jublar']],k:{rx:(t,f)=>-.03+.03*s(f*7+1),q:(t,f)=>-.02+.03*s(f*14+2),boj:(t,f)=>.24*s(f*1.57),huv:(t,f)=>.14*s(f*1.57-.5),ta:(t,f)=>.2+.12*s(f*9)}},
@@ -146,6 +148,8 @@ export const KLIPP={
   vila:{slinga:1,T:4,m:'vila',k:{q:(t,f)=>.012*s(f*2.4),boj:(t,f)=>.045*s(f*.9),huv:(t,f)=>.07*s(f*.63),VU:(t,f)=>.16+.03*s(f*2.4),HU:(t,f)=>.16+.03*s(f*2.4+.4),VB:.22,HB:.22,huk:(t,f)=>.10+.05*s(f*2.4),VG:.06,HG:.06,sv:.22}},
   spring:{slinga:1,T:1,mjuk:.1,m:'bestamd',k:{VU:.14,HU:.14,VB:1.1,HB:1.1,sv:.1}},
   luft:{slinga:1,T:1,mjuk:.1,m:'glad',k:{VU:t=>1.35+.18*s(t*22),HU:t=>1.35-.18*s(t*22),VX:.3,HX:.3,VF:.75,HF:-.25,VK:.9,HK:.7,VG:.12,HG:.12,los:1,nick:-.08}},
+  // volten i dubbelhoppet: knäna upp mot magen och hakan mot bröstet
+  volt:{slinga:1,T:1,mjuk:.07,m:'jublar',k:{huk:.55,VF:1.55,HF:1.55,VK:1.25,HK:1.25,VG:.10,HG:.10,los:1,nick:.42,hals:.12,rx:.06,HL:1.05,HB:1.0,HU:.15,VU:.10,sv:.3}},
   // hukar sig, skjuter ifrån och kastar upp armarna så högt det går
   jubla:{slinga:1,T:.9,m:'jublar',k:{huk:[0,.55,.10,.75,.26,.0,.5,.10,.74,0,.82,.6,.9,.55],y:[0,0,.18,0,.48,.42,.76,0,.9,0],q:[0,-.05,.12,-.09,.28,.08,.5,.02,.76,.05,.84,-.09,.9,-.05],VU:[0,1.3,.12,.9,.34,2.25,.7,2.1,.9,1.3],HU:[0,1.3,.12,.9,.34,2.25,.7,2.1,.9,1.3],VB:.2,HB:.2,VX:t=>.1+.25*s(t*21),HX:t=>.1-.25*s(t*21),VG:[0,.06,.45,.3,.8,.06],HG:[0,.06,.45,.3,.8,.06],nick:[0,.1,.12,.18,.4,-.22,.9,.1],los:[0,0,.25,.4,.45,1,.72,0],sv:1.2}},
   // i menyn: main.js och models.js styr kanalerna efter musiken

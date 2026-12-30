@@ -4,7 +4,7 @@ import {sfx} from './audio.js';
 const B={kung3:[0,0,241,317,48,38],kung11:[245,0,241,317,48,38],kung8:[490,0,241,317,48,38],pokal:[735,0,174,173,81,179],f0:[913,0,133,172,49,75],b0:[1050,0,155,205,38,64],f1:[1209,0,109,126,48,121],b1:[0,321,130,159,38,110],f2:[134,321,49,169,53,76],b2:[187,321,71,201,42,65],f3:[262,321,109,170,48,77],b3:[375,321,130,203,38,66],f4:[509,321,114,172,53,75],b4:[627,321,135,204,42,64],f5:[766,321,120,125,51,122],b5:[890,321,141,158,41,111],f6:[1035,321,124,168,47,121],b6:[1163,321,146,200,36,110],f7:[0,529,124,168,47,121],b7:[128,529,146,200,36,110],f8:[278,529,109,126,48,121],b8:[391,529,130,159,38,110],f9:[525,529,120,125,47,121],b9:[649,529,141,157,37,110],den:[794,529,525,123,18,30]}; // namn:[x,y,bredd,höjd,vänster,topp] i bilden. f=bokstav, b=den mörka kanten bakom
 const ADV=[0.621,0.486,0.272,0.486,0.531,0.544,0.555,0.555,0.486,0.551],FARG=['#ff3d92','#ffb300','#3fd420','#12a8ff','#ff6a10','#a24dff','#ff3a55','#ffb300','#12cfa8','#ff3d92'];
 const E=230,TAU=Math.PI*2,R=Math.random,cl=(v,a,b)=>Math.min(b,Math.max(a,v));
-const VX=-.42,VY=-2.14,VB=6.2,VH=2.6; // rutan som ritas
+const VX=-.354,VY=-2.14,VB=6.2,VH=2.6; // rutan som ritas
 const LUGN=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const bild=new Image();
 let X=0;const L=ADV.map((w,i)=>{const b=B['b'+i],hojd=(1.05*E-b[5])/E,l={i,x:X+w/2,x0:X,w,hojd,rot:[-.05,.03,-.02,.04,-.03,.04,-.03,.03,-.04,.05][i],y:0,vy:0,q:0,vq:0,lu:0,vl:0,s:1,dy:[0,.03,-.01,.02,-.02,.03,0,.03,0,.02][i],vant:-1};X+=w+.045;return l});
@@ -80,10 +80,12 @@ function varv(t){igang=requestAnimationFrame(varv);if(prov.stopp)return;const q=
 // Medan spelet laddar står loggan som färdiga bilder som studsar med CSS. Den rörelsen sköter skärmen själv, så den hackar inte hur mycket som än laddas.
 const em=v=>v.toFixed(4)+'em';
 function stilla(e){const W=bild.naturalWidth,Hh=bild.naturalHeight,u=(n,k,s=1)=>{const b=B[n],f=s/k;return`width:${em(b[2]*f)};height:${em(b[3]*f)};background-size:${em(W*f)} ${em(Hh*f)};background-position:${em(-b[0]*f)} ${em(-b[1]*f)}`},
-  p=(x,y,r,i,in_)=>`<u style="left:${em(x-VX)};top:${em(y-VY)};transform:rotate(${r}rad)"><b class="${i<0?'s':''}" style="--i:${i};${in_}"></b></u>`;
- let h=p(.98,-.93,-.05,-1,`left:${em(-B.den[2]/600)};top:${em(-B.den[3]/600)};${u('den',300)}`);
+  p=(x,y,r,i,in_)=>`<u style="left:${em(x-VX)};top:${em(y-VY)};transform:rotate(${r}rad)"><b class="${in_[0]=='-'?'med':''}" style="--i:${i};${in_}"></b></u>`;
+ let h='';
  for(const lag of'bf')for(const l of L){const b=B[lag+l.i];h+=p(l.x,l.y+l.dy,l.rot,l.i,`left:${em((b[4]-.2*E)/E-l.w/2)};top:${em(-(1.05*E-b[5])/E)};${u(lag+l.i,E)}`)}
- {const b=B.pokal;h+=p(HEM.x,HEM.y,0,-1,`left:${em(-b[2]/E*SP/2)};top:${em(-b[3]/E*SP)};${u('pokal',E,SP)}`)}
+ {const b=B.pokal;h+=p(HEM.x,HEM.y,0,8,`--h:.27;left:${em(-b[2]/E*SP/2)};top:${em(-b[3]/E*SP)};${u('pokal',E,SP)}`)}
+ // "Den stora" ligger överst och skuttar till när G:et hoppar, så att den alltid går att läsa. Pokalen följer med sitt e på samma sätt (--h = hur högt)
+ h+=p(.98,-.93,-.05,0,`--h:.1;left:${em(-B.den[2]/600)};top:${em(-B.den[3]/600)};${u('den',300)}`);
  const d=document.createElement('div');d.className='still';d.setAttribute('aria-hidden','true');d.innerHTML=h;e.append(d);e.classList.add('lev')}
 // när spelet är klart tar den levande loggan över i menyn
 let laddad,klar=new Promise(r=>laddad=r);

@@ -113,7 +113,7 @@ export class Hemma extends Aventyr{
   else{const v=this.gaster[0];this.fas='kupp';this.klipp('kuppen',{pokal:this.podie,van:v,port:this.portar[this.hem.nu]},()=>{this.hem.kupp=1;this.efterKupp();this.ui.kuppad();for(const p of this.egna){p.vilse=0;p.vx=p.vz=0}this.ljus=this.ljusM;this.senare(.7,()=>this.visaBubbla(this.egna[0],[this.gaster[0].char,'pokal','utrop'],3.2))})}}
  nastaMal(p){if(this.fas=='fest')return this.podie;return this.portar[this.hem.nu]}
  // på festen pekar pilen på pokalen från början
- pil(p,run){if(this.fas=='fest'&&run&&this.festT>1.5)p.vilse=Math.max(p.vilse,7);super.pil(p,run)}
+ pil(p,run,dt){if(this.fas=='fest'&&run&&this.festT>1.5)p.vilse=Math.max(p.vilse,7);super.pil(p,run,dt)}
  introKamera(pos,to){const t=this.t,B=this.intT-2.85;if(t<B&&this.flyg){const n=mjuk(t/B),a=-1.15+n*1.15,r=33-n*7;pos.set(MITT[0]+Math.sin(a)*r,15-n*7,MITT[1]-Math.cos(a)*r);to.set(MITT[0],2.2-n*.4,MITT[1]-n*4)}else if(this.flyg)super.introKamera(pos,to)}
  // Kameran ser alltid in över ön och vrider sig bara lite, så att uppåt på spaken alltid är mot portarna
  kameraVrid(p,dt){const h=this.sidan(p,cl(Math.atan2(MITT[0]-p.x,46-p.z)*.55,-.5,.5),dt,.26),v=cl(ang(h-p.yaw)*1.8,-1,1);p.yv=(p.yv||0)+(v-(p.yv||0))*Math.min(1,dt*3);p.yaw+=p.yv*dt}
