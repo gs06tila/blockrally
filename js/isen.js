@@ -96,7 +96,7 @@ export class Slador{
   if(q.luft)this.spar.av(p.i);else this.snon(p.i,p.x,g,p.z,a.h+q.n,q.v,q.l,dt);
   if(run&&i.skjut&&p.cd<=0&&!w.blickar)w.eld(p);
   p.f.lut=q.l;{const van=w.van[0]?.slade===this.p[p.i];/* vännen sitter fram, så att man ser sin egen figur */p.f.akt=(q.luft||q.bost>3?'akajubel':'aka')+(van?'2':'')}this.satt(p,p.x,q.y,p.z,a.h+q.n+q.vingel*.22*Math.sin(w.t*13),q.pit,q.rol);
-  {const m=this.riktning(Math.min(q.s+6,this.s1));p.yaw+=ang(m+q.n*.35-p.yaw)*mot(dt,3);p.yv=0;p.sid=p.mot=0}w.pil(p,false);p.f.mot?.(q.l*.9,0);w.ritaSp(p,dt,false);this.sitt(p.f,this.p[p.i],w.van[0]?.slade===this.p[p.i]?1:0);
+  {const m=this.riktning(Math.min(q.s+6,this.s1));p.yaw+=ang(m+q.n*.35-p.yaw)*mot(dt,3);p.yv=0;p.sid=p.mot=0}w.pil(p,false,dt);p.f.mot?.(q.l*.9,0);w.ritaSp(p,dt,false);this.sitt(p.f,this.p[p.i],w.van[0]?.slade===this.p[p.i]?1:0);
   if(kvar<.6||q.v<3.4&&kvar<2)this.av(p)}
  av(p){const w=this.w,q=this.p[p.i];q.lage=2;p.slade=null;p.f.akt=null;p.f.lut=0;p.f.mot?.(0,0);p.f.g.rotation.set(0,p.h,0);p.y+=.4;p.vy=6.5;p.luft=true;p.vx=Math.sin(p.h)*4;p.vz=Math.cos(p.h)*4;p.inv=Math.max(p.inv,1);say(p.char,'vinst');sfx.cheer({g:.5});for(let i=0;i<5;i++)w.stjarna(p.x,p.y+1.5,p.z,false,5)}
  /* Snön: lite yr om medarna hela tiden, och i svängen kastas en plog av snö utåt från bakdelen. l är hur mycket den svänger, vänster är plus */

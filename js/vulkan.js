@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {uni} from './world.js';
-import {cl,TAU,tint,rgb,bur} from './gele.js';import {sfx} from './audio.js';
+import {burPilSteg,cl,TAU,tint,rgb,bur} from './gele.js';import {sfx} from './audio.js';
 import {inst,tex,byggDelat} from './resa.js';
 import {Lava} from './lava.js';
 /* Berget: mitt, kraterns radie, foten och hur högt det är. Vägen i RESA.vulkan följer samma lutning */
@@ -65,7 +65,7 @@ export function paketbur(w,x,y,z){const F=former(),m=new THREE.MeshStandardMater
  sidor=[0,1,2,3].map(i=>{const a=new THREE.Group(),o=new THREE.Group();a.rotation.y=i*Math.PI/2;o.position.set(0,.12,SIDA);a.add(o);g.add(a);del(i?F.hog:F.lag,o);return o}),ros=new THREE.Group();ros.position.set(0,.80,VAGG/2+.16);sidor[0].add(ros);const o=[-1,1].map(s=>{const q=del(F.ogla,ros);q.scale.x=s;return q}),k=del(F.knut,ros),t=[-1,1].map(s=>{const q=del(F.band,ros);q.position.set(s*.10,-.05,-.02);return q});
  // ljuspelaren och pilen är desamma som på burarna
  const l=bur(w.M,w.kf);l.p.position.y=4.6;g.add(l.s,l.p);return{g,sidor,ros,ogla:o,knut:k,band:t,p:l.p,s:l.s,botten:p}}
-export function paketSteg(w,b,dt){const o=b.o,t=w.t;if(b.klar)return;if(!b.dod){const L=1-b.k/* hur uppknuten den är */,d=(b.fl||0);b.fl=d*(1-Math.min(1,dt*8));o.p.position.y=4.6+Math.abs(Math.sin(t*4))*.7;o.p.rotation.y=t*2.5;o.p.visible=!w.bubblor.some(q=>q.o===b);
+export function paketSteg(w,b,dt){const o=b.o,t=w.t;if(b.klar)return;if(!b.dod){const L=1-b.k/* hur uppknuten den är */,d=(b.fl||0);b.fl=d*(1-Math.min(1,dt*8));burPilSteg(w,b,5.05);o.p.visible=!w.bubblor.some(q=>q.o===b);
   // öglorna slaknar, och paketet guppar när den som sitter i det hoppar
   o.ogla.forEach((q,i)=>{const s=i?1:-1;q.scale.set(s*(1-.55*L),1-.35*L,1);q.rotation.z=s*(.32-1.15*L+b.q*.7)});o.knut.scale.setScalar(1+.35*d-.25*L);o.band.forEach((q,i)=>{q.rotation.z=(i?1:-1)*(.35-.1*L+b.q*.5);q.scale.y=1+.7*L});o.sidor.forEach((q,i)=>{q.rotation.x=.02+.10*L+Math.max(0,b.q)*.12+.012*Math.sin(t*9+i*1.7)*(1+2*L)});return}
  b.ot=(b.ot||0)+dt;const u=b.ot;o.p.visible=o.s.visible=false;if(!b.smack){b.smack=1;o.ros.visible=false;const s=Math.sin(o.g.rotation.y),c=Math.cos(o.g.rotation.y);w.bst(b.x+s*2,b.y+1,b.z+c*2,30,8,[[1,.95,.85],[1,.3,.5]],.34,1,6)}
