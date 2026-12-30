@@ -54,6 +54,11 @@ export const HANDER={
  'kungen häller'(w){const k=w.kung;if(w.jakt.pa||w.jakt.klar)return;k.pts=[];k.stanna=false;k.stall(9,257);k.vq=6;w.visaBubbla(k,['haha'],1.7);LJUD.ljud('utbrott',{g:.9,d:.4});w.blick({x:k.x,y:k.y,z:k.z,e:20,u:3.4},2.2);for(let i=0;i<4;i++)w.senare(.5+i*.35,()=>w.bst(BERG.x+4,BERG.y1+3,BERG.z-10,44,17,[[3,1.2,.2],[2.6,.5,.05],[1.6,.2,.02]],1.9,0,15));w.senare(.4,()=>w.jakt.borja());
   w.senare(3.0,()=>{if(k.lage=='skratt')k.tillTronen();const p=w.egna[0],a=w.led.at(272);if(w.lage=='kor')w.blick({x:55,y:w.vag.y,z:200,kam:[52,w.led.H(a.x,a.z)+9,229]},1.2)});w.senare(5.2,()=>w.lage=='kor'&&w.visaBubbla(w.van[0]||w.egna[0],['utrop','pil','pust'],2))},
  'slut så länge'(w){w.delSlut()},
+ // Röda kanjonen. Kungen sitter i sin bil med pokalen, och är säker på att det är den barnen är ute efter
+ 'efter kungen'(w){w.ui.alla('EFTER KUNGEN!','cup');const b=w.bur[0];if(b)w.senare(3.4,()=>w.visaBubbla(w.sp[0],[b.char,'bur'],3))},
+ 'kungen kör'(w){w.vag.bil.starta()},
+ // Pirat-L är fri. Härifrån ser man långt, och där borta dammar det efter kungens bil
+ 'piraten fri'(w){HANDER.tack(w,0);const se=()=>{if(w.film)return w.senare(.3,se);w.vag.utsikt();w.senare(3.8,()=>w.delSlut())};w.senare(4.9,se)},
  'äntligen'(w){const v=w.van.find(q=>q.char===w.bur[1].char);w.senare(.5,()=>v&&w.visaBubbla(v,['hjarta'],1.6));const m=w.murar.find(q=>q.v===1);if(m)w.senare(1.4,()=>w.blick(m,1.5));w.senare(3.6,()=>v&&w.lage=='kor'&&w.visaBubbla(v,['kung','lykta','utrop'],2.8))}};
 
 // ---------- pratbubblor: följer den som pratar (ett ting med x, y, z) ----------

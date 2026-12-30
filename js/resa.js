@@ -77,7 +77,18 @@ export const RESA={
   gummi:[],plat:[],paket:[[3,22,'pie',1],[4.5,97,'bubbles']],guld:[[0,-7,.4],[16.8,97,.5],[6.9,150.2,.5],[51.4,203.6,7.3]/* mitt i flykten över den andra strömmen */,[-33.9,243.7,.5]],teckningar:[[35,1,'dukat'],[84,-1,'brevlada'],[345,-1,'ensambord']],klot:[9998,9999],
   vimplar:[17,38,96,132,182,266,342,420],brev:[[-3,9,.4],[-8,31,-.3],[9,92,.5],[10,150,-.4],[66.5,228,.6]],
   mal:[['bur',0],['kung']],
-  hander:[['borjan','till festen'],['s14','kungen bjuder',30],['s50','vid lavan'],['alla91','lavan stiger',.35],['bur0','paketet öppet'],['alla297','kungen häller'],['s376','kungen kastar',411],['slott','kungen kommer']]}};
+  hander:[['borjan','till festen'],['s14','kungen bjuder',30],['s50','vid lavan'],['alla91','lavan stiger',.35],['bur0','paketet öppet'],['alla297','kungen häller'],['s376','kungen kastar',411],['slott','kungen kommer']]},
+ /* Röda kanjonen: mynningen, de tre hyllorna, pelarna över studsgelén och Pirat-L:s pelare. Kungen flyr i sin röda bil, säker på att barnen bara vill ha pokalen.
+    Här måste man kunna hoppa två gånger. avsats: backar i stigen som är en tre meter hög vägg. strom: klyftor utan botten, med pelare: [avstånd från förra kanten, radie, höjd över kanten].
+    ballong: [x, z, höjd]. Måtten bakom hoppen står i kanjon.js */
+ oken:{c:[4,56,-34],kanjon:1,klyfta:1,del:1,
+  led:[[0,0,11,0,0,0],[0,13,11,0.1,2,2],[2,30,8,0.2,8,8],[-2,48,7,0.2,10,10],[-3,57.5,7,0.2,10,10],[-3,60.5,7,3.2,10,10],[0,76,7.5,3.2,10,9],[6,91.5,7,3.2,9,10],[7.2,94.25,7,6.2,9,10],[14,108,8,6.2,10,9],[16,123.5,7,6.2,10,9],[16,126.5,7,9.2,10,9],[12,142,8,9.2,9,10],[4,158,7,9.2,5,5],[0,170,6.5,9.2,3,3],[-6.03,188.12,6.5,9.2,3,3],[-10.13,200.38,9,9.2,4,4],[-12.13,222.38,8,9.2,5,5],[-10.13,238.38,6.5,9.2,3,3],[-3.68,268.8,6.5,9.2,3,3],[-1.68,280.53,8,9.2,5,5],[2.32,296.53,7,9.2,4,4],[3.32,302.53,6.5,9.2,2,2],[3.32,331.63,6.5,12.1,0,0],[3.32,349.13,9.5,12.1,0,0]],
+  bro:[],strom:[14,18,22],avsats:[4,7,10],pelare:{14:[[6.2,3,0]],18:[[6.2,3,0],[5.4,3,1]],22:[[5.8,2.8,1],[5.8,2.8,2]]},ballong:[[20.5,113,2.7],[-17.13,206.38,2.7],[-18.63,212.38,5.2]],
+  sand:0,gard:23,slott:[3,470],
+  bur:[[3.32,344.13,'skjut']],mur:[],mon:[[4,-1,71,'sov'],[0,3,83,'vakt'],[4,12,105,'sov'],[0,15,117,'vakt'],[0,11,142,'vakt'],[4,6,153,'sov'],[4,-9.13,203.38,'sov'],[0,-12.13,217.38,'vakt'],[4,-9.13,228.38,'sov'],[0,-0.68,285.53,'vakt'],[4,2.32,293.53,'sov']],
+  gummi:[],plat:[],paket:[[-4.5,41,'pie',1],[-6.13,196.38,'bubbles']],guld:[[0,-8,0.4],[20.5,113,7.2],[-18.63,212.38,9.6]],teckningar:[[74,1,'minpokal']],klot:[9998,9999],
+  mal:[['bur',0]],
+  hander:[['borjan','efter kungen'],['s22','kungen kör'],['bur0','piraten fri']]}};
 // stigen: avstånd till kanten, höjd och hur långt man har kommit
 export class Led{
  constructor(d){this.d=d;const p=d.led;this.seg=[];let s=0;for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);this.seg.push({i,x:a[0],z:a[1],dx:dx/l,dz:dz/l,l,a,b,w0:a[2],w1:b[2],y0:a[3],y1:b[3],s,bro:d.bro.includes(i)||!!d.strom?.includes(i),strom:!!d.strom?.includes(i)});s+=l}this.L=s;this.gardS=this.seg[d.gard].s}
@@ -89,11 +100,11 @@ export class Led{
  // höjden där man går
  H(x,z){return this.near(x,z).y}
  // marken även utanför stigen: skogsbackar eller stup
- mark(x,z){const n=this.near(x,z,true),S=this.d.slott,vid=Math.hypot(x-S[0],z-S[1])-21/* slottet står på egen mark */;if(vid<n.sd){n.sd=Math.max(vid,-3);n.w=n.d-n.sd;n.r*=sm(-6,0,vid)}const kn=.35*Math.sin(x*.9)+.35*Math.sin(z*1.1+x*.4),b=n.sd+kn,rand=1+13*sm(.4,2,n.r),e=Math.max(0,b-rand);n.kant=rand;n.mark=n.y+n.r*(sm(.2,6,b)+.45*sm(5,13,b))+(n.r>.5?sm(1,5,b)*(.5*Math.sin(x*.37+1)*Math.sin(z*.41)+.3*Math.sin(x*.8)):0)-(e?Math.min(32,Math.pow(e,1.5)*2.3+e*.8):0)-this.ravin(x,z);return n}
+ mark(x,z){const n=this.near(x,z,true),S=this.d.slott,vid=Math.hypot(x-S[0],z-S[1])-21/* slottet står på egen mark */;if(vid<n.sd){n.sd=Math.max(vid,-3);n.w=n.d-n.sd;n.r*=sm(-6,0,vid)}const kn=.35*Math.sin(x*.9)+.35*Math.sin(z*1.1+x*.4),b=n.sd+kn,rand=1+13*sm(.4,2,n.r),e=Math.max(0,b-rand);n.kant=rand;n.mark=n.y+n.r*(this.d.klyfta?/* kanjonens väggar är branta, i två våningar */.62*sm(.1,2.3,b)+.38*sm(5.5,7.6,b)+.38*sm(9,14,b):sm(.2,6,b)+.45*sm(5,13,b))+(n.r>.5?sm(1,5,b)*(.5*Math.sin(x*.37+1)*Math.sin(z*.41)+.3*Math.sin(x*.8)):0)-(e?Math.min(32,Math.pow(e,1.5)*2.3+e*.8):0)-this.ravin(x,z);return n}
  // lavan som rinner nerför berget och korsar stigen, där man flyger över på en varm pust. Svaret är hur djup fåran är
  ranna(x,z){let r=0;if(this.d.pust)for(const[i,t0]of this.d.pust){const g=this.seg[i],t=(x-g.x)*g.dx+(z-g.z)*g.dz+.3*Math.sin(x*.9+z*.7),l=(x-g.x)*g.dz-(z-g.z)*g.dx,v=Math.abs(l),m=t0&&l<0?9:16/* den tredje slutar i en grop, för nedanför går stigen */;if(t>t0&&t<g.l&&v<m)r=Math.max(r,1.8*sm(.1,1.3,Math.min(t-t0,g.l-t))*sm(m,m*.8,v))}return r}
  // under en bro går en djup ravin rakt genom ön
- ravin(x,z){let r=0;for(const g of this.seg)if(g.bro){const t=(x-g.x)*g.dx+(z-g.z)*g.dz+.5*Math.sin(x*.5+z*.3),v=Math.abs((x-g.x)*g.dz-(z-g.z)*g.dx);r=Math.max(r,13*sm(.3,4.5,Math.min(t,g.l-t))*sm(75,55,v))}return this.d.pust?Math.max(r,this.ranna(x,z)):r}
+ ravin(x,z){let r=0;if(this.d.klyfta){/* kanjonens klyftor har raka kanter och ingen botten man ser */for(const g of this.seg)if(g.bro){const t=(x-g.x)*g.dx+(z-g.z)*g.dz,v=Math.abs((x-g.x)*g.dz-(z-g.z)*g.dx);r=Math.max(r,8*sm(-.4,1.3,Math.min(t,g.l-t))*sm(64,48,v))}return r}for(const g of this.seg)if(g.bro){const t=(x-g.x)*g.dx+(z-g.z)*g.dz+.5*Math.sin(x*.5+z*.3),v=Math.abs((x-g.x)*g.dz-(z-g.z)*g.dx);r=Math.max(r,13*sm(.3,4.5,Math.min(t,g.l-t))*sm(75,55,v))}return this.d.pust?Math.max(r,this.ranna(x,z)):r}
  at(s){s=cl(s,0,this.L);let g=this.seg[0];for(const q of this.seg)if(q.s<=s)g=q;const t=s-g.s,k=t/g.l;return{x:g.x+g.dx*t,z:g.z+g.dz*t,y:g.y0+(g.y1-g.y0)*k,h:Math.atan2(g.dx,g.dz),w:g.w0+(g.w1-g.w0)*k,g,s}}
  // åt vilket håll stigen går, utjämnat så att kameran svänger mjukt
  riktning(s){const a=this.at(s-2),b=this.at(s+9);return Math.atan2(b.x-a.x,b.z-a.z)}}
@@ -186,6 +197,8 @@ const RIT={hjarta:g=>{g.fillStyle='#ff2f55';g.fill(new Path2D(HJ))},stjarna:g=>{
  zzz:g=>{g.fillStyle='#2b6fd6';g.font='700 58px Lilita,sans-serif';g.fillText('z',4,92);g.font='700 74px Lilita,sans-serif';g.fillText('Z',34,62)},
  bur:g=>{g.strokeStyle='#e09a00';g.lineWidth=8;g.lineCap='round';g.beginPath();g.arc(50,46,36,Math.PI,0);for(const x of[14,32,50,68,86]){g.moveTo(x,x==14||x==86?46:x==50?10:16);g.lineTo(x,90)}g.moveTo(8,92);g.lineTo(92,92);g.stroke()},
  hopp:g=>{g.strokeStyle='#1d3b57';g.lineWidth=12;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(10,84);g.quadraticCurveTo(44,-14,78,66);g.moveTo(58,56);g.lineTo(79,68);g.lineTo(90,46);g.stroke()},
+ // två hopp: ett litet, och ett till som börjar i luften
+ hopp2:g=>{g.strokeStyle='#1d3b57';g.lineWidth=11;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(6,92);g.quadraticCurveTo(22,36,40,60);g.stroke();g.strokeStyle='#ff7a1a';g.beginPath();g.moveTo(40,60);g.quadraticCurveTo(58,-12,84,34);g.moveTo(66,30);g.lineTo(85,37);g.lineTo(93,17);g.stroke();g.fillStyle='#ffc21a';g.beginPath();g.arc(40,62,9,0,7);g.fill()},
  kung:(g,kf)=>{g.fillStyle=kf||'#46e02a';g.beginPath();g.ellipse(50,68,38,30,0,0,7);g.fill();g.fillStyle='#ffc21a';g.beginPath();g.moveTo(22,42);g.lineTo(14,8);g.lineTo(34,24);g.lineTo(50,2);g.lineTo(66,24);g.lineTo(86,8);g.lineTo(78,42);g.fill();g.fillStyle='#10131c';for(const x of[36,64]){g.beginPath();g.arc(x,64,7,0,7);g.fill()}g.lineWidth=6;g.beginPath();g.moveTo(24,48);g.lineTo(43,56);g.moveTo(76,48);g.lineTo(57,56);g.stroke()},
  // pil: leder till. oppen: buren är öppen. mur: geléväggen med en öppning i
  pil:g=>{g.fillStyle='#1d3b57';g.fill(new Path2D('M8 38H52V16L94 50 52 84V62H8Z'))},
