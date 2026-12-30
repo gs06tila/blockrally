@@ -15,18 +15,18 @@ export const KANT=.35/* så långt ut över klyftan sticker kanten */,STEG=.4/* 
  DJUP=4/* så långt under vägen ligger gelén */,MISSAR=3/* efter så många försök hjälper gelén till */,VANTA=12/* eller efter så många sekunder */;
 const LILA='#b03cff',BALLONG=['#ff4f8f','#ffd21a','#35c8ff','#8dff5a','#ff8a2a'];
 // sten med röda och ljusa lager, och sand på allt som är plant. Samma för marken, klipporna och bergen långt borta
-function berg(st,zon){const{tx}=st,m=new THREE.MeshStandardMaterial({roughness:.94,side:zon?THREE.DoubleSide:THREE.FrontSide});
+function berg(st,zon){const{tx}=st,m=new THREE.MeshStandardMaterial({roughness:.94,side:zon?THREE.DoubleSide:THREE.FrontSide,...(zon&&tx.sandN?{normalMap:tx.sandN,normalScale:new THREE.Vector2(.8,.8)}:{})});
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{nz:{value:tx.forest},sa:{value:tx.sand},cf:{value:tx.cliff}});
-  s.vertexShader=(zon?'attribute vec2 zon;varying vec2 vZ;':'')+'varying vec3 vP,vNo;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;vNo=normal;'+(zon?'vZ=zon;':''));
-  s.fragmentShader='uniform sampler2D nz,sa,cf;varying vec3 vP,vNo;'+(zon?'varying vec2 vZ;':'')+'\n'+s.fragmentShader.replace('#include <map_fragment>',`vec2 q=vP.xz;float n1=texture2D(nz,q/61.).g,n2=texture2D(nz,q.yx/19.+.4).g,up=smoothstep(.56,.80,normalize(vNo).y);
+  s.vertexShader=(zon?'attribute vec2 zon;varying vec2 vZ;':'')+'varying vec3 vP,vNo;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;vNo=normal;\n#ifdef USE_INSTANCING\nvP=(instanceMatrix*vec4(position,1.)).xyz;vNo=mat3(instanceMatrix)*normal;\n#endif\n'+(zon?'vZ=zon;':''));
+  s.fragmentShader='uniform sampler2D nz,sa,cf;varying vec3 vP,vNo;'+(zon?'varying vec2 vZ;':'')+'\n'+s.fragmentShader.replace('#include <map_fragment>',`vec2 q=vP.xz;vec3 nn=normalize(vNo);float n1=texture2D(nz,q/61.).g,n2=.3+.5*fract(n1*7.3),up=smoothstep(.56,.80,nn.y),wx=smoothstep(.35,.65,abs(nn.x)/(abs(nn.x)+abs(nn.z)+.001));
    float h=vP.y*.5+n1*2.4+sin(q.x*.05+q.y*.07)*.9,band=clamp(.5+.42*sin(h*2.1)+.22*sin(h*5.3+1.),0.,1.);
-   vec3 kl=texture2D(cf,vec2(q.x+q.y,vP.y*1.5)/7.).rgb*mix(vec3(1.50,.56,.32),vec3(2.10,1.08,.60),band)*(.82+.4*n2);
+   vec3 kl=mix(texture2D(cf,vec2(q.x,vP.y*1.4)/6.).rgb,texture2D(cf,vec2(q.y,vP.y*1.4)/6.).rgb,wx)*mix(vec3(1.50,.56,.32),vec3(2.10,1.08,.60),band)*(.82+.4*n2);
    vec3 sn=texture2D(sa,q/4.).rgb*vec3(1.62,1.10,.72)*(.78+.5*n1);${zon?'sn=mix(sn,sn*vec3(1.16,1.12,1.06),vZ.x);':''}
    diffuseColor.rgb=mix(kl,sn,up);`)};m.customProgramCacheKey=()=>'kanjon'+(zon?1:0);return m}
-function marken(st,M){const{root,led}=st,P=led.d.led,xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs)-40,x1=Math.max(...xs)+40,z0=Math.min(...zs)-24,z1=Math.max(...zs)+30,q=1.5,nx=Math.ceil((x1-x0)/q),nz=Math.ceil((z1-z0)/q),id=new Int32Array((nx+1)*(nz+1)).fill(-1),V=[],A=[],I=[];
- for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+i*q,z=z0+j*q,n=led.mark(x,z);if(n.sd>n.kant+8.5)continue;id[j*(nx+1)+i]=V.length/3;V.push(x,n.mark,z);A.push(sm(2.6,1,n.d+.5*Math.sin(x*1.7)+.4*Math.sin(z*1.3))*(n.w>9.9&&n.d>4?.35:1),0)}
+function marken(st,M){const{root,led}=st,P=led.d.led,xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs)-40,x1=Math.max(...xs)+40,z0=Math.min(...zs)-24,z1=Math.max(...zs)+30,q=1.25,nx=Math.ceil((x1-x0)/q),nz=Math.ceil((z1-z0)/q),id=new Int32Array((nx+1)*(nz+1)).fill(-1),V=[],A=[],U=[],I=[];
+ for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+i*q,z=z0+j*q,n=led.mark(x,z);if(n.sd>n.kant+8.5)continue;id[j*(nx+1)+i]=V.length/3;V.push(x,n.mark,z);U.push(x/3.2,z/3.2);A.push(sm(2.6,1,n.d+.5*Math.sin(x*1.7)+.4*Math.sin(z*1.3))*(n.w>9.9&&n.d>4?.35:1),0)}
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=id[j*(nx+1)+i],b=id[j*(nx+1)+i+1],c=id[(j+1)*(nx+1)+i],d=id[(j+1)*(nx+1)+i+1];if(a<0||b<0||c<0||d<0)continue;I.push(a,c,b,b,c,d)}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('zon',new THREE.Float32BufferAttribute(A,2));g.setIndex(I);g.computeVertexNormals();const me=new THREE.Mesh(g,M);me.receiveShadow=true;root.add(me)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('zon',new THREE.Float32BufferAttribute(A,2));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();const me=new THREE.Mesh(g,M);me.receiveShadow=true;root.add(me)}
 // en sten som inte är slät: sidorna buktar lite, toppen är plan. Samma punkt flyttas alltid lika, så att inga glipor uppstår
 const skrovlig=(g,topp,k=.22)=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(y>topp-.02)continue;const n=Math.sin(x*1.9+y*1.3)*Math.sin(z*1.7-y*.9)+.5*Math.sin(x*.7+z*.9+y*2.1),l=Math.hypot(x,z)||1;p.setX(i,x+x/l*n*k);p.setZ(i,z+z/l*n*k)}g.computeVertexNormals();g.deleteAttribute('uv');return g};
 
@@ -67,14 +67,23 @@ export class Kanjonvag{
  kant(p,x0,z0,dt,run){const w=this.w;
   if(this.vagg(p,p.x,p.z,x0,z0)){const dx=p.x-x0,dz=p.z-z0;let fri=0;for(const[a,b]of Math.abs(dx)>Math.abs(dz)?[[dx,0],[0,dz]]:[[0,dz],[dx,0]])if(!fri&&!this.vagg(p,x0+a,z0+b,x0,z0)){p.x=x0+a;p.z=z0+b;fri=1}if(!fri){p.x=x0;p.z=z0}const k=Math.exp(-dt*12);p.vx=p.vx*k+(p.x-x0)/Math.max(dt,.001)*(1-k);p.vz=p.vz*k+(p.z-z0)/Math.max(dt,.001)*(1-k);
    // ett hopp som tog i väggen på väg ner var ett försök som inte räckte
-   if(run&&p.luft&&p.vy<0&&!p.slog){p.slog=1;const a=this.avsatser.find(a=>this.pa(a.b,x0+dx,z0+dz,MARG+.3));if(a)this.miss(p,a)}}
+   if(run&&p.luft&&p.vy<-3&&!p.slog){p.slog=1;const a=this.avsatser.find(a=>this.pa(a.b,x0+dx,z0+dz,MARG+.3));if(a)this.miss(p,a)}}
   /* Den som går mot kanten stannar där och vinglar: man ramlar inte i av misstag. Den som hoppar kommer förstås ut.
      Efter en stund tippar man över, så att även den som bara håller spaken framåt får veta vad gelén gör */
   const ut=(x,z)=>this.ute(x,z);let pa=0;if(run&&!p.luft&&!p.brand&&ut(p.x,p.z)&&!ut(x0,z0)){const dx=p.x-x0,dz=p.z-z0;let fri=0;for(const a of[.5,-.5,1,-1,1.4,-1.4]){const c=Math.cos(a),s=Math.sin(a),x=x0+(dx*c+dz*s)*c,z=z0+(dz*c-dx*s)*c;if(!ut(x,z)&&!this.vagg(p,x,z,x0,z0)){p.x=x;p.z=z;fri=c;break}}if(!fri){p.x=x0;p.z=z0}pa=fri<.8;
    if(pa&&(p.kantT=(p.kantT||0)+dt)>1.4){const l=Math.hypot(dx,dz)||1;p.kantT=0;p.vx=dx/l*4.5;p.vz=dz/l*4.5;p.vy=4;p.luft=true;p.mk=0;p.y+=.03;p.x=x0+dx;p.z=z0+dz;pa=0;p.kantK=0}else{const k=Math.exp(-dt*9);p.vx=p.vx*k+(p.x-x0)/Math.max(dt,.001)*(1-k);p.vz=p.vz*k+(p.z-z0)/Math.max(dt,.001)*(1-k)}}
   if(pa)p.kantK=.22;else{p.kantK=(p.kantK||0)-dt;if(p.kantK<0)p.kantT=Math.max(0,(p.kantT||0)-dt*2)}const v=p.kantK>0&&p.kantT>.3;if(v&&p.f.akt!='balans'){p.f.akt='balans';sfx.boing({g:.25,r:1.7})}else if(!v&&p.f.akt=='balans')p.f.akt=null}
  // efter varje steg: minns var man stod säkert, och märker när någon har landat i gelén
- efter(p,dt,run){const w=this.w;if(!p.luft){p.slog=0;if(!p.brand&&!this.ute(p.x,p.z)){const q=this.plats(p.x,p.z);p.sak={x:p.x,z:p.z,k:q?.k,i:q?.i}}}
+ // är man där två hopp behövs: nedanför en avsats, eller vid en klyfta
+ skola(p){for(const a of this.avsatser){const d=a.s-p.s;if(d>-.8&&d<5.5&&p.y<a.b.topp-.25)return a}return null}
+ efter(p,dt,run){const w=this.w;
+  /* Första gångerna blir man hängande i luften framför väggen en stund, med hoppknappen lysande: nu ska man trycka igen.
+     Den som har klarat det tre gånger behöver inte det längre, men knappen lyser alltid när ett hopp till behövs */
+  {const a=run&&p.luft&&!p.dub&&!p.brand&&!p.lyft?this.skola(p):null,gap=run&&p.luft&&!p.dub&&!p.brand&&!p.lyft&&!!this.klyfta(p.x,p.z)&&this.topp(p.x,p.z)<-90,nu=!!a||gap;
+   if(p.dub&&!p.dub0&&(this.skola(p)||this.klyfta(p.x,p.z)))p.lard=(p.lard||0)+1;p.dub0=p.dub;
+   if(a&&(p.lard||0)<3&&p.vy<1.2&&(p.svav||0)<1.15){if(!p.svav)p.svavY=p.y;p.svav=(p.svav||0)+dt;/* hänger kvar på hoppets höjd och gungar lite */p.svavY=Math.max(p.svavY,p.y);p.y=p.svavY+.07*Math.sin(p.svav*10);p.vy=Math.max(p.vy,0);if(R()<dt*26)w.P.add(w.C.x+p.x+R()*1.2-.6,w.C.y+p.y+.2+R()*.6,w.C.z+p.z+R()*1.2-.6,0,1+R(),0,.5,.16+R()*.1,1,.85,.2,1,0,0)}
+   if(nu!==!!p.nuT){p.nuT=nu;w.ui.hoppnu?.(p.i,nu)}}
+  if(!p.luft){p.slog=0;p.svav=0;if(!p.brand&&!this.ute(p.x,p.z)){const q=this.plats(p.x,p.z);p.sak={x:p.x,z:p.z,k:q?.k,i:q?.i}}}
   this.ballonger.studs(p,run);if(!run||p.brand||p.lyft)return;const k=this.klyfta(p.x,p.z);if(k&&p.y<=k.jy+.2&&this.topp(p.x,p.z)<-90)this.studsa(p,k);
   for(const a of this.avsatser)if(a.klump&&a.klump.k>.6&&p.y<a.b.fot+1.2&&Math.hypot(p.x-a.klump.x,p.z-a.klump.z)<1.7)this.klumpstuds(p,a)}
  /* Gelén kastar tillbaka den som ramlar i, dit man hoppade ifrån. Tredje gången från samma ställe kastar den en framåt i stället, till nästa plats.
@@ -93,7 +102,7 @@ export class Kanjonvag{
  ring(x,y,z){const w=this.w,o=new THREE.Mesh(this.rG||(this.rG=new THREE.RingGeometry(.82,1,40).rotateX(-Math.PI/2)),new THREE.MeshBasicMaterial({color:new THREE.Color('#f0c8ff').multiplyScalar(1.6),transparent:true,depthWrite:false}));o.position.set(x,y,z);o.renderOrder=3;w.root.add(o);(this.ringar||(this.ringar=[])).push({o,t:0})}
  // ---------- hjälpen ----------
  // ett hopp som inte räckte upp på avsatsen
- miss(p,a){p.missar||(p.missar={});const n=p.missar['a'+a.nr]=(p.missar['a'+a.nr]||0)+1;p.hj=Math.min(1,p.hj+.04);if(n>=MISSAR)this.klump(a,p);else this.w.senare(.7,()=>this.tips(p))}
+ miss(p,a){p.missar||(p.missar={});p.lard=0;const n=p.missar['a'+a.nr]=(p.missar['a'+a.nr]||0)+1;p.hj=Math.min(1,p.hj+.04);if(n>=MISSAR)this.klump(a,p);else this.w.senare(.7,()=>this.tips(p))}
  // bilden med två hopp, och hoppknappen blinkar två gånger
  tips(p){const w=this.w;if(w.lage!='kor'||w.film||p.lyft||p.brand)return;w.visaBubbla(p,['hopp2'],2.6);w.ui.tvahopp?.(p.i)}
  // en klump studsgelé växer upp framför väggen. Den som går på den flyger upp
@@ -128,14 +137,14 @@ class Moss{
   S(.30,1,1.05,1.15,0,.36,-.04,'#d79a5e',14);S(.21,.9,.9,.8,0,.30,.13,'#fff1dc');S(.22,1,1,1.05,0,.70,.14,'#d79a5e',14);for(const e of[-1,1]){S(.16,1,1.35,.3,e*.17,.98,.08,'#d79a5e');S(.11,1,1.3,.3,e*.17,.98,.115,'#ff9ab0');S(.045,1,1,1,e*.09,.74,.335,'#1a1410',8);S(.09,1,.5,1.7,e*.14,.05,.10,'#c58a52',8)}S(.05,1,1,1,0,.66,.37,'#ff7a90',8);
   del(new THREE.CylinderGeometry(.025,.03,.55,6).rotateX(-.9).translate(0,.38,-.50),'#c58a52');S(.075,1,1,1,0,.56,-.72,'#fff1dc',8);
   const g=mergeGeometries(L),m=this.m=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75}),0);
-  this.l=[];V.avsatser.forEach((a,k)=>{const n=k?1:3;for(let j=0;j<n;j++){const e=(j==1?-1:1)*(a.w-1.5-(j==2?1.7:0))*(k%2?-1:1);this.l.push({a,e,f:j*1.25+k*.7,pip:0})}});
+  this.l=[];V.avsatser.forEach((a,k)=>{const n=k?1:3;for(let j=0;j<n;j++){const e=(j==1?-1:1)*(a.w-2.7-(j==2?1.8:0))*(k%2?-1:1);this.l.push({a,e,f:j*1.25+k*.7,pip:0})}});
   this.m=new THREE.InstancedMesh(g,m.material,this.l.length);this.m.castShadow=true;this.m.frustumCulled=false;w.root.add(this.m);this.D=new THREE.Object3D();this.steg(0,false)}
- steg(dt,run){const w=this.w,D=this.D,T=4.2;this.l.forEach((q,i)=>{const a=q.a,b=a.b,t=(w.t+q.f)%T,pos=(u,e)=>({x:a.x+b.dx*u+b.dz*e,z:a.z+b.dz*u-b.dx*e});let u=-1.5,y=b.fot,rx=0,h=a.h,sq=0;
+ steg(dt,run){const w=this.w,D=this.D,T=4.2;this.l.forEach((q,i)=>{const a=q.a,b=a.b,t=(w.t+q.f)%T,pos=(u,e)=>({x:a.x+b.dx*u+b.dz*e,z:a.z+b.dz*u-b.dx*e});let u=-1.7,y=b.fot,rx=0,h=a.h,sq=0;
    const nara=(w.egna||[]).some(p=>!p.borta&&Math.hypot(p.x-a.x,p.z-a.z)<24&&p.y<b.topp+1);
    if(t<.45){/* tar sats */sq=-.3*Math.sin(t/.45*Math.PI)}
-   else if(t<1.55){/* första hoppet når inte upp. Det andra, med en volt, gör det */const k=(t-.45)/1.1;u=lp(-1.5,1.3,mj(k));if(k<.42)y=b.fot+1.9*Math.sin(k/.42*Math.PI/2);else{const v=(k-.42)/.58;y=b.fot+1.9+(b.topp-b.fot-1.9)*v+1.0*Math.sin(v*Math.PI);rx=TAU*mj(v);if(q.pip<2&&nara&&run){q.pip=2;sfx.hop({g:.22,r:2.1});const o=pos(u,q.e);w.bst(o.x,y+.2,o.z,6,2.5,[[1,1,1]],.2,0,0)}}sq=.18*Math.sin(k*Math.PI);if(q.pip<1&&nara&&run){q.pip=1;sfx.hop({g:.2,r:1.7})}}
-   else if(t<2.5){/* uppe: vänder sig om och tittar ner på den som står där */u=1.3;y=b.topp;h=a.h+Math.PI*mj((t-1.55)/.3);sq=-.2*Math.exp(-(t-1.55)*9)+.05*Math.sin(t*14)*(t>1.9?1:0)}
-   else if(t<3.15){/* och ner igen */const k=(t-2.5)/.65;u=lp(1.3,-1.5,k);y=lp(b.topp,b.fot,k*k)+.9*Math.sin(k*Math.PI);h=a.h+Math.PI;sq=.15}
+   else if(t<1.55){/* första hoppet når inte upp. Det andra, med en volt, gör det */const k=(t-.45)/1.1;if(k<.42){u=lp(-1.7,-1.0,k/.42);y=b.fot+1.9*Math.sin(k/.42*Math.PI/2)}else{const v=(k-.42)/.58;/* framåt först när den är över kanten */u=lp(-1.0,1.4,mj((v-.45)/.55));y=b.fot+1.9+(b.topp-b.fot-1.9)*Math.min(1,v/.6)+1.0*Math.sin(v*Math.PI);rx=TAU*mj(v);if(q.pip<2&&nara&&run){q.pip=2;sfx.hop({g:.22,r:2.1});const o=pos(u,q.e);w.bst(o.x,y+.2,o.z,6,2.5,[[1,1,1]],.2,0,0)}}sq=.18*Math.sin(k*Math.PI);if(q.pip<1&&nara&&run){q.pip=1;sfx.hop({g:.2,r:1.7})}}
+   else if(t<2.5){/* uppe: vänder sig om och tittar ner på den som står där */u=1.4;y=b.topp;h=a.h+Math.PI*mj((t-1.55)/.3);sq=-.2*Math.exp(-(t-1.55)*9)+.05*Math.sin(t*14)*(t>1.9?1:0)}
+   else if(t<3.15){/* och ner igen */const k=(t-2.5)/.65;u=lp(1.4,-1.7,Math.min(1,k/.7));y=lp(b.topp,b.fot,mj((k-.25)/.75))+.9*Math.sin(k*Math.PI);h=a.h+Math.PI;sq=.15}
    else{h=a.h+Math.PI*(1-mj((t-3.15)/.3));sq=-.22*Math.exp(-(t-3.15)*9);q.pip=0}
    const o=pos(u,q.e);D.position.set(o.x,y,o.z);D.rotation.set(rx,h,0,'YXZ');D.scale.set(1.6*(1-sq*.5),1.6*(1+sq),1.6*(1-sq*.5));D.updateMatrix();this.m.setMatrixAt(i,D.matrix)});this.m.instanceMatrix.needsUpdate=true}
  slapp(){this.m.geometry.dispose();this.m.material.dispose()}}
@@ -180,19 +189,19 @@ class Kungsbil{
    if(!this.ras&&this.s>a.s+2.5){this.ras=1;sfx.wood?.({g:.8});sfx.thud({g:.7});w.skaka(.45);const q=w.led.at(a.s-RAMP/2);w.bst(q.x,a.b.fot+1,q.z,40,7,[[.95,.8,.6],[.8,.62,.44]],.5,0,2)}
    // längst bort på hyllan försvinner han i ett moln av damm, runt kröken
    if(this.s>a.s+26){this.lage='borta';g.visible=false;k.byt('borta');k.o.visible=false;w.bst(g.position.x,g.position.y+1,g.position.z,40,8,[[.95,.8,.6],[.86,.62,.44]],.6,0,1)}}
-  else if(run&&R()<dt*14){const s=Math.sin(this.h),c=Math.cos(this.h);w.P.add(w.C.x+g.position.x-s*2.7+c*.9,w.C.y+g.position.y+.5,w.C.z+g.position.z-c*2.7-s*.9,R()*.4-.2,.5+R()*.6,-R(),.7,.3+R()*.2,.75,.72,.7,.45,0,-.6);g.position.y=this.y+.02*Math.sin(w.t*38)}
+  else if(run&&R()<dt*6){const s=Math.sin(this.h),c=Math.cos(this.h);w.P.add(w.C.x+g.position.x-s*2.7+c*.9,w.C.y+g.position.y+.5,w.C.z+g.position.z-c*2.7-s*.9,R()*.4-.2,.5+R()*.6,-R(),.7,.3+R()*.2,.75,.72,.7,.45,0,-.6);g.position.y=this.y+.02*Math.sin(w.t*38)}
   if(this.ras)for(const p of this.plankor){if(p.klar||(p.d-=dt)>0)continue;p.t+=dt;const k=Math.min(1,p.t/p.T),o=p.o;o.position.set(lp(p.x0,p.x1,k),lp(p.y0,p.y1,k)+Math.sin(k*Math.PI)*2.2,lp(p.z0,p.z1,k));o.rotation.set(lp(p.r0.x,p.r1[0],k)+Math.sin(k*Math.PI)*2.5,lp(p.r0.y,p.r1[1],k),lp(p.r0.z,p.r1[2],k)+Math.sin(k*Math.PI)*1.2,'YXZ');if(k>=1){p.klar=1;if(R()<.6)sfx.thud({g:.25,r:1.5});w.bst(p.x1,p.y1+.2,p.z1,5,3,[[.95,.8,.6]],.35,0,1)}}
   // kungen sitter i bilen. Stående tittar han bakåt mot barnen, och när han kör tittar han framåt
-  if(k&&this.lage!='borta'){const q=this.sits(),bak=this.lage=='star'?1:this.lage=='tuta'?1-mj((this.t-.9)/.5):0;k.x=q.x;k.y=q.y;k.z=q.z;k.h=this.h+Math.PI*bak+(bak?.25*Math.sin(w.t*.8):0)}}}
+  if(k&&this.lage!='borta'){const q=this.sits(),bak=this.lage=='star'?1:this.lage=='tuta'?1-mj((this.t-.9)/.5):0;k.x=q.x;k.y=q.y;k.z=q.z;k.tronH=k.h=this.h+Math.PI*bak+(bak?.25*Math.sin(w.t*.8):0)}}}
 
 // ---------- ön byggs ----------
 export function byggKanjon(st){new Kanjonvag(st);const{M,root,led,jm}=st,D=led.d,rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(41);st.bollar=[];const sten=berg(st,false);
  marken(st,berg(st,true));
  // klipporna: avsatserna, kanterna vid klyftorna och pelarna. Allt i en enda form
- {const V=st.vag,L=[];for(const b of V.klippor){const H=b.topp-(b.fot-(b.lada?1.2:0));let g;if(b.lada){const l=b.a1-b.a0;g=new THREE.BoxGeometry(b.hw*2,H,l,6,4,3).translate(0,-H/2,0);skrovlig(g,0,.16);g.rotateY(Math.atan2(b.dx,b.dz));g.translate(b.x+b.dx*(b.a0+b.a1)/2,b.topp,b.z+b.dz*(b.a0+b.a1)/2)}else{g=new THREE.CylinderGeometry(b.r,b.r*.8,H,16,5).translate(0,-H/2,0);skrovlig(g,0,.24);g.translate(b.x,b.topp,b.z)}L.push(g)}
-  const o=new THREE.Mesh(mergeGeometries(L),sten);o.castShadow=o.receiveShadow=true;root.add(o)}
+ for(const b of st.vag.klippor){const H=b.topp-(b.fot-(b.lada?1.2:0));let g,x=b.x,z=b.z,r=0;if(b.lada){const l=b.a1-b.a0;g=skrovlig(new THREE.BoxGeometry(b.hw*2,H,l,6,4,3).translate(0,-H/2,0),0,.16);r=Math.atan2(b.dx,b.dz);x+=b.dx*(b.a0+b.a1)/2;z+=b.dz*(b.a0+b.a1)/2}else g=skrovlig(new THREE.CylinderGeometry(b.r,b.r*.8,H,16,5).translate(0,-H/2,0),0,.24);
+  inst(st,[{geometry:g,material:sten}],[{x,y:b.topp,z,s:1,r}],{r:70})}
  // gelén i klyftorna: blank och lila, med bubblor som sakta stiger och sjunker. Den fyller hela klyftan från vägg till vägg
- {const m=st.vag.geleM=new THREE.MeshPhysicalMaterial({color:LILA,roughness:.07,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.4,emissive:LILA,emissiveIntensity:.34}),B=st.vag.bubblor=[];
+ {const m=st.vag.geleM=new THREE.MeshStandardMaterial({color:LILA,roughness:.05,metalness:.1,envMapIntensity:1.6,emissive:LILA,emissiveIntensity:.34}),B=st.vag.bubblor=[];
   for(const k of st.vag.klyftor){const g=k.g,o=new THREE.Mesh(new THREE.BoxGeometry(66,3,g.l+3),m);o.position.set(g.x+g.dx*g.l/2,k.jy-1.5,g.z+g.dz*g.l/2);o.rotation.y=Math.atan2(g.dx,g.dz);o.receiveShadow=true;root.add(o);
    for(let i=0;i<9;i++){const t=1+rnd()*(g.l-2),v=(rnd()*2-1)*(i<5?9:26),x=g.x+g.dx*t+g.dz*v,z=g.z+g.dz*t-g.dx*v;if(st.vag.topp(x,z,2.2)>-90)continue;B.push({x,y:k.jy,z,s:.7+rnd()*1.3,f:rnd()*9})}}
   const im=st.vag.bubM=new THREE.InstancedMesh(blob(12),m,B.length);im.frustumCulled=false;root.add(im)}
@@ -210,6 +219,10 @@ export function byggKanjon(st){new Kanjonvag(st);const{M,root,led,jm}=st,D=led.d
  // kaktusar på hyllorna: en stam och två armar, alla i en form
  {const del=(r,h,x,y,z,rz=0)=>mergeGeometries([new THREE.CylinderGeometry(r,r,h,9).translate(0,h/2,0),new THREE.SphereGeometry(r,9,6).translate(0,h,0)]).rotateZ(rz).translate(x,y,z),g=tint(mergeGeometries([del(.34,2.5,0,0,0),del(.2,.7,-.95,1.25,0),del(.2,.55,-.34,1.1,0,Math.PI/2),del(.2,.9,.9,1.55,0),del(.2,.5,.9,1.4,0,Math.PI/2)]),'#3f9a4a'),K=[];
   for(let s=14;s<led.L-10;s+=7.5){const e=rnd()<.5?-1:1,p=led.at(s+rnd()*4);if(p.g.bro||rnd()<.3)continue;const o=rnd()<.4?.9:3+rnd()*2.4,x=p.x+Math.cos(p.h)*e*(p.w+o),z=p.z-Math.sin(p.h)*e*(p.w+o),q=led.mark(x,z);if(q.sd<.8||!ledigt(x,z,1)||!plant(x,z,1))continue;K.push({x,y:q.mark-.1,z,s:.8+rnd()*.7})}inst(st,[{geometry:g,material:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7})}],K)}
+ {const T={},S=[],K=[];for(let i=0;i<520;i++){const s=8+rnd()*(led.L-16),p=led.at(s);if(p.g.bro)continue;const e=rnd()<.5?-1:1,inne=rnd()<.45,o=inne?-rnd()*1.6:3+rnd()*2.6,x=p.x+Math.cos(p.h)*e*(p.w+o),z=p.z-Math.sin(p.h)*e*(p.w+o),q=led.mark(x,z);if(!ledigt(x,z,.3)||!plant(x,z,.7))continue;const v=rnd();
+   if(v<.5){const n=['gclump1','gclump2','gclump4'][rnd()*3|0];(T[n]||(T[n]=[])).push({x,y:q.mark-.05,z,s:.9+rnd()*.8,c:['#e8c36a','#d9a55a','#c9b86a'][rnd()*3|0]})}else if(v<.82)S.push({x,y:q.mark+.02,z,s:.12+rnd()*.22,c:['#c8683e','#b0532e','#e0a070'][rnd()*3|0]});else if(rnd()<.25+s/led.L)K.push({x,y:q.mark-.1,z,s:.5+rnd()*.9*(.5+s/led.L)})}
+  for(const n in T)inst(st,M.make(n).children,T[n],{skugga:false,r:60});inst(st,[{geometry:skrovlig(new THREE.IcosahedronGeometry(1,1),9,.18),material:new THREE.MeshStandardMaterial({roughness:.9})}],S,{skugga:false,r:60});
+  const kg=mergeGeometries([tint(new THREE.CylinderGeometry(.13,.19,.9,8).translate(0,.45,0),'#fff4dd'),tint(new THREE.SphereGeometry(.62,14,8,0,TAU,0,Math.PI*.56).scale(1,.86,1).translate(0,.80,0),LILA)]);inst(st,[{geometry:kg,material:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.15,emissive:LILA,emissiveIntensity:.18})}],K,{r:80})}
  // två palmer där man kommer i land
  {const T={};for(const[x,z,s,n]of[[-9.2,5,.8,'palm1'],[9.6,9,.7,'palm2']])(T[n]||(T[n]=[])).push({x,y:led.mark(x,z).mark-.2,z,s});for(const n in T)inst(st,M.make(n).children,T[n]);for(const[x,z]of[[-9.2,5],[9.6,9]])st.trad.push({x,z,l:1.2})}
  // kungen sitter i sin bil
