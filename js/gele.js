@@ -108,6 +108,9 @@ export function pilGeo(){const L=[],lag=(u,h,f)=>{/* u är hur långt utanför g
   const g=new THREE.ExtrudeGeometry(s,{depth:h*2,bevelEnabled:false}).translate(0,0,-h).rotateX(Math.PI/2);
   g.deleteAttribute('uv');const c=new THREE.Color(f),N=g.attributes.normal,C=new Float32Array(N.count*3);for(let i=0;i<N.count;i++){const k=Math.abs(N.getY(i))>.5?1:.72;C.set([c.r*k,c.g*k,c.b*k],i*3)}g.setAttribute('color',new THREE.BufferAttribute(C,3));L.push(g)};
  lag(.2,.13,PILF.kant);lag(.11,.17,PILF.rand);lag(0,.23,PILF.mitt);return mergeGeometries(L)}
+// en vinkel att lägga på marken, spetsen längs z. Fälten ligger bredvid varandra och inte ovanpå, så att den kan vara genomskinlig
+export function vinkelGeo(){const kontur=u=>{const b=.78+u*1.0,k=.62,t=.46+u*1.3,a=.52+u*1.3/* spetsen, bredden och hur tjock armen är */,y=x=>t-x*k,n=u*1.0;return[[0,y(0)],[b,y(b)],[b,y(b)-a-n*.55],[0,y(0)-a-n*.75],[-b,y(b)-a-n*.55],[-b,y(b)]].map(q=>new THREE.Vector2(...q))},L=[],U=[.2,.1,0];
+ U.forEach((u,i)=>{const s=new THREE.Shape(kontur(u));if(i<2)s.holes.push(new THREE.Path(kontur(U[i+1])));const g=new THREE.ShapeGeometry(s).rotateX(Math.PI/2),c=new THREE.Color([PILF.kant,PILF.rand,PILF.mitt][i]),C=new Float32Array(g.attributes.position.count*3);for(let j=0;j<C.length;j+=3)C.set([c.r,c.g,c.b],j);g.deleteAttribute('uv');g.setAttribute('color',new THREE.BufferAttribute(C,3));L.push(g)});return mergeGeometries(L)}
 // samma pil, men den pekar ner på en bur och vänder framsidan mot kameran, eller mot den som är närmast när skärmen är delad
 export const burPil=()=>new THREE.Mesh(pilGeo().scale(.85,.85,.85).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({vertexColors:true}));
 export const burPilSteg=(w,b,y,f=0)=>{const o=b.o.p,q=w.kam?{x:w.kam.position.x-w.C.x,z:w.kam.position.z-w.C.z}:w.narmast(b)[0];o.position.y=y+Math.abs(Math.sin(w.t*4+f))*.7;if(q)o.rotation.y=Math.atan2(q.x-b.x,q.z-b.z)-b.o.g.rotation.y+.3*Math.sin(w.t*2.2+f)};
