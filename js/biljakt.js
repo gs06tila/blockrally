@@ -129,11 +129,11 @@ export class Biljakt{
  redo(){const w=this.w,vag=this.vag,n=w.sp.length;this.b=w.sp.map((p,i)=>{const s=w.o.sp[i],c=w.M.ride(s.char,s.ride||0,s.x?.[0]||0,false),e=n>1?(i?-2.7:2.7):0,a=vag.plats(START,e);c.drv.visible=false;c.g.position.set(a.x,a.y,a.z);c.g.rotation.set(0,a.h,0,'YXZ');for(const f of c.flames||[])f.visible=false;if(c.shield)c.shield.visible=false;c.g.visible=false;w.root.add(c.g);return{i,c,e,x:a.x,y:a.y,z:a.z,h:a.h,p}});
   const B=this.V.bil,a=vag.plats(46,0);this.k={c:B.k,s:46,e:0,v:0,y:a.y,h:a.h,hits:0,trott:0,lass:[],t:0,n:0,l:0,ser:0};
   // lasset: paket som han har tagit med sig. Varje träff skakar loss ett
-  for(let i=0;i<6;i++){const o=w.M.make('parcel');o.scale.setScalar(.36);o.position.set((i%2?.34:-.34),.62+(i>>1)*.36,-.95-(i%2)*.06);o.rotation.y=i*.7;B.k.g.add(o);this.k.lass.push(o)}}
+  for(let i=0;i<6;i++){const o=w.M.make('parcel');o.scale.setScalar(.36);o.position.set((i%2?.34:-.34),.62+(i>>1)*.36,-.95-(i%2)*.06);o.rotation.y=i*.7;o.visible=false;B.k.g.add(o);this.k.lass.push(o)}}
  // ---------- starten ----------
  // Pirat-L har pekat ut macken: klumpen växer fram längst ut på pelaren, och kungen tutar nere på vägen
  oppna(){if(this.lage)return;const w=this.w,g=w.gard,V=this.V;this.lage=1;this.t=0;const o=this.kl=new THREE.Mesh(V.klumpG,V.klumpM);this.kx=g.x;this.kz=g.z+6.6;this.ky=w.led.H(this.kx,this.kz);o.position.set(this.kx,this.ky-.05,this.kz);o.scale.setScalar(.01);o.castShadow=true;w.root.add(o);sfx.plop({g:.7,r:.7});sfx.boing({g:.5,r:.7});
-  for(const b of this.b)b.c.g.visible=true;const K=this.k;V.bil.lage='borta';K.c.g.visible=true;const k=w.kung;k.o.visible=true;k.byt('tron');this.kungen(0,false);
+  for(const b of this.b)b.c.g.visible=true;const K=this.k;V.bil.lage='borta';K.c.g.visible=true;for(const o of K.lass)o.visible=true;const k=w.kung;k.o.visible=true;k.byt('tron');this.kungen(0,false);
   const mot=(x,y,z,d,u)=>{const dx=g.x-x,dz=g.z-z,l=Math.hypot(dx,dz)||1;return[x+dx/l*d,y+u,z+dz/l*d]},a=this.vag.at(START+3);
   // först lyktan på kungens bil, sedan macken med de egna bilarna
   w.blick({x:K.x,y:K.y+1.5,z:K.z,u:0,kam:mot(K.x,K.y,K.z,17,6.5)},2.5);w.senare(.9,()=>{sfx.tuta?.(3);w.visaBubbla(k,['haha'],1.6)});w.senare(3.5,()=>{if(this.lage==1)w.blick({x:a.x,y:a.y+1,z:a.z,u:0,kam:mot(a.x,a.y,a.z,15,7)},2.4)});w.senare(7,()=>{if(this.lage!=1)return;const v=w.van[0];w.visaBubbla(v||w.egna[0],['pil','bil'],3);for(const p of w.egna)p.vilse=12.01})}
@@ -249,7 +249,8 @@ export class Biljakt{
    for(const p of w.egna)if(!p.bil&&!p.lyft&&!p.brand&&!p.tillBil&&w.sp.some(o=>o!==p&&(o.bil?.lt>1.5||o.fs))){const b=this.b[p.i];p.lyft={t:.6,x:p.x,y:p.y,z:p.z,q:{x:b.x,y:b.y,z:b.z,s:w.led.L,yaw:b.h+Math.PI,tillBil:1}};sfx.bubble();say(p.char,'glad')}else if(!p.bil&&p.tillBil&&!p.brand)this.borja(p);
    // alla framme: berättelsen går vidare
    const L=w.egna.filter(p=>p.bil);if(w.vard&&this.k.fast>2.2&&L.length&&L.every(p=>p.bil.framme)&&!this.klar){this.klar=1;w.hand_(w.led.d.hander.length-1)}}
-  this.kungen(dt,run);
+  // före macken hör bilen och kungen till hoppskolan: där kör han sönder rampen
+  if(this.lage)this.kungen(dt,run);
   // gelén under bågen dallrar
   {this.bvq+=(-this.bq*60-this.bvq*4)*dt;this.bq+=this.bvq*dt;const e=cl(this.bq,-.4,.5),o=this.berg;o.scale.set(6*(1-e*.3),3.3*(1+e)*(1+.02*Math.sin(w.t*2.2)),4.2*(1-e*.3))}
   // kungen flyger ur bilen och landar på gelén
