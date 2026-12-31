@@ -34,7 +34,7 @@ export class Film{
  rensa(p,s){this.visa();const dx=s.x-p.x,dy=s.y-p.y,dz=s.z-p.z,l=Math.hypot(dx,dy,dz)||1,ro=this.ro,w=this.w,prova=(q,o,h,r)=>{if(!o||!o.visible||q===ro||q===this.roll(this.b.behall)||Math.hypot(q.x-ro.x,q.z-ro.z)<.6)return;const ax=q.x-p.x,ay=q.y+h-p.y,az=q.z-p.z,t=Math.min(l*.8,Math.max(0,(ax*dx+ay*dy+az*dz)/l)),d=Math.hypot(ax-dx/l*t,(ay-dy/l*t)*.6,az-dz/l*t);if(d<r+.25+(t<2.5?.5:0)){o.visible=false;this.dolda.push(o)}};for(const q of[...w.sp,...w.van,...(w.gaster||[])])if(q.lage!='sug')prova(q,q.f.g,1.1,.75);for(const q of w.mon)prova(q,q.o,q.s,q.s);if(!this.roller.smit)prova(w.kung,w.kung.o,2.2,2)}
  visa(){for(const o of this.dolda||[])o.visible=true;this.dolda=[]}
  kamera(v){const b=this.b;if(!b)return;const w=this.w,c=v.cam,k=(b.rak?x=>x:mjuk)(Math.min(1,this.t/b.T)),r=this.ro;if(b.folj){const f=b.folj===true?1:b.folj;this.o.x+=(r.x-this.o.x)*f;this.o.y+=(r.y-this.o.y)*f;this.o.z+=(r.z-this.o.z)*f}
-  const a=this.punkt(b.fran),e=this.punkt(b.till||b.fran),p=a.lerp(e,k),s0=b.se||[0,1.4,0],ro=b.blick?{...r,h:this.o.h}:this.o,s=this.punkt(s0,ro).lerp(this.punkt(b.se2||s0,ro),k);
+  const a=this.punkt(b.fran),e=this.punkt(b.till||b.fran),p=a.lerp(e,k),s0=b.se||[0,1.4,0],ro=b.blick?{...r,h:this.o.h}:this.o,s=this.punkt(s0,ro).lerp(this.punkt(b.se2||s0,ro),k);if(b.sikta){const q=b.sikta(w,k);s.set(q[0],q[1],q[2])}
   p.y=Math.max(p.y,w.led.mark(p.x,p.z).mark+.45);const t=this.tot,q=this.sk*this.sk*.3+(b.hand||0)*.02;p.x+=Math.sin(t*(q>.05?61:1.7))*q;p.y+=Math.sin(t*(q>.05?47:2.3)+1)*q;
   this.p=p.clone();this.rensa(p,s);
   // på en smal skärm behövs en vidare bild för att samma sak ska rymmas

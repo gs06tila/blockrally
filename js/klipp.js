@@ -151,7 +151,7 @@ export const KLIPP={
   {T:3.2,vid:'smit',mot:'jag',fran:[1.1,1.4,4.2],till:[.7,1.3,3.6],se:[0,1.0,.1],fov:42,gor:[[0,'text',''],[.1,'spela','kung','besviken'],[.5,'text','Det säger ni bara.'],[.6,'musik',null,{vid:'nu',ton:.6}]]},
   // han vänder och springer till raketen bakom bågen
   {T:3.3,vid:'gard',fran:[9,3.2,9],till:[10,4.2,6],se:[0,1.2,-8],se2:[6,2.5,-28],fov:56,gor:[[0,'text',''],[.05,'springer'],[.1,'stick','flyr']]},
-  {T:3.4,vid:'raket',h:0,fran:[-7,1.2,9],till:[-6,1.0,8],se:[0,4.5,0],se2:[0,9,0],blick:1,fov:58,hand:1,gor:[[0,'lyfter'],[.9,'skaka',1.6]]},
-  {T:3.6,vid:'gard',fran:[5,1.3,9],till:[4.4,1.2,8.2],se:[2,14,-20],se2:[-12,40,-60],fov:60,gor:[[.2,'text','Han åker till månen!'],[0,'tittarupp']]},
+  {T:3.4,vid:'raket',h:0,fran:[-9,1.2,-9],till:[-8,1.0,-8],se:[0,4.5,0],se2:[0,6,0],blick:1,fov:58,hand:1,gor:[[0,'lyfter'],[.9,'skaka',1.6]]},
+  {T:5.3,vid:'gard',fran:[3,1.2,-33],till:[2.4,1.2,-32],fov:62,sikta:(w,k)=>{const r=w.rep.rk,m=w.rep.mane.position,n=.3+.62*k,x=r.t<0?m.x:r.x,y=r.t<0?m.y:r.y,z=r.t<0?m.z:r.z;return[x+(m.x-x)*n,y+(m.y-y)*n,z+(m.z-z)*n]},gor:[[.2,'text','Han åker till månen!'],[0,'tittarupp']]},
   // pokalen står kvar i sanden, och ingen tittar på den
-  {T:5.6,vid:'pokal',h:Math.PI,fran:[-1.3,.7,2.4],till:[-.9,.9,3.2],se:[2.6,1.3,-3],se2:[2.9,1.6,-3.4],fov:50,gor:[[0,'text',''],[.6,'bubbla','jag',['kung','mane'],3.2,1.05],[1.0,'text','Då åker vi efter. Och den här gången bjuder vi honom på riktigt!'],[4.2,'stick','modig'],[5.5,'text','']]}]}};
+  {T:5.6,vid:'pokal',h:Math.PI,fran:[0,.7,3.0],till:[0,.95,3.7],se:[0,1.25,-3],se2:[0,1.5,-3],fov:50,gor:[[0,'text',''],[0,'runtpokalen'],[.6,'bubbla','jag',['kung','mane'],3.2,1.05],[1.0,'text','Då åker vi efter. Och den här gången bjuder vi honom på riktigt!'],[4.2,'stick','modig'],[5.5,'text','']]}]}};

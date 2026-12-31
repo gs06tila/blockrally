@@ -11,7 +11,7 @@ const sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},lp=(a,b,k)=>a+(b-a)
 /* Måtten. Ett hopp når 2,2 m och två 3,65 m: den låga ringen klarar man med ett hopp, den höga bara med två.
    RA är planen man håller sig på, SV så stor kungen blir av gelén */
 export const REP={x:3,z:495,RA:12.5,SV:2.7,LAG:[.9,.75],HOG:[2.6,2.3],LATT:[1.7,1.2]/* den höga ringen sjunker ihop framför den som har missat den två gånger */,RAKET:[13,460]};
-const UNDAN=8.5,SEG=64,NP=6,RMAX=REP.RA+4.5,LILA='#b03cff';
+const UP=new THREE.Vector3(0,1,0),UNDAN=8.5,SEG=64,NP=6,RMAX=REP.RA+4.5,LILA='#b03cff';
 export class Hopprep{
  constructor(w,V){this.w=w;this.V=V;this.pa=0;this.ringar=[];this.lag=0;this.yrT=4;this.t=0;this.C={x:REP.x,z:REP.z};this.pokal={x:REP.x+2.88,y:0,z:REP.z+1.6,h:0}}
  get y(){return this.w.biljakt.vag.H(REP.x,REP.z)}
@@ -92,6 +92,8 @@ export class Hopprep{
  stallupp(){const w=this.w,k=w.kung,q=k.flyr,y=this.y;this.slutT=0;this.ror=[];w.gard={x:REP.x,y,z:REP.z};if(q){q.x=REP.x;q.z=REP.z;q.y=y;q.rep=1}k.h=0;this.ringar=[];
   w.egna.forEach((p,i)=>{p.x=REP.x+(p.i?1.5:-1.5)*(w.sp.length>1?1:.6);p.z=REP.z+4.6+(p.i?.4:0);p.y=y;p.vx=p.vz=p.vy=0;p.luft=false;p.h=p.h0=Math.PI;p.brand=null});
   const v=w.van[0];if(v){v.x=REP.x+3.1;v.z=REP.z+4.3;v.y=y;v.h=Math.PI-.3;v.v=0;v.vy=0;v.skutt=null}}
+ // i sista bilden står vännen kvar på sin plats vid pokalen (annars går den och ställer sig bredvid spelaren)
+ van(v,dt){const w=this.w,q=this.vh;if(!q||q.o!==v||!w.film)return 0;v.x=q.x;v.z=q.z;v.h=Math.PI;const H=this.y;v.y=Math.max(H,v.y+(v.vy-=w.G*dt)*dt);if(v.y<=H+.01)v.vy=0;v.v=0;w.ritaVan(v,dt,false,v.vy!=0);return 1}
  // något glider från där det är till en ny plats: [ting, x, z, sekunder, hopp]
  flytta(o,x,z,T,hopp=0,sen){this.ror.push({o,x0:o.x,z0:o.z,x,z,t:0,T,hopp,sen})}
  efter(dt){const w=this.w,k=w.kung,q=k.flyr;this.slutT+=dt;
@@ -103,14 +105,16 @@ export class Hopprep{
  // pokalen ställs i sanden och hör inte längre till honom
  pokalKvar(){const w=this.w,pk=w.kung.pok;if(this.kvar)return;this.kvar=1;this.pk=null;const v=new THREE.Vector3();pk.getWorldPosition(v);v.sub(w.C);w.root.add(pk);pk.position.set(REP.x+2.88,this.y+.02,REP.z+1.6);pk.rotation.set(0,1.6,0);pk.scale.setScalar(1.2);this.pokal.x=pk.position.x;this.pokal.z=pk.position.z}
  // raketen: han hoppar in, den skakar, och så bär det av mot månen
- raketSteg(dt){const r=this.rk,w=this.w,g=this.raket;if(r.t<0)return;r.t+=dt;const T=1.0;
-  if(r.t<T){g.position.x=r.x+Math.sin(r.t*50)*.05;g.rotation.z=Math.sin(r.t*37)*.012}else{const t=r.t-T;r.v=Math.min(70,r.v+dt*(6+t*16));r.y+=r.v*dt;const m=this.mane.position,k=sm(2,9,t);/* först rakt upp, sedan lutar den mot månen */r.x+=(m.x-r.x)*k*dt*.25;r.z+=(m.z-r.z)*k*dt*.25;g.position.set(r.x,r.y,r.z);g.rotation.z=0;g.rotation.x=-k*.55;g.scale.setScalar(1)}
+ raketSteg(dt){const r=this.rk,w=this.w,g=this.raket;if(r.t<0)return;r.t+=dt;const T=1.0,UPP=2.4,RESA=4.7,m=this.mane.position;let s=1,ner=[0,-1,0];
+  if(r.t<T){g.position.x=r.x+Math.sin(r.t*50)*.05;g.rotation.z=Math.sin(r.t*37)*.012}
+  else if(r.t<T+UPP){/* rakt upp, fortare och fortare */const t=r.t-T;r.y=r.y0+3*t*t+2.67*t*t*t;g.position.set(r.x,r.y,r.z);g.rotation.set(0,r.h,0)}
+  else{/* sedan i en lång båge mot månen. Den görs större ju längre bort den är, så att man ser den hela vägen från planen */const k=cl((r.t-T-UPP)/RESA,0,1),e=k*k*(3-2*k)*.9,A=r.a||(r.a=[r.x,r.y,r.z]),ax=A[0],ay=A[1],az=A[2],x0=r.x,y0=r.y,z0=r.z;r.x=lp(ax,m.x,e);r.y=lp(ay,m.y,e)+Math.sin(e*Math.PI)*40;r.z=lp(az,m.z,e);if(!r.far){r.far=1;x0==x0}const dx=r.x-x0,dy=r.y-y0,dz=r.z-z0,d=Math.hypot(dx,dy,dz)||1,av=Math.hypot(r.x-REP.x,r.y-r.y0,r.z-REP.z);s=1+av/55;g.position.set(r.x,r.y,r.z);if(r.far>1){this.qv=this.qv||new THREE.Vector3();g.quaternion.setFromUnitVectors(UP,this.qv.set(dx/d,dy/d,dz/d));ner=[-dx/d,-dy/d,-dz/d]}r.far=2;g.scale.setScalar(s);
+   if(k>=1){g.visible=false;r.t=-1;/* framme: det blinkar till på månen */w.bst(m.x,m.y,m.z,30,60,[[2,1.8,1.2],[1,1,1]],18,1,0);return}}
   this.eld.visible=true;this.eld.scale.set(1+.2*Math.sin(r.t*60),(r.t<T?.5:1.2)+.25*Math.sin(r.t*43),1+.2*Math.sin(r.t*60));
-  for(let i=0;i<(r.t<T?2:4);i++){const a=R()*TAU,d=R()*(r.t<T?1.6:.6);w.P.add(w.C.x+r.x+Math.sin(a)*d,w.C.y+r.y+.3,w.C.z+r.z+Math.cos(a)*d,Math.sin(a)*(r.t<T?5:1.5),r.t<T?.6:-7,Math.cos(a)*(r.t<T?5:1.5),1.1,.7+R()*.7,...(i%2?[1,1,1]:[2.4,1.3,.4]),.9,0,-1)}
-  if(r.y>r.y0+420){g.visible=false;r.t=-1}}
+  for(let i=0;i<(r.t<T?2:4);i++){const a=R()*TAU,d=R()*(r.t<T?1.6:.6)*s;w.P.add(w.C.x+r.x+Math.sin(a)*d,w.C.y+r.y+.3,w.C.z+r.z+Math.cos(a)*d,r.t<T?Math.sin(a)*5:ner[0]*7*s,r.t<T?.6:ner[1]*7*s,r.t<T?Math.cos(a)*5:ner[2]*7*s,1.1+(s-1)*.25,(.7+R()*.7)*s,...(i%2?[1,1,1]:[2.4,1.3,.4]),.9,0,-1)}}
  lyft(){const r=this.rk;if(r.t>=0||r.klar)return;r.klar=1;r.t=0;this.ifonster.visible=true;sfx.boost?.({g:.9});LJUD.ljud('utbrott',{g:.7});this.w.skaka(.8)}
  // filmen är slut eller överhoppad: allt står som det ska, och nu jublar man
- slut(){const w=this.w,k=w.kung;if(this.klar)return;this.klar=1;this.pokalKvar();this.ror=[];if(k.flyr){k.o.visible=false;k.flyr=null}const r=this.rk;if(!r.klar){r.klar=1;this.raket.visible=false}else if(r.t>=0&&r.y<r.y0+60){r.y=r.y0+60;r.v=50}
+ slut(){const w=this.w,k=w.kung;if(this.klar)return;this.klar=1;this.pokalKvar();this.ror=[];if(k.flyr){k.o.visible=false;k.flyr=null}const r=this.rk;if(!r.klar){r.klar=1;this.raket.visible=false}
   for(const p of w.sp)if(p.f){p.f.akt=null}w.segern()}}
 /* Det klippen kan be om */
 export const REPVERB={
@@ -128,4 +132,6 @@ export const REPVERB={
  springer:f=>{const w=f.w,r=w.rep,k=w.kung,q=k.flyr;if(!q)return;r.pokalKvar();k.u.fig.spela('fly',{om:1});r.flytta(q,REP.RAKET[0]+.2,REP.RAKET[1]+2.2,2.6,2.6,()=>{k.o.visible=false;sfx.pop();w.bst(q.x,q.y+1,q.z,14,5,[rgb(LILA,1.4),[1,1,1]],.3,0,6);r.lyft()})},
  lyfter:f=>{const r=f.w.rep,k=f.w.kung;k.o.visible=false;r.ror=r.ror.filter(m=>m.o!==k.flyr);r.lyft()},
  // alla tittar upp mot månen
- tittarupp:f=>{const w=f.w;for(const p of[...w.sp,...w.van])if(p.f){p.f.akt='tittaupp';p.re='tittaupp';p.h=p.h0=Math.PI}}};
+ tittarupp:f=>{const w=f.w;for(const p of[...w.sp,...w.van])if(p.f){p.f.akt='tittaupp';p.re='tittaupp';p.h=p.h0=Math.PI}},
+ // sista bilden: pokalen står mitt i bilden, och alla står på var sin sida om den och tittar upp. Ingen får hamna bakom den
+ runtpokalen:f=>{const w=f.w,r=w.rep,P=r.pokal,y=r.y,tva=w.sp.length>1,st=(o,dx,dz)=>{if(!o)return;o.x=P.x+dx;o.z=P.z+dz;o.y=y;o.h=Math.PI;if(o.h0!=null)o.h0=Math.PI;o.vx=o.vz=o.vy=0;o.v=0;o.skutt=null};r.ror=r.ror.filter(m=>m.o===w.kung.flyr);st(w.sp[0],-1.75,2.4);st(w.van[0],tva?1.8:1.75,tva?2.1:2.2);if(tva)st(w.sp[1],3.45,2.6);const v0=w.van[0];r.vh=v0&&{o:v0,x:v0.x,z:v0.z};REPVERB.tittarupp(f)}};
