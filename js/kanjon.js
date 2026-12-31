@@ -76,14 +76,18 @@ export class Kanjonvag{
  // efter varje steg: minns var man stod säkert, och märker när någon har landat i gelén
  // är man där två hopp behövs: nedanför en avsats, eller vid en klyfta
  skola(p){for(const a of this.avsatser){const d=a.s-p.s;if(d>-.8&&d<5.5&&p.y<a.b.topp-.25)return a}return null}
+ /* står framför ett hopp som kräver två: en avsats inom sju meter, eller sista metrarna före en kant mot gelén */
+ infor(p){for(const a of this.avsatser){const d=a.s-p.s;if(d>-.8&&d<7&&p.y<a.b.topp-.25)return true}
+  for(const k of this.klyftor){const g=k.g,t=(p.x-g.x)*g.dx+(p.z-g.z)*g.dz;if(Math.abs((p.x-g.x)*g.dz-(p.z-g.z)*g.dx)>48)continue;for(let i=0;i<k.platser.length-1;i++){const q=k.platser[i];if(t>q.t1-4.5&&t<q.t1+.6)return true}}
+  return false}
  efter(p,dt,run){const w=this.w;
-  /* Första gångerna blir man hängande i luften framför väggen en stund, med hoppknappen lysande: nu ska man trycka igen.
-     Den som har klarat det tre gånger behöver inte det längre, men knappen lyser alltid när ett hopp till behövs */
-  {const a=run&&p.luft&&!p.dub&&!p.brand&&!p.lyft?this.skola(p):null,gap=run&&p.luft&&!p.dub&&!p.brand&&!p.lyft&&!!this.klyfta(p.x,p.z)&&this.topp(p.x,p.z)<-90,nu=!!a||gap;
+  /* Hoppknappen visar vad som behövs. Står man framför en avsats eller en klyfta visar den tryck, tryck (tills man har klarat det tre gånger),
+     och i luften lyser den så länge ett hopp till behövs. Själva hoppet är alltid vanlig fysik */
+  {/* p.upp: man har hoppat, inte bara klivit ner från en kant */if(!p.luft)p.upp=0;else if(p.vy>2)p.upp=1;const fri=run&&!p.brand&&!p.lyft,a=fri&&p.luft&&!p.dub&&p.upp?this.skola(p):null,gap=fri&&p.luft&&!p.dub&&!!this.klyfta(p.x,p.z)&&this.topp(p.x,p.z)<-90;
    if(p.dub&&!p.dub0&&(this.skola(p)||this.klyfta(p.x,p.z)))p.lard=(p.lard||0)+1;p.dub0=p.dub;
-   if(a&&(p.lard||0)<3&&p.vy<1.2&&(p.svav||0)<1.15){if(!p.svav)p.svavY=p.y;p.svav=(p.svav||0)+dt;/* hänger kvar på hoppets höjd och gungar lite */p.svavY=Math.max(p.svavY,p.y);p.y=p.svavY+.07*Math.sin(p.svav*10);p.vy=Math.max(p.vy,0);if(R()<dt*26)w.P.add(w.C.x+p.x+R()*1.2-.6,w.C.y+p.y+.2+R()*.6,w.C.z+p.z+R()*1.2-.6,0,1+R(),0,.5,.16+R()*.1,1,.85,.2,1,0,0)}
-   if(nu!==!!p.nuT){p.nuT=nu;w.ui.hoppnu?.(p.i,nu)}}
-  if(!p.luft){p.slog=0;p.svav=0;if(!p.brand&&!this.ute(p.x,p.z)){const q=this.plats(p.x,p.z);p.sak={x:p.x,z:p.z,k:q?.k,i:q?.i}}}
+   const nu=a||gap?2:fri&&!p.luft&&(p.lard||0)<3&&this.infor(p)?1:0;
+   if(nu!==(p.nuT||0)){p.nuT=nu;w.ui.hoppnu?.(p.i,nu)}}
+  if(!p.luft){p.slog=0;if(!p.brand&&!this.ute(p.x,p.z)){const q=this.plats(p.x,p.z);p.sak={x:p.x,z:p.z,k:q?.k,i:q?.i}}}
   this.ballonger.studs(p,run);if(!run||p.brand||p.lyft)return;const k=this.klyfta(p.x,p.z);if(k&&p.y<=k.jy+.2&&this.topp(p.x,p.z)<-90)this.studsa(p,k);
   for(const a of this.avsatser)if(a.klump&&a.klump.k>.6&&p.y<a.b.fot+1.2&&Math.hypot(p.x-a.klump.x,p.z-a.klump.z)<1.7)this.klumpstuds(p,a)}
  /* Gelén kastar tillbaka den som ramlar i, dit man hoppade ifrån. Tredje gången från samma ställe kastar den en framåt i stället, till nästa plats.
