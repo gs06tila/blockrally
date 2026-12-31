@@ -87,8 +87,8 @@ export const RESA={
   sand:0,gard:23,slott:[3,470],
   bur:[[3.32,344.13,'skjut']],mur:[],mon:[[4,-1,71,'sov'],[0,3,83,'vakt'],[4,12,105,'sov'],[0,15,117,'vakt'],[0,11,142,'vakt'],[4,6,153,'sov'],[4,-9.13,203.38,'sov'],[0,-12.13,217.38,'vakt'],[4,-9.13,228.38,'sov'],[0,-0.68,285.53,'vakt'],[4,2.32,293.53,'sov']],
   gummi:[],plat:[],paket:[[-4.5,41,'pie',1],[-6.13,196.38,'bubbles']],guld:[[0,-8,0.4],[20.5,113,7.2],[-18.63,212.38,9.6]],teckningar:[[74,1,'minpokal']],klot:[9998,9999],
-  mal:[['bur',0]],
-  hander:[['borjan','efter kungen'],['s22','kungen kör'],['bur0','piraten fri']]}};
+  mal:[['bur',0],['bil']],
+  hander:[['borjan','efter kungen'],['s22','kungen kör'],['bur0','piraten fri'],['aldrig','vid bågen']]}};
 // stigen: avstånd till kanten, höjd och hur långt man har kommit
 export class Led{
  constructor(d){this.d=d;const p=d.led;this.seg=[];let s=0;for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);this.seg.push({i,x:a[0],z:a[1],dx:dx/l,dz:dz/l,l,a,b,w0:a[2],w1:b[2],y0:a[3],y1:b[3],s,bro:d.bro.includes(i)||!!d.strom?.includes(i),strom:!!d.strom?.includes(i)});s+=l}this.L=s;this.gardS=this.seg[d.gard].s}
@@ -198,7 +198,7 @@ const RIT={hjarta:g=>{g.fillStyle='#ff2f55';g.fill(new Path2D(HJ))},stjarna:g=>{
  bur:g=>{g.strokeStyle='#e09a00';g.lineWidth=8;g.lineCap='round';g.beginPath();g.arc(50,46,36,Math.PI,0);for(const x of[14,32,50,68,86]){g.moveTo(x,x==14||x==86?46:x==50?10:16);g.lineTo(x,90)}g.moveTo(8,92);g.lineTo(92,92);g.stroke()},
  hopp:g=>{g.strokeStyle='#1d3b57';g.lineWidth=12;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(10,84);g.quadraticCurveTo(44,-14,78,66);g.moveTo(58,56);g.lineTo(79,68);g.lineTo(90,46);g.stroke()},
  // två hopp: ett litet, och ett till som börjar i luften
- hopp2:g=>{g.strokeStyle='#1d3b57';g.lineWidth=11;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(6,92);g.quadraticCurveTo(22,36,40,60);g.stroke();g.strokeStyle='#ff7a1a';g.beginPath();g.moveTo(40,60);g.quadraticCurveTo(58,-12,84,34);g.moveTo(66,30);g.lineTo(85,37);g.lineTo(93,17);g.stroke();g.fillStyle='#ffc21a';g.beginPath();g.arc(40,62,9,0,7);g.fill()},
+ bil:g=>{g.fillStyle='#e0251a';g.beginPath();g.roundRect(6,50,88,28,10);g.fill();g.beginPath();g.moveTo(24,52);g.lineTo(34,28);g.lineTo(66,28);g.lineTo(78,52);g.fill();g.fillStyle='#bfeaff';g.beginPath();g.moveTo(33,50);g.lineTo(39,34);g.lineTo(61,34);g.lineTo(68,50);g.fill();g.fillStyle='#1d2430';for(const x of[28,72]){g.beginPath();g.arc(x,80,12,0,7);g.fill()}g.fillStyle='#ffd21a';g.beginPath();g.arc(90,62,5,0,7);g.fill()},hopp2:g=>{g.strokeStyle='#1d3b57';g.lineWidth=11;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(6,92);g.quadraticCurveTo(22,36,40,60);g.stroke();g.strokeStyle='#ff7a1a';g.beginPath();g.moveTo(40,60);g.quadraticCurveTo(58,-12,84,34);g.moveTo(66,30);g.lineTo(85,37);g.lineTo(93,17);g.stroke();g.fillStyle='#ffc21a';g.beginPath();g.arc(40,62,9,0,7);g.fill()},
  kung:(g,kf)=>{g.fillStyle=kf||'#46e02a';g.beginPath();g.ellipse(50,68,38,30,0,0,7);g.fill();g.fillStyle='#ffc21a';g.beginPath();g.moveTo(22,42);g.lineTo(14,8);g.lineTo(34,24);g.lineTo(50,2);g.lineTo(66,24);g.lineTo(86,8);g.lineTo(78,42);g.fill();g.fillStyle='#10131c';for(const x of[36,64]){g.beginPath();g.arc(x,64,7,0,7);g.fill()}g.lineWidth=6;g.beginPath();g.moveTo(24,48);g.lineTo(43,56);g.moveTo(76,48);g.lineTo(57,56);g.stroke()},
  // pil: leder till. oppen: buren är öppen. mur: geléväggen med en öppning i
  pil:g=>{g.fillStyle='#1d3b57';g.fill(new Path2D('M8 38H52V16L94 50 52 84V62H8Z'))},

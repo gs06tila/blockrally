@@ -6,6 +6,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {sfx,say} from './audio.js';
 import {R,cl,ang,TAU,tint,rgb,gelMat,blob} from './gele.js';
 import {inst,byggDelat} from './resa.js';
+import {Biljakt} from './biljakt.js';
 const sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},mj=x=>sm(0,1,x),lp=(a,b,k)=>a+(b-a)*k;
 /* Måtten bakom hoppen. Ett hopp når 2,2 m upp och som längst 6,7 m bort (från yttersta kanten), två hopp 3,65 m upp och minst 7,5 m bort.
    Man kan inte springa ut över en kant (se kant), så ett hopp börjar alltid på fast mark och når då knappt 6 m.
@@ -15,7 +16,7 @@ export const KANT=.35/* så långt ut över klyftan sticker kanten */,STEG=.4/* 
  DJUP=4/* så långt under vägen ligger gelén */,MISSAR=3/* efter så många försök hjälper gelén till */,VANTA=12/* eller efter så många sekunder */;
 const LILA='#b03cff',BALLONG=['#ff4f8f','#ffd21a','#35c8ff','#8dff5a','#ff8a2a'];
 // sten med röda och ljusa lager, och sand på allt som är plant. Samma för marken, klipporna och bergen långt borta
-function berg(st,zon){const{tx}=st,m=new THREE.MeshStandardMaterial({roughness:.94,side:zon?THREE.DoubleSide:THREE.FrontSide,...(zon&&tx.sandN?{normalMap:tx.sandN,normalScale:new THREE.Vector2(.8,.8)}:{})});
+export function berg(st,zon){const{tx}=st,m=new THREE.MeshStandardMaterial({roughness:.94,side:zon?THREE.DoubleSide:THREE.FrontSide,...(zon&&tx.sandN?{normalMap:tx.sandN,normalScale:new THREE.Vector2(.8,.8)}:{})});
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{nz:{value:tx.forest},sa:{value:tx.sand},cf:{value:tx.cliff}});
   s.vertexShader=(zon?'attribute vec2 zon;varying vec2 vZ;':'')+'varying vec3 vP,vNo;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;vNo=normal;\n#ifdef USE_INSTANCING\nvP=(instanceMatrix*vec4(position,1.)).xyz;vNo=mat3(instanceMatrix)*normal;\n#endif\n'+(zon?'vZ=zon;':''));
   s.fragmentShader='uniform sampler2D nz,sa,cf;varying vec3 vP,vNo;'+(zon?'varying vec2 vZ;':'')+'\n'+s.fragmentShader.replace('#include <map_fragment>',`vec2 q=vP.xz;vec3 nn=normalize(vNo);float n1=texture2D(nz,q/61.).g,n2=.3+.5*fract(n1*7.3),up=smoothstep(.56,.80,nn.y),wx=smoothstep(.35,.65,abs(nn.x)/(abs(nn.x)+abs(nn.z)+.001));
@@ -40,8 +41,7 @@ export class Kanjonvag{
   for(const i of D.strom){const g=L.seg[i],jy=Math.min(g.y0,g.y1)-DJUP,a={lada:1,x:g.x,z:g.z,dx:g.dx,dz:g.dz,a0:-3,a1:KANT,hw:g.w0+1.2,topp:g.y0+.05,fot:jy-2},b={lada:1,x:g.x+g.dx*g.l,z:g.z+g.dz*g.l,dx:g.dx,dz:g.dz,a0:-KANT,a1:3,hw:g.w1+1.2,topp:g.y1+.05,fot:jy-2};let t=KANT;
    const pel=(D.pelare[i]||[]).map(([gap,r,dy])=>{t+=gap+r;const p={x:g.x+g.dx*t,z:g.z+g.dz*t,r,t,topp:g.y0+dy,fot:jy-2};t+=r;return p});this.klippor.push(a,...pel,b);
    this.klyftor.push({g,jy,i,nr:this.klyftor.length,platser:[{x:g.x-g.dx*1.3,z:g.z-g.dz*1.3,b:a,t0:-3,t1:KANT},...pel.map(p=>({x:p.x,z:p.z,b:p,t0:p.t-p.r,t1:p.t+p.r})),{x:b.x+g.dx*1.5,z:b.z+g.dz*1.5,b,t0:g.l-KANT,t1:g.l+3}],sista:g.l-KANT-t})}
-  this.klumpG=blob(12);this.klumpM=gelMat(LILA,{opacity:.94,emissiveIntensity:.3});
-}
+  this.klumpG=blob(12);this.klumpM=gelMat(LILA,{opacity:.94,emissiveIntensity:.3});this.jakt=w.biljakt=new Biljakt(w,this)}
  // när marken finns: mössen, ballongerna och kungens bil
  befolka(){const w=this.w;this.moss=new Moss(w,this);this.ballonger=new Ballonger(w,this);this.bil=new Kungsbil(w,this)}
  yta(x,z){return this.topp(x,z)}
@@ -55,7 +55,7 @@ export class Kanjonvag{
  // ute över gelén, utan något under fötterna
  ute(x,z){return !!this.klyfta(x,z)&&this.topp(x,z)<-90}
  ar(x,z){return this.ute(x,z)}
- golv(x,z){const k=this.klyfta(x,z);return Math.max(k?k.jy-.5:this.L.H(x,z),this.topp(x,z))}
+ golv(x,z){if(this.jakt.inom(x,z))return this.jakt.vag.H(x,z);const k=this.klyfta(x,z);return Math.max(k?k.jy-.5:this.L.H(x,z),this.topp(x,z))}
  nasta(){return null}
  // platsen man står på i en klyfta: kanten, en pelare eller andra sidan
  plats(x,z){for(const k of this.klyftor)for(let i=0;i<k.platser.length;i++)if(this.pa(k.platser[i].b,x,z,.1))return{k,i};return null}
@@ -130,7 +130,7 @@ export class Kanjonvag{
   if(this.ringar)this.ringar=this.ringar.filter(q=>{q.t+=dt;const k=q.t/.7;q.o.scale.setScalar(.6+k*3.4);q.o.material.opacity=.8*(1-k);if(k>=1){w.root.remove(q.o);q.o.material.dispose();return false}return true});
   {const D=this.D||(this.D=new THREE.Object3D());this.bubblor.forEach((b,i)=>{const u=.5+.5*Math.sin(w.t*.7+b.f);D.position.set(b.x,b.y-.25,b.z);D.scale.set(b.s*(1.5-.3*u),b.s*(.25+.55*u),b.s*(1.5-.3*u));D.updateMatrix();this.bubM.setMatrixAt(i,D.matrix)});this.bubM.instanceMatrix.needsUpdate=true}
   if(this.damm){const d=this.damm;d.t+=dt;const k=Math.min(1,d.t/6),x=lp(d.x,d.x1,k),z=lp(d.z,d.z1,k);if(k<1)for(let i=R()+dt*30;i>=1;i--)w.P.add(w.C.x+x+R()*4-2,w.C.y-15+R()*2,w.C.z+z-R()*5,R()*2-1,3+R()*3,-3-R()*2,2.4+R(),6+R()*5,.96,.80,.58,.6,0,-.3);else this.damm=null}
-  this.moss.steg(dt,run);this.ballonger.steg(dt);this.bil.steg(dt,run)}
+  this.moss.steg(dt,run);this.ballonger.steg(dt);this.bil.steg(dt,run);this.jakt.steg(dt,run)}
  slapp(){this.klumpM.dispose();this.moss.slapp();this.ballonger.slapp()}}
 
 /* Ökenmössen visar hur man kommer upp: hopp, och hopp igen. De står vid sidan av vägen vid varje avsats och hoppar upp och ner hela tiden.
@@ -206,12 +206,12 @@ export function byggKanjon(st){new Kanjonvag(st);const{M,root,led,jm}=st,D=led.d
   inst(st,[{geometry:g,material:sten}],[{x,y:b.topp,z,s:1,r}],{r:70})}
  // gelén i klyftorna: blank och lila, med bubblor som sakta stiger och sjunker. Den fyller hela klyftan från vägg till vägg
  {const m=st.vag.geleM=new THREE.MeshStandardMaterial({color:LILA,roughness:.05,metalness:.1,envMapIntensity:1.6,emissive:LILA,emissiveIntensity:.34}),B=st.vag.bubblor=[];
-  for(const k of st.vag.klyftor){const g=k.g,o=new THREE.Mesh(new THREE.BoxGeometry(66,3,g.l+3),m);o.position.set(g.x+g.dx*g.l/2,k.jy-1.5,g.z+g.dz*g.l/2);o.rotation.y=Math.atan2(g.dx,g.dz);o.receiveShadow=true;root.add(o);
+  for(const k of st.vag.klyftor){const g=k.g,o=new THREE.Mesh(new THREE.BoxGeometry(66,3,g.l+3),m);o.position.set(g.x+g.dx*g.l/2,k.jy-1.5,g.z+g.dz*g.l/2);o.rotation.y=Math.atan2(g.dx,g.dz);o.receiveShadow=true;root.add(o);(st.vag.geleO||(st.vag.geleO=[])).push(o);
    for(let i=0;i<9;i++){const t=1+rnd()*(g.l-2),v=(rnd()*2-1)*(i<5?9:26),x=g.x+g.dx*t+g.dz*v,z=g.z+g.dz*t-g.dx*v;if(st.vag.topp(x,z,2.2)>-90)continue;B.push({x,y:k.jy,z,s:.7+rnd()*1.3,f:rnd()*9})}}
   const im=st.vag.bubM=new THREE.InstancedMesh(blob(12),m,B.length);im.frustumCulled=false;root.add(im)}
  // långt borta: öknen, bergen och den stora stenbågen dit kungen är på väg
  {const L=[],z1=led.L,bas=-16;L.push(new THREE.CircleGeometry(560,40).rotateX(-Math.PI/2).translate(0,bas,z1/2));
-  for(let i=0;i<22;i++){const sida=i%2?1:-1,z=-70+i*27+rnd()*14,x=sida*(105+rnd()*120),r=18+rnd()*30,h=30+rnd()*42,g=new THREE.CylinderGeometry(r*.72,r,h,9,3).translate(0,h/2,0);skrovlig(g,1e9,1.4);g.translate(x,bas,z);L.push(g)}
+  for(let i=0;i<22;i++){const sida=i%2?1:-1,z=-70+i*27+rnd()*14,x=sida*(105+rnd()*120),r=18+rnd()*30,h=30+rnd()*42,g=new THREE.CylinderGeometry(r*.72,r,h,9,3).translate(0,h/2,0);skrovlig(g,1e9,1.4);g.translate(x,bas,z);if(!st.biljakt.vag.nara(x,z,r+34))L.push(g)}
   // stenbågen står på en platå rakt fram, högre än allt annat, så att man ser den hela vägen
   {const[x,z]=D.slott,y=30,p=new THREE.CylinderGeometry(46,58,y-bas,12,3).translate(0,(y-bas)/2,0);skrovlig(p,1e9,1.6);p.translate(x,bas,z+20);L.push(p);const c=new THREE.CatmullRomCurve3([[-25,-4],[-24,14],[-15,28],[0,33],[15,28],[24,14],[25,-4]].map(([a,b])=>new THREE.Vector3(a,b,0))),t=new THREE.TubeGeometry(c,22,6.5,9);skrovlig(t,1e9,.9);t.translate(x,y,z);L.push(t)}
   // klyftorna slutar i klippor åt båda håll, så att gelén ligger kvar
@@ -231,4 +231,4 @@ export function byggKanjon(st){new Kanjonvag(st);const{M,root,led,jm}=st,D=led.d
  {const T={};for(const[x,z,s,n]of[[-9.2,5,.8,'palm1'],[9.6,9,.7,'palm2']])(T[n]||(T[n]=[])).push({x,y:led.mark(x,z).mark-.2,z,s});for(const n in T)inst(st,M.make(n).children,T[n]);for(const[x,z]of[[-9.2,5],[9.6,9]])st.trad.push({x,z,l:1.2})}
  // kungen sitter i sin bil
  {const p=led.at(BILS);st.tron={x:p.x-Math.sin(p.h)*.55,y:led.H(p.x,p.z)+1.22,z:p.z-Math.cos(p.h)*.55};st.hinder.push({x:p.x,z:p.z,y:led.H(p.x,p.z),r:2.6,h:3,bil:1})}
- st.vag.befolka();byggDelat(st)}
+ st.biljakt.bygg(sten);st.vag.befolka();byggDelat(st)}

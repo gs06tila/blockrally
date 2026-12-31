@@ -57,8 +57,10 @@ export const HANDER={
  // Röda kanjonen. Kungen sitter i sin bil med pokalen, och är säker på att det är den barnen är ute efter
  'efter kungen'(w){w.ui.alla('EFTER KUNGEN!','cup');const b=w.bur[0];if(b)w.senare(3.4,()=>w.visaBubbla(w.sp[0],[b.char,'bur'],3))},
  'kungen kör'(w){w.vag.bil.starta()},
- // Pirat-L är fri. Härifrån ser man långt, och där borta dammar det efter kungens bil
- 'piraten fri'(w){HANDER.tack(w,0);const se=()=>{if(w.film)return w.senare(.3,se);w.vag.utsikt();w.senare(3.8,()=>w.delSlut())};w.senare(4.9,se)},
+ // Pirat-L är fri. Härifrån ser man långt, och där borta dammar det efter kungens bil. Sedan pekar han ut macken där nere, där de egna bilarna står
+ 'piraten fri'(w){HANDER.tack(w,0);const se=()=>{if(w.film)return w.senare(.3,se);w.biljakt.oppna()};w.senare(4.9,se)},
+ // jakten är slut: kungen sitter yr på sin gelé under stenbågen, och berättelsen fortsätter en annan dag
+ 'vid bågen'(w){w.senare(2.6,()=>w.delSlut())},
  'äntligen'(w){const v=w.van.find(q=>q.char===w.bur[1].char);w.senare(.5,()=>v&&w.visaBubbla(v,['hjarta'],1.6));const m=w.murar.find(q=>q.v===1);if(m)w.senare(1.4,()=>w.blick(m,1.5));w.senare(3.6,()=>v&&w.lage=='kor'&&w.visaBubbla(v,['kung','lykta','utrop'],2.8))}};
 
 // ---------- pratbubblor: följer den som pratar (ett ting med x, y, z) ----------

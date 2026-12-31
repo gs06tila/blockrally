@@ -10,7 +10,7 @@ function rutor(m){const G=m.geometry,P=G.attributes.position,I=G.index,n=I?I.cou
 export class Skymd{
  // rot: öns saker. Marken är den största täta ytan där, och den är ett jämnt rutnät
  constructor(rot,bana,delar,sol){this.ok=false;rot.updateMatrixWorld(true);bana.updateMatrixWorld(true);this.kot=Math.min(3,Math.hypot(sol.x,sol.z)/Math.max(.1,sol.y));let bast=null,yta=900;
-  rot.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||m.isSkinnedMesh||Array.isArray(m.material)||m.material.transparent||!m.material.isMeshStandardMaterial||!m.geometry.index)return;b3.setFromBufferAttribute(m.geometry.attributes.position);const a=(b3.max.x-b3.min.x)*(b3.max.z-b3.min.z);if(a>yta){yta=a;bast=m}});
+  rot.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||m.isSkinnedMesh||m.userData.ejMark/* jaktvägen i kanjonen är ingen mark att gömma saker bakom */||Array.isArray(m.material)||m.material.transparent||!m.material.isMeshStandardMaterial||!m.geometry.index)return;b3.setFromBufferAttribute(m.geometry.attributes.position);const a=(b3.max.x-b3.min.x)*(b3.max.z-b3.min.z);if(a>yta){yta=a;bast=m}});
   if(!bast)return;const P=bast.geometry.attributes.position,I=bast.geometry.index,q=Math.abs(P.getX(I.getX(0))-P.getX(I.getX(2)))||Math.abs(P.getZ(I.getX(0))-P.getZ(I.getX(1)));if(!(q>.4&&q<4))return;b3.setFromBufferAttribute(P);const x0=b3.min.x,z0=b3.min.z,nx=Math.round((b3.max.x-x0)/q)+1,nz=Math.round((b3.max.z-z0)/q)+1,H=new Float32Array(nx*nz).fill(NaN),e=bast.matrixWorld.elements;
   for(let i=0;i<P.count;i++){const x=(P.getX(i)-x0)/q,z=(P.getZ(i)-z0)/q,a=Math.round(x),b=Math.round(z);if(Math.abs(a-x)>.02||Math.abs(b-z)>.02)return;H[b*nx+a]=P.getY(i)}
   // lägsta hörnet i varje ruta. En ruta där något hörn saknas är ett hål
