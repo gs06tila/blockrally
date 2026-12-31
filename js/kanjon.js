@@ -8,6 +8,7 @@ import {R,cl,ang,TAU,tint,rgb,gelMat,blob} from './gele.js';
 import {inst,byggDelat} from './resa.js';
 import {uni} from './world.js';
 import {Biljakt} from './biljakt.js';
+import {Hopprep,REPVERB} from './hopprep.js';
 const sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},mj=x=>sm(0,1,x),lp=(a,b,k)=>a+(b-a)*k;
 /* Måtten bakom hoppen. Ett hopp når 2,2 m upp och som längst 6,7 m bort (från yttersta kanten), två hopp 3,65 m upp och minst 7,5 m bort.
    Man kan inte springa ut över en kant (se kant), så ett hopp börjar alltid på fast mark och når då knappt 6 m.
@@ -42,7 +43,7 @@ export class Kanjonvag{
   for(const i of D.strom){const g=L.seg[i],jy=Math.min(g.y0,g.y1)-DJUP,a={lada:1,x:g.x,z:g.z,dx:g.dx,dz:g.dz,a0:-3,a1:KANT,hw:g.w0+1.2,topp:g.y0+.05,fot:jy-2},b={lada:1,x:g.x+g.dx*g.l,z:g.z+g.dz*g.l,dx:g.dx,dz:g.dz,a0:-KANT,a1:3,hw:g.w1+1.2,topp:g.y1+.05,fot:jy-2};let t=KANT;
    const pel=(D.pelare[i]||[]).map(([gap,r,dy,svamp])=>{t+=gap+r;const p={x:g.x+g.dx*t,z:g.z+g.dz*t,r,t,topp:g.y0+dy,fot:jy-2};if(svamp){/* en studssvamp finns först när den har växt upp */p.svamp=1;p.hojd=p.topp;p.topp=-99}t+=r;return p});this.klippor.push(a,...pel,b);
    this.klyftor.push({g,jy,i,sid:g.sid,svamp:pel.some(p=>p.svamp),nr:this.klyftor.length,platser:[{x:g.x-g.dx*1.3,z:g.z-g.dz*1.3,b:a,t0:-3,t1:KANT},...pel.map(p=>({x:p.x,z:p.z,b:p,t0:p.t-p.r,t1:p.t+p.r})),{x:b.x+g.dx*1.5,z:b.z+g.dz*1.5,b,t0:g.l-KANT,t1:g.l+3}],sista:g.l-KANT-t})}
-  this.klumpG=blob(12);this.klumpM=gelMat(LILA,{opacity:.94,emissiveIntensity:.3});this.jakt=w.biljakt=new Biljakt(w,this)}
+  this.klumpG=blob(12);this.klumpM=gelMat(LILA,{opacity:.94,emissiveIntensity:.3});this.jakt=w.biljakt=new Biljakt(w,this);this.rep=w.rep=new Hopprep(w,this);w.verb=REPVERB}
  // när marken finns: mössen, ballongerna och kungens bil
  befolka(){const w=this.w;this.svampar=new Svampar(w,this);this.moss=new Moss(w,this);this.ballonger=new Ballonger(w,this);this.bil=new Kungsbil(w,this)}
  yta(x,z){return this.topp(x,z)}
@@ -86,7 +87,7 @@ export class Kanjonvag{
      och i luften lyser den så länge ett hopp till behövs. Själva hoppet är alltid vanlig fysik */
   {/* p.upp: man har hoppat, inte bara klivit ner från en kant */if(!p.luft)p.upp=0;else if(p.vy>2)p.upp=1;const fri=run&&!p.brand&&!p.lyft,a=fri&&p.luft&&!p.dub&&p.upp?this.skola(p):null,gap=fri&&p.luft&&!p.dub&&!!this.klyfta(p.x,p.z)&&this.topp(p.x,p.z)<-90;
    if(p.dub&&!p.dub0&&(this.skola(p)||this.klyfta(p.x,p.z)))p.lard=(p.lard||0)+1;p.dub0=p.dub;
-   const nu=a||gap?2:fri&&!p.luft&&(p.lard||0)<3&&this.infor(p)?1:0;
+   const nu=w.rep.pa?(fri?w.rep.tips(p):0):a||gap?2:fri&&!p.luft&&(p.lard||0)<3&&this.infor(p)?1:0;
    if(nu!==(p.nuT||0)){p.nuT=nu;w.ui.hoppnu?.(p.i,nu)}}
   if(!p.luft){p.slog=0;if(!p.brand&&!this.ute(p.x,p.z)){const q=this.plats(p.x,p.z);p.sak={x:p.x,z:p.z,k:q?.k,i:q?.i}}}
   this.ballonger.studs(p,run);if(!run||p.brand||p.lyft)return;const k=this.klyfta(p.x,p.z);if(k&&p.y<=k.jy+.2&&this.topp(p.x,p.z)<-90)this.studsa(p,k);
@@ -308,4 +309,4 @@ export function byggKanjon(st){new Kanjonvag(st);const{M,root,led,jm}=st,D=led.d
  {const T={};for(const[x,z,s,n]of[[-9.2,5,.8,'palm1'],[9.6,9,.7,'palm2']])(T[n]||(T[n]=[])).push({x,y:led.mark(x,z).mark-.2,z,s});for(const n in T)inst(st,M.make(n).children,T[n]);for(const[x,z]of[[-9.2,5],[9.6,9]])st.trad.push({x,z,l:1.2})}
  // kungen sitter i sin bil
  {const p=led.at(BILS);st.tron={x:p.x-Math.sin(p.h)*.55,y:led.H(p.x,p.z)+1.22,z:p.z-Math.cos(p.h)*.55};st.hinder.push({x:p.x,z:p.z,y:led.H(p.x,p.z),r:2.6,h:3,bil:1})}
- st.biljakt.bygg(sten);st.vag.befolka();byggDelat(st)}
+ st.biljakt.bygg(sten);st.rep.bygg();st.vag.befolka();byggDelat(st)}

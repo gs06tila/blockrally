@@ -253,9 +253,9 @@ export class Biljakt{
   // före macken hör bilen och kungen till hoppskolan: där kör han sönder rampen
   if(this.lage)this.kungen(dt,run);
   // gelén under bågen dallrar
-  {this.bvq+=(-this.bq*60-this.bvq*4)*dt;this.bq+=this.bvq*dt;const e=cl(this.bq,-.4,.5),o=this.berg;o.scale.set(6*(1-e*.3),3.3*(1+e)*(1+.02*Math.sin(w.t*2.2)),4.2*(1-e*.3))}
+  {this.bvq+=(-this.bq*60-this.bvq*4)*dt;this.bq+=this.bvq*dt;const e=cl(this.bq,-.4,.5),o=this.berg,b=this.bk??1/* kungen dricker upp den före striden */,bb=.35+.65*b;o.visible=b>.02;o.scale.set(6*(1-e*.3)*bb,3.3*(1+e)*(1+.02*Math.sin(w.t*2.2))*b,4.2*(1-e*.3)*bb)}
   // kungen flyger ur bilen och landar på gelén
-  {const u=this.k.ute,k=w.kung;if(u){u.t+=dt;const o=this.berg.position,T=1.15,n=cl(u.t/T,0,1);k.x=lp(u.x,o.x,n);k.z=lp(u.z,o.z-.5,n);k.y=lp(u.y,o.y+6.45*(1+cl(this.bq,-.4,.5)),n)+Math.sin(n*Math.PI)*5.5;k.tronH=k.h=this.k.h+Math.PI+(n<1?n*TAU*2:0);if(n>=1&&!u.landat){u.landat=1;this.bvq=-7;k.byt('yr');sfx.boing({g:.8,r:.8});w.visaBubbla(k,['utrop'],1.2)}if(u.landat&&k.lage!='yr')k.byt('yr')}}
+  {const u=this.k.ute,k=w.kung;if(u&&!u.klar){u.t+=dt;const o=this.berg.position,T=1.15,n=cl(u.t/T,0,1);k.x=lp(u.x,o.x,n);k.z=lp(u.z,o.z-.5,n);k.y=lp(u.y,o.y+6.45*(1+cl(this.bq,-.4,.5)),n)+Math.sin(n*Math.PI)*5.5;k.tronH=k.h=this.k.h+Math.PI+(n<1?n*TAU*2:0);if(n>=1&&!u.landat){u.landat=1;this.bvq=-7;k.byt('yr');sfx.boing({g:.8,r:.8});w.visaBubbla(k,['utrop'],1.2)}if(u.landat&&k.lage!='yr')k.byt('yr')}}
   // stjärnorna på vägen
   {let n=0;this.sak=this.sak.filter(o=>{if(o.tagen)return false;if(!o.fri){o.vy-=22*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.z+=o.vz*dt;if(o.y<o.g&&o.vy<0){o.g=vag.H(o.x,o.z)+.95;o.y=o.g;if(o.vy>-3){o.fri=1}else{o.vy*=-.4;o.vx*=.4;o.vz*=.4}}}D.position.set(o.x,o.y+(o.fri?Math.sin(w.t*2.4+o.f)*.12:0),o.z);D.rotation.set(0,w.t*3+o.f,0);D.scale.setScalar(.95);D.updateMatrix();this.sM.setMatrixAt(n++,D.matrix);return true});this.sM.count=n;this.sM.instanceMatrix.needsUpdate=true;
    // de som alla har kört förbi tas bort

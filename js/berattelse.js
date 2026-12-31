@@ -61,8 +61,8 @@ export const HANDER={
  studsbollarna(w){w.vag.bil.kasta()},
  // Pirat-L är fri. Härifrån ser man långt, och där borta dammar det efter kungens bil. Sedan pekar han ut macken där nere, där de egna bilarna står
  'piraten fri'(w){HANDER.tack(w,0);const se=()=>{if(w.film)return w.senare(.3,se);w.biljakt.oppna()};w.senare(4.9,se)},
- // jakten är slut: kungen sitter yr på sin gelé under stenbågen, och berättelsen fortsätter en annan dag
- 'vid bågen'(w){w.senare(2.6,()=>w.delSlut())},
+ // jakten är slut: kungen sitter yr på sin gelé under stenbågen. Alla kliver ur bilarna, och han dricker upp gelén och hoppar ner på planen
+ 'vid bågen'(w){w.senare(1.6,()=>{w.rep.borja();w.boss()})},
  'äntligen'(w){const v=w.van.find(q=>q.char===w.bur[1].char);w.senare(.5,()=>v&&w.visaBubbla(v,['hjarta'],1.6));const m=w.murar.find(q=>q.v===1);if(m)w.senare(1.4,()=>w.blick(m,1.5));w.senare(3.6,()=>v&&w.lage=='kor'&&w.visaBubbla(v,['kung','lykta','utrop'],2.8))}};
 
 // ---------- pratbubblor: följer den som pratar (ett ting med x, y, z) ----------

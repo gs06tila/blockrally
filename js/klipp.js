@@ -132,4 +132,24 @@ export const KLIPP={
   // ett enda svep: stor, för stor, luften går ur, kronan faller ner över ögonen, och där står den lilla från festen
   {T:4.75,vid:'kung',mot:'jag',fran:[1.8,2.0,9.6],till:[.9,1.25,5.8],se:[0,3.2,0],se2:[0,1.15,0],fov:50,fov2:46,hand:1,gor:[[1.65,'skaka',1.4]]},
   {T:4.2,vid:'smit',mot:'jag',fran:[1.9,1.2,6.6],till:[1.2,1.15,5.6],se:[-.25,1.1,0],fov:44,fov2:42,gor:[[.1,'stick','ledsen'],[.3,'bubbla','smit',['ledsen'],1.1,1.3],[1.4,'text','Jag ville ju bara vara med!']]},
-  {T:3.4,vid:'smit',mot:'jag',fran:[1.3,1.2,5.8],till:[2.8,1.8,14],se:[0,1.35,0],se2:[0,3.2,0],fov:46,fov2:52,gor:[[0,'text',''],[2.4,'av','k_fniss']]}]}};
+  {T:3.4,vid:'smit',mot:'jag',fran:[1.3,1.2,5.8],till:[2.8,1.8,14],se:[0,1.35,0],se2:[0,3.2,0],fov:46,fov2:52,gor:[[0,'text',''],[2.4,'av','k_fniss']]}]},
+ // Röda kanjonen. Han sitter på sin gelé under bågen, dricker upp den och hoppar ner mitt på planen. Första ringen rullar ut, och alla hoppar över den
+ hopparep:{bilder:[
+  {T:3.1,vid:'kung',mot:'gard',fran:[3.4,-1.5,12],till:[2.4,-1.0,10],se:[0,2.4,0],se2:[0,1.6,0],blick:1,fov:50,hand:1,gor:[[.15,'dricker'],[.3,'bubbla','kung',['pokal','utrop'],2.2,1.7],[.5,'text','Pokalen är min! Ni får den aldrig!'],[.2,'ljud','mega',{r:.6}]]},
+  {T:2.5,vid:'gard',mot:'jag',fran:[7,1.4,13],till:[6,1.8,11.5],se:[0,7,-6],se2:[0,3.0,0],fov:60,gor:[[0,'text',''],[0,'kliv'],[1.3,'skaka',1.3]]},
+  {T:1.9,vid:'jag',mot:'gard',fran:[-3.4,2.4,-5.2],till:[-3.0,2.6,-5.8],se:[0,1.3,4],fov:58,gor:[[.3,'jubla'],[.1,'text','Hoppa över ringarna!']]}]},
+ // slutet: han räcker fram pokalen, ingen tar den, och han åker till månen
+ tadenda:{alltid:1,bilder:[
+  {T:4.75,vid:'kung',mot:'jag',fran:[1.8,2.0,9.6],till:[.9,1.25,5.8],se:[0,3.2,0],se2:[0,1.15,0],fov:50,fov2:46,hand:1,gor:[[1.65,'skaka',1.4],/* sist i bilden, så att nästa bild räknas från där alla står */[9,'stallupp']]},
+  {T:3.4,vid:'smit',mot:'jag',fran:[1.7,1.2,5.6],till:[1.2,1.15,4.8],se:[-.2,1.0,0],fov:44,gor:[[0,'musik','ensam',{vid:'nu',ton:.7}],[.1,'spela','kung','ledsen'],[.3,'bubbla','smit',['ledsen'],1.3,1.3],[.9,'av','k_suck',{g:.8}]]},
+  // han räcker fram den utan att titta upp
+  {T:4.4,vid:'smit',mot:'jag',fran:[-1.9,1.0,4.6],till:[-1.5,.9,4.0],se:[0,.8,.7],fov:44,gor:[[.2,'racker'],[.5,'text','Ta den då. Det var ju den ni ville ha.']]},
+  // vännen, som älskar skatter mer än någon annan, skjuter den åt sidan
+  {T:4.6,vid:'smit',mot:'jag',fran:[5.6,1.7,5.2],till:[5.2,1.6,4.8],se:[1.4,.9,1.5],fov:50,gor:[[0,'text',''],[.1,'fram'],[1.2,'puttar'],[1.3,'prata','van','hej',{g:.6}],[1.5,'text','Vi vill inte ha pokalen. Vi vill ha med dig!'],[1.6,'bubbla','van',['kung','hjarta'],2.6,1.05]]},
+  {T:3.2,vid:'smit',mot:'jag',fran:[1.1,1.4,4.2],till:[.7,1.3,3.6],se:[0,1.0,.1],fov:42,gor:[[0,'text',''],[.1,'spela','kung','besviken'],[.5,'text','Det säger ni bara.'],[.6,'musik',null,{vid:'nu',ton:.6}]]},
+  // han vänder och springer till raketen bakom bågen
+  {T:3.3,vid:'gard',fran:[9,3.2,9],till:[10,4.2,6],se:[0,1.2,-8],se2:[6,2.5,-28],fov:56,gor:[[0,'text',''],[.05,'springer'],[.1,'stick','flyr']]},
+  {T:3.4,vid:'raket',h:0,fran:[-7,1.2,9],till:[-6,1.0,8],se:[0,4.5,0],se2:[0,9,0],blick:1,fov:58,hand:1,gor:[[0,'lyfter'],[.9,'skaka',1.6]]},
+  {T:3.6,vid:'gard',fran:[5,1.3,9],till:[4.4,1.2,8.2],se:[2,14,-20],se2:[-12,40,-60],fov:60,gor:[[.2,'text','Han åker till månen!'],[0,'tittarupp']]},
+  // pokalen står kvar i sanden, och ingen tittar på den
+  {T:5.6,vid:'pokal',h:Math.PI,fran:[-1.3,.7,2.4],till:[-.9,.9,3.2],se:[2.6,1.3,-3],se2:[2.9,1.6,-3.4],fov:50,gor:[[0,'text',''],[.6,'bubbla','jag',['kung','mane'],3.2,1.05],[1.0,'text','Då åker vi efter. Och den här gången bjuder vi honom på riktigt!'],[4.2,'stick','modig'],[5.5,'text','']]}]}};
