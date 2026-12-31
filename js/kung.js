@@ -7,6 +7,7 @@ import {yrStjarnor,graddeMesh} from './monster.js';
 import * as LJUD from './aventyrsljud.js';
 import {Isrustning} from './vinter.js';
 // Lägen. Rörelserna med samma namn finns i rorelser.js. tron (sitter), vila (laddar om) och borta finns bara här.
+const SLAPP=.5/* så långt in i kastet släpper handen */;
 export const KLAGE=['tron','skratt','arg','fly','hopp','vila','yr','radd','traff','dod','borta'];
 /* Den stora kungen är något han blåser upp sig till. Den lilla är den han är: samma färg, samma bryn, samma sneda tand och samma krona, som blir för stor.
    LITEN är hans riktiga storlek. liten 0-1 säger hur mycket av den lilla som syns, och sval() fyller på eller tömmer honom i ett svep utan klipp */
@@ -33,7 +34,15 @@ export class Kung{
  // ---- striden ----
  borja(){const n=this.w.sp.filter(p=>!p.borta).length;/* fler vänner bredvid sig gör kungen tuffare, och den som har haft det svårt möter en lite mindre seg kung */const L=this.w.sp.filter(p=>!p.borta),hn=L.reduce((a,p)=>a+p.hn,0)/L.length;this.hp=this.max=Math.round((KHP+this.w.niva_*12+this.w.van.length*8)*(1-.45*hn)*(n>1?1.7:1)*(this.w.lyktor?.54:this.w.krater?.86:1)/* på vinterön ska isen bort också */);if(this.w.lyktor){for(const l of this.w.lyktor.l)if(l.gard&&l.tand)this.w.lyktor.slack(l);this.frys()}this.n=0;this.arga=0;this.pts=[];this.flytt=0;const g=this.w.gard;if(this.w.vard)this.sikta(g.x,g.z+4,1.5);else this.byt('hopp')}
  sikta(x,z,tt){const o={x,z,y:0};if(this.w.krater?.fas=='dans')this.w.krater.bredvid(o,this.x,this.z);this.w.fri(o,2.6);this.fx=this.x;this.fy=this.y;this.fz=this.z;this.tx=o.x;this.tz=o.z;this.ty=this.w.led.H(o.x,o.z);this.tt=tt;this.stor=tt>1.1;this.hh=this.stor?9:2.4;this.vq=6;this.byt('hopp')}
- steg(dt){const w=this.w;this.lt+=dt;this.fl*=1-Math.min(1,dt*7);this.vq+=(-this.q*95-this.vq*5)*dt;this.q=cl(this.q+this.vq*dt,-.45,.5);this.vlut+=(-this.lut*90-this.vlut*7)*dt;this.lut=cl(this.lut+this.vlut*dt,-.4,.4);w.ma.value.w*=this.lage=='hopp'&&this.stor?1:1-Math.min(1,dt*9);
+ /* Ett riktigt kast, var han än är: i bilen, på stigen eller i striden. Han tar sats och svingar, och f körs när handen släpper.
+    o är något som växer i handen under satsen, så att man hinner se vad som kommer. hand() är var handen är just då */
+ kasta(f,o){const fig=this.u.fig,n=fig.regi.namn;this.kastT=0;this.kastF=f;this.kastO=o||null;if(o){o.visible=true;o.scale.setScalar(.01)}fig.spela('kast',{om:1,sen:n&&n!='kast'?n:'vila'});this.garvT=0;sfx.toss?.({g:.3,r:.6})}
+ hand(){const u=cl((this.kastT||0)/SLAPP,0,1.2),s=this.s,c=Math.cos(this.h),si=Math.sin(this.h),sid=-.62*s,fr=(-.55+1.25*u*u)*s;return{x:this.x+c*sid+si*fr,y:this.y+(1.55+.75*u-(u>1?(u-1)*2:0))*s,z:this.z-si*sid+c*fr}}
+ // skrattar till åt en träff, och fortsätter sedan med det han höll på med
+ garva(){const fig=this.u.fig;if(this.kastF||this.garvT>0||['dod','borta','yr','radd'].includes(this.lage))return;this.garvB=fig.regi.namn;this.garvT=1.5;fig.spela('skratt',{om:1,mjuk:.08});sfx.mega({r:.75,g:.35})}
+ steg(dt){const w=this.w;this.lt+=dt;
+  if(this.kastF){this.kastT+=dt;const o=this.kastO;if(o){const h=this.hand(),u=cl(this.kastT/SLAPP,0,1);o.position.set(h.x,h.y,h.z);o.scale.setScalar((.12+.48*u*u*(3-2*u))*(1+.06*Math.sin(w.t*30)));o.rotation.y+=dt*5}if(this.kastT>=SLAPP){const f=this.kastF;this.kastF=null;if(o)o.visible=false;this.vq=7;f(this.hand())}}
+  if(this.garvT>0&&(this.garvT-=dt)<=0&&this.u.fig.regi.namn=='skratt'&&this.garvB&&this.lage!='skratt')this.u.fig.spela(this.garvB,{om:1});this.fl*=1-Math.min(1,dt*7);this.vq+=(-this.q*95-this.vq*5)*dt;this.q=cl(this.q+this.vq*dt,-.45,.5);this.vlut+=(-this.lut*90-this.vlut*7)*dt;this.lut=cl(this.lut+this.vlut*dt,-.4,.4);w.ma.value.w*=this.lage=='hopp'&&this.stor?1:1-Math.min(1,dt*9);
   this.svalSteg(dt);if(this.lage=='borta')return;let[p]=w.narmast(this);this.trog-=dt;if((this.lurT-=dt)>0)p=this.lur;
   if(this.lage=='tron')this.h=this.tronH??Math.PI+Math.sin(w.t*.8)*.4;/* tronH: han sitter i något som självt vänder sig, som bilen i kanjonen */
   else if(this.lage=='skratt'&&!this.max){this.h+=ang(Math.atan2(p.x-this.x,p.z-this.z)-this.h)*Math.min(1,dt*5)}

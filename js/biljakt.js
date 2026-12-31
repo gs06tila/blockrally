@@ -182,7 +182,7 @@ export class Biljakt{
  // sladden släpps: boosten beror på hur länge den laddades
  slapp(p,ok){const q=p.bil,l=q.dl;if(ok&&l){q.boost=Math.max(q.boost,DBOOST[l][0]*.85);q.bl=Math.max(q.bl,l);sfx.drift(l);if(l>1)say(p.char,'glad',{d:.1})}q.sladd=q.dl=0;q.vila=.5;q.hall=0}
  // kungens gelé på vägen: bilen snurrar till och tappar fart, och rutan blir kladdig
- traffad(p,j){const w=this.w,q=p.bil;if(p.skold>0){p.skold=0;sfx.shield();return}q.vingel=1.3;q.gel=(q.gel||0)+1;q.v*=.5;q.boost=0;q.kn+=(R()<.5?-1:1)*3;if(q.sladd)this.slapp(p,false);p.hj=Math.min(1,p.hj+.1);p.kombo=0;p.kT=0;sfx.boing();sfx.splat({g:.6});say(p.char,'aj');w.ui.aj(p.i);const a=this.vag.plats(j.s,j.e);w.bst(a.x,a.y+1,a.z,26,8,[rgb(LILA,1.5),rgb('#e59bff',1.3),[1,1,1]],.34,0,12)}
+ traffad(p,j){const w=this.w,q=p.bil;if(p.skold>0){p.skold=0;sfx.shield();return}q.vingel=1.3;q.gel=(q.gel||0)+1;w.kung?.garva();q.v*=.5;q.boost=0;q.kn+=(R()<.5?-1:1)*3;if(q.sladd)this.slapp(p,false);p.hj=Math.min(1,p.hj+.1);p.kombo=0;p.kT=0;sfx.boing();sfx.splat({g:.6});say(p.char,'aj');w.ui.aj(p.i);const a=this.vag.plats(j.s,j.e);w.bst(a.x,a.y+1,a.z,26,8,[rgb(LILA,1.5),rgb('#e59bff',1.3),[1,1,1]],.34,0,12)}
  // bilen och föraren ritas som i rallyt: karossen kränger, hjulen snurrar och föraren lutar sig i svängen
  posera(b,q,dt,x,y,z,h,pit,char){const v=b.c,g=v.g,t=this.w.t;q.pitch+=(pit-q.pitch)*mot(dt,9);const acc=cl((q.v-(q.pv??q.v))/Math.max(dt,.001),-20,20);q.pv=q.v;q.tilt+=((q.st*.085*cl(q.v/15,0,1)-q.slip*.25)-q.tilt)*mot(dt,7);q.nose+=(-acc*.0042-q.nose)*mot(dt,6);q.sq*=1-Math.min(1,dt*7);q.wheel+=q.v*dt/.35;
   g.position.set(x,y,z);g.rotation.set(-q.pitch,h,0,'YXZ');v.body.rotation.set(q.nose,0,q.tilt);v.body.position.y=Math.sin(t*60+b.i*2)*.003-q.sq*.12;v.steer.rotation.z=-q.st*1.1;
@@ -207,7 +207,7 @@ export class Biljakt{
    // rakt in i sin egen gelé
    if(q.s>=vag.L-3.5){q.s=vag.L-3.5;q.fast=.001;q.v=0;this.krasch()}
    // i ravinen kastar han studsgelé bakåt. Den som har det svårt får färre
-   if(w.vard&&q.s>vag.s1+10&&q.s<vag.s2-60&&L.length&&(this.kt-=dt)<0){const p=L.reduce((a,b)=>a.s<b.s?a:b),hn=Math.max(...L.map(p=>p.hn||0));const gel=p.bil?.gel||0/* den som redan har fått gelé på sig får det lättare */;this.kt=1.7+R()*.9+hn*2.2+gel*.5;const ps=p.s-w.led.L,pe=p.bil?p.bil.e:0,sl=q.s-6,e=cl(pe+(gel>=2?(R()<.5?-1:1)*(2.7+R()*2):(R()-.5)*(2+hn*7+gel*3)),-3.6,3.6);if(sl>ps+20&&!vag.over(sl)&&!vag.over(sl-3)){this.kasta_([sl,e]);if(w.N)w.N.send({t:'g',e:'jgel',q:[Math.round(sl*10)/10,Math.round(e*10)/10]})}}
+   if(w.vard&&q.s>vag.s1+10&&q.s<vag.s2-60&&L.length&&(this.kt-=dt)<0){const p=L.reduce((a,b)=>a.s<b.s?a:b),hn=Math.max(...L.map(p=>p.hn||0));const gel=p.bil?.gel||0/* den som redan har fått gelé på sig får det lättare */;this.kt=1.7+R()*.9+hn*2.2+gel*.5;const ps=p.s-w.led.L,pe=p.bil?p.bil.e:0,sl=q.s+4/* kastet tar en halv sekund, och då har han hunnit tio meter till */,e=cl(pe+(gel>=2?(R()<.5?-1:1)*(2.7+R()*2):(R()-.5)*(2+hn*7+gel*3)),-3.6,3.6);if(sl>ps+20&&!vag.over(sl)&&!vag.over(sl-3)){this.kasta_([sl,e]);if(w.N)w.N.send({t:'g',e:'jgel',q:[Math.round(sl*10)/10,Math.round(e*10)/10]})}}
    // i början tappar han en stjärna då och då: de visar var vägen går
    if(q.s<vag.s2&&(q.n-=q.v*dt)<0){q.n=7.5;const m=vag.plats(q.s-3,q.e);this.stjarna(m.x,m.y+1.6,m.z,(R()-.5)*2,4,(R()-.5)*2)}
    // han går att träffa: då skakar ett paket loss ur lasset och blir stjärnor på vägen, och bilen saktar in
@@ -225,7 +225,8 @@ export class Biljakt{
   // stjärnorna landar på vägen mellan honom och den som sköt
   for(let i=0;i<(o?3:q.hits%2);i++){const m=vag.plats(lp(ps,q.s,.45+.14*i),lp(p.bil?.e??0,q.e,.4)+(R()-.5)*1.5);this.stjarna(q.x,q.y+2.2,q.z,(m.x-q.x)/.9,7,(m.z-q.z)/.9)}}
  // en klump studsgelé landar på vägen framför spelaren och ligger kvar och studsar en stund
- kasta_([s,e]){const w=this.w,q=this.k,k=w.kung;if(this.klet.length>=10)this.klet.shift();const m=this.vag.plats(s,e),T=.6;this.klet.push({s,e,x:m.x,g:m.y,z:m.z,t:-T,T,x0:q.x,y0:q.y+3.4,z0:q.z});k.vq=6;q.ser=1.1;sfx.toss({g:.35,r:.7})}
+ kasta_([s,e]){const w=this.w,q=this.k,k=w.kung,B=this.V.bil;if(!B.ihand2){B.ihand2=new THREE.Mesh(new THREE.IcosahedronGeometry(.8,3),this.V.klumpM);B.ihand2.visible=false;w.root.add(B.ihand2)}q.ser=1.6;
+  /* han tar sats först, så att man hinner se att det kommer något. Klumpen landar där det var tänkt */k.kasta(h=>{if(this.klet.length>=10)this.klet.shift();const m=this.vag.plats(s,e),T=.6;this.klet.push({s,e,x:m.x,g:m.y,z:m.z,t:-T,T,x0:h.x,y0:h.y,z0:h.z});sfx.toss({g:.35,r:.7})},B.ihand2)}
  // han kör in i sin egen gelé under bågen, flyger ur bilen och landar på toppen av den
  krasch(){const w=this.w,k=w.kung,q=this.k;this.bvq=-11;sfx.splat({g:1});sfx.boing({g:1,r:.6});sfx.thud?.({g:.8});w.skaka(.9);w.bst(q.x,q.y+1.5,q.z,90,13,[rgb(LILA,1.5),rgb('#e59bff',1.3),[1,1,1]],.55,0,12);q.ute={t:0,x:k.x,y:k.y,z:k.z};for(const o of q.lass)o.visible=false;LJUDK()}
  // ---------- vännen och den andra paddan ----------

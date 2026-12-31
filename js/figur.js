@@ -52,8 +52,8 @@ export const NOLL={q:0,y:0,x:0,z:0,rx:0,ry:0,rz:0,boj:0,nick:0,vrid:0,hals:0,huv
 export class Regi{
  constructor(sort){this.sort=sort;this.k={...NOLL};this.f={...NOLL};this.ut={...NOLL};this.t=0;this.ft=1;this.fd=.15;this.namn='';this.min='vila';this.fas=R()*10}
  finns(n){return !!(KLIPP[this.sort]?.[n]||KLIPP.alla[n])}
- spela(n,o={}){if(this.namn===n&&!o.om)return;const c=KLIPP[this.sort]?.[n]||KLIPP.alla[n];if(!c)return;Object.assign(this.f,this.ut);this.ft=0;this.fd=o.mjuk??c.mjuk??.16;this.namn=n;this.c=c;this.t=o.t||0;this.takt=o.takt||1;return this}
- steg(dt){this.t+=dt*(this.takt||1);this.ft+=dt;this.fas+=dt;const c=this.c,u=this.ut;if(!c)return u;let t=this.t;if(c.slinga)t%=c.T;else if(t>c.T&&c.sen){this.spela(c.sen);return this.steg(0)}const a=mj(this.ft/this.fd);for(const n of KAN){const s=c.k[n],v=s===undefined?0:typeof s=='number'?s:typeof s=='function'?s(this.t,this.fas):kurva(s,t);u[n]=a<1?this.f[n]+(v-this.f[n])*a:v}
+ spela(n,o={}){if(this.namn===n&&!o.om)return;const c=KLIPP[this.sort]?.[n]||KLIPP.alla[n];if(!c)return;Object.assign(this.f,this.ut);this.ft=0;this.fd=o.mjuk??c.mjuk??.16;this.namn=n;this.c=c;this.t=o.t||0;this.takt=o.takt||1;this.sen=o.sen||null;return this}
+ steg(dt){this.t+=dt*(this.takt||1);this.ft+=dt;this.fas+=dt;const c=this.c,u=this.ut;if(!c)return u;let t=this.t;if(c.slinga)t%=c.T;else if(t>c.T&&(this.sen||c.sen)){this.spela(this.sen||c.sen);return this.steg(0)}const a=mj(this.ft/this.fd);for(const n of KAN){const s=c.k[n],v=s===undefined?0:typeof s=='number'?s:typeof s=='function'?s(this.t,this.fas):kurva(s,t);u[n]=a<1?this.f[n]+(v-this.f[n])*a:v}
   if(c.m){if(typeof c.m=='string')this.min=c.m;else{let m=c.m[0][1];for(const[s,n]of c.m)if(t>=s)m=n;this.min=m}}else this.min=null;return u}}
 /* Ansiktet: minen, blinkningar, blicken och pratet blir till vikter på formnycklarna. Allt glider, så att inget hoppar */
 export class Ansikte{
