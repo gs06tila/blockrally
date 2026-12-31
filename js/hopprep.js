@@ -10,10 +10,10 @@ import {R,cl,ang,TAU,rgb,tint} from './gele.js';
 const sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},lp=(a,b,k)=>a+(b-a)*k;
 /* Måtten. Ett hopp når 2,2 m och två 3,65 m: den låga ringen klarar man med ett hopp, den höga bara med två.
    RA är planen man håller sig på, SV så stor kungen blir av gelén */
-export const REP={x:3,z:495,RA:12.5,SV:2.7,LAG:[.9,.75],HOG:[2.6,2.3],LATT:[1.75,1.35]/* den höga ringen sjunker ihop framför den som har missat den två gånger */,RAKET:[13,460]};
+export const REP={x:3,z:495,RA:12.5,SV:2.7,LAG:[.9,.75],HOG:[2.6,2.3],LATT:[1.7,1.2]/* den höga ringen sjunker ihop framför den som har missat den två gånger */,RAKET:[13,460]};
 const UNDAN=8.5,SEG=64,NP=6,RMAX=REP.RA+4.5,LILA='#b03cff';
 export class Hopprep{
- constructor(w,V){this.w=w;this.V=V;this.pa=0;this.ringar=[];this.lag=0;this.yrT=4;this.t=0;this.C={x:REP.x,z:REP.z};this.pokal={x:REP.x+2.75,y:0,z:REP.z+1.4,h:0}}
+ constructor(w,V){this.w=w;this.V=V;this.pa=0;this.ringar=[];this.lag=0;this.yrT=4;this.t=0;this.C={x:REP.x,z:REP.z};this.pokal={x:REP.x+2.88,y:0,z:REP.z+1.6,h:0}}
  get y(){return this.w.biljakt.vag.H(REP.x,REP.z)}
  // ---------- det som står där från början: planen, raketen bakom bågen och månen på himlen ----------
  bygg(){const w=this.w,y=this.y;this.pokal.y=y;const M=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:.6,...o});
@@ -50,7 +50,7 @@ export class Hopprep{
  kung(k,dt,p){if(!this.pa)return false;const w=this.w,l=k.lage;if(l=='dod')return false;const kv=cl(k.hp/k.max,0,1),hn=Math.max(...w.sp.map(q=>q.borta?0:q.hn||0));
   if(this.drick){k.vand(p,dt);return true}
   if(l=='hopp'){const n=cl(k.lt/k.tt,0,1),y0=k.y;k.x=lp(k.fx,k.tx,n);k.z=lp(k.fz,k.tz,n);k.y=lp(k.fy,k.ty,n)+Math.sin(n*Math.PI)*k.hh;k.vy=(k.y-y0)/Math.max(dt,.001);if(k.stor)w.ma.value.set(k.tx,k.tz,3.8,.35+.65*n);k.vand(p,dt);
-   if(n>=1){k.y=k.ty;k.n++;k.land();if(w.film)k.byt('skratt');else if(k.stor){this.yrT=3.4+1.6*hn;this.lag=0;k.byt('yr')}else{this.lag++;k.vila=lp(.3,.55,kv)+.4*hn;k.byt('vila')}}return true}
+   if(n>=1){k.y=k.ty;k.n++;k.land();if(w.film)k.byt('skratt');else if(k.stor){/* yr en kort stund. Hoppar någon över den höga ringen blir han liggande mycket längre: se bra() */this.yrT=1.9+1.1*hn;this.forl=0;this.lag=0;k.byt('yr')}else{this.lag++;k.vila=lp(.3,.55,kv)+.4*hn;k.byt('vila')}}return true}
   if(l=='skratt'){k.vand(p,dt);if(!w.film&&k.lt>.5){k.vila=1.0;k.byt('vila')}return true}
   if(l=='yr'){if(k.lt>this.yrT){k.vila=.8;k.byt('vila')}return true}
   if(l=='arg'){k.vand(p,dt);if(k.lt>1.35+.5*hn)this.hopp(k,true);return true}
@@ -63,9 +63,11 @@ export class Hopprep{
  // så hög är ringen åt det hållet (a) just nu. Den växer fram, sjunker ihop längst ut, och är lägre framför den som har det svårt
  hojd(q,a,syn){const H=q.stor?REP.HOG:REP.LAG,in_=sm(0,.22,q.t),ut=1-sm(RMAX-3.2,RMAX,q.r);let h=H[syn?0:1];if(q.stor)for(const p of this.w.egna)if((p.rm||0)>=2){const b=Math.atan2(p.x-REP.x,p.z-REP.z),k=1-sm(.5,1.0,Math.abs(ang(a-b)));h=lp(h,REP.LATT[syn?0:1],k)}return h*in_*ut}
  traff(p,q){const w=this.w,dx=p.x-REP.x,dz=p.z-REP.z,d=Math.hypot(dx,dz)||1;q.hit.add(p);
-  if(q.stor){p.rm=(p.rm||0)+1;const f=p.inv>0;w.aj(p,REP.x,REP.z);if(f)return;p.vx=dx/d*9;p.vz=dz/d*9}
-  else{/* den låga kostar ingenting: man studsar bara bakåt */p.hj=Math.min(1,p.hj+.02);p.vx=dx/d*8.5;p.vz=dz/d*8.5;p.vy=6.2;p.y+=.05;p.luft=true;p.mk=0;p.stel=.2;p.kombo=0;p.kT=0;p.lm=(p.lm||0)+1;sfx.boing({g:.7,r:1.1});say(p.char,'aj');w.ui.skak?.(p.i,.5);w.bst(p.x,p.y+.6,p.z,14,6,[rgb(LILA,1.4),[1,1,1]],.3,0,9)}
+  if(q.stor){p.rm=(p.rm||0)+1;const f=p.inv>0;w.aj(p,REP.x,REP.z);if(f)return;p.vx=dx/d*9;p.vz=dz/d*9;p.cd=Math.max(p.cd,1.3)}
+  else{/* den låga kostar ingenting: man studsar bara bakåt */p.hj=Math.min(1,p.hj+.02);p.vx=dx/d*8.5;p.vz=dz/d*8.5;p.vy=6.2;p.y+=.05;p.luft=true;p.mk=0;p.stel=.2;p.kombo=0;p.kT=0;p.lm=(p.lm||0)+1;/* den som far iväg hinner inte skjuta på en stund */p.cd=Math.max(p.cd,.9);sfx.boing({g:.7,r:1.1});say(p.char,'aj');w.ui.skak?.(p.i,.5);w.bst(p.x,p.y+.6,p.z,14,6,[rgb(LILA,1.4),[1,1,1]],.3,0,9)}
   w.kung?.garva()}
+ // någon klarade den höga ringen: han tappar hakan och blir liggande. Körs på båda paddorna, men bara värden bestämmer tiden
+ bra(){const w=this.w,k=w.kung;if(this.forl||k.lage!='yr'&&w.vard)return;this.forl=1;if(w.vard)this.yrT+=3.0;k.vq=-4;for(let i=0;i<5;i++)w.stjarna(k.x+R()*2-1,k.y+k.s*1.5,k.z+R()*2-1,false,7);w.bst(k.x,k.y+k.s*1.7,k.z,24,8,[[1,.85,.2],[1,1,1]],.36,1,6);LJUD.ljud('k_va',{g:.8});w.ui.alla?.('NU!','hit')}
  // hoppknappen visar tryck, tryck när den höga ringen är på väg, tills man har klarat den ett par gånger
  tips(p){const k=this.w.kung;if(this.w.lage!='boss'||(p.rk||0)>=2&&!(p.rm>0))return 0;const d=Math.hypot(p.x-REP.x,p.z-REP.z),pa=k.lage=='arg'||k.lage=='hopp'&&k.stor||this.ringar.some(q=>q.stor&&q.r<d+.5&&!q.hit.has(p));return!pa?0:p.luft&&!p.dub&&p.upp?2:1}
  // ---------- varje steg ----------
@@ -77,7 +79,7 @@ export class Hopprep{
   // ringarna
   const egna=w.lage=='boss'&&run&&!w.film&&!w.blickar?w.egna:[];
   this.ringar=this.ringar.filter(q=>{q.t+=dt;q.r+=q.v*dt;if(q.r>=RMAX)return false;
-   for(const p of egna){if(q.lugn||q.hit.has(p)||p.borta||p.lyft||p.brand||p.jatte>0)continue;const d=Math.hypot(p.x-REP.x,p.z-REP.z);if(Math.abs(d-q.r)<.45){if(p.y-y<this.hojd(q,Math.atan2(p.x-REP.x,p.z-REP.z),false))this.traff(p,q)}else if(d<q.r-.45&&!q.hit.has(p)){q.hit.add(p);if(q.stor){p.rk=(p.rk||0)+1;p.rm=0;sfx.star?.(6);say(p.char,'glad')}p.hj=Math.max(0,p.hj-(q.stor?.03:.008))}}
+   for(const p of egna){if(q.lugn||q.hit.has(p)||p.borta||p.lyft||p.brand||p.jatte>0)continue;const d=Math.hypot(p.x-REP.x,p.z-REP.z);if(Math.abs(d-q.r)<.45){if(p.y-y<this.hojd(q,Math.atan2(p.x-REP.x,p.z-REP.z),false))this.traff(p,q)}else if(d<q.r-.45&&!q.hit.has(p)){q.hit.add(p);if(q.stor){p.rk=(p.rk||0)+1;p.rm=0;sfx.star?.(6);say(p.char,'glad');this.bra();if(!w.vard&&w.N)w.N.send({t:'g',e:'repk'})}p.hj=Math.max(0,p.hj-(q.stor?.03:.008))}}
    return true});
   this.rm.forEach((o,i)=>{const q=this.ringar[i];o.visible=!!q;if(!q)return;const P=o.geometry.attributes.position,N=o.geometry.attributes.normal,W=q.stor?.62:.46;let n=0;
    for(let j=0;j<=SEG;j++){const a=j/SEG*TAU,s=Math.sin(a),c=Math.cos(a),h=this.hojd(q,a,true)*(1+.07*Math.sin(a*6+this.t*9+i));for(let u=0;u<=NP;u++){const b=u/NP*Math.PI,px=Math.cos(b)*W,py=Math.sin(b);P.setXYZ(n,s*(q.r+px),py*h,c*(q.r+px));N.setXYZ(n,s*Math.cos(b),py,c*Math.cos(b));n++}}P.needsUpdate=N.needsUpdate=true;
@@ -93,13 +95,13 @@ export class Hopprep{
  // något glider från där det är till en ny plats: [ting, x, z, sekunder, hopp]
  flytta(o,x,z,T,hopp=0,sen){this.ror.push({o,x0:o.x,z0:o.z,x,z,t:0,T,hopp,sen})}
  efter(dt){const w=this.w,k=w.kung,q=k.flyr;this.slutT+=dt;
-  this.ror=this.ror.filter(m=>{m.t+=dt;const n=cl(m.t/m.T,0,1),e=sm(0,1,n);m.o.x=lp(m.x0,m.x,m.hopp?n:e);m.o.z=lp(m.z0,m.z,m.hopp?n:e);if(m.hopp){const f=(m.t*m.hopp)%1;m.o.dy=Math.sin(f*Math.PI)*.9;if(f<.1&&m.t>.1&&!(m.bT>w.t)){m.bT=w.t+.2;sfx.boing({g:.35,r:1.5})}}if(m.o===q&&n<1)k.h=Math.atan2(m.x-m.x0,m.z-m.z0);if(n>=1){m.o.dy=0;m.sen&&m.sen();return false}return true});
+  this.ror=this.ror.filter(m=>{m.t+=dt;const n=cl(m.t/m.T,0,1),e=sm(0,1,n);m.o.x=lp(m.x0,m.x,m.hopp?n:e);m.o.z=lp(m.z0,m.z,m.hopp?n:e);if(m.hopp){const f=(m.t*m.hopp)%1;m.o.dy=Math.sin(f*Math.PI)*(m.o===q?.9:.35);if(m.o!==q)m.o.y=this.y+m.o.dy;if(f<.1&&m.t>.1&&!(m.bT>w.t)){m.bT=w.t+.2;sfx.boing({g:.35,r:1.5})}}if(m.o===q&&n<1)k.h=Math.atan2(m.x-m.x0,m.z-m.z0);if(n>=1){m.o.dy=0;if(m.o!==q)m.o.y=this.y;m.sen&&m.sen();return false}return true});
   // pokalen: i hans famn, framsträckt, eller kvar i sanden
   const pk=k.pok,P=this.pk;if(P&&pk.parent){const n=sm(0,1,(P.t+=dt)/P.T);pk.position.set(lp(P.a[0],P.b[0],n),lp(P.a[1],P.b[1],n)+Math.sin(n*Math.PI)*P.hh,lp(P.a[2],P.b[2],n));if(P.ry!=null)pk.rotation.y=lp(P.ry0,P.ry,n)}
   if(q){q.y=this.y+(q.dy||0)}}
  pokalTill(b,T,hh=0,ry){const pk=this.w.kung.pok;this.pk={a:pk.position.toArray(),b,t:0,T,hh,ry,ry0:pk.rotation.y}}
  // pokalen ställs i sanden och hör inte längre till honom
- pokalKvar(){const w=this.w,pk=w.kung.pok;if(this.kvar)return;this.kvar=1;this.pk=null;const v=new THREE.Vector3();pk.getWorldPosition(v);v.sub(w.C);w.root.add(pk);pk.position.set(REP.x+2.75,this.y+.02,REP.z+1.4);pk.rotation.set(0,1.6,0);pk.scale.setScalar(1.2);this.pokal.x=pk.position.x;this.pokal.z=pk.position.z}
+ pokalKvar(){const w=this.w,pk=w.kung.pok;if(this.kvar)return;this.kvar=1;this.pk=null;const v=new THREE.Vector3();pk.getWorldPosition(v);v.sub(w.C);w.root.add(pk);pk.position.set(REP.x+2.88,this.y+.02,REP.z+1.6);pk.rotation.set(0,1.6,0);pk.scale.setScalar(1.2);this.pokal.x=pk.position.x;this.pokal.z=pk.position.z}
  // raketen: han hoppar in, den skakar, och så bär det av mot månen
  raketSteg(dt){const r=this.rk,w=this.w,g=this.raket;if(r.t<0)return;r.t+=dt;const T=1.0;
   if(r.t<T){g.position.x=r.x+Math.sin(r.t*50)*.05;g.rotation.z=Math.sin(r.t*37)*.012}else{const t=r.t-T;r.v=Math.min(70,r.v+dt*(6+t*16));r.y+=r.v*dt;const m=this.mane.position,k=sm(2,9,t);/* först rakt upp, sedan lutar den mot månen */r.x+=(m.x-r.x)*k*dt*.25;r.z+=(m.z-r.z)*k*dt*.25;g.position.set(r.x,r.y,r.z);g.rotation.z=0;g.rotation.x=-k*.55;g.scale.setScalar(1)}
@@ -118,10 +120,10 @@ export const REPVERB={
  kliv:f=>{const w=f.w,r=w.rep,k=w.kung;r.drick=0;w.biljakt.bk=0;k.vx=null;k.s=REP.SV;k.liten=0;k.fx=k.x;k.fy=k.y;k.fz=k.z;k.tx=REP.x;k.tz=REP.z;k.ty=r.y;k.stor=false;k.tt=1.3;k.hh=9;k.vq=7;k.byt('hopp');sfx.boing({g:.8,r:.7})},
  stallupp:f=>f.w.rep.stallupp(),
  // han räcker fram pokalen utan att titta upp
- racker:f=>{const r=f.w.rep,k=f.w.kung;k.u.fig.spela('racker',{om:1,mjuk:.3});r.pokalTill([.95,.03,1.3],.9,.12,.4)},
+ racker:f=>{const r=f.w.rep,k=f.w.kung;k.u.fig.spela('racker',{om:1,mjuk:.3});r.pokalTill([1.1,.03,1.9],.9,.12,.4)},
  // vännen kliver fram och skjuter pokalen åt sidan
- fram:f=>{const r=f.w.rep,v=f.roll('van');if(v)r.flytta(v,REP.x+1.5,REP.z+2.7,.9)},
- puttar:f=>{const r=f.w.rep,v=f.roll('van');if(v&&v.f){v.f.akt='vinka';v.re='vinka'}r.pokalTill([3.4,.02,1.7],.6,.35,1.6);sfx.thud?.(.4);f.w.senare(.6,()=>r.pokalKvar())},
+ fram:f=>{const r=f.w.rep,v=f.roll('van');if(!v)return;v.h=Math.atan2(REP.x-.6-v.x,REP.z+2.2-v.z);r.flytta(v,REP.x-.6,REP.z+2.2,1.0,2.4,()=>{v.h=Math.PI*.62;if(v.f){v.f.akt='bestamd';v.re='bestamd'}})},
+ puttar:f=>{const r=f.w.rep,v=f.roll('van');/* ett kliv åt sidan med hela kroppen, och pokalen far iväg över sanden */if(v){v.h=Math.PI*.5;r.flytta(v,REP.x+.05,REP.z+1.95,.28,0,()=>{v.h=Math.PI;if(v.f){v.f.akt='skratta';v.re='skratta'}})}f.w.senare(.14,()=>{r.pokalTill([3.6,.02,2.0],.5,.3,1.6);sfx.thud?.(.5);sfx.whiz?.({g:.4});f.w.bst(REP.x+1.2,r.y+.2,REP.z+1.2,12,4,[[.95,.8,.6]],.3,0,2)});f.w.senare(.7,()=>r.pokalKvar())},
  // han tror dem inte, vänder och springer till raketen
  springer:f=>{const w=f.w,r=w.rep,k=w.kung,q=k.flyr;if(!q)return;r.pokalKvar();k.u.fig.spela('fly',{om:1});r.flytta(q,REP.RAKET[0]+.2,REP.RAKET[1]+2.2,2.6,2.6,()=>{k.o.visible=false;sfx.pop();w.bst(q.x,q.y+1,q.z,14,5,[rgb(LILA,1.4),[1,1,1]],.3,0,6);r.lyft()})},
  lyfter:f=>{const r=f.w.rep,k=f.w.kung;k.o.visible=false;r.ror=r.ror.filter(m=>m.o!==k.flyr);r.lyft()},

@@ -144,8 +144,10 @@ export const KLIPP={
   {T:3.4,vid:'smit',mot:'jag',fran:[1.7,1.2,5.6],till:[1.2,1.15,4.8],se:[-.2,1.0,0],fov:44,gor:[[0,'musik','ensam',{vid:'nu',ton:.7}],[.1,'spela','kung','ledsen'],[.3,'bubbla','smit',['ledsen'],1.3,1.3],[.9,'av','k_suck',{g:.8}]]},
   // han räcker fram den utan att titta upp
   {T:4.4,vid:'smit',mot:'jag',fran:[-1.9,1.0,4.6],till:[-1.5,.9,4.0],se:[0,.8,.7],fov:44,gor:[[.2,'racker'],[.5,'text','Ta den då. Det var ju den ni ville ha.']]},
-  // vännen, som älskar skatter mer än någon annan, skjuter den åt sidan
-  {T:4.6,vid:'smit',mot:'jag',fran:[5.6,1.7,5.2],till:[5.2,1.6,4.8],se:[1.4,.9,1.5],fov:50,gor:[[0,'text',''],[.1,'fram'],[1.2,'puttar'],[1.3,'prata','van','hej',{g:.6}],[1.5,'text','Vi vill inte ha pokalen. Vi vill ha med dig!'],[1.6,'bubbla','van',['kung','hjarta'],2.6,1.05]]},
+  // vännen, som älskar skatter mer än någon annan, går fram till pokalen
+  {T:1.9,vid:'smit',mot:'jag',behall:'van',fran:[-3.6,1.3,5.0],till:[-3.2,1.1,4.6],se:[.3,.9,1.6],fov:48,gor:[[0,'text',''],[.1,'fram'],[.2,'prata','van','hej',{g:.6}]]},
+  // och föser undan den. Kungen tittar upp
+  {T:3.6,vid:'smit',mot:'jag',behall:'van',fran:[2.7,.85,4.6],till:[3.0,.95,4.8],se:[.6,.8,1.4],se2:[.9,.85,1.3],fov:48,gor:[[.35,'puttar'],[.8,'spela','kung','upptackt'],[.9,'text','Vi vill inte ha pokalen. Vi vill ha med dig!'],[1.0,'bubbla','van',['kung','hjarta'],2.4,1.05]]},
   {T:3.2,vid:'smit',mot:'jag',fran:[1.1,1.4,4.2],till:[.7,1.3,3.6],se:[0,1.0,.1],fov:42,gor:[[0,'text',''],[.1,'spela','kung','besviken'],[.5,'text','Det säger ni bara.'],[.6,'musik',null,{vid:'nu',ton:.6}]]},
   // han vänder och springer till raketen bakom bågen
   {T:3.3,vid:'gard',fran:[9,3.2,9],till:[10,4.2,6],se:[0,1.2,-8],se2:[6,2.5,-28],fov:56,gor:[[0,'text',''],[.05,'springer'],[.1,'stick','flyr']]},
