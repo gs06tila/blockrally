@@ -117,7 +117,7 @@ export class Biljakt{
  constructor(w,V){this.w=w;this.V=V;this.vag=new Vag();this.lage=0;this.t=0;this.sak=[];this.klet=[];this.kt=3;this.b=[];this.k=null}
  get igang(){return this.lage==2}
  // hör punkten till jaktens mark och inte till ön?
- inom(x,z){return z>366||Math.abs(x)>75}
+ inom(x,z){return z>366||Math.abs(x)>135}
  bygg(sten){const w=this.w,vag=this.vag;this.bitar=byggVag(w,vag,sten);macken(w,vag);broar(w,vag,this.V.geleM||(this.V.geleM=new THREE.MeshStandardMaterial({color:LILA,roughness:.05,metalness:.1,envMapIntensity:1.6,emissive:LILA,emissiveIntensity:.34})));langsVagen(w,vag);
   // kungens gelé under stenbågen: dit kör han till slut rakt in
   {const a=vag.at(vag.L-1.5),o=this.berg=new THREE.Mesh(blob(12),this.V.klumpM);o.position.set(a.x,a.y-.4,a.z+2);o.scale.set(6,3.3,4.2);o.castShadow=true;w.root.add(o);this.bq=0;this.bvq=0}

@@ -57,6 +57,8 @@ export const HANDER={
  // Röda kanjonen. Kungen sitter i sin bil med pokalen, och är säker på att det är den barnen är ute efter
  'efter kungen'(w){w.ui.alla('EFTER KUNGEN!','cup');const b=w.bur[0];if(b)w.senare(3.4,()=>w.visaBubbla(w.sp[0],[b.char,'bur'],3))},
  'kungen kör'(w){w.vag.bil.starta()},
+ // han står vid klippans hörn och kastar studsbollar längs kanjonen. När barnen är nära kör han över bron, som rasar
+ studsbollarna(w){w.vag.bil.kasta()},
  // Pirat-L är fri. Härifrån ser man långt, och där borta dammar det efter kungens bil. Sedan pekar han ut macken där nere, där de egna bilarna står
  'piraten fri'(w){HANDER.tack(w,0);const se=()=>{if(w.film)return w.senare(.3,se);w.biljakt.oppna()};w.senare(4.9,se)},
  // jakten är slut: kungen sitter yr på sin gelé under stenbågen, och berättelsen fortsätter en annan dag
