@@ -11,7 +11,7 @@ const sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},lp=(a,b,k)=>a+(b-a)
 /* Måtten. Ett hopp når 2,2 m och två 3,65 m: den låga ringen klarar man med ett hopp, den höga bara med två.
    RA är planen man håller sig på, SV så stor kungen blir av gelén */
 export const REP={x:3,z:495,RA:12.5,SV:2.7,LAG:[.9,.75],HOG:[2.6,2.3],LATT:[1.75,1.35]/* den höga ringen sjunker ihop framför den som har missat den två gånger */,RAKET:[13,460]};
-const SEG=64,NP=6,RMAX=REP.RA+4.5,LILA='#b03cff';
+const UNDAN=8.5,SEG=64,NP=6,RMAX=REP.RA+4.5,LILA='#b03cff';
 export class Hopprep{
  constructor(w,V){this.w=w;this.V=V;this.pa=0;this.ringar=[];this.lag=0;this.yrT=4;this.t=0;this.C={x:REP.x,z:REP.z};this.pokal={x:REP.x+2.75,y:0,z:REP.z+1.4,h:0}}
  get y(){return this.w.biljakt.vag.H(REP.x,REP.z)}
@@ -35,7 +35,7 @@ export class Hopprep{
   // ringarna: fyra åt gången räcker
   this.rm=Array.from({length:4},()=>{const g=new THREE.BufferGeometry(),n=(SEG+1)*(NP+1),ix=[];g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(n*3),3));for(let j=0;j<SEG;j++)for(let i=0;i<NP;i++){const a=j*(NP+1)+i,b=a+NP+1;ix.push(a,b,a+1,a+1,b,b+1)}g.setIndex(ix);const o=new THREE.Mesh(g,this.ringM||(this.ringM=new THREE.MeshPhysicalMaterial({color:LILA,roughness:.12,clearcoat:1,emissive:LILA,emissiveIntensity:.5,envMapIntensity:1.5})));o.castShadow=true;o.frustumCulled=false;o.visible=false;o.position.set(REP.x,y+.04,REP.z);w.root.add(o);return o})}
  // ---------- in på planen: alla kliver ur bilarna, och bilarna ställs undan ----------
- borja(){const w=this.w,J=w.biljakt,y=this.y,n=w.sp.length;if(this.pa)return;this.pa=1;this.lag=0;w.gard={x:REP.x,y,z:REP.z};J.lage=3;if(J.k.ute)J.k.ute.klar=1;
+ borja(){const w=this.w,J=w.biljakt,y=this.y,n=w.sp.length;if(this.pa)return;this.pa=1;this.lag=0;w.gard={x:REP.x,y,z:REP.z};J.lage=3;if(J.k.ute)J.k.ute.klar=1;/* hans bil rullas åt sidan medan filmen klipper, annars sticker den ut genom magen på honom när gelén är slut */J.k.undan=1;J.k.e=J.k.e9=UNDAN;J.kungen(0,false);
   w.sp.forEach((p,i)=>{const b=J.b[p.i],e=n>1?(i?2.6:-2.6):0;if(b){b.x=REP.x+e;b.z=REP.z+REP.RA+5.5;b.y=J.vag.H(b.x,b.z);b.h=Math.PI;b.c.g.position.set(b.x,b.y,b.z);b.c.g.rotation.set(0,Math.PI,0,'YXZ');b.c.g.visible=true;b.c.drv.visible=false;for(const f of b.c.flames||[])f.visible=false;b.fj=null}
    p.f.g.visible=true;p.sh.visible=true;if(!p.egen)return;p.bil=null;p.tillBil=0;p.x=REP.x+(n>1?(i?1.5:-1.5):0);p.z=REP.z+9;p.y=y;p.vx=p.vz=p.vy=0;p.v=0;p.luft=false;p.h=p.h0=p.yaw=Math.PI;p.ry=null;p.inv=1.5;p.rm=0;p.rk=0});
   w.van.forEach((v,i)=>{v.x=REP.x+4+i*1.6;v.z=REP.z+10;v.y=y;v.h=Math.PI;v.v=0;v.vy=0;v.f.g.scale.setScalar(1)});

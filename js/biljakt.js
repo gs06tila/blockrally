@@ -214,7 +214,7 @@ export class Biljakt{
    for(const s of w.skott)if(s.l>0&&(s.x-q.x)**2+(s.z-q.z)**2<8.5&&s.y<q.y+4.5&&s.y>q.y-1){s.l=0;this.traff(s)}}
   else if(q.fast){q.fast+=dt}
   // bilen
-  const a=vag.plats(q.s,q.e),h=a.h+(q.fast?0:cl((q.e-(q.e9??q.e))/Math.max(dt,.001)/Math.max(q.v,6),-.35,.35))+(q.skak||0)*.12*Math.sin(w.t*31),g=c.g;q.skak=Math.max(0,(q.skak||0)-dt*2.2);q.x=a.x;q.y=a.y-(q.fast?Math.min(.7,q.fast*3):0);q.z=a.z;q.h=h;g.position.set(a.x,q.y+(this.lage<2?.02*Math.sin(w.t*38):0),a.z);g.rotation.set(-Math.atan2(vag.at(q.s+2).y-vag.at(q.s-2).y,4)+(q.fast?.16:0),h,(q.skak||0)*.08*Math.sin(w.t*23),'YXZ');for(const o of c.wheels||[])o.children[0]&&(o.children[0].rotation.x+=q.v*dt/.7);
+  const a=vag.plats(q.s,q.e),h=a.h+(q.fast?0:cl((q.e-(q.e9??q.e))/Math.max(dt,.001)/Math.max(q.v,6),-.35,.35))+(q.skak||0)*.12*Math.sin(w.t*31),g=c.g;q.skak=Math.max(0,(q.skak||0)-dt*2.2);q.x=a.x;q.y=a.y-(q.fast&&!q.undan?Math.min(.7,q.fast*3):0);q.z=a.z;q.h=h;g.position.set(a.x,q.y+(this.lage<2?.02*Math.sin(w.t*38):0),a.z);g.rotation.set(-Math.atan2(vag.at(q.s+2).y-vag.at(q.s-2).y,4)+(q.fast&&!q.undan?.16:0),h,(q.skak||0)*.08*Math.sin(w.t*23),'YXZ');for(const o of c.wheels||[])o.children[0]&&(o.children[0].rotation.x+=q.v*dt/.7);
   if(this.malK){this.malK.x=q.x;this.malK.y=q.y+.4;this.malK.z=q.z}
   if(q.v>3){const s=Math.sin(h),co=Math.cos(h);for(const e of[-1,1])if(R()<dt*26)w.P.add(w.C.x+a.x-s*2.6+co*e*1.4,w.C.y+a.y+.3,w.C.z+a.z-co*2.6-s*e*1.4,R()-.5,1+R(),R()-.5,.8,.5+R()*.4,.9,.68,.48,.5,0,-.5);if(upp_(this,q)>.5&&R()<dt*9*upp_(this,q))w.P.add(w.C.x+a.x-s*2.9,w.C.y+a.y+1.2,w.C.z+a.z-co*2.9,R()-.5,1.6+R(),R()-.5,1.1,.5+R()*.5,.16,.14,.14,.7,0,-1.2)}
   // kungen sitter i bilen. Han tittar framåt när han kör, och bakåt när han retas, kastar eller väntar
