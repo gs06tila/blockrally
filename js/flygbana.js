@@ -63,4 +63,4 @@ export function asteroid(B,R,farger){const rn=fro(41),N=72,L=DEL.ut-DEL.hal,Q=Ma
 /* avlägsna stenar runt om, som ger djup åt fältet */
 export function avlagsna(R){const rn=fro(9),g=new THREE.Group(),q=new THREE.Object3D();for(let f=0;f<2;f++){const N=130,o=new THREE.InstancedMesh(RY.stenform(1,fro(200+f),3),RY.stenMat(R,.5),N);for(let i=0;i<N;i++){const a=rn()*6.283,d=46+rn()**1.4*230,z=-60+rn()*(DEL.hal-40);q.position.set(Math.cos(a)*d,Math.sin(a)*d*.8,z);const k=1.2+rn()**2*(3+d*.055);q.scale.set(k,k*(.7+.3*rn()),k);q.rotation.set(rn()*6,rn()*6,rn()*6);q.updateMatrix();o.setMatrixAt(i,q.matrix)}o.frustumCulled=false;o.userData.ejMark=1;g.add(o)}return g}
 /* landningsplatsen: månens yta med bergen */
-export function landplats(B,R){const g=RY.manyta(R,fro(5),(x,z)=>Math.abs(x-LX)<24&&z>LZ-25&&z<LZ+185,4);g.position.set(B.mx,B.my,B.mz);g.traverse(o=>{o.userData.ejMark=1});return g}
+export function landplats(B,R){const g=RY.manyta(R,fro(5),(x,z)=>Math.abs(x-LX)<24&&z>LZ-25&&z<LZ+185,3);g.position.set(B.mx,B.my,B.mz);g.traverse(o=>{o.userData.ejMark=1});return g}
