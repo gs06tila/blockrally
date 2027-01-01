@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import * as RY from './rymden.js';
 export const mj=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},fro=s=>()=>(s=s*16807%2147483647)/2147483647;
 /* var de fyra delarna börjar. Farten stiger hela vägen */
-export const DEL={falt:0,kung:1010,hal:2090,ut:2990,mark:3540},FART=s=>38+4*mj(200,1000,s)+4*mj(DEL.hal-100,DEL.hal+150,s)-3*mj(DEL.ut,DEL.mark,s);
+export const DEL={falt:0,kung:1010,hal:2090,ut:2990,mark:3540},FART=s=>30+9*mj(250,1000,s)+3*mj(DEL.hal-100,DEL.hal+150,s);
 const S0=-160,DS=2,SLUT=DEL.mark+260,HALR=17,YK=.9/* tunneln är lite lägre än den är bred */;
 /* här är tunneln trång: så långt från mitten når skeppets mitt */
 export const TRANG=10.4;
@@ -13,10 +13,11 @@ export const iHal=s=>s>DEL.hal+6&&s<DEL.ut-4;
 /* så långt åt sidan och uppåt kan man flyga */
 export const gransX=s=>18-7.6*mj(DEL.hal-130,DEL.hal-10,s)+4*mj(DEL.ut,DEL.ut+80,s),gransY=s=>10.5-2*mj(DEL.hal-130,DEL.hal-10,s);
 /* kungens spår genom stenarna: den vägen är alltid fri */
-const AMP=s=>(3*mj(40,130,s)+7.5*mj(130,600,s))*(1-.42*mj(DEL.hal-160,DEL.hal-20,s))*(1-mj(DEL.ut+20,DEL.ut+190,s));
+/* små mjuka svängar först, större längre fram. Mest i sidled: höjden sköter skeppet nästan själv */
+const AMP=s=>(3*mj(40,200,s)+3*mj(250,650,s)+3*mj(650,1000,s))*(1-.5*mj(DEL.hal-160,DEL.hal-20,s))*(1-mj(DEL.ut+20,DEL.ut+190,s));
 /* fil: med två spelare har var och en sitt eget spår, på var sin sida (-1 och 1). I tunneln går de ihop till ett */
 export const FIL=8.5,filX=(s,f)=>f*FIL*(mj(-40,40,s)*(1-mj(DEL.hal-230,DEL.hal-90,s))+mj(DEL.ut+15,DEL.ut+120,s));
-export const spar=(s,f=0)=>{const a=AMP(s)*(f&&!(s>DEL.hal-120)?.62:1);return[a*Math.sin(s*.0345+.6+(f>0?.9:0))+(f?filX(s,f):0),a*.56*Math.sin(s*.0262+2+(f>0?1.4:0))*(f?1.25:1)]};
+export const spar=(s,f=0)=>{const a=AMP(s)*(f&&!(s>DEL.hal-120)?.62:1);return[a*Math.sin(s*.026+.6+(f>0?.9:0))+(f?filX(s,f):0),a*.26*Math.sin(s*.019+2+(f>0?1.4:0))*(f?1.25:1)]};
 const svang=s=>{const u=s-DEL.hal,e=mj(50,170,u)*(1-mj(DEL.ut-230,DEL.ut-60,s));return .06*Math.sin(s*.011)*mj(150,400,s)*(1-mj(DEL.hal-300,DEL.hal-60,s))+e*.50*Math.sin(u/330*6.283)},
  lutar=s=>{const u=s-DEL.hal,e=mj(50,170,u)*(1-mj(DEL.ut-260,DEL.ut-110,s));return .05*Math.sin(s*.008)*mj(200,500,s)*(1-mj(DEL.hal-300,DEL.hal-60,s))+e*.28*Math.sin(u/250*6.283+.8)-.43*mj(DEL.ut-200,DEL.ut-30,s)*(1-mj(DEL.mark-170,DEL.mark-6,s))};
 const LX=72,LZ=-75;
@@ -32,16 +33,20 @@ export class Bana{
 /* sort: 0 stor sten, 1 liten sten som går att skjuta sönder, 2 jättesten som kungen gömmer sig bakom. dx, dy: så långt bort den är när man är 100 meter ifrån, den kommer inflygande */
 export function utlagg(tva){const F=tva?[-1,1]:[0],rn=fro(77),L=[],ny=(sort,s,x,y,r,o={})=>{const q={i:L.length,sort,s,x,y,r,f:rn()*3|0,ax:rn()*6,ay:rn()*6,va:(rn()-.5)*(sort==1?2.4:.5),vb:(rn()-.5)*(sort==1?2:.35),dx:0,dy:0,borta:false,...o};L.push(q);return q},fri=(s,x,y,r,m)=>{for(const f of F)for(let d=-r-9;d<=r+9;d+=3){const[a,b]=spar(s+d,f);if(Math.hypot(x-a,(y-b)*1.25)<r+m)return false}return true},luft=(s,x,y,r)=>L.every(q=>Math.hypot(q.s-s,q.x-x,q.y-y)>q.r+r+1.5);
  // stenfältet: glest först, tätare och tätare
- for(let s=150,n=0;s<DEL.hal-110;n++){const k=s<DEL.kung?mj(150,900,s):.35;s+=(17-9*k)*(.7+.6*rn());if(s>DEL.hal-110)break;for(let f=0;f<14;f++){const r=2.6+rn()**1.7*(4.2+2.5*k),x=(rn()*2-1)*(tva?30:25),y=(rn()*2-1)*13;if(!fri(s,x,y,r,7)||!luft(s,x,y,r))continue;const v=rn()<.25+.3*k;ny(0,s,x,y,r,v?{dx:(x>0?1:-1)*(12+rn()*22),dy:(rn()-.5)*22}:{});break}}
+ for(let s=150,n=0;s<DEL.hal-110;n++){const k=s<DEL.kung?mj(150,900,s):.35;s+=(34-19*k)*(.7+.6*rn());if(s>DEL.hal-110)break;for(let f=0;f<14;f++){const r=2.6+rn()**1.7*(4.2+2.5*k),x=(rn()*2-1)*(tva?30:25),y=(rn()*2-1)*13;if(!fri(s,x,y,r,8.6)||!luft(s,x,y,r))continue;const v=s>420&&rn()<.3;ny(0,s,x,y,r,v?{dx:(x>0?1:-1)*(12+rn()*22),dy:(rn()-.5)*22}:{});break}}
+ // utanför det man når: de susar förbi och gör det vilt, utan att vara i vägen
+ for(let s=90;s<DEL.hal-120;s+=13*(.7+.6*rn())){const e=rn()<.5?-1:1,r=3+rn()**1.5*6,x=e*(33+r+rn()*20),y=(rn()*2-1)*22;if(luft(s,x,y,r))ny(0,s,x,y,r,{bort:1})}
  // små stenar nära spåret
  for(let s=110;s<DEL.hal-90;s+=(s<DEL.kung?30:44)*(.7+.6*rn())){const[a,b]=spar(s,F[L.length%F.length]);for(let f=0;f<9;f++){const x=a+(rn()*2-1)*6,y=b+(rn()*2-1)*4,r=1.15+rn()*.9;if(!luft(s,x,y,r))continue;ny(1,s,x,y,r);break}}
  // kungens gömställen
  const G=[[1365,1,19],[1665,-1,18],[1925,1,17]].map(([s,e,r])=>{for(const q of L)if(Math.hypot(q.s-s,q.x-e*(r+12),q.y)<r+q.r+3)q.borta=true;return ny(2,s,e*(r+10.5),0,r,{va:.05,vb:.04})});
  // i tunneln: klippblock som sticker in från väggen, och små stenar som lossnar från taket
- for(let s=DEL.hal+95,n=0;s<DEL.ut-75;s+=34+rn()*16,n++){for(let f=0;f<20;f++){const a=rn()*6.283,r=3.6+rn()*3.2,d=HALR-r*.35,x=Math.cos(a)*d,y=Math.sin(a)*d*YK;if(!fri(s,x,y,r,6.3))continue;ny(0,s,x,y,r,{va:0,vb:0,fast:1});break}if(n%2){const[a,b]=spar(s+16);ny(1,s+16,a+(rn()-.5)*7,b+(rn()-.5)*3,1+rn()*.6,{dy:26+rn()*14})}}
+ for(let s=DEL.hal+95,n=0;s<DEL.ut-75;s+=34+rn()*16,n++){for(let f=0;f<20;f++){const a=rn()*6.283,r=3.6+rn()*3.2,d=HALR-r*.35,x=Math.cos(a)*d,y=Math.sin(a)*d*YK;if(!fri(s,x,y,r,8))continue;ny(0,s,x,y,r,{va:0,vb:0,fast:1});break}if(n%2){const[a,b]=spar(s+16);ny(1,s+16,a+(rn()-.5)*7,b+(rn()-.5)*3,1+rn()*.6,{dy:26+rn()*14})}}
  return{L,G}}
 /* kungens spår: en rad med geléklumpar i regnbågens färger, och stjärnor mellan dem */
-export function utspar(tva){const L=[];for(const fil of tva?[-1,1]:[0]){let n=0;for(let s=70;s<DEL.ut+150;s+=5.2,n++){const[x,y]=spar(s,fil),g=n%13;if(g==12)continue;const st=g>=5&&g<=8;L.push({s,x,y:y-.2,st,c:(n/3|0)%5,r:.34+.2*Math.abs(Math.sin(n*7.3)),fil,tagen:false,p:0})}}return L}
+export function utspar(tva){const L=[];for(const fil of tva?[-1,1]:[0]){let n=0;for(let s=70;s<DEL.ut+150;s+=5.2,n++){const[x,y]=spar(s,fil),g=n%13;if(g==12)continue;const st=g>=5&&g<=8;L.push({s,x,y:y-.2,st,c:(n/3|0)%5,r:.55+.22*Math.abs(Math.sin(n*7.3)),fil,tagen:false,p:0})}}return L}
+/* geléringar att flyga igenom: stora och lätta att sikta på, mitt i spåret. Där ser man långt i förväg vart man ska */
+export function utringar(tva){const L=[];for(const fil of tva?[-1,1]:[0])[130,235,340,450,560,670,780,890,985,1250,1540,1800,2010,2215,2345,2475,2605,2735,2860,3090].forEach((s,i)=>{/* två spelare: blå ringar till det blå skeppet och gula till det röda, och i tunneln efter varandra */if(fil>0&&iHal(s))s+=62;if(s>2950&&s<3030)return;const[x,y]=spar(s,fil);L.push({s,x,y,fil,c:fil?(fil>0?1:3):i%5,r:iHal(s)?7.2:tva?7.6:9,klar:0})});return L}
 // ---------- asteroiden ----------
 /* första och sista hörnet i varje varv är samma punkt: samma ljus, så att skarven inte syns */
 const som=(g,W)=>{const n=g.attributes.normal,a=new THREE.Vector3(),b=new THREE.Vector3();for(let i=0;i<n.count;i+=W){a.fromBufferAttribute(n,i).add(b.fromBufferAttribute(n,i+W-1)).normalize();n.setXYZ(i,a.x,a.y,a.z);n.setXYZ(i+W-1,a.x,a.y,a.z)}};
