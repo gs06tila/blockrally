@@ -97,7 +97,7 @@ export class Hemma extends Aventyr{
   /* han vågar sig tillbaka när ingen är nära */else if(k.lage=='borta'&&this.t>this.smT&&!this.sp.some(p=>Math.hypot(p.x-q.x,p.z-q.z)<8))this.smygHem()}
  efterKupp(direkt){const h=this.hem;this.fas='efter';this.kung.o.visible=false;this.pokalen.visible=false;for(const g of this.gaster){const hemma=h.hemma.includes(g.char);g.lage=hemma?'hemma':'borta';g.f.g.visible=hemma;g.f.g.scale.setScalar(1);if(hemma)this.placera(g)}this.resPortar(direkt);for(const p of this.portar)p.tand=p.oppen;this.farg(direkt);
   // pokalen är vunnen tillbaka i kanjonen. Första gången kommer den hem i filmen, tillsammans med vännen
-  if(h.klar[3]){this.pokNy=this.gaster.some(g=>g.lage=='borta'&&h.raddade.includes(g.char));this.platsen();this.pokH=this.pokNy?-1:1}}
+  if(h.klar[3]&&h.oppen[3]/* inte på en skärm där ön är dold */){this.pokNy=this.gaster.some(g=>g.lage=='borta'&&h.raddade.includes(g.char));this.platsen();this.pokH=this.pokNy?-1:1}}
  // bredvid pokalen står en liten pall med en lila kudde och en krona broderad på. Den är tom: där ska kungen få sitta
  platsen(){if(this.kudde)return;const x=MITT[0]-3.5,z=MITT[1]-.6,y=this.led.H(x,z),G=new THREE.Group(),m=(g,c,o)=>{const q=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({color:c,roughness:.35,clearcoat:.6,...o}));q.castShadow=q.receiveShadow=true;G.add(q);return q};
   m(new THREE.CylinderGeometry(.95,1.05,.5,36).translate(0,.25,0),'#ffffff');m(new THREE.TorusGeometry(.96,.07,8,40).rotateX(Math.PI/2).translate(0,.5,0),'#ffc21a',{metalness:.7,roughness:.25});
