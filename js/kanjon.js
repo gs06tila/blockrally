@@ -9,6 +9,7 @@ import {inst,byggDelat} from './resa.js';
 import {uni} from './world.js';
 import {Biljakt,BILVERB} from './biljakt.js';
 import {Hopprep,REPVERB} from './hopprep.js';
+import {kanjonForm,svampForm,svampMat,musMat,geleMat,geleForm} from './kanjonform.js';
 const sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},mj=x=>sm(0,1,x),lp=(a,b,k)=>a+(b-a)*k;
 /* Måtten bakom hoppen. Ett hopp når 2,2 m upp och som längst 6,7 m bort (från yttersta kanten), två hopp 3,65 m upp och minst 7,5 m bort.
    Man kan inte springa ut över en kant (se kant), så ett hopp börjar alltid på fast mark och når då knappt 6 m.
@@ -133,37 +134,20 @@ export class Kanjonvag{
    // den som står nedanför utan att komma upp får också hjälp, även utan att ha hoppat
    if(run&&!q)w.egna.forEach((p,i)=>{const nara=!p.borta&&!p.lyft&&a.s-p.s>-.5&&a.s-p.s<7&&p.y<a.b.topp-1.2;a.vant[i]=nara?a.vant[i]+dt:Math.max(0,a.vant[i]-dt*.5);if(a.vant[i]>VANTA)this.klump(a,p);else if(nara&&a.vant[i]>4&&!(p.tipsT>w.t)){p.tipsT=w.t+5;this.tips(p)}})}
   if(this.ringar)this.ringar=this.ringar.filter(q=>{q.t+=dt;const k=q.t/.7;q.o.scale.setScalar(.6+k*3.4);q.o.material.opacity=.8*(1-k);if(k>=1){w.root.remove(q.o);q.o.material.dispose();return false}return true});
-  {const D=this.D||(this.D=new THREE.Object3D());this.bubblor.forEach((b,i)=>{const u=.5+.5*Math.sin(w.t*.7+b.f);D.position.set(b.x,b.y-.25,b.z);D.scale.set(b.s*(1.5-.3*u),b.s*(.25+.55*u),b.s*(1.5-.3*u));D.updateMatrix();this.bubM.setMatrixAt(i,D.matrix)});this.bubM.instanceMatrix.needsUpdate=true}
+  {/* bubblor stiger upp ur gelén, sväller, dallrar och spricker */const D=this.D||(this.D=new THREE.Object3D()),E=w.egna||[];this.bubblor.forEach((b,i)=>{const T=3.4+b.f%2.2;b.t=(b.t??b.f%T)+dt;if(b.t>T){b.t-=T;if(run&&b.mesh!==0&&E.some(p=>Math.hypot(p.x-b.bx,p.z-b.bz)<26)){w.bst(b.bx,b.y+b.br,b.bz,7,3.2,[rgb('#e59bff',1.5),[1,1,1]],.16,0,8);this.ring(b.bx,b.y+.08,b.bz,.10);if(R()<.5)sfx.plop({g:.10,r:1.2+R()*.6})}b.n=(b.n||0)+1}
+    const a=b.f*7+(b.n||0)*2.4,k=b.t/T,g=mj(k/.75);b.bx=b.x+Math.sin(a)*b.s*1.5;b.bz=b.z+Math.cos(a)*b.s*1.5;b.br=.22+.20*b.s;const r=Math.max(.001,b.br*g),d=.07*Math.sin(w.t*9+b.f*3)*g;D.position.set(b.bx,b.y+lp(-b.br,b.br*.35,g),b.bz);D.scale.set(r*(1+d),r*(1-d),r*(1+d));D.updateMatrix();this.bubM.setMatrixAt(i,D.matrix)});this.bubM.instanceMatrix.needsUpdate=true}
   if(this.damm){const d=this.damm;d.t+=dt;const k=Math.min(1,d.t/6),x=lp(d.x,d.x1,k),z=lp(d.z,d.z1,k);if(k<1)for(let i=R()+dt*30;i>=1;i--)w.P.add(w.C.x+x+R()*4-2,w.C.y-15+R()*2,w.C.z+z-R()*5,R()*2-1,3+R()*3,-3-R()*2,2.4+R(),6+R()*5,.96,.80,.58,.6,0,-.3);else this.damm=null}
   this.svampar.steg(dt,run);this.moss.steg(dt,run);this.ballonger.steg(dt);this.bil.steg(dt,run);this.jakt.steg(dt,run)}
  slapp(){this.klumpM.dispose();this.svampar.slapp();this.moss.slapp();this.ballonger.slapp()}}
 
 /* Studssvamparna i den smala ravinen. Först ligger en plankbro över den, som kungen kör över. Bron rasar bakom honom, och ur gelén växer
    svampar upp. Den som går upp på svamphatten vid kanten studsar till nästa svamp, och vidare till andra sidan. Man kan också hoppa själv */
-/* En svamp: rund, blank hatt som är ljusare på toppen och mörkare mot kanten, med vita prickar som buktar upp ur hatten,
-   lameller under, en krage och en fot som är tjockare nertill. r är hattens radie där man står, H fotens längd. Toppen ligger på y=0 */
-const HATT=[[0,0],[.22,-.004],[.45,-.02],[.66,-.055],[.84,-.12],[.98,-.21],[1.08,-.33],[1.13,-.46],[1.11,-.57],[1.03,-.65],[.93,-.68]],hattY=d=>{for(let i=1;i<HATT.length;i++)if(d<=HATT[i][0]){const a=HATT[i-1],b=HATT[i];return lp(a[1],b[1],(d-a[0])/(b[0]-a[0]))}return -.5};
-const svampGeo=(r,H)=>{const C=new THREE.Color(),C2=new THREE.Color(),farg=(g,f)=>{const p=g.attributes.position,a=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){f(C,p.getX(i)/r,p.getY(i)/r,p.getZ(i)/r,i);a[i*3]=C.r;a[i*3+1]=C.g;a[i*3+2]=C.b}g.setAttribute('color',new THREE.BufferAttribute(a,3));g.deleteAttribute('uv');return g},
-  varv=(l,n=44)=>new THREE.LatheGeometry(l.map(([a,b])=>new THREE.Vector2(a*r,b*r)).reverse(),n),h=H/r,L=[];
- // hatten
- L.push(farg(varv(HATT),(c,x,y,z)=>{const d=Math.hypot(x,z);c.set('#ff86c6').lerp(C2.set('#e02a86'),sm(.25,1.12,d)).lerp(C2.set('#b3186c'),sm(-.5,-.68,y)*.7)}));
- // lamellerna under hatten: ränder från foten ut mot kanten
- L.push(farg(varv([[.93,-.68],[.8,-.6],[.6,-.555],[.4,-.545],[.33,-.56]],64),(c,x,y,z,i)=>{const a=Math.atan2(z,x);c.set('#fff0dc').lerp(C2.set('#f4a9c4'),.5+.5*Math.sin(a*32))}));
- // foten: smal upptill, en mjuk midja, och en knöl nertill
- L.push(farg(varv([[.33,-.56],[.31,-.75],[.3,-1],[.31,-h*.55-.3],[.36,-h+.55],[.47,-h+.22],[.5,-h+.05],[.42,-h-.12]],28),(c,x,y)=>{c.set('#fff4e2').lerp(C2.set('#e9cfae'),sm(-.6,-h,y)*.8)}));
- // kragen
- L.push(farg(new THREE.TorusGeometry(.36*r,.075*r,10,28).rotateX(Math.PI/2).scale(1,.75,1).translate(0,-.86*r,0),c=>c.set('#fff8ec')));
- // prickarna: låga kullar som sitter i hatten och följer dess form
- for(const[d,a,sz]of[[.16,.6,.2],[.5,1.9,.17],[.52,3.6,.21],[.47,5.3,.15],[.86,.3,.15],[.9,1.25,.11],[.88,2.7,.16],[.92,4.3,.13],[.87,5.6,.17]]){const y=hattY(d),lut=Math.atan2(hattY(d+.05)-hattY(d-.05),.1),g=new THREE.SphereGeometry(sz*r,14,8,0,TAU,0,Math.PI*.5).scale(1,.42,1).translate(0,-.03*r,0).rotateZ(lut).translate(d*r,y*r,0).rotateY(-a);L.push(farg(g,c=>c.set('#fffaf0')))}
- return mergeGeometries(L)};
-// det blanka svampmaterialet lyser lite av sig självt, så att svamparna syns även i skugga
-const svampMat=()=>{const m=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.24,clearcoat:.85,clearcoatRoughness:.18,envMapIntensity:1.2});m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.2;')};m.customProgramCacheKey=()=>'svamp';return m};
 class Svampar{
  constructor(w,V){this.w=w;this.V=V;this.l=[];this.pl=[];const k=this.k=V.klyftor.find(k=>k.svamp);if(!k)return;const g=k.g,h=Math.atan2(g.dx,g.dz);this.s0=g.s;this.s1=g.s+g.l;this.mitt={x:g.x+g.dx*g.l/2,y:g.y0,z:g.z+g.dz*g.l/2,dx:g.dx,dz:g.dz};
   const M=this.M=svampMat(),ny=(geo,x,z,topp,r,i)=>{const o=new THREE.Mesh(geo,M);o.position.set(x,topp,z);o.rotation.y=h;o.castShadow=o.receiveShadow=true;o.visible=false;w.root.add(o);this.l.push({o,x,z,topp,r,i,b:k.platser[i].b,k:0,d:-1,q:0,vq:0,t:[0,0]})};
   // vid kanten står tre låga svampar i rad tvärs över stigen, så att ingen går förbi dem
-  this.hw=g.w0-.3;{const G=[[0,1.45,.95],[-2.45,1.2,.72],[2.45,1.25,.78]].map(([e,r,y])=>svampGeo(r,y+.45).rotateY(e*1.3).translate(e,y-.95,0));ny(mergeGeometries(G),g.x-g.dx*1.7,g.z-g.dz*1.7,g.y0+.95,1.45,0)}
-  k.platser.forEach((q,i)=>{if(q.b.svamp)ny(svampGeo(q.b.r,q.b.hojd-k.jy+2.5).rotateY(i*2.1),q.b.x,q.b.z,q.b.hojd,q.b.r,i)});
+  this.hw=g.w0-.3;{/* två små knoppar växer bredvid */const G=[[0,1.45,.95,0,0],[-2.45,1.2,.72,0,.05],[2.45,1.25,.78,0,-.05],[-1.25,.42,.52,-1.25,.12],[1.4,.34,.40,-1.2,-.14]].flatMap(([e,r,y,z,l])=>svampForm(r,y+.45).map(g=>g.rotateY(e*1.3).rotateZ(l).translate(e,y-.95,z)));ny(mergeGeometries(G),g.x-g.dx*1.7,g.z-g.dz*1.7,g.y0+.95,1.45,0)}
+  k.platser.forEach((q,i)=>{if(q.b.svamp)ny(mergeGeometries(svampForm(q.b.r,q.b.hojd-k.jy+2.5)).rotateY(i*2.1),q.b.x,q.b.z,q.b.hojd,q.b.r,i)});
   // bron: plankor tvärs över, och en bock under där svamparna ska växa upp
   const pm=this.pm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8}),n=Math.round((g.l-KANT*2+.6)/1.5),d=(g.l-KANT*2+.6)/n;
   for(let i=0;i<n;i++){const t=KANT-.3+(i+.5)*d,o=new THREE.Mesh(tint(new THREE.BoxGeometry(g.w0*2-.6+(i%3)*.3,.17,d*.94),['#c98046','#e0a25e','#b56a35'][i%3]),pm);o.position.set(g.x+g.dx*t,g.y0-.04,g.z+g.dz*t);o.rotation.y=h;o.castShadow=o.receiveShadow=true;w.root.add(o);this.pl.push({o,t,d:.12*(i%3),f:0,vy:0,rx:(i%2?1:-1)*(1.5+i%3),rz:(i%3-1)*1.2})}
@@ -188,25 +172,21 @@ class Svampar{
 
 /* Ökenmössen visar hur man kommer upp: hopp, och hopp igen. De står vid sidan av vägen vid varje avsats och hoppar upp och ner hela tiden.
    Alla möss är en enda form som ritas flera gånger */
-// en mus. Kronmusen i kronor.js är av samma sort
-export const musForm=()=>{const L=[],del=(g,c)=>L.push(tint(g.index?g.toNonIndexed():g,c)),S=(r,sx,sy,sz,x,y,z,c,n=10)=>del(new THREE.SphereGeometry(r,n,Math.max(6,n-3)).scale(sx,sy,sz).translate(x,y,z),c);
-  // kropp, mage, huvud, stora öron, nos, ögon, fötter och en svans med tofs. Den tittar åt +z
-  S(.30,1,1.05,1.15,0,.36,-.04,'#d79a5e',14);S(.21,.9,.9,.8,0,.30,.13,'#fff1dc');S(.22,1,1,1.05,0,.70,.14,'#d79a5e',14);for(const e of[-1,1]){S(.16,1,1.35,.3,e*.17,.98,.08,'#d79a5e');S(.11,1,1.3,.3,e*.17,.98,.115,'#ff9ab0');S(.045,1,1,1,e*.09,.74,.335,'#1a1410',8);S(.09,1,.5,1.7,e*.14,.05,.10,'#c58a52',8)}S(.05,1,1,1,0,.66,.37,'#ff7a90',8);
-  del(new THREE.CylinderGeometry(.025,.03,.55,6).rotateX(-.9).translate(0,.38,-.50),'#c58a52');S(.075,1,1,1,0,.56,-.72,'#fff1dc',8);
-  return mergeGeometries(L)};
 class Moss{
- constructor(w,V){this.w=w;const g=musForm(),m=this.m=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75}),0);
-  this.l=[];V.avsatser.forEach((a,k)=>{const n=k?1:3;for(let j=0;j<n;j++){const e=(j==1?-1:1)*(a.w-2.7-(j==2?1.8:0))*(k%2?-1:1);this.l.push({a,e,f:j*1.25+k*.7,pip:0})}});
-  this.m=new THREE.InstancedMesh(g,m.material,this.l.length);this.m.castShadow=true;this.m.frustumCulled=false;w.root.add(this.m);this.D=new THREE.Object3D();this.steg(0,false)}
- steg(dt,run){const w=this.w,D=this.D,T=4.2;this.l.forEach((q,i)=>{const a=q.a,b=a.b,t=(w.t+q.f)%T,pos=(u,e)=>({x:a.x+b.dx*u+b.dz*e,z:a.z+b.dz*u-b.dx*e});let u=-1.7,y=b.fot,rx=0,h=a.h,sq=0;
-   const nara=(w.egna||[]).some(p=>!p.borta&&Math.hypot(p.x-a.x,p.z-a.z)<24&&p.y<b.topp+1);
-   if(t<.45){/* tar sats */sq=-.3*Math.sin(t/.45*Math.PI)}
-   else if(t<1.55){/* första hoppet når inte upp. Det andra, med en volt, gör det */const k=(t-.45)/1.1;if(k<.42){u=lp(-1.7,-1.0,k/.42);y=b.fot+1.9*Math.sin(k/.42*Math.PI/2)}else{const v=(k-.42)/.58;/* framåt först när den är över kanten */u=lp(-1.0,1.4,mj((v-.45)/.55));y=b.fot+1.9+(b.topp-b.fot-1.9)*Math.min(1,v/.6)+1.0*Math.sin(v*Math.PI);rx=TAU*mj(v);if(q.pip<2&&nara&&run){q.pip=2;sfx.hop({g:.22,r:2.1});const o=pos(u,q.e);w.bst(o.x,y+.2,o.z,6,2.5,[[1,1,1]],.2,0,0)}}sq=.18*Math.sin(k*Math.PI);if(q.pip<1&&nara&&run){q.pip=1;sfx.hop({g:.2,r:1.7})}}
-   else if(t<2.5){/* uppe: vänder sig om och tittar ner på den som står där */u=1.4;y=b.topp;h=a.h+Math.PI*mj((t-1.55)/.3);sq=-.2*Math.exp(-(t-1.55)*9)+.05*Math.sin(t*14)*(t>1.9?1:0)}
-   else if(t<3.15){/* och ner igen */const k=(t-2.5)/.65;u=lp(1.4,-1.7,Math.min(1,k/.7));y=lp(b.topp,b.fot,mj((k-.25)/.75))+.9*Math.sin(k*Math.PI);h=a.h+Math.PI;sq=.15}
-   else{h=a.h+Math.PI*(1-mj((t-3.15)/.3));sq=-.22*Math.exp(-(t-3.15)*9);q.pip=0}
-   const o=pos(u,q.e);D.position.set(o.x,y,o.z);D.rotation.set(rx,h,0,'YXZ');D.scale.set(1.6*(1-sq*.5),1.6*(1+sq),1.6*(1-sq*.5));D.updateMatrix();this.m.setMatrixAt(i,D.matrix)});this.m.instanceMatrix.needsUpdate=true}
- slapp(){this.m.geometry.dispose();this.m.material.dispose()}}
+ constructor(w,V){this.w=w;const g=kanjonForm('mus');this.l=[];V.avsatser.forEach((a,k)=>{const n=k?1:3;for(let j=0;j<n;j++){const e=(j==1?-1:1)*(a.w-2.7-(j==2?1.8:0))*(k%2?-1:1);this.l.push({a,e,f:j*1.25+k*.7,pip:0,inf:[0,0,0,0]})}});
+  this.m=new THREE.InstancedMesh(g,musMat(),this.l.length);this.m.castShadow=this.m.receiveShadow=true;this.m.frustumCulled=false;w.root.add(this.m);this.D=new THREE.Object3D();this.V3=new THREE.Vector3();this.O={morphTargetInfluences:null};this.steg(0,false)}
+ /* Ställningarna är gjorda i Blender: huk (satsar), spann (sträcker ut sig), boll (slår volt) och vink. Musen glider mellan dem, öron och svans följer med */
+ steg(dt,run){const w=this.w,D=this.D,T=4.2;let n=0;this.l.forEach(q=>{const a=q.a,b=a.b,t=(w.t+q.f)%T,pos=(u,e)=>({x:a.x+b.dx*u+b.dz*e,z:a.z+b.dz*u-b.dx*e});let u=-1.7,y=b.fot,rx=0,h=a.h,sq=0;const P=[0,0,0,0];
+   const d=Math.min(...(w.egna||[]).filter(p=>!p.borta).map(p=>Math.hypot(p.x-a.x,p.z-a.z)),999),nara=d<24&&(w.egna||[]).some(p=>!p.borta&&p.y<b.topp+1);if(d>95&&w.egna?.length)return;
+   if(t<.45){/* tar sats: djupt ner, och öronen bakåt */const k=t/.45;P[0]=Math.sin(Math.min(1,k*1.35)*Math.PI/2)*(1-mj((k-.86)/.14));P[1]=mj((k-.86)/.14)*.8;sq=.10*P[1]}
+   else if(t<1.55){/* första hoppet når inte upp. Det andra, med en volt, gör det */const k=(t-.45)/1.1;if(k<.42){const v=k/.42;u=lp(-1.7,-1.0,v);y=b.fot+1.9*Math.sin(v*Math.PI/2);P[1]=1-mj((v-.35)/.5);P[2]=.35*mj((v-.5)/.5)}else{const v=(k-.42)/.58;/* framåt först när den är över kanten */u=lp(-1.0,1.4,mj((v-.45)/.55));y=b.fot+1.9+(b.topp-b.fot-1.9)*Math.min(1,v/.6)+1.0*Math.sin(v*Math.PI);rx=TAU*mj(v);P[1]=1-mj(v/.22);P[2]=mj(v/.25)*(1-mj((v-.72)/.22));if(v>.8)P[1]=Math.max(P[1],.45*mj((v-.8)/.1)*(1-mj((v-.92)/.08)));if(q.pip<2&&nara&&run){q.pip=2;sfx.hop({g:.22,r:2.1});const o=pos(u,q.e);w.bst(o.x,y+.2,o.z,6,2.5,[[1,1,1]],.2,0,0)}}if(q.pip<1&&nara&&run){q.pip=1;sfx.hop({g:.2,r:1.7})}}
+   else if(t<2.5){/* uppe: landar mjukt, vänder sig om, sträcker på sig och vinkar till den som står där nere */const v=t-1.55;u=1.4;y=b.topp;h=a.h+Math.PI*mj(v/.3);P[0]=Math.exp(-v*9)+.9*mj((v-.80)/.15);P[3]=mj((v-.22)/.16)*(1-mj((v-.74)/.12))*(.80+.20*Math.sin(t*22));if(v<.3)y+=.25*Math.sin(v/.3*Math.PI)}
+   else if(t<3.15){/* och ner igen */const k=(t-2.5)/.65;u=lp(1.4,-1.7,Math.min(1,k/.7));y=lp(b.topp,b.fot,mj((k-.25)/.75))+.9*Math.sin(k*Math.PI);h=a.h+Math.PI;P[1]=mj(k/.15)*(1-mj((k-.55)/.3))*.9;P[2]=.3*Math.sin(k*Math.PI)}
+   else{const v=t-3.15;h=a.h+Math.PI*(1-mj((v-.1)/.3));P[0]=Math.exp(-v*6);if(v>.1&&v<.4)y+=.22*Math.sin((v-.1)/.3*Math.PI);/* vilar: andas, och vippar på öronen */P[3]=.10+.08*Math.sin(t*9+q.f);q.pip=0}
+   const o=pos(u,q.e),S=1.6,c=.52*S;/* volten går runt magen */D.position.set(o.x-Math.sin(h)*Math.sin(rx)*c,y+c*(1-Math.cos(rx)),o.z-Math.cos(h)*Math.sin(rx)*c);D.rotation.set(rx,h,0,'YXZ');D.scale.set(S*(1-sq*.4),S*(1+sq),S*(1-sq*.4));D.updateMatrix();this.m.setMatrixAt(n,D.matrix);
+   /* inga ryck mellan ställningarna */const f=dt?1-Math.exp(-dt*34):1;for(let i=0;i<4;i++)q.inf[i]+=(P[i]-q.inf[i])*f;this.O.morphTargetInfluences=q.inf;this.m.setMorphAt(n++,this.O)});
+  this.m.count=n;this.m.instanceMatrix.needsUpdate=true;if(this.m.morphTexture)this.m.morphTexture.needsUpdate=true}
+ slapp(){this.m.material.dispose();this.m.dispose()}}
 
 /* Ballongerna har ramlat av kungens bil och svävar kvar. Den som landar på en studsar upp och får sitt dubbelhopp tillbaka,
    så att man kan kedja hopp, ballong, hopp. De behövs aldrig för att komma fram, men de leder till guldkronorna */
@@ -278,17 +258,17 @@ export function byggKanjon(st){new Kanjonvag(st);const{M,root,led,jm}=st,D=led.d
  for(const b of st.vag.klippor){if(b.svamp)continue;const H=b.topp-(b.fot-(b.lada?1.2:0));let g,x=b.x,z=b.z,r=0;if(b.lada){const l=b.a1-b.a0;g=skrovlig(new THREE.BoxGeometry(b.hw*2,H,l,6,4,3).translate(0,-H/2,0),0,.16);r=Math.atan2(b.dx,b.dz);x+=b.dx*(b.a0+b.a1)/2;z+=b.dz*(b.a0+b.a1)/2}else g=skrovlig(new THREE.CylinderGeometry(b.r,b.r*.8,H,16,5).translate(0,-H/2,0),0,.24);
   inst(st,[{geometry:g,material:sten}],[{x,y:b.topp,z,s:1,r}],{r:70})}
  // gelén i klyftorna: blank och lila, med bubblor som sakta stiger och sjunker. Den fyller hela klyftan från vägg till vägg
- {const m=st.vag.geleM=new THREE.MeshStandardMaterial({color:LILA,roughness:.05,metalness:.1,envMapIntensity:1.6,emissive:LILA,emissiveIntensity:.34}),B=st.vag.bubblor=[],SV=st.vag.sv=Array.from({length:6},()=>new THREE.Vector4(0,0,-99,0));
-  /* Ytan gungar sakta, och där något faller i går en våg ut i ringar (svall). Bara lådans ovansida rör sig, så bubblorna och sidorna är som förut.
-     Vågtopparna är ljusare, så att man ser att det är något mjukt och inte ett golv */
-  m.onBeforeCompile=s=>{s.uniforms.time=uni.time;s.uniforms.svall={value:SV};
-   s.vertexShader='uniform float time;uniform vec4 svall[6];varying float vGh;float gelH(vec2 q){float h=.15*sin(q.x*.33+time*.9)+.12*sin(q.y*.41-time*.75)+.06*sin((q.x+q.y)*.83+time*1.7);for(int i=0;i<6;i++){vec4 s=svall[i];float a=time-s.z;if(a>0.&&a<4.5){float d=distance(q,s.xy);h+=s.w*exp(-a*.9)*sin(d*1.7-a*7.5)*exp(-pow((d-a*4.2)*.3,2.));}}return h;}\n'+s.vertexShader
-    .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nfloat gT=step(1.4,position.y);vGh=0.;\n#ifndef USE_INSTANCING\nif(gT>.5){vec2 gq=(modelMatrix*vec4(position,1.)).xz;vGh=gelH(gq);vec3 gn=normalize(vec3(vGh-gelH(gq+vec2(.4,0.)),.4,vGh-gelH(gq+vec2(0.,.4))));objectNormal=normalize(transpose(mat3(modelMatrix))*gn);}\n#endif\n')
-    .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.y+=vGh;');
-   s.fragmentShader='varying float vGh;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat gl=clamp(1.+2.2*vGh,.55,1.9);totalEmissiveRadiance*=gl;diffuseColor.rgb*=gl;')};m.customProgramCacheKey=()=>'kanjongele';
-  for(const k of st.vag.klyftor){const g=k.g,sm_=k.sid<48,bw=sm_?k.sid*2+4:66,o=new THREE.Mesh(new THREE.BoxGeometry(bw,3,g.l+3,Math.round(bw/1.5),1,Math.round((g.l+3)/1.5)),m);o.position.set(g.x+g.dx*g.l/2,k.jy-1.5,g.z+g.dz*g.l/2);o.rotation.y=Math.atan2(g.dx,g.dz);o.receiveShadow=true;root.add(o);(st.vag.geleO||(st.vag.geleO=[])).push(o);
-   for(let i=0;i<9;i++){const t=1+rnd()*(g.l-2),v=(rnd()*2-1)*(i<5?9:sm_?k.sid-3:26),x=g.x+g.dx*t+g.dz*v,z=g.z+g.dz*t-g.dx*v;if(st.vag.topp(x,z,2.2)>-90)continue;B.push({x,y:k.jy,z,s:.7+rnd()*1.3,f:rnd()*9})}}
-  const im=st.vag.bubM=new THREE.InstancedMesh(blob(12),m,B.length);im.frustumCulled=false;root.add(im)}
+ {const B=st.vag.bubblor=[],SV=st.vag.sv=Array.from({length:6},()=>new THREE.Vector4(0,0,-99,0)),m=st.vag.geleM=geleMat(LILA,SV);
+  for(const k of st.vag.klyftor){const g=k.g,sm_=k.sid<48,bw=sm_?k.sid*2+4:66,mx=g.x+g.dx*g.l/2,mz=g.z+g.dz*g.l/2,K=[];
+   for(let i=0;i<9;i++){const t=1+rnd()*(g.l-2),v=(rnd()*2-1)*(i<5?9:sm_?k.sid-3:26),x=g.x+g.dx*t+g.dz*v,z=g.z+g.dz*t-g.dx*v;if(st.vag.topp(x,z,2.2)>-90)continue;const b={x,y:k.jy,z,s:.7+rnd()*1.3,f:rnd()*9};B.push(b);K.push(b)}
+   /* djupet som man ser det: grunt vid stranden och runt pelarna, och mörkare ut mot mitten. Botten är egentligen hål rakt ner */
+   const djup=(x,z)=>{const t=(x-g.x)*g.dx+(z-g.z)*g.dz,v=Math.abs((x-g.x)*g.dz-(z-g.z)*g.dx),bu=.9*Math.sin(x*.31+z*.17)+.7*Math.sin(z*.47-x*.23);let d=Math.min(t,g.l-t,(sm_?k.sid:30)-v)+bu*.6;
+     for(const b of st.vag.klippor)if(!b.svamp&&!b.lada)d=Math.min(d,(Math.hypot(x-b.x,z-b.z)-b.r*.85)*1.3+.5);return .12+3*(1-Math.exp(-Math.max(d,0)*.34))};
+   /* kullarna som förr var lösa klumpar är nu en del av ytan, och gelén klättrar lite uppför pelarna och klipporna den rör vid */
+   const kulle=(x,z)=>{let h=0,f=0,m_=0;for(const b of K){const d=Math.hypot(x-b.x,z-b.z)/(1.1+b.s*1.25);if(d<1){const u=(1-d*d)**2,e=(.22+.42*b.s)*u;h+=e;if(e>m_){m_=e;f=b.f}}}
+     for(const b of st.vag.klippor){if(b.svamp||Math.abs(x-b.x)>40||Math.abs(z-b.z)>40)continue;let d;if(b.lada){const t=(x-b.x)*b.dx+(z-b.z)*b.dz,l=(x-b.x)*b.dz-(z-b.z)*b.dx;d=Math.hypot(Math.max(b.a0-t,t-b.a1,0),Math.max(Math.abs(l)-b.hw,0))}else d=Math.hypot(x-b.x,z-b.z)-b.r*.9;if(d<2.5)h+=.30*Math.exp(-Math.max(d,0)*2.4)}return[h,f]};
+   const c=Math.cos(Math.atan2(g.dx,g.dz)),s=Math.sin(Math.atan2(g.dx,g.dz)),o=new THREE.Mesh(geleForm(bw,g.l+3,kulle,djup,(x,z)=>[mx+x*c+z*s,mz-x*s+z*c]),m);o.position.set(mx,k.jy-1.5,mz);o.rotation.y=Math.atan2(g.dx,g.dz);o.receiveShadow=true;root.add(o);(st.vag.geleO||(st.vag.geleO=[])).push(o)}
+  const im=st.vag.bubM=new THREE.InstancedMesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshPhysicalMaterial({color:'#e9a8ff',roughness:.03,clearcoat:1,envMapIntensity:2.4,transparent:true,opacity:.42,depthWrite:false,emissive:LILA,emissiveIntensity:.25}),B.length);im.frustumCulled=false;root.add(im)}
  // långt borta: öknen, bergen och den stora stenbågen dit kungen är på väg
  {const L=[],z1=led.L,bas=-16;L.push(new THREE.CircleGeometry(560,40).rotateX(-Math.PI/2).translate(0,bas,z1/2));
   for(let i=0;i<22;i++){const sida=i%2?1:-1,z=-70+i*27+rnd()*14,x=sida*(105+rnd()*120),r=18+rnd()*30,h=30+rnd()*42,g=new THREE.CylinderGeometry(r*.72,r,h,9,3).translate(0,h/2,0);skrovlig(g,1e9,1.4);g.translate(x,bas,z);if(!st.biljakt.vag.nara(x,z,r+34)&&led.near(x,z).sd>r+16)L.push(g)}
@@ -306,7 +286,8 @@ export function byggKanjon(st){new Kanjonvag(st);const{M,root,led,jm}=st,D=led.d
  {const T={},S=[],K=[];for(let i=0;i<520;i++){const s=8+rnd()*(led.L-16),p=led.at(s);if(p.g.bro)continue;const e=rnd()<.5?-1:1,inne=rnd()<.45,o=inne?-rnd()*1.6:3+rnd()*2.6,x=p.x+Math.cos(p.h)*e*(p.w+o),z=p.z-Math.sin(p.h)*e*(p.w+o),q=led.mark(x,z);if(!ledigt(x,z,.3)||!plant(x,z,.7))continue;const v=rnd();
    if(v<.5){const n=['gclump1','gclump2','gclump4'][rnd()*3|0];(T[n]||(T[n]=[])).push({x,y:q.mark-.05,z,s:.9+rnd()*.8,c:['#e8c36a','#d9a55a','#c9b86a'][rnd()*3|0]})}else if(v<.82)S.push({x,y:q.mark+.02,z,s:.12+rnd()*.22,c:['#c8683e','#b0532e','#e0a070'][rnd()*3|0]});else if(rnd()<.25+s/led.L)K.push({x,y:q.mark-.1,z,s:.5+rnd()*.9*(.5+s/led.L)})}
   for(const n in T)inst(st,M.make(n).children,T[n],{skugga:false,r:60});inst(st,[{geometry:skrovlig(new THREE.IcosahedronGeometry(1,1),9,.18),material:new THREE.MeshStandardMaterial({roughness:.9})}],S,{skugga:false,r:60});
-  const kg=mergeGeometries([tint(new THREE.CylinderGeometry(.13,.19,.9,8).translate(0,.45,0),'#fff4dd'),tint(new THREE.SphereGeometry(.62,14,8,0,TAU,0,Math.PI*.56).scale(1,.86,1).translate(0,.80,0),LILA)]);inst(st,[{geometry:kg,material:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.15,emissive:LILA,emissiveIntensity:.18})}],K,{r:80})}
+  // samma svamp som de stora, i smått. Några lutar lite
+  for(const q of K)q.r=rnd()*TAU;inst(st,[{geometry:mergeGeometries(svampForm(.62,.72)).rotateZ(.07).translate(0,.9,0),material:svampMat()}],K,{r:80})}
  // två palmer där man kommer i land
  {const T={};for(const[x,z,s,n]of[[-9.2,5,.8,'palm1'],[9.6,9,.7,'palm2']])(T[n]||(T[n]=[])).push({x,y:led.mark(x,z).mark-.2,z,s});for(const n in T)inst(st,M.make(n).children,T[n]);for(const[x,z]of[[-9.2,5],[9.6,9]])st.trad.push({x,z,l:1.2})}
  // kungen sitter i sin bil

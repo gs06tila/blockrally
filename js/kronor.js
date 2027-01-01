@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {crown,tint,blob,R,cl,ang,TAU,rgb} from './gele.js';
-import {musForm} from './kanjon.js';
+import {kanjonForm,musMat} from './kanjonform.js';
 import {sfx,say} from './audio.js';
 /* Platserna: [x, z, höjd över marken, hur den är gömd]. Utan det fjärde hänger den där fritt.
    gom    ligger i något: buske, sno, is (bara en glödande snöboll tinar den), kokos eller kruka
@@ -107,13 +107,13 @@ export class Kronor{
  ny_gunga(k,q,[x1,z1]){const w=this.w,F=['#ff3f9e','#ffc21a','#22a7ff'],L=[],g=k.o=new THREE.Group();[[0,2.5,0],[-.62,2.05,.15],[.62,2.1,-.1]].forEach(([x,y,z],i)=>{L.push(tint(new THREE.SphereGeometry(.55,20,14).scale(1,1.16,1).translate(x,y,z),F[i]),tint(new THREE.ConeGeometry(.09,.12,8).translate(x,y-.68,z),F[i]));const a=new THREE.Vector3(x,y-.7,z),b=new THREE.Vector3(0,.1,0),d=b.clone().sub(a),l=d.length(),c=new THREE.CylinderGeometry(.014,.014,l,5).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())).translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);L.push(tint(c,'#fff4dd'))});this.mesh(ihop(L),this.Mb,g);w.root.add(g);k.x1=x1;k.z1=z1;k.yy=q.y}
  gunga(k,dt){const w=this.w,q=k.q,u=.5-.5*Math.cos(w.t*.75+k.t),v=Math.sin(w.t*.75+k.t);q.x=k.x0+(k.x1-k.x0)*u;q.z=k.z0+(k.z1-k.z0)*u;k.o.visible=!w.film;k.o.position.set(q.x,q.o.position.y,q.z);k.o.rotation.set(0,.3*Math.sin(w.t*.5),-.16*v*Math.sign(k.x1-k.x0))}
  // ---------- musen med kronan ----------
- ny_mus(k,q,L){const w=this.w;q.dold=true;k.pl=L.map(([x,z])=>{const y=w.led.H(x,z);const o=this.mesh(k.hg||(k.hg=hal()));o.castShadow=false;o.position.set(x,y,z);return{x,z,y}});k.i=0;k.st=0;k.miss=0;k.lt=0;const g=k.o=new THREE.Group();w.root.add(g);g.scale.setScalar(1.75);this.mesh(musForm(),this.M,g);const c=k.mk=crown(w.M);c.scale.setScalar(.36);c.position.set(0,1.16,.06);c.rotation.z=.12;g.add(c);g.visible=false}
+ ny_mus(k,q,L){const w=this.w;q.dold=true;k.pl=L.map(([x,z])=>{const y=w.led.H(x,z);const o=this.mesh(k.hg||(k.hg=hal()));o.castShadow=false;o.position.set(x,y,z);return{x,z,y}});k.i=0;k.st=0;k.miss=0;k.lt=0;const g=k.o=new THREE.Group();w.root.add(g);g.scale.setScalar(1.75);k.fig=this.mesh(kanjonForm('mus'),this.Mm||(this.Mm=musMat()),g);const c=k.mk=crown(w.M);c.scale.setScalar(.36);c.position.set(0,1.16,.06);c.rotation.z=.12;g.add(c);g.visible=false}
  mus(k,dt,run){const w=this.w,q=k.q,g=k.o;if(k.borta)return;k.lt+=dt;const P=k.pl[k.i],[p,d]=this.nara(P.x,P.z),UPP=.24,STA=1.05+Math.min(1.1,k.miss*.09);let u=0;
   if(k.slut){/* utan krona dyker den ner för gott */u=1-mj((k.lt-.5)/.3);if(k.lt>.8){k.borta=1;w.root.remove(g);return}}
   else if(k.st==0){/* under marken: jorden rör sig vid nästa hål strax innan */if(k.lt>.9&&R()<dt*16&&d<30)w.P.add(w.C.x+P.x+R()-.5,w.C.y+P.y+.2,w.C.z+P.z+R()-.5,R()*2-1,2.5,R()*2-1,.4,.16,.8,.55,.3,.8,0,9);if(k.lt>1.35&&run){k.st=1;k.lt=0;sfx.plop({g:d<26?.5:0,r:1.5})}}
   else{u=mj(k.lt/UPP)*(1-mj((k.lt-UPP-STA)/UPP));if(run&&u>.55){const s=this.traff(P.x,P.y+.9,P.z,1.15,1.5),tog=d<1.35&&p.y<P.y+2.2;if(s||tog){this.musTraff(k,p);return}}
    if(k.lt>UPP*2+STA){k.st=0;k.lt=0;if(d<22)k.miss++;/* nästa hål: inte samma, och inte där någon står */const L=k.pl.map((o,i)=>i).filter(i=>i!=k.i&&this.nara(k.pl[i].x,k.pl[i].z)[1]>2.6);k.i=L.length?L[R()*L.length|0]:(k.i+1)%k.pl.length}}
-  const N=k.pl[k.i];g.visible=!w.film&&u>.02;g.position.set(N.x,N.y-2.3*(1-u),N.z);const[e]=this.nara(N.x,N.z);g.rotation.set(0,Math.atan2(e.x-N.x,e.z-N.z)+.35*Math.sin(w.t*7),.08*Math.sin(w.t*13));if(u>.6&&R()<dt*9)this.glitter(N.x,N.y+2.1,N.z,.6)}
+  const N=k.pl[k.i];g.visible=!w.film&&u>.02;g.position.set(N.x,N.y-2.3*(1-u),N.z);const[e]=this.nara(N.x,N.z);g.rotation.set(0,Math.atan2(e.x-N.x,e.z-N.z)+.35*Math.sin(w.t*7),.08*Math.sin(w.t*13));{/* vinkar och retas, och sträcker ut sig på väg upp och ner */const I=k.fig.morphTargetInfluences;I[1]=.8*Math.sin(Math.PI*cl(u,0,1));I[3]=u>.9?.7+.3*Math.sin(w.t*16):0}if(u>.6&&R()<dt*9)this.glitter(N.x,N.y+2.1,N.z,.6)}
  musTraff(k,p){const w=this.w,P=k.pl[k.i];k.slut=1;k.lt=0;k.mk.visible=false;sfx.hit({g:.9,r:1.5});sfx.hop({g:.5,r:2.1});say(p.char,'glad');w.bst(P.x,P.y+1.4,P.z,18,6,[[2.6,1.8,.4],[.85,.62,.36]],.28,0,8);const n=w.led.near(P.x,P.z),a=Math.atan2(n.px-P.x,n.pz-P.z);this.ut(k.q,P.x,P.y+2,P.z,P.x+Math.sin(a)*3,P.z+Math.cos(a)*3,2.4,.85)}
  // ---------- över slädbacken ----------
  ny_backe(k,q,[s,e]){const S=this.w.slador,a=S.plats(S.s0+s,e);q.x=a.x;q.z=a.z;q.y=a.y+this.w.led.d.guld[q.i][2]}

@@ -61,7 +61,7 @@ export class Hopprep{
   if(k.vila<0){if(this.lag>=(kv>.5?3:2)){k.byt('arg');sfx.mega({r:.6,g:.5})}else{/* först i varje omgång hoppar han på någon, och alltid på den som står och trampar på samma fläck */const L=w.sp.filter(q=>!q.borta&&!q.lyft),still=L.filter(q=>this.t-(q.stT??this.t)>STILL+2*(q.hn||0)).sort((a,b)=>a.stT-b.stT)[0],mal=still||(!this.jagat?L[this.tur=((this.tur||0)+1)%L.length]:null);if(mal)this.jagat=1;this.pastill=still;this.hopp(k,false,mal,hn)}}return true}
  // ---------- han har landat: en ring rullar ut. Körs på båda paddorna ----------
  landat(stor,mosa){const w=this.w,k=w.kung,kv=k.max?cl(k.hp/k.max,0,1):1,hn=Math.max(...w.sp.map(q=>q.borta?0:q.hn||0));if(!this.pa)return;
-  if(this.ringar.length>=4)this.ringar.shift();const cx=k.x,cz=k.z;this.ringar.push({x:cx,z:cz,max:Math.hypot(cx-REP.x,cz-REP.z)+REP.RA+2,r:k.s*.85,v:(stor?lp(8.2,6.6,kv):lp(9.2,7.2,kv))*(1-.22*hn),stor,t:0,hit:new Set(),lugn:!!w.film});
+  if(this.ringar.length>=4)this.ringar.shift();const cx=k.x,cz=k.z;this.ringar.push({x:cx,z:cz,max:Math.hypot(cx-REP.x,cz-REP.z)+REP.RA+2,r:k.s*.85,v:(stor?lp(8.2,6.6,kv):lp(9.2,7.2,kv))*(1-.22*hn),stor,t:0,hit:new Set(),lugn:!!w.film});if(w.film)/* i filmen rullar den så sakta att man hinner se den komma */this.ringar[this.ringar.length-1].v=3.6;
   if(stor){LJUD.ljud('stenton',{g:.9,r:.7});w.skaka(1)}
   if(mosa){w.skaka(.8);this.pol(cx,cz);if(w.lage=='boss'&&!w.film)for(const p of w.egna)if(!p.lyft&&!p.brand&&!p.borta&&Math.hypot(p.x-cx,p.z-cz)<MOS&&p.y-this.y<2.4)this.mosad(p,cx,cz)}}
  // han landade på någon: man far iväg över planen och hinner inte skjuta på en stund
@@ -107,7 +107,8 @@ export class Hopprep{
   w.egna.forEach((p,i)=>{p.x=REP.x+(p.i?1.5:-1.5)*(w.sp.length>1?1:.6);p.z=REP.z+4.6+(p.i?.4:0);p.y=y;p.vx=p.vz=p.vy=0;p.luft=false;p.h=p.h0=Math.PI;p.brand=null});
   const v=w.van[0];if(v){v.x=REP.x+3.1;v.z=REP.z+4.3;v.y=y;v.h=Math.PI-.3;v.v=0;v.vy=0;v.skutt=null}}
  // i sista bilden står vännen kvar på sin plats vid pokalen (annars går den och ställer sig bredvid spelaren)
- van(v,dt){const w=this.w,q=this.vh;if(!q||q.o!==v||!w.film)return 0;v.x=q.x;v.z=q.z;v.h=Math.PI;const H=this.y;v.y=Math.max(H,v.y+(v.vy-=w.G*dt)*dt);if(v.y<=H+.01)v.vy=0;v.v=0;w.ritaVan(v,dt,false,v.vy!=0);return 1}
+ /* vännen hoppar över filmens ring */filmhopp(v){if(!this.w.van.includes(v))return;v.fh=1;v.vy=8.8;v.y+=.03}
+ van(v,dt){const w=this.w,q=this.vh;if(v.fh){if(w.film){v.y=Math.max(this.y,v.y+(v.vy-=w.G*dt)*dt);v.v=0;if(v.y<=this.y+.01){v.fh=0;v.vy=0}w.ritaVan(v,dt,false,!!v.fh);return 1}v.fh=0;v.vy=0}if(!q||q.o!==v||!w.film)return 0;v.x=q.x;v.z=q.z;v.h=Math.PI;const H=this.y;v.y=Math.max(H,v.y+(v.vy-=w.G*dt)*dt);if(v.y<=H+.01)v.vy=0;v.v=0;w.ritaVan(v,dt,false,v.vy!=0);return 1}
  // något glider från där det är till en ny plats: [ting, x, z, sekunder, hopp]
  flytta(o,x,z,T,hopp=0,sen){this.ror.push({o,x0:o.x,z0:o.z,x,z,t:0,T,hopp,sen})}
  efter(dt){const w=this.w,k=w.kung,q=k.flyr;this.slutT+=dt;
@@ -136,7 +137,9 @@ export const REPVERB={
  dricker:f=>{const w=f.w,r=w.rep,k=w.kung;r.drick=1;k.sval(REP.SV,2.3);LJUD.ljud('klunk',{g:.9})},
  // ett stort hopp in till mitten av planen
  kliv:f=>{const w=f.w,r=w.rep,k=w.kung;r.drick=0;w.biljakt.bk=0;k.vx=null;k.s=REP.SV;k.liten=0;k.fx=k.x;k.fy=k.y;k.fz=k.z;k.tx=REP.x;k.tz=REP.z;k.ty=r.y;k.stor=false;k.tt=1.3;k.hh=9;k.vq=7;k.byt('hopp');sfx.boing({g:.8,r:.7})},
- stada:f=>{const r=f.w.rep;r.ringar=[];r.polar=[]},stallupp:f=>f.w.rep.stallupp(),
+ // filmens första ring: den är på väg fram när bilden börjar, och var och en hoppar precis när den når fram och landar när den har passerat
+ overringen:f=>{const w=f.w,r=w.rep,q=r.ringar[r.ringar.length-1];if(!q)return;q.v=6.2;const A=[...w.sp,...w.van].filter(o=>o.f&&!o.borta),d=o=>Math.hypot(o.x-q.x,o.z-q.z),n=Math.min(...A.map(d));q.r=Math.min(q.r,n-q.v*.95);q.max=99;
+  for(const o of A)w.senare(Math.max(.02,(d(o)-q.r)/q.v-.36),()=>{if(r.w.film!==f)return;sfx.hop({g:.7,r:1+R()*.2});if(o.egen){o.vy=8.8;o.y+=.03;o.luft=true}else r.filmhopp(o);say(o.char,'glad',{g:.7})})},stada:f=>{const r=f.w.rep;r.ringar=[];r.polar=[]},stallupp:f=>f.w.rep.stallupp(),
  // han räcker fram pokalen utan att titta upp
  racker:f=>{const r=f.w.rep,k=f.w.kung;k.u.fig.spela('racker',{om:1,mjuk:.3});r.pokalTill([1.1,.03,1.9],.9,.12,.4)},
  // vännen kliver fram och skjuter pokalen åt sidan

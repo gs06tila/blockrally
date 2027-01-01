@@ -145,7 +145,7 @@ export const KLIPP={
  hopparep:{bilder:[
   {T:3.1,vid:'kung',mot:'gard',fran:[3.4,-1.5,12],till:[2.4,-1.0,10],se:[0,2.4,0],se2:[0,1.6,0],blick:1,fov:50,hand:1,gor:[[.15,'dricker'],[.3,'bubbla','kung',['pokal','utrop'],2.2,1.7],[.5,'text','Pokalen är min! Ni får den aldrig!'],[.2,'ljud','mega',{r:.6}]]},
   {T:2.5,vid:'gard',mot:'jag',fran:[7,1.4,13],till:[6,1.8,11.5],se:[0,7,-6],se2:[0,3.0,0],fov:60,gor:[[0,'text',''],[0,'kliv'],[1.3,'skaka',1.3]]},
-  {T:1.9,vid:'jag',mot:'gard',fran:[-3.4,2.4,-5.2],till:[-3.0,2.6,-5.8],se:[0,1.3,4],fov:58,gor:[[.3,'jubla'],[.1,'text','Hoppa över ringarna!']]}]},
+  {T:2.5,vid:'jag',mot:'gard',fran:[-4.6,1.9,-3.6],till:[-4.2,2.1,-4.2],se:[0,1.2,2.2],fov:56,gor:[[0,'overringen'],[.1,'text','Hoppa över ringarna!']]}]},
  // slutet: han räcker fram pokalen, ingen tar den, och han åker till månen
  tadenda:{alltid:1,bilder:[
   {T:4.75,vid:'kung',mot:'jag',fran:[1.8,2.0,9.6],till:[.9,1.25,5.8],se:[0,3.2,0],se2:[0,1.15,0],fov:50,fov2:46,hand:1,gor:[[0,'stada'],[1.65,'skaka',1.4],/* sist i bilden, så att nästa bild räknas från där alla står */[9,'stallupp']]},

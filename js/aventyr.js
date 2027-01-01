@@ -9,9 +9,9 @@ import {trail} from './present.js';
 import {Teckning,delatStaffli} from './teckning.js';
 import {crown,R,cl,ang,V3,TAU,rgb,OAR,SMAK,KRAFT,STIL,burade,blob,gelMat,loper,bur,vinkelGeo,burPilSteg,delad} from './gele.js';
 import {RESA,Led,byggResa} from './resa.js';
-import {isbur,isburSteg,isburSprick} from './lyktor.js';import {hamtaVinter} from './vinter.js';
+import {isbur,isburSteg,isburSprick} from './lyktor.js';import {hamtaVinter} from './vinter.js';import {hamtaKanjon} from './kanjonform.js';
 // former som bara en ö behöver hämtas innan ön byggs
-export const forbered=i=>{const d=RESA[T.TRACKS[i].id];return d?.lyktor||d?.lava!=null/* hans lykta följer med på bilen */?hamtaVinter():null};
+export const forbered=i=>{const d=RESA[T.TRACKS[i].id];return d?.lyktor||d?.lava!=null/* hans lykta följer med på bilen */?hamtaVinter():d?.pelare?hamtaKanjon():null};
 import {byggVinter,husSteg,granSteg,gubbSteg,gubbSnap,gubbTa,gubbSkada,tandHus,Oppning,VINTERVERB} from './vinterby.js';
 import {TYPER,LAGE,nytt,bort,byt,tank,rita,delatMonster,nyvackt} from './monster.js';
 import {Kung,KLAGE} from './kung.js';
