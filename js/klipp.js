@@ -28,7 +28,10 @@ export const KLIPP={
   {T:2.3,vid:'jag',fran:[.8,1.3,3.5],till:[.5,1.35,3.0],se:[0,1.6,0],fov:42,gor:[[0,'modig'],[1.0,'stick','modig'],[1.1,'ljus',.62,1]]},
   {T:2.4,vid:'port',fran:[3.4,1.5,12],till:[.6,2.2,8.4],se:[0,1.8,0],se2:[0,2.7,0],fov:48,gor:[[.2,'ljus',.86,1.4],[.4,'skaka',.7],[.5,'tand'],[.5,'stick','port'],[.5,'av','port'],[.7,'text','Rädda vännerna!']]}]},
  // räddade vänner flyttar hem, och färgen med dem
- hemkomst:{alltid:1,bilder:(w,r)=>[...r.nya.map((g,i)=>({T:i?1.9:2.4,vid:'n'+i,mot:'pokal',fran:[2.6,2.2,7.8],till:[1.2,2,6.6],se:[0,1.6,0],fov:46,gor:[[i?.05:.4,'hem',i],[i?.9:1.25,'plask',i],[i?1.0:1.35,'bubbla','n'+i,['hjarta'],.8,1.1]]})),{T:2.3,vid:'pokal',fran:[0,8,-17],till:[0,10,-20],se:[0,1,2],fov:54,gor:[[.2,'ljud','cheer'],[.2,'hurra'],[.2,'text',w.gaster.every(g=>g.lage=='hemma'||r.nya.includes(g))?'Alla är hemma! Eller saknas det någon?':'Välkomna hem!'],[2.2,'text','']]}]},
+ hemkomst:{alltid:1,bilder:(w,r)=>[...r.nya.map((g,i)=>({T:i?1.9:2.4,vid:'n'+i,mot:'pokal',fran:[2.6,2.2,7.8],till:[1.2,2,6.6],se:[0,1.6,0],fov:46,gor:[[i?.05:.4,'hem',i],[i?.9:1.25,'plask',i],[i?1.0:1.35,'bubbla','n'+i,['hjarta'],.8,1.1]]})),{T:2.3,vid:'pokal',fran:[0,8,-17],till:[0,10,-20],se:[0,1,2],fov:54,gor:[[.2,'ljud','cheer'],[.2,'hurra'],[.2,'text',w.gaster.every(g=>g.lage=='hemma'||r.nya.includes(g))?'Alla är hemma! Eller saknas det någon?':'Välkomna hem!'],[2.2,'text','']]},
+  // efter kanjonen: pokalen svävar hem och landar på sin pall. Men bredvid den står en tom plats, och vännen vet vems den är
+  ...(w.pokNy?[{T:2.9,vid:'pokal',fran:[-4.2,1.0,-8.4],till:[-3.0,1.3,-6.6],se:[0,3.4,0],se2:[-.6,.9,0],fov:50,gor:[[0,'pokhem'],[.2,'text','Pokalen är hemma!'],[1.6,'skaka',.5]]},
+   {T:3.2,vid:'kudde',fran:[1.6,2.0,5.6],till:[1.0,1.7,4.3],se:[-.3,.7,0],fov:46,gor:[[0,'text',''],[.3,'text','Men en plats är tom.'],[.5,'stick','ledsen'],[.9,'bubbla','kudde',['kung','hjarta'],2.2,1.2],[3.1,'text','']]}]:[])]},
  // alla öppna öar är klara: nästa port skakar, och kungen kikar ut. Han är inte färdig med oss än
  snart:{alltid:1,bilder:[
   {T:2.1,vid:'port',fran:[3.0,1.7,11.5],till:[1.6,1.9,8.8],se:[0,2.5,0],fov:46,gor:[[.35,'glod'],[.35,'skaka',.7],[.35,'ljud','thud',.6],[1.1,'skaka',1],[1.1,'ljud','thud',.9]]},
@@ -134,13 +137,18 @@ export const KLIPP={
   {T:4.2,vid:'smit',mot:'jag',fran:[1.9,1.2,6.6],till:[1.2,1.15,5.6],se:[-.25,1.1,0],fov:44,fov2:42,gor:[[.1,'stick','ledsen'],[.3,'bubbla','smit',['ledsen'],1.1,1.3],[1.4,'text','Jag ville ju bara vara med!']]},
   {T:3.4,vid:'smit',mot:'jag',fran:[1.3,1.2,5.8],till:[2.8,1.8,14],se:[0,1.35,0],se2:[0,3.2,0],fov:46,fov2:52,gor:[[0,'text',''],[2.4,'av','k_fniss']]}]},
  // Röda kanjonen. Han sitter på sin gelé under bågen, dricker upp den och hoppar ner mitt på planen. Första ringen rullar ut, och alla hoppar över den
+ // Pirat-L är fri: kungen retas nere på vägen, och där står de egna bilarna
+ bilarna:{bilder:[
+  {T:2.3,vid:'kbil',fran:[4.6,2.6,8.6],till:[3.6,2.3,6.9],se:[0,2.3,0],fov:48,hand:1,gor:[[.2,'tutar'],[.3,'skaka',.4]]},
+  {T:1.9,vid:'mack',fran:[-4.6,1.5,6.4],till:[-3.4,1.2,5.0],se:[0,.7,0],fov:50,gor:[[.25,'vaknar'],[1.0,'vaknar'],[1.8,'uppvid']]},
+  {T:3.5,vid:'klump',fran:[-3.4,3.4,-11],till:[-2.4,3.9,-10],se:[.4,1.2,0],se2:[.2,1.0,4],fov:54,gor:[[.15,'vaxer'],[.1,'prata','van','glad']]}]},
  hopparep:{bilder:[
   {T:3.1,vid:'kung',mot:'gard',fran:[3.4,-1.5,12],till:[2.4,-1.0,10],se:[0,2.4,0],se2:[0,1.6,0],blick:1,fov:50,hand:1,gor:[[.15,'dricker'],[.3,'bubbla','kung',['pokal','utrop'],2.2,1.7],[.5,'text','Pokalen är min! Ni får den aldrig!'],[.2,'ljud','mega',{r:.6}]]},
   {T:2.5,vid:'gard',mot:'jag',fran:[7,1.4,13],till:[6,1.8,11.5],se:[0,7,-6],se2:[0,3.0,0],fov:60,gor:[[0,'text',''],[0,'kliv'],[1.3,'skaka',1.3]]},
   {T:1.9,vid:'jag',mot:'gard',fran:[-3.4,2.4,-5.2],till:[-3.0,2.6,-5.8],se:[0,1.3,4],fov:58,gor:[[.3,'jubla'],[.1,'text','Hoppa över ringarna!']]}]},
  // slutet: han räcker fram pokalen, ingen tar den, och han åker till månen
  tadenda:{alltid:1,bilder:[
-  {T:4.75,vid:'kung',mot:'jag',fran:[1.8,2.0,9.6],till:[.9,1.25,5.8],se:[0,3.2,0],se2:[0,1.15,0],fov:50,fov2:46,hand:1,gor:[[1.65,'skaka',1.4],/* sist i bilden, så att nästa bild räknas från där alla står */[9,'stallupp']]},
+  {T:4.75,vid:'kung',mot:'jag',fran:[1.8,2.0,9.6],till:[.9,1.25,5.8],se:[0,3.2,0],se2:[0,1.15,0],fov:50,fov2:46,hand:1,gor:[[0,'stada'],[1.65,'skaka',1.4],/* sist i bilden, så att nästa bild räknas från där alla står */[9,'stallupp']]},
   {T:3.4,vid:'smit',mot:'jag',fran:[1.7,1.2,5.6],till:[1.2,1.15,4.8],se:[-.2,1.0,0],fov:44,gor:[[0,'musik','ensam',{vid:'nu',ton:.7}],[.1,'spela','kung','ledsen'],[.3,'bubbla','smit',['ledsen'],1.3,1.3],[.9,'av','k_suck',{g:.8}]]},
   // han räcker fram den utan att titta upp
   {T:4.4,vid:'smit',mot:'jag',fran:[-1.9,1.0,4.6],till:[-1.5,.9,4.0],se:[0,.8,.7],fov:44,gor:[[.2,'racker'],[.5,'text','Ta den då. Det var ju den ni ville ha.']]},

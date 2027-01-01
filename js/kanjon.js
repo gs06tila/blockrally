@@ -7,7 +7,7 @@ import {sfx,say} from './audio.js';
 import {R,cl,ang,TAU,tint,rgb,gelMat,blob} from './gele.js';
 import {inst,byggDelat} from './resa.js';
 import {uni} from './world.js';
-import {Biljakt} from './biljakt.js';
+import {Biljakt,BILVERB} from './biljakt.js';
 import {Hopprep,REPVERB} from './hopprep.js';
 const sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},mj=x=>sm(0,1,x),lp=(a,b,k)=>a+(b-a)*k;
 /* Måtten bakom hoppen. Ett hopp når 2,2 m upp och som längst 6,7 m bort (från yttersta kanten), två hopp 3,65 m upp och minst 7,5 m bort.
@@ -43,7 +43,7 @@ export class Kanjonvag{
   for(const i of D.strom){const g=L.seg[i],jy=Math.min(g.y0,g.y1)-DJUP,a={lada:1,x:g.x,z:g.z,dx:g.dx,dz:g.dz,a0:-3,a1:KANT,hw:g.w0+1.2,topp:g.y0+.05,fot:jy-2},b={lada:1,x:g.x+g.dx*g.l,z:g.z+g.dz*g.l,dx:g.dx,dz:g.dz,a0:-KANT,a1:3,hw:g.w1+1.2,topp:g.y1+.05,fot:jy-2};let t=KANT;
    const pel=(D.pelare[i]||[]).map(([gap,r,dy,svamp])=>{t+=gap+r;const p={x:g.x+g.dx*t,z:g.z+g.dz*t,r,t,topp:g.y0+dy,fot:jy-2};if(svamp){/* en studssvamp finns först när den har växt upp */p.svamp=1;p.hojd=p.topp;p.topp=-99}t+=r;return p});this.klippor.push(a,...pel,b);
    this.klyftor.push({g,jy,i,sid:g.sid,svamp:pel.some(p=>p.svamp),nr:this.klyftor.length,platser:[{x:g.x-g.dx*1.3,z:g.z-g.dz*1.3,b:a,t0:-3,t1:KANT},...pel.map(p=>({x:p.x,z:p.z,b:p,t0:p.t-p.r,t1:p.t+p.r})),{x:b.x+g.dx*1.5,z:b.z+g.dz*1.5,b,t0:g.l-KANT,t1:g.l+3}],sista:g.l-KANT-t})}
-  this.klumpG=blob(12);this.klumpM=gelMat(LILA,{opacity:.94,emissiveIntensity:.3});this.jakt=w.biljakt=new Biljakt(w,this);this.rep=w.rep=new Hopprep(w,this);w.verb=REPVERB}
+  this.klumpG=blob(12);this.klumpM=gelMat(LILA,{opacity:.94,emissiveIntensity:.3});this.jakt=w.biljakt=new Biljakt(w,this);this.rep=w.rep=new Hopprep(w,this);w.verb={...REPVERB,...BILVERB}}
  // när marken finns: mössen, ballongerna och kungens bil
  befolka(){const w=this.w;this.svampar=new Svampar(w,this);this.moss=new Moss(w,this);this.ballonger=new Ballonger(w,this);this.bil=new Kungsbil(w,this)}
  yta(x,z){return this.topp(x,z)}
@@ -100,7 +100,7 @@ export class Kanjonvag{
   if(!fram&&n<MISSAR)w.senare(1.15,()=>this.tips(p))}
  // en båge genom luften till x, z. Figuren sprattlar, och gelén stänker efter
  flyg(p,x,z,h,T,glad){p.kantT=p.kantK=0;p.brand={t:0,T,x0:p.x,z0:p.z,y0:p.y,x1:x,z1:z,h,a:Math.atan2(x-p.x,z-p.z),glad};p.f.akt=glad?null:'sprattla';p.jatte=0;p.platt=-.25;p.vx=p.vz=0}
- flyger(p,dt){const b=p.brand,w=this.w;if(!b)return false;b.t+=dt;const k=cl(b.t/b.T,0,1),y0=p.y;if(b.volt&&k>b.volt){b.volt=0;p.f.akt=null;p.volt=.52/* VOLT i aventyr.js */;sfx.trick?.({g:.5})}p.x=lp(b.x0,b.x1,k);p.z=lp(b.z0,b.z1,k);const m=this.golv(b.x1,b.z1);p.y=lp(b.y0,m,k)+Math.sin(k*Math.PI)*b.h;p.vy=(p.y-y0)/Math.max(dt,.001);p.vx=p.vz=0;p.v=0;p.luft=true;p.ror=false;p.h+=ang(b.a-p.h)*(1-Math.exp(-dt*12));p.h0=p.h;p.s=w.led.near(p.x,p.z).s;
+ flyger(p,dt){const b=p.brand,w=this.w;if(!b)return false;if(b.bil)return this.jakt.fard(p,dt);b.t+=dt;const k=cl(b.t/b.T,0,1),y0=p.y;if(b.volt&&k>b.volt){b.volt=0;p.f.akt=null;p.volt=.52/* VOLT i aventyr.js */;sfx.trick?.({g:.5})}p.x=lp(b.x0,b.x1,k);p.z=lp(b.z0,b.z1,k);const m=this.golv(b.x1,b.z1);p.y=lp(b.y0,m,k)+Math.sin(k*Math.PI)*b.h;p.vy=(p.y-y0)/Math.max(dt,.001);p.vx=p.vz=0;p.v=0;p.luft=true;p.ror=false;p.h+=ang(b.a-p.h)*(1-Math.exp(-dt*12));p.h0=p.h;p.s=w.led.near(p.x,p.z).s;
   for(let i=R()+dt*34;i>=1;i--)w.P.add(w.C.x+p.x+R()*.6-.3,w.C.y+p.y+.3,w.C.z+p.z+R()*.6-.3,R()-.5,-1-R(),R()-.5,.5+R()*.3,.2+R()*.16,...rgb(R()<.3?'#ffffff':LILA,1.4),.9,0,6);
   if(k>=1){p.brand=null;p.y=m;p.vy=0;p.luft=false;p.dub=0;{const q=this.plats(p.x,p.z);p.sak={x:p.x,z:p.z,k:q?.k,i:q?.i}}p.inv=Math.max(p.inv,.6);p.vilse=0;p.vplatt+=5;p.f.akt=null;if(b.vingla){p.f.akt='vingla';p.f.sn=null;w.senare(.7,()=>{if(p.f.akt=='vingla')p.f.akt=null})}sfx.land({g:.6});w.bst(p.x,p.y+.1,p.z,12,4,[[.95,.85,.7]],.4,0,0)}
   w.kameraVrid(p,dt);w.ritaSp(p,dt,false);return true}

@@ -112,7 +112,9 @@ function langsVagen(w,vag){const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647
 /* ---------- jakten ----------
    lage: 0 stängd, 1 macken är öppen (klumpen på pelaren kastar ner en), 2 jakten går, 3 framme vid bågen.
    p.bil finns medan spelaren kör: s och e är platsen på vägen, v farten, st ratten, sladd åt vilket håll bilen sladdar (1 är vänster) */
-const FART=20.5,SIDA=8.5,G=26,STJ=70,KS=2/* kungens bil är dubbelt så stor */,START=9/* där bilarna står */,E=new THREE.Euler(0,0,0,'YXZ');
+const FART=20.5,SIDA=8.5,G=26,STJ=70,KS=2/* kungens bil är dubbelt så stor */,START=9/* där bilarna står */,KLIV=.34,SJUNK=.36/* sekunder på klumpen */,KT=5.2/* så högt över klumpen når man */,KG=19,VILA={st:0,pitch:0,tilt:0,lean:0},E=new THREE.Euler(0,0,0,'YXZ');
+/* var på vägen det händer något, i meter. Ravinen med gelékasten och de två broarna ligger mellan tornet och lasset */
+const TORN=128,MATTOR=[232,1168],LASTEN=[655,905],STENAR=[985,1060,1110,1235,1290,1340];
 export class Biljakt{
  constructor(w,V){this.w=w;this.V=V;this.vag=new Vag();this.lage=0;this.t=0;this.sak=[];this.klet=[];this.kt=3;this.b=[];this.k=null}
  get igang(){return this.lage==2}
@@ -124,7 +126,7 @@ export class Biljakt{
   // det som faller av kungens lass: stjärnor som ligger kvar på vägen
   {const m=this.sM=new THREE.InstancedMesh(starGeo(),new THREE.MeshPhysicalMaterial({color:0xffc021,metalness:.35,roughness:.22,clearcoat:1,emissive:0xff9a00,emissiveIntensity:.6}),STJ);m.frustumCulled=false;m.count=0;w.root.add(m)}
   {const m=this.kM=new THREE.InstancedMesh(blob(12),this.V.klumpM,10);m.frustumCulled=false;m.count=0;m.castShadow=true;w.root.add(m);this.rM=new THREE.InstancedMesh(new THREE.RingGeometry(.78,1,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff3b2a,transparent:true,opacity:.85,depthWrite:false}),10);this.rM.frustumCulled=false;this.rM.count=0;this.rM.renderOrder=2;w.root.add(this.rM)}
-  this.sken=new Sken(w.root,8);this.D=new THREE.Object3D()}
+  this.byggHandelser(sten);this.sken=new Sken(w.root,8);this.D=new THREE.Object3D()}
  // när spelarna finns: deras bilar ställs vid macken, och kungens bil väntar en bit bort
  redo(){const w=this.w,vag=this.vag,n=w.sp.length;this.b=w.sp.map((p,i)=>{const s=w.o.sp[i],c=w.M.ride(s.char,s.ride||0,s.x?.[0]||0,false),e=n>1?(i?-2.7:2.7):0,a=vag.plats(START,e);c.drv.visible=false;c.g.position.set(a.x,a.y,a.z);c.g.rotation.set(0,a.h,0,'YXZ');for(const f of c.flames||[])f.visible=false;if(c.shield)c.shield.visible=false;c.g.visible=false;w.root.add(c.g);return{i,c,e,x:a.x,y:a.y,z:a.z,h:a.h,p}});
   const B=this.V.bil,a=vag.plats(46,0);this.k={c:B.k,s:46,e:0,v:0,y:a.y,h:a.h,hits:0,trott:0,lass:[],t:0,n:0,l:0,ser:0};
@@ -132,24 +134,47 @@ export class Biljakt{
   for(let i=0;i<6;i++){const o=w.M.make('parcel');o.scale.setScalar(.36);o.position.set((i%2?.34:-.34),.62+(i>>1)*.36,-.95-(i%2)*.06);o.rotation.y=i*.7;o.visible=false;B.k.g.add(o);this.k.lass.push(o)}}
  // ---------- starten ----------
  // Pirat-L har pekat ut macken: klumpen växer fram längst ut på pelaren, och kungen tutar nere på vägen
- oppna(){if(this.lage)return;const w=this.w,g=w.gard,V=this.V;this.lage=1;this.t=0;const o=this.kl=new THREE.Mesh(V.klumpG,V.klumpM);this.kx=g.x;this.kz=g.z+6.6;this.ky=w.led.H(this.kx,this.kz);o.position.set(this.kx,this.ky-.05,this.kz);o.scale.setScalar(.01);o.castShadow=true;w.root.add(o);sfx.plop({g:.7,r:.7});sfx.boing({g:.5,r:.7});
+ oppna(){if(this.lage)return;const w=this.w,g=w.gard,V=this.V;this.lage=1;this.t=0;const o=this.kl=new THREE.Mesh(V.klumpG,V.klumpM);this.kx=g.x;this.kz=g.z+6.6;this.ky=w.led.H(this.kx,this.kz);o.position.set(this.kx,this.ky-.05,this.kz);o.scale.setScalar(.01);o.castShadow=true;w.root.add(o);
   for(const b of this.b)b.c.g.visible=true;const K=this.k;V.bil.lage='borta';K.c.g.visible=true;for(const o of K.lass)o.visible=true;const k=w.kung;k.o.visible=true;k.byt('tron');this.kungen(0,false);
-  const mot=(x,y,z,d,u)=>{const dx=g.x-x,dz=g.z-z,l=Math.hypot(dx,dz)||1;return[x+dx/l*d,y+u,z+dz/l*d]},a=this.vag.at(START+3);
-  // först lyktan på kungens bil, sedan macken med de egna bilarna
-  w.blick({x:K.x,y:K.y+1.5,z:K.z,u:0,kam:mot(K.x,K.y,K.z,17,6.5)},2.5);w.senare(.9,()=>{sfx.tuta?.(3);w.visaBubbla(k,['haha'],1.6)});w.senare(3.5,()=>{if(this.lage==1)w.blick({x:a.x,y:a.y+1,z:a.z,u:0,kam:mot(a.x,a.y,a.z,15,7)},2.4)});w.senare(7,()=>{if(this.lage!=1)return;const v=w.van[0];w.visaBubbla(v||w.egna[0],['pil','bil'],3);for(const p of w.egna)p.vilse=12.01})}
+  // en enda film: kungen tutar och retas, de egna bilarna vaknar, och klumpen växer upp framför fötterna på en. Sedan hoppar vännen först och visar hur man gör
+  const b=this.b[w.egna[0].i];w.klipp('bilarna',{kbil:K,mack:{x:b.x,y:b.y,z:b.z,h:b.h},klump:{x:this.kx,y:this.ky,z:this.kz,h:0}},()=>{this.stallupp();this.vaxer=1;const v=w.van[0];w.senare(.5,()=>this.lage==1&&w.visaBubbla(v||w.egna[0],['pil','bil'],2.4));for(const p of w.egna)p.vilse=9})}
+ // alla står vända mot klumpen, några steg ifrån den
+ stallupp(){const w=this.w;if(this.upp)return;this.upp=1;if(w.niva_)return;const n=w.egna.length;w.egna.forEach((p,i)=>{if(p.lyft)return;p.x=this.kx+(n>1?(i?-1.1:1.1):w.N&&!w.vard?-1.1:w.N?1.1:0);p.z=this.kz-5.4;p.y=w.mark(p.x,p.z,99);p.vx=p.vz=p.vy=0;p.v=0;p.luft=false;p.h=p.h0=p.yaw=0;p.ry=null;p.yv=0;p.brand=null});const v=w.van[0];if(v){v.x=this.kx+2.6;v.z=this.kz-2.6;v.y=w.mark(v.x,v.z,99);v.h=-.6;v.v=v.vy=0;v.skutt=null}}
  // hoppskolans gelé sticker ut ur klipporna sedd nerifrån öknen: borta när alla har lämnat pelaren
  gomGele(){for(const o of this.V.geleO||[])o.visible=false;if(this.V.bubM)this.V.bubM.visible=false}
  // dit pilarna pekar för den som inte har hittat ner
- mal(p){return this.lage==1&&!p.bil?{x:this.kx,y:this.ky,z:this.kz}:null}
- // klumpen kastar en i en hög båge ner till den egna bilen
- kasta(p){const b=this.b[p.i],V=this.V;V.flyg(p,b.x,b.z,7.5,2.1,true);p.tillBil=1;this.kq=-9;sfx.boing({g:.9,r:1.1});say(p.char,'glad');this.w.bst(this.kx,this.ky+.6,this.kz,22,7,[rgb(LILA,1.5),[1,1,1]],.3,0,8)}
+ mal(p){return this.kl&&!p.bil?{x:this.kx,y:this.ky,z:this.kz}:null}
+ /* ---------- hoppet ner till bilen ----------
+    Man kliver upp mitt på klumpen, sjunker ner med den, skjuts upp mot himlen, hänger ett ögonblick, slår två volter på väg ner och landar i sätet så att hela bilen studsar.
+    Kastet är ett riktigt kast: samma tyngd hela vägen, så att man faller fortare och fortare */
+ bana(o,x1,y1,z1){const y0=this.ky+1.5,u=Math.sqrt(2*KT*KG);return{t:0,sx:o.x,sy:o.y,sz:o.z,x0:this.kx,y0,z0:this.kz,x1,y1,z1,u,T:(u+Math.sqrt(2*KG*(KT+y0-y1)))/KG,a:Math.atan2(x1-this.kx,z1-this.kz),n:0}}
+ // flyttar o ett steg längs banan. Svarar med vilken del man är i: 0 kliver upp, 1 sjunker ihop, 2 flyger, 3 framme
+ banSteg(o,F,dt){const w=this.w,t0=F.t,t=F.t+=dt,f=t-KLIV-SJUNK,y0=o.y,topp=this.ky+1.56*(1+cl(this.kq||0,-.5,.6));o.h+=ang(F.a-o.h)*mot(dt,10);
+  if(t<KLIV){const k=t/KLIV;o.x=lp(F.sx,F.x0,k);o.z=lp(F.sz,F.z0,k);o.y=lp(F.sy,topp,k)+Math.sin(k*Math.PI)*1.1}
+  else if(f<0){o.x=F.x0;o.z=F.z0;o.y=topp;if(t0<KLIV){/* klumpen ger efter under en */this.kvq=-9;sfx.squash({g:.6,r:.8});sfx.boing({g:.35,r:.6})}}
+  else{if(t0<KLIV+SJUNK){F.y0=Math.max(o.y,this.ky+.5);this.kvq=17;sfx.boing({g:1,r:1.2});sfx.toss?.({g:.6,r:.8});say(o.char,'glad');w.bst(F.x0,this.ky+.8,F.z0,30,9,[rgb(LILA,1.5),rgb('#e59bff',1.3),[1,1,1]],.34,0,8)}
+   const k=cl(f/F.T,0,1);o.x=lp(F.x0,F.x1,k);o.z=lp(F.z0,F.z1,k);o.y=f>=F.T?F.y1:Math.max(F.y1,F.y0+F.u*f-KG*f*f/2);
+   for(let i=R()+dt*(f<.5?40:16);i>=1;i--)w.P.add(w.C.x+o.x+R()*.6-.3,w.C.y+o.y+.3,w.C.z+o.z+R()*.6-.3,R()-.5,-1-R(),R()-.5,.5+R()*.3,.2+R()*.16,...rgb(R()<.4?'#ffffff':LILA,1.4),.9,0,6)}
+  o.vy=(o.y-y0)/Math.max(dt,.001);return f>=F.T?3:f>=0?2:t>=KLIV?1:0}
+ kasta(p){const b=this.b[p.i],F=this.bana(p,b.x,b.y+.3,b.z);p.tillBil=1;p.brand={bil:1,F};p.jatte=0;p.vilse=0;p.volt=0;p.f.akt=null;p.vx=p.vz=0;sfx.hop()}
+ fard(p,dt){const w=this.w,F=p.brand.F,f0=F.t-KLIV-SJUNK,d=this.banSteg(p,F,dt),f=F.t-KLIV-SJUNK,topp=F.u/KG,vid=t=>f0<t&&f>=t;p.h0=p.h;p.ry=null;p.vx=p.vz=0;p.v=0;p.luft=d!=1;p.ror=false;
+  if(d==1){p.platt=lp(p.platt,.30,mot(dt,16));p.vplatt=0}if(vid(0)){p.platt=-.28;p.vplatt=-1;p.f.akt='studs';p.f.sn=null;w.ui.skak(p.i,.5)}
+  // två volter efter varandra på väg ner, och benen framåt precis före sätet
+  if(vid(topp+.12)||vid(topp+.68)){p.f.akt=null;w.volt(p,.8)}if(vid(Math.max(topp+1.22,F.T-.28)))p.f.akt='aka';
+  w.ritaSp(p,dt,false);if(d==3){p.brand=null;p.f.akt=null;p.volt=0;p.f.volta?.(0);this.borja(p)}return true}
+ // filmkameran under hoppet: först över axeln ner mot bilen, sedan bredvid i luften, och sist nere vid bilen när man kommer farande ur himlen
+ fardKamera(v,p,dt,delad){const w=this.w,C=w.C,c=v.cam,F=p.brand.F,f=F.t-KLIV-SJUNK,b=this.b[p.i],s=Math.sin(b.h),co=Math.cos(b.h);v.jx=null;let pos,to,fov=60;
+  if(f<.34){if(!F.kp)F.kp=c.position.clone().sub(C);const k=sm(0,.6,F.t);pos=F.kp.clone().lerp(V3(this.kx+2.6,this.ky+5.0,this.kz-7.2),k);to=V3(this.kx,this.ky+1.6,this.kz+1).lerp(V3(p.x,p.y+.6,p.z),.7)}
+  else if(f<F.T-.5){const k=(f-.34)/(F.T-.84);pos=V3(p.x+lp(4.9,4.1,k),p.y+lp(-.8,1.6,k),p.z+lp(2.8,1.7,k));to=V3(p.x,p.y+.8,p.z)}
+  else{const k=sm(F.T-.5,F.T,f);pos=V3(b.x-s*6.2+co*2.6,b.y+.9,b.z-co*6.2-s*2.6);to=V3(p.x,p.y+.7,p.z).lerp(V3(b.x,b.y+.9,b.z),.25+.5*k);fov=66}
+  if(delad)fov+=6;if(Math.abs(c.fov-fov)>.05){c.fov=fov;c.updateProjectionMatrix()}c.position.copy(pos).add(C);c.lookAt(to.x+C.x,to.y+C.y,to.z+C.z);v.focus.set(p.x+C.x,p.y+C.y,p.z+C.z);v.y=v.my=p.y;v.fx=v.px=p.x;v.fz=v.pz=p.z}
  // spelaren sätter sig och kör
- borja(p){if(p.bil)return;const w=this.w,b=this.b[p.i];p.tillBil=0;p.bil={s:START,e:b.e,ve:0,v:0,st:0,kn:0,y:b.y,vy:0,luft:false,boost:0,bl:0,sladd:0,dt:0,dl:0,hall:0,hd:0,ute:0,vila:0,slip:0,pitch:0,tilt:0,nose:0,sq:.9,wheel:0,lean:0,whe:0,vingel:0,lt:0,n:0};p.luft=false;p.jatte=0;p.vilse=0;p.f.g.visible=false;p.sh.visible=false;b.c.drv.visible=true;b.c.lod?.(true);sfx.land({g:.6});sfx.squash({g:.5});sfx.boost?.({g:.5});say(p.char,'glad');w.ui.skak(p.i,.4);w.bst(b.x,b.y+.3,b.z,18,5,[[.95,.8,.6]],.4,0,2);
-  if(this.lage<2){this.lage=2;this.t=0;w.blickar=null;w.ui.alla('EFTER KUNGEN!','hit');song('last');this.gomGele();if(this.kl){w.root.remove(this.kl)}}}
+ borja(p){if(p.bil)return;const w=this.w,b=this.b[p.i];p.tillBil=0;this.vaxer=1;p.bil={s:START,e:b.e,ve:0,v:0,st:0,kn:0,y:b.y,vy:0,luft:false,boost:0,bl:0,sladd:0,dt:0,dl:0,hall:0,hd:0,ute:0,vila:0,slip:0,pitch:0,tilt:0,nose:0,sq:1.5,wheel:0,lean:0,whe:0,vingel:0,lt:0,n:0};/* bilen trycks ihop under en och studsar till */p.bil.luft=true;p.bil.vy=3.4;p.bil.y+=.02;sfx.boing({g:.5,r:.7});sfx.thud?.(.6);p.luft=false;p.jatte=0;p.vilse=0;p.f.g.visible=false;p.sh.visible=false;b.c.drv.visible=true;b.c.lod?.(true);sfx.land({g:.6});sfx.squash({g:.5});sfx.boost?.({g:.5});say(p.char,'glad');w.ui.skak(p.i,.4);w.bst(b.x,b.y+.3,b.z,18,5,[[.95,.8,.6]],.4,0,2);
+  if(this.lage<2){this.lage=2;this.t=0;w.blickar=null;w.ui.alla('EFTER KUNGEN!','hit');song('last')}}
  // efter en bubbelfärd till kompisen som redan kör
  efterLyft(p,q){if(q.tillBil&&!p.bil)this.borja(p)}
  // ---------- den egna bilen ----------
- kor(p,dt,run){const w=this.w,q=p.bil,i=p.in,vag=this.vag,b=this.b[p.i],u=run&&!w.blickar?1:0,a0=vag.at(q.s),K=a0.k;q.lt+=dt;p.akt=w.t;
+ kor(p,dt,run){const w=this.w,q=p.bil,i=p.in,vag=this.vag,b=this.b[p.i],u=run&&!w.blickar&&q.lt>.4?1:0,a0=vag.at(q.s),K=a0.k;q.lt+=dt;p.akt=w.t;
   for(const k of['boost','vila'])q[k]=Math.max(0,q[k]-dt);q.vingel*=Math.exp(-dt*1.8);
   // ratten vrids i jämn takt och rätas upp fortare än den vrids ut, som i rallyt
   const x=cl(i.x,-1,1)*u;{const ut=x*q.st>=0&&Math.abs(x)>Math.abs(q.st),r=(ut?4.2:8)*dt;q.st+=cl(x-q.st,-r,r)}
@@ -169,23 +194,24 @@ export class Biljakt{
   const a=vag.plats(q.s,q.e),g=a.y;
   // de trasiga broarna: rampen kastar bilen över hålet, hur fort den än kör. Ett eget hopp går också
   if(!q.luft){const h=vag.over(q.s+.5);if(h){const T=(h.s+h.l+2.5-q.s)/Math.max(q.v,15);q.luft=true;q.flyger=h;q.vy=G*T/2+.5;q.v=Math.max(q.v,17);q.boost=Math.max(q.boost,.9);sfx.boing({g:.6});sfx.boost?.({g:.6});say(p.char,'glad');for(let k=0;k<5;k++){const m=vag.plats(h.s+2+k*2.2,q.e*.6);this.stjarna(m.x,m.y+2.6+Math.sin((k+.5)/5*Math.PI)*1.6,m.z)}}else if(i.hopp&&u){q.luft=true;q.vy=6.4;sfx.hop()}else q.y=g}i.hopp=false;
+  if(!q.luft||q.y<g+.8)for(const m of this.mattor)if(m.k>.7&&q.s>m.s-3.2&&q.s<m.s+3.2&&!(q.mt>w.t))this.studs(p,q,m,g);
   if(q.luft){q.vy-=G*dt;q.y+=q.vy*dt;if(q.flyger&&!vag.over(q.s))q.flyger=null;if(q.y<=g&&!q.flyger&&q.vy<0){q.y=g;q.luft=false;q.sq=1;p.vplatt+=2;sfx.land({g:.6});w.ui.skak(p.i,.3);w.bst(a.x,g+.2,a.z,18,6,[[.95,.75,.55]],.4,0,5)}else if(q.flyger&&q.y<g-1.2)q.y=g-1.2,q.vy=Math.max(q.vy,0)}
   // åt vilket håll bilen pekar: lite åt det håll den glider, och i sladden med nosen in i kurvan
   const glid=cl(Math.atan2(q.ve,Math.max(q.v,6)),-.3,.3),vinkel=q.sladd?q.sladd*(.48-.14*x*q.sladd):glid*.9;q.slip+=(vinkel-q.slip)*mot(dt,q.sladd?6.5:9);const h=a.h+q.slip+q.vingel*.3*Math.sin(w.t*15),pit=q.luft?cl(q.vy*.035,-.3,.35):Math.atan2(vag.at(q.s+1.2).y-vag.at(q.s-1.2).y,2.4);
-  const x0=p.x,z0=p.z;p.x=a.x;p.z=a.z;p.y=q.y;p.vx=(p.x-x0)/Math.max(dt,.001);p.vz=(p.z-z0)/Math.max(dt,.001);p.s=w.led.L+q.s;p.smax=Math.max(p.smax,p.s);p.v=0;p.vy=0;p.luft=false;p.ror=true;p.h=p.h0=a.h+q.slip*.5;p.ry=p.yaw;p.vilse=0;p.sid=p.mot=0;p.yv=0;
+  q.snurr=q.luft?(q.snurr||0):0;if(q.snurr>0)q.snurr=Math.max(0,q.snurr-dt/.95);const x0=p.x,z0=p.z;p.x=a.x;p.z=a.z;p.y=q.y;p.vx=(p.x-x0)/Math.max(dt,.001);p.vz=(p.z-z0)/Math.max(dt,.001);p.s=w.led.L+q.s;p.smax=Math.max(p.smax,p.s);p.v=0;p.vy=0;p.luft=false;p.ror=true;p.h=p.h0=a.h+q.slip*.5;p.ry=p.yaw;p.vilse=0;p.sid=p.mot=0;p.yv=0;
   this.posera(b,q,dt,a.x,q.y,a.z,h,pit,p.char);b.x=a.x;b.y=q.y;b.z=a.z;b.h=h;this.rok(p,q,a,h,dt);
   if(u&&i.skjut&&p.cd<=0&&this.lage==2)w.eld(p);
   // det som har fallit av kungens lass plockas upp, och gelén på vägen ska man väja för
-  this.plocka(p,q);if(u)for(const j of this.klet)if(j.t>0&&!j.tagen&&Math.abs(j.s-q.s)<1.9&&Math.abs(j.e-q.e)<1.75&&q.y<g+1){j.tagen=1;this.traffad(p,j)}
+  this.plocka(p,q);if(u)for(const j of this.klet)if(j.t>0&&!j.tagen&&Math.abs(j.s-q.s)<1.9&&Math.abs(j.e-q.e)<1.75&&q.y<g+1){j.tagen=1;this.traffad(p,j)}if(u)this.krockar(p,q,g)
   {const m=vag.at(Math.min(q.s+9,vag.L)).h;p.yaw+=ang(m+q.slip*.25-p.yaw)*mot(dt,3.2)}
   engine(p.i,q.v,q.boost>0,q.luft,Math.abs(q.slip)*(q.sladd?1:.3));if(this.lage==2&&kvar<.8&&q.v<1.5&&!q.framme){q.framme=1;sfx.cheer({g:.5});say(p.char,'vinst')}}
  // sladden släpps: boosten beror på hur länge den laddades
  slapp(p,ok){const q=p.bil,l=q.dl;if(ok&&l){q.boost=Math.max(q.boost,DBOOST[l][0]*.85);q.bl=Math.max(q.bl,l);sfx.drift(l);if(l>1)say(p.char,'glad',{d:.1})}q.sladd=q.dl=0;q.vila=.5;q.hall=0}
  // kungens gelé på vägen: bilen snurrar till och tappar fart, och rutan blir kladdig
- traffad(p,j){const w=this.w,q=p.bil;if(p.skold>0){p.skold=0;sfx.shield();return}q.vingel=1.3;q.gel=(q.gel||0)+1;w.kung?.garva();q.v*=.5;q.boost=0;q.kn+=(R()<.5?-1:1)*3;if(q.sladd)this.slapp(p,false);p.hj=Math.min(1,p.hj+.1);p.kombo=0;p.kT=0;sfx.boing();sfx.splat({g:.6});say(p.char,'aj');w.ui.aj(p.i);const a=this.vag.plats(j.s,j.e);w.bst(a.x,a.y+1,a.z,26,8,[rgb(LILA,1.5),rgb('#e59bff',1.3),[1,1,1]],.34,0,12)}
+ traffad(p,j){const w=this.w,q=p.bil;if(p.skold>0){p.skold=0;sfx.shield();return}q.vingel=1.3;q.gel=(q.gel||0)+1;w.kung?.garva();q.v*=.5;q.boost=0;q.kn+=(R()<.5?-1:1)*3;if(q.sladd)this.slapp(p,false);p.hj=Math.min(1,p.hj+.1);p.kombo=0;p.kT=0;sfx.boing();j.sten?sfx.thud?.(.8):sfx.splat({g:.6});say(p.char,'aj');w.ui.aj(p.i);const a=this.vag.plats(j.s,j.e);w.bst(a.x,a.y+1,a.z,26,8,j.sten?[[.92,.66,.46],[.8,.48,.32],[1,1,1]]:[rgb(LILA,1.5),rgb('#e59bff',1.3),[1,1,1]],.34,0,12)}
  // bilen och föraren ritas som i rallyt: karossen kränger, hjulen snurrar och föraren lutar sig i svängen
  posera(b,q,dt,x,y,z,h,pit,char){const v=b.c,g=v.g,t=this.w.t;q.pitch+=(pit-q.pitch)*mot(dt,9);const acc=cl((q.v-(q.pv??q.v))/Math.max(dt,.001),-20,20);q.pv=q.v;q.tilt+=((q.st*.085*cl(q.v/15,0,1)-q.slip*.25)-q.tilt)*mot(dt,7);q.nose+=(-acc*.0042-q.nose)*mot(dt,6);q.sq*=1-Math.min(1,dt*7);q.wheel+=q.v*dt/.35;
-  g.position.set(x,y,z);g.rotation.set(-q.pitch,h,0,'YXZ');v.body.rotation.set(q.nose,0,q.tilt);v.body.position.y=Math.sin(t*60+b.i*2)*.003-q.sq*.12;v.steer.rotation.z=-q.st*1.1;
+  g.position.set(x,y,z);g.rotation.set(-q.pitch,h,0,'YXZ');/* ett helt varv runt sig själv i luften, kring mitten av bilen */if(q.snurr>0){const k=1-q.snurr,a=TAU*(k*k*(3-2*k))*(q.sdir||1);g.rotation.z=a;g.position.x-=Math.cos(h)*(-Math.sin(a))*.8;g.position.z+=Math.sin(h)*(-Math.sin(a))*.8;g.position.y+=.8*(1-Math.cos(a))}v.body.rotation.set(q.nose,0,q.tilt);v.body.position.y=Math.sin(t*60+b.i*2)*.003-q.sq*.12;v.steer.rotation.z=-q.st*1.1;
   if(v.mc){q.lean+=(cl(q.st*.46-q.slip*.5,-.62,.62)*cl(q.v/10,0,1)-q.lean)*mot(dt,7);q.whe+=((q.boost>0&&!q.luft?.34:0)-q.whe)*mot(dt,6);v.body.rotation.set(q.nose*1.6-q.whe,0,q.lean);v.body.position.y=-q.sq*.08+Math.sin(q.whe)*.8;v.turn.rotation.y=-q.st*.34;for(const o of v.spin)o.rotation.x=q.wheel*.84}
   v.wheels.forEach((o,i)=>{o.rotation.set(0,i<2?-q.st*.42:0,0);o.children[0].rotation.x=q.wheel});if(v.cat){v.cat.drive(t,dt||.001,q.st,q.v,q.boost>0,!!q.framme,q.luft);const k=Math.min(.75,q.v*.022);v.cat.wind(-Math.sin(h)*k,.05,-Math.cos(h)*k)}
   const L=CAST[char].id=='L',F=v.head.userData.fig;v.drv.rotation.z=v.mc?q.st*.06:-q.st*.10-q.tilt*.5;v.drv.rotation.x=q.boost>0?(v.mc?.12:-.10):0;if(F){if(!L){const P=F.plus;P.vrid=-q.st*.42;P.boj=q.st*.12;if(!v.mc){P.VL=q.st*.16;P.HL=-q.st*.16}if(F.pals)F.pals(v.pk!==false);F.spela(q.framme&&!v.mc?'korjubel':v.mc?'mc':'kor')}F.min=q.framme?'jublar':q.vingel>.3?'yr':q.boost>0||q.dl>2?'jublar':q.luft||q.dl?'glad':'fokus';F.titta(-q.st*.8,0);F.steg(dt)}
@@ -201,13 +227,16 @@ export class Biljakt{
  // Han håller sin egen fart, men aldrig för långt före eller för nära: den som kör bra kommer tätt inpå, och den som krockar ser honom vänta och retas.
  // Uppför berget orkar hans bil mindre och mindre, och vid bågen är alla ikapp
  kungen(dt,run){const w=this.w,k=w.kung,q=this.k,vag=this.vag,c=q.c;if(!q||!k)return;
-  if(this.lage==2&&run&&!q.fast){const L=w.sp.filter(p=>!p.borta&&(p.bil||p.fs)),led=L.length?Math.max(...L.map(p=>p.s))-w.led.L:START,lv=Math.max(...L.map(p=>p.bil?.v??FART),0),upp=sm(vag.s2,vag.s3-40,q.s),rav=sm(vag.s1-50,vag.s1+30,q.s)*(1-sm(vag.s2-130,vag.s2-10,q.s))/* i ravinen drar han ifrån, så att man hinner se geléklumparna */,gap=q.s-led,gmin=lp(lp(13,31,rav),3,upp),gmax=lp(lp(40,50,rav),13,upp);q.t+=dt;q.trott=Math.max(0,q.trott-dt*.35);
-   let mal=lp(19,17.4,upp)-Math.min(3,q.trott);if(gap<gmin)mal=Math.max(mal,lv+(gmin-gap)*1.3);if(gap>gmax)mal=Math.max(4,Math.min(mal,lv-(gap-gmax)*.7));if(this.t<1.2)mal=0;q.v+=cl(mal-q.v,-dt*14,dt*(gap<gmin?22:10));q.vantar=gap>gmax+3;
+  if(this.lage==2&&run&&!q.fast){const L=w.sp.filter(p=>!p.borta&&(p.bil||p.fs)),led=L.length?Math.max(...L.map(p=>p.s))-w.led.L:START,lv=Math.max(...L.map(p=>p.bil?.v??FART),0),upp=sm(vag.s2,vag.s3-40,q.s),rav=sm(vag.s1-60,vag.s1+20,q.s)*(1-sm(LASTEN[0]-30,LASTEN[0]+10,q.s))/* där han kastar gelé ligger han längre fram, så att man hinner se klumparna */,gap=q.s-led,nara=lp(lp(18,26,rav),15,sm(vag.s3-60,vag.s3,q.s)),bort=lp(lp(38,42,rav),30,upp);q.t+=dt;
+   /* Avståndet andas. Han tröttnar sakta, så att man kommer närmare och närmare. När man nästan har honom, eller har prickat honom några gånger,
+      tutar han, slår på raketerna och drar ifrån. Den som sladdar och skjuter kommer ikapp oftare, men ingen får ligga i röven på honom */
+   q.dm=q.dm==null?30:Math.max(nara-3,q.dm-dt*1.75);q.rus=Math.max(0,(q.rus||0)-dt);q.ruv=Math.max(0,(q.ruv||0)-dt);if(this.t>3&&!q.ruv&&q.s<vag.s3-30&&(gap<nara||q.prick>=5))this.rusa(bort);
+   let mal=cl(FART-.8+(q.dm-gap)*.9,13,q.rus>0?36:28);if(gap<nara-3)mal=Math.max(mal,lv+2+(nara-3-gap)*1.5);if(gap>52)mal=Math.max(4,Math.min(mal,lv-(gap-52)*.7));if(this.t<1.2)mal=Math.min(mal,22);q.v+=cl(mal-q.v,-dt*12,dt*(q.rus>0||gap<nara?26:10));q.vantar=gap>56;this.handelser(dt,led,L);
    const a0=vag.at(q.s),alla=L.map(p=>({s:p.s-w.led.L,e:p.bil?p.bil.e:vag.near(p.x,p.z)?.e??0})).filter(o=>Math.abs(o.s-q.s)<9),vid=alla[0];let em=upp>.05?-(a0.w-3.3)*.55/* han håller insidan uppför berget, så att man kommer upp jämsides */:(a0.w-3.6)*Math.sin(q.t*.8);if(vid&&Math.abs(vid.e-em)<4)em=cl(vid.e+(vid.e>em?-4.4:4.4),-(a0.w-2.4),a0.w-2.4);if(q.s>vag.s3)em=0;q.e9=q.e;q.e+=cl(em-q.e,-dt*4,dt*4);q.s+=q.v*dt/cl(1-q.e*a0.k,.75,1.3);
    // rakt in i sin egen gelé
    if(q.s>=vag.L-3.5){q.s=vag.L-3.5;q.fast=.001;q.v=0;this.krasch()}
    // i ravinen kastar han studsgelé bakåt. Den som har det svårt får färre
-   if(w.vard&&q.s>vag.s1+10&&q.s<vag.s2-60&&L.length&&(this.kt-=dt)<0){const p=L.reduce((a,b)=>a.s<b.s?a:b),hn=Math.max(...L.map(p=>p.hn||0));const gel=p.bil?.gel||0/* den som redan har fått gelé på sig får det lättare */;this.kt=1.7+R()*.9+hn*2.2+gel*.5;const ps=p.s-w.led.L,pe=p.bil?p.bil.e:0,sl=q.s+4/* kastet tar en halv sekund, och då har han hunnit tio meter till */,e=cl(pe+(gel>=2?(R()<.5?-1:1)*(2.7+R()*2):(R()-.5)*(2+hn*7+gel*3)),-3.6,3.6);if(sl>ps+20&&!vag.over(sl)&&!vag.over(sl-3)){this.kasta_([sl,e]);if(w.N)w.N.send({t:'g',e:'jgel',q:[Math.round(sl*10)/10,Math.round(e*10)/10]})}}
+   if(w.vard&&q.s>vag.s1+10&&q.s<LASTEN[0]-20&&L.length&&(this.kt-=dt)<0){const p=L.reduce((a,b)=>a.s<b.s?a:b),hn=Math.max(...L.map(p=>p.hn||0));const gel=p.bil?.gel||0/* den som redan har fått gelé på sig får det lättare */;this.kt=1.7+R()*.9+hn*2.2+gel*.5;const ps=p.s-w.led.L,pe=p.bil?p.bil.e:0,sl=q.s+4/* kastet tar en halv sekund, och då har han hunnit tio meter till */,e=cl(pe+(gel>=2?(R()<.5?-1:1)*(2.7+R()*2):(R()-.5)*(2+hn*7+gel*3)),-3.6,3.6);if(sl>ps+20&&!vag.over(sl)&&!vag.over(sl-3)){this.kasta_([sl,e]);if(w.N)w.N.send({t:'g',e:'jgel',q:[Math.round(sl*10)/10,Math.round(e*10)/10]})}}
    // i början tappar han en stjärna då och då: de visar var vägen går
    if(q.s<vag.s2&&(q.n-=q.v*dt)<0){q.n=7.5;const m=vag.plats(q.s-3,q.e);this.stjarna(m.x,m.y+1.6,m.z,(R()-.5)*2,4,(R()-.5)*2)}
    // han går att träffa: då skakar ett paket loss ur lasset och blir stjärnor på vägen, och bilen saktar in
@@ -216,11 +245,11 @@ export class Biljakt{
   // bilen
   const a=vag.plats(q.s,q.e),h=a.h+(q.fast?0:cl((q.e-(q.e9??q.e))/Math.max(dt,.001)/Math.max(q.v,6),-.35,.35))+(q.skak||0)*.12*Math.sin(w.t*31),g=c.g;q.skak=Math.max(0,(q.skak||0)-dt*2.2);q.x=a.x;q.y=a.y-(q.fast&&!q.undan?Math.min(.7,q.fast*3):0);q.z=a.z;q.h=h;g.position.set(a.x,q.y+(this.lage<2?.02*Math.sin(w.t*38):0),a.z);g.rotation.set(-Math.atan2(vag.at(q.s+2).y-vag.at(q.s-2).y,4)+(q.fast&&!q.undan?.16:0),h,(q.skak||0)*.08*Math.sin(w.t*23),'YXZ');for(const o of c.wheels||[])o.children[0]&&(o.children[0].rotation.x+=q.v*dt/.7);
   if(this.malK){this.malK.x=q.x;this.malK.y=q.y+.4;this.malK.z=q.z}
-  if(q.v>3){const s=Math.sin(h),co=Math.cos(h);for(const e of[-1,1])if(R()<dt*26)w.P.add(w.C.x+a.x-s*2.6+co*e*1.4,w.C.y+a.y+.3,w.C.z+a.z-co*2.6-s*e*1.4,R()-.5,1+R(),R()-.5,.8,.5+R()*.4,.9,.68,.48,.5,0,-.5);if(upp_(this,q)>.5&&R()<dt*9*upp_(this,q))w.P.add(w.C.x+a.x-s*2.9,w.C.y+a.y+1.2,w.C.z+a.z-co*2.9,R()-.5,1.6+R(),R()-.5,1.1,.5+R()*.5,.16,.14,.14,.7,0,-1.2)}
+  if(q.v>3){const s=Math.sin(h),co=Math.cos(h);for(const e of[-1,1])if(R()<dt*26)w.P.add(w.C.x+a.x-s*2.6+co*e*1.4,w.C.y+a.y+.3,w.C.z+a.z-co*2.6-s*e*1.4,R()-.5,1+R(),R()-.5,.8,.5+R()*.4,.9,.68,.48,.5,0,-.5);if(this.lage==2)for(const f of c.flames||[]){f.visible=q.rus>0;if(f.visible){f.material.color.setRGB(...LAGA[3]);f.scale.set(1.2,1.5*(.8+R()*.6),1.2)}}if(upp_(this,q)>.5&&R()<dt*9*upp_(this,q))w.P.add(w.C.x+a.x-s*2.9,w.C.y+a.y+1.2,w.C.z+a.z-co*2.9,R()-.5,1.6+R(),R()-.5,1.1,.5+R()*.5,.16,.14,.14,.7,0,-1.2)}
   // kungen sitter i bilen. Han tittar framåt när han kör, och bakåt när han retas, kastar eller väntar
-  if(!q.ute){const bak=this.lage<2||q.vantar||q.ser>0?1:0;q.ser=Math.max(0,q.ser-dt);q.bk=(q.bk||0)+(bak-(q.bk||0))*mot(dt,7);const s=Math.sin(h),co=Math.cos(h);k.x=a.x-s*.55;k.y=q.y+1.22;k.z=a.z-co*.55;k.tronH=k.h=h+Math.PI*q.bk+(bak?.2*Math.sin(w.t*.9):0);if(k.lage!='tron')k.byt('tron');k.o.visible=true;if(q.vantar&&run&&(q.rop=(q.rop||0)-dt)<0){q.rop=5;w.visaBubbla(k,['haha'],1.4);sfx.mega({r:.7,g:.4})}}
+  if(!q.ute){const bak=this.lage<2&&w.film?.namn!='bilarna'||q.vantar||q.ser>0?1:0;q.ser=Math.max(0,q.ser-dt);q.bk=(q.bk||0)+(bak-(q.bk||0))*mot(dt,7);const s=Math.sin(h),co=Math.cos(h);k.x=a.x-s*.55;k.y=q.y+1.22;k.z=a.z-co*.55;k.tronH=k.h=h+Math.PI*q.bk+(bak?.2*Math.sin(w.t*.9):0);if(k.lage!='tron')k.byt('tron');k.o.visible=true;if(q.vantar&&run&&(q.rop=(q.rop||0)-dt)<0){q.rop=5;w.visaBubbla(k,['haha'],1.4);sfx.mega({r:.7,g:.4})}}
   if(this.lage==2)others([{v:q.v,r:.8,g:cl(1.2-Math.hypot(a.x-w.egna[0].x,a.z-w.egna[0].z)/60,0,1)}])}
- traff(s){const w=this.w,q=this.k,p=s.p;w.bst(s.x,s.y,s.z,16,6,[[1,1.05,1.2],rgb(w.kf,1.2)],.3,0,8);sfx.hit({g:.6});q.skak=1;if(!p.egen)return;p.vilse=0;w.kombo(p,.5);q.hits++;q.trott=Math.min(4,q.trott+1.1);q.v*=.93;if(p.hj)p.hj=Math.max(0,p.hj-.005);
+ traff(s){const w=this.w,q=this.k,p=s.p;w.bst(s.x,s.y,s.z,16,6,[[1,1.05,1.2],rgb(w.kf,1.2)],.3,0,8);sfx.hit({g:.6});q.skak=1;if(!p.egen)return;p.vilse=0;w.kombo(p,.5);q.hits++;q.prick=(q.prick||0)+1;q.v*=.95;if(p.hj)p.hj=Math.max(0,p.hj-.005);
   const o=q.lass.pop(),ps=p.s-w.led.L,vag=this.vag;if(o){o.visible=false;sfx.pop();w.bst(q.x,q.y+2.4,q.z,20,7,[[.9,.1,.15],[1,.8,.2],[1,1,1]],.3,1,6)}if(q.hits%3==1)sfx.mega({r:.9,g:.35});
   // stjärnorna landar på vägen mellan honom och den som sköt
   for(let i=0;i<(o?3:q.hits%2);i++){const m=vag.plats(lp(ps,q.s,.45+.14*i),lp(p.bil?.e??0,q.e,.4)+(R()-.5)*1.5);this.stjarna(q.x,q.y+2.2,q.z,(m.x-q.x)/.9,7,(m.z-q.z)/.9)}}
@@ -229,9 +258,52 @@ export class Biljakt{
   /* han tar sats först, så att man hinner se att det kommer något. Klumpen landar där det var tänkt */k.kasta(h=>{if(this.klet.length>=10)this.klet.shift();const m=this.vag.plats(s,e),T=.6;this.klet.push({s,e,x:m.x,g:m.y,z:m.z,t:-T,T,x0:h.x,y0:h.y,z0:h.z});sfx.toss({g:.35,r:.7})},B.ihand2)}
  // han kör in i sin egen gelé under bågen, flyger ur bilen och landar på toppen av den
  krasch(){const w=this.w,k=w.kung,q=this.k;this.bvq=-11;sfx.splat({g:1});sfx.boing({g:1,r:.6});sfx.thud?.({g:.8});w.skaka(.9);w.bst(q.x,q.y+1.5,q.z,90,13,[rgb(LILA,1.5),rgb('#e59bff',1.3),[1,1,1]],.55,0,12);q.ute={t:0,x:k.x,y:k.y,z:k.z};for(const o of q.lass)o.visible=false;LJUDK()}
+/* ---------- det som händer på vägen ----------
+    Allt utlöses av var kungen är, så att man ser honom göra det och hinner se vad som kommer:
+    tornet som rasar och blir en bro över vägen, studsmattorna han tappar, lasset han slänger av och stenarna som rullar nerför berget */
+ rusa(bort){const w=this.w,q=this.k;q.rus=1.7;q.ruv=6.5;q.dm=bort;q.prick=0;q.ser=1.3;q.skak=.6;sfx.boost?.({g:.8});sfx.tuta?.(3);w.visaBubbla(w.kung,['haha'],1.3);const s=Math.sin(q.h),c=Math.cos(q.h);w.bst(q.x-s*2.8,q.y+.8,q.z-c*2.8,34,8,[[2.4,1.4,.4],[.9,.9,.9],[.8,.75,.7]],.6,0,1)}
+ byggHandelser(sten){const w=this.w,vag=this.vag;
+  // tornet: fyra stenblock på varandra, på kanten till vänster vägg
+  {const a=vag.at(TORN),i=Math.round(TORN/DS),pv=vag.pv[i],ph=vag.ph[i],g=this.torn=new THREE.Group(),L=[],hd=1+.22*Math.sin(TORN*.043)+.13*Math.sin(TORN*.117+2),hv=a.y+pv[3][1]*hd,hh=a.y+ph[4][1]*hd,e0=a.w+pv[3][0]+1.6,bredd=a.w*2+pv[3][0]+ph[4][0];let y=0;
+   [[3,10],[2.5,9],[2.7,9],[2.3,7],[1.5,4]].forEach(([r,h],k)=>{const c=new THREE.CylinderGeometry(r*.9,r,h,10,3).toNonIndexed(),p=c.attributes.position;for(let n=0;n<p.count;n++){const x=p.getX(n),yy=p.getY(n),z=p.getZ(n),d=1+.09*Math.sin(x*2.1+yy*1.7+k)+.08*Math.sin(z*2.3-yy*1.3+k*2);p.setX(n,x*d);p.setZ(n,z*d)}c.translate((k%2-.5)*.3,y+h/2,0);y+=h-.5;L.push(tint(c,['#c4643c','#d98850','#b9552f','#dd9460','#c4643c'][k]))});const geo=mergeGeometries(L);geo.computeVertexNormals();
+   const o=new THREE.Mesh(geo,this.tornM=sten);o.castShadow=o.receiveShadow=true;g.add(o);const q=vag.plats(TORN,e0);g.position.set(q.x,hv-.6,q.z);g.rotation.order='YXZ';g.rotation.y=a.h;w.root.add(g);/* faller åt höger tvärs över vägen och vilar på andra väggens kant */this.tv={f:0,v:0,a:0,slut:Math.PI/2-Math.atan2(hh+1.6-hv,bredd+1),t:-1}}
+  // studsmattorna, lasset och stenarna
+  this.mattor=MATTOR.map(s=>{const a=vag.at(s),o=new THREE.Mesh(blob(12),this.V.klumpM);o.position.set(a.x,a.y-.25,a.z);o.rotation.y=a.h;o.scale.setScalar(.01);o.visible=false;o.userData.ejMark=1;w.root.add(o);return{s,w:a.w,o,k:0,pa:0,q:0,vq:0}});
+  this.tunna=new THREE.Mesh(new THREE.IcosahedronGeometry(1.1,3),this.V.klumpM);this.tunna.visible=false;w.root.add(this.tunna);
+  this.lador=Array.from({length:7},()=>{const o=w.M.make('parcel');o.scale.setScalar(.78);o.visible=false;w.root.add(o);return{o,a:0}});
+  {const g=new THREE.SphereGeometry(1.45,22,15),p=g.attributes.position;for(let n=0;n<p.count;n++){const x=p.getX(n),y=p.getY(n),z=p.getZ(n),d=1+.10*Math.sin(x*2.6+y*1.9)+.09*Math.sin(z*2.9-y*2.2);p.setXYZ(n,x*d,y*d,z*d)}g.computeVertexNormals();const t=tint(g,'#e39a68');
+   this.stenar=STENAR.map((s,i)=>{const o=new THREE.Mesh(t,this.tornM);o.castShadow=true;o.visible=false;w.root.add(o);return{s,i,o,pa:0,t:0,e:0,r:1.45}})}}
+ handelser(dt,led,L){const w=this.w,q=this.k,vag=this.vag,hn=Math.max(0,...L.map(p=>p.hn||0));
+  // tornet: han kör in i väggen så att det börjar luta
+  if(this.tv.t<0&&q.s>TORN-3){this.tv.t=0;q.skak=1.4;q.e+=1.2;w.skaka(.5);sfx.thud?.(1);sfx.wood?.({g:.6,r:.6});w.visaBubbla(w.kung,['utrop'],.9);const m=vag.plats(TORN,vag.at(TORN).w+1);w.bst(m.x,m.y+2,m.z,40,9,[[.9,.6,.4],[.75,.42,.28]],.8,0,7)}
+  // mattorna: en klump far av lasset och breder ut sig över hela vägen
+  for(const m of this.mattor)if(!m.pa&&q.s>m.s+5){m.pa=.001;m.fx=q.x;m.fy=q.y+2.2;m.fz=q.z;sfx.toss?.({g:.6,r:.7})}
+  // lasset: han slänger av sina paket. De studsar mot en och ligger kvar, och man får krossa dem
+  if(q.s>LASTEN[0]&&q.s<LASTEN[1]&&(this.lt=(this.lt||0)-dt)<0){this.lt=1.15;const o=this.lador.find(o=>!o.a);if(o){const n=this.ln=(this.ln||0)+1,e=[-2.6,1.4,2.8,-.8][n%4]*Math.min(1,vag.at(q.s).w/5),s=q.s-3;Object.assign(o,{a:1,t:0,s,v:5/* glider vidare framåt */,e,e0:q.e,y:2.6,vy:7,rx:0,hit:0});o.o.visible=true;q.ser=1;const u=q.lass.find(u=>u.visible);if(u&&n%2){u.visible=false;q.lass.splice(q.lass.indexOf(u),1)}sfx.toss?.({g:.45,r:.9})}}
+  // stenarna: de lossnar när han har skakat förbi. Den som har det svårt möter dem när de nästan har rullat av vägen
+  for(const t of this.stenar)if(!t.pa&&q.s>t.s-14){t.pa=1;t.t=0;const a=vag.at(t.s),T=cl((t.s-led)/Math.max(15,Math.max(...L.map(p=>p.bil?.v||FART))),1,4);t.e=-(a.w+2.4);/* stenen är förbi mitten när man kommer: den som håller insidan går alltid fri, den som ligger i mitten får väja */t.ve=cl(([1.3,.2,1.9][t.i%3]+3.5*hn-t.e)/T,2.6,8);t.y=5.5;t.vy=0;t.o.visible=true;t.hit=new Set();t.nara=new Set();sfx.thud?.(.7);w.skaka(.25);const m=vag.plats(t.s,t.e);w.bst(m.x,m.y+5,m.z,30,7,[[.9,.6,.4],[.75,.42,.28]],.7,0,6)}}
+ // det som händer fortsätter även när kungen har kört förbi
+ handelseSteg(dt){const w=this.w,vag=this.vag;if(!this.torn)return;
+  {const T=this.tv;if(T.t>=0&&T.t<9){T.t+=dt;if(!T.klar){/* vinglar först, och faller sedan fortare och fortare */const vg=T.t<.55?.03*Math.sin(T.t*26):0;if(T.t>.4){T.v+=dt*(.35+3.4*Math.sin(Math.max(.1,T.a)));T.a+=T.v*dt}if(T.a>=T.slut){T.a=T.slut;if(T.v>.5){T.v*=-.16;if(!T.duns){T.duns=1;sfx.bang?.({g:.7});sfx.thud?.(1);w.skaka(1.1);const a=vag.at(TORN);for(const e of[-1,-.3,.4,1]){const m=vag.plats(TORN,e*(a.w+2));w.bst(m.x,m.y+9,m.z,22,7,[[.92,.66,.46],[.8,.48,.32],[.7,.36,.24]],1.1,0,8)}}}else{T.v=0;T.klar=1}}this.torn.rotation.z=(T.a+vg);}
+    // grus som regnar ner från bron en stund
+    if(T.duns&&R()<dt*22){const m=vag.plats(TORN+(R()-.5)*3,(R()-.5)*2*vag.at(TORN).w);w.P.add(w.C.x+m.x,w.C.y+m.y+8.5,w.C.z+m.z,0,-1,0,1.1,.16+R()*.2,.8,.46,.3,1,0,14)}}}
+  for(const m of this.mattor){if(!m.pa)continue;if(m.pa<1){m.pa=Math.min(1,m.pa+dt/.5);const o=this.tunna,p=m.o.position,k=m.pa;o.visible=k<1;o.position.set(lp(m.fx,p.x,k),lp(m.fy,p.y+.3,k)+Math.sin(k*Math.PI)*3,lp(m.fz,p.z,k));if(k>=1){m.o.visible=true;m.vq=5;sfx.splat({g:.8});sfx.plop({g:.6,r:.6});w.bst(p.x,p.y+.5,p.z,34,9,[rgb(LILA,1.5),rgb('#e59bff',1.3),[1,1,1]],.42,0,12)}continue}
+   m.k=Math.min(1,m.k+dt*3);m.vq+=(-m.q*110-m.vq*6)*dt;m.q+=m.vq*dt;const e=cl(m.q,-.5,.6),k=sm(0,1,m.k);m.o.scale.set(m.w*1.0*k*(1-e*.12),.55*k*(1+e)*(1+.05*Math.sin(w.t*4+m.s)),3.1*k*(1-e*.3))}
+  for(const o of this.lador){if(!o.a)continue;o.t+=dt;if(o.v>0)o.v=Math.max(0,o.v-dt*3);o.s=Math.min(vag.L-40,o.s+o.v*dt);o.e+=(o.e-0)*0;const k=cl(o.t/.9,0,1);const e=lp(o.e0,o.e,k);o.ee=e;o.vy-=24*dt;o.y+=o.vy*dt;if(o.y<0){o.y=0;if(o.vy<-3){o.vy*=-.42;sfx.wood?.({g:.2,r:1.2})}else o.vy=0}const a=vag.plats(o.s,e);if(o.y>.05)o.rx+=dt*7;else o.rx+=(Math.round(o.rx/(Math.PI/2))*Math.PI/2-o.rx)*mot(dt,14);o.o.position.set(a.x,a.y+o.y+.02,a.z);o.o.rotation.set(o.y>.05?o.rx:0,a.h+o.e,0,'YXZ');
+   const bak=Math.min(...w.sp.filter(p=>!p.borta&&(p.bil||p.fs)).map(p=>p.s-w.led.L));if(o.hit||o.s<bak-20){o.a=0;o.o.visible=false}}
+  for(const t of this.stenar){if(!t.pa||t.slut)continue;t.t+=dt;const a=vag.at(t.s);t.vy-=24*dt;t.y+=t.vy*dt;const inne=t.e<a.w+1.2,g=inne?0:-99;if(t.y<g){t.y=g;if(t.vy<-4){sfx.thud?.(.35);const m=vag.plats(t.s,t.e);w.bst(m.x,m.y+.2,m.z,12,4,[[.92,.72,.5]],.45,0,2)}t.vy=t.vy<-4?-t.vy*.3:0}t.e+=t.ve*dt;const m=vag.plats(t.s,t.e);t.o.position.set(m.x,m.y+t.r+t.y,m.z);t.o.rotation.set(0,m.h,-t.e/t.r,'YXZ');if(R()<dt*24&&t.y<.3)w.P.add(w.C.x+m.x,w.C.y+m.y+.2,w.C.z+m.z,R()-.5,1,R()-.5,.7,.5+R()*.4,.9,.68,.48,.5,0,-.4);if(t.y<-45){t.slut=1;t.o.visible=false}}}
+ // bilen kör på en matta och far iväg högt upp, snurrar ett varv och tar stjärnorna däruppe
+ studs(p,q,m,g){const w=this.w;q.mt=w.t+1.5;q.luft=true;q.y=Math.max(q.y,g)+.1;q.vy=14.5;q.snurr=1;q.sdir=q.e>0?-1:1;q.v=Math.max(q.v,20);q.boost=Math.max(q.boost,.6);q.bl=Math.max(q.bl,1);m.vq=-9;if(q.sladd)this.slapp(p,false);sfx.boing({g:1,r:.9});sfx.trick?.({g:.6});say(p.char,'glad');w.ui.skak(p.i,.4);w.bst(p.x,p.y+.6,p.z,26,8,[rgb(LILA,1.5),[1,1,1]],.34,0,9);for(let k=0;k<7;k++){const n=(k+1)/8,a=vag_(this,q.s+n*q.v*1.11);this.stjarna(a.x,a.y+1.2+Math.sin(n*Math.PI)*3.6,a.z)}}
+ krockar(p,q,g){const w=this.w,vag=this.vag;
+  for(const o of this.lador)if(o.a&&!o.hit&&o.t>.35&&Math.abs(o.s-q.s)<2.1&&Math.abs(o.ee-q.e)<1.9&&q.y<g+o.y+1.6){/* krasch! Paketet går i bitar och ur det far stjärnor */o.hit=1;const a=o.o.position;sfx.wood?.({g:.8});sfx.pop();sfx.hit({g:.5});w.bst(a.x,a.y+.8,a.z,34,10,[[.9,.1,.15],[1,.8,.2],[1,1,1],[.72,.45,.25]],.4,1,9);w.ui.skak(p.i,.25);say(p.char,'glad');w.kombo?.(p,.4);for(let k=0;k<4;k++){const m=vag.plats(q.s+13+k*3.2,q.e*.8+(k%2-.5));this.stjarna(a.x,a.y+1,a.z,(m.x-a.x)/.8,8,(m.z-a.z)/.8)}}
+  for(const t of this.stenar)if(t.pa&&!t.slut&&!t.hit.has(p)&&t.y<1.5&&Math.abs(t.s-q.s)<2.5){const d=Math.abs(t.e-q.e);if(d<2.15&&q.y<g+2.2){t.hit.add(p);this.traffad(p,{s:t.s,e:t.e,sten:1});q.kn=(q.e<t.e?-1:1)*5}else if(d<4.5&&!t.nara.has(p)){/* precis bredvid: ett vin, och en stjärna för modet */t.nara.add(p);sfx.whiz?.({g:.6});say(p.char,'glad');const m=vag.plats(q.s+9,q.e);this.stjarna(m.x,m.y+1,m.z)}}}
  // ---------- vännen och den andra paddan ----------
  // Pirat-L åker med den första spelaren vid den här skärmen, bakom föraren
- van(v,dt){const w=this.w,p=w.egna[0],b=this.b[p.i];if(v!==w.van[0]||!b)return false;if(!p.bil){if(this.lage==1&&p.tillBil&&v.akt_!=1){v.akt_=1}return false}const q=p.bil,s=Math.sin(b.h),c=Math.cos(b.h),mc=b.c.mc;v.bilen=1;v.x=b.x-s*(mc?.95:1.0);v.z=b.z-c*(mc?.95:1.0);v.y=b.y+(mc?.72:.78);v.h=b.h;v.v=0;v.vy=0;v.f.g.position.set(v.x,v.y,v.z);E.set(-q.pitch,b.h,(mc?q.lean:q.tilt)||0);v.f.g.rotation.copy(E);v.f.g.scale.setScalar(.92);v.f.lut=-q.st*.6;v.f.akt=q.framme||q.boost>0||q.luft?'akajubel':'aka';v.f.gun.visible=false;v.f.quality?.(8);v.f.update(dt,0,false,false,0);v.f.gun.visible=false;return true}
+ van(v,dt){const w=this.w,p=w.egna[0],b=this.b[p.i];if(v!==w.van[0]||!b)return false;
+  // vännen hoppar först, och sitter sedan och väntar där bak
+  if(!p.bil&&!v.bilen){const F=v.fard;if(!F)return false;const f0=F.t-KLIV-SJUNK,d=this.banSteg(v,F,dt),f=F.t-KLIV-SJUNK,topp=F.u/KG;v.v=0;v.vx=v.vz=0;const k=cl((f-topp-.1)/1.0,0,1),hp=d==1?.3:0;v.f.akt=f<0?null:f<topp+.1?'studs':k<1?null:'aka';if(f0<0&&f>=0)v.f.sn=null;v.f.volt=k>0&&k<1;v.f.volta?.(k>0&&k<1?TAU*2*(1-Math.pow(1-k,1.3)):0);w.ritaVan(v,dt,false,d!=1);v.f.g.scale.set(1.12*(1+hp*.5),1.12*(1-hp),1.12*(1+hp*.5));if(d<3)return true;
+   v.f.volt=false;v.f.volta?.(0);v.bilen=1;this.b[p.i].duns=1;sfx.land({g:.6});sfx.squash({g:.4});w.bst(b.x,b.y+.3,b.z,16,5,[[.95,.8,.6]],.4,0,2);w.visaBubbla(v,['bil','utrop'],2.2)}
+  const q=p.bil||VILA,s=Math.sin(b.h),c=Math.cos(b.h),mc=b.c.mc;v.bilen=1;v.x=b.x-s*(mc?.95:1.0);v.z=b.z-c*(mc?.95:1.0);v.y=b.y+(mc?.72:.78);v.h=b.h;v.v=0;v.vy=0;v.f.g.position.set(v.x,v.y,v.z);E.set(-q.pitch,b.h,(mc?q.lean:q.tilt)||0);v.f.g.rotation.copy(E);v.f.g.scale.setScalar(.92);if(q.snurr>0){/* vännen följer med bilen runt */const G=b.c.g;v.f.g.position.set(0,mc?.72:.78,mc?-.95:-1).applyQuaternion(G.quaternion).add(G.position);v.f.g.quaternion.copy(G.quaternion)}v.f.lut=-q.st*.6;v.f.akt=q.framme||q.boost>0||q.luft||q===VILA?'akajubel':'aka';v.f.gun.visible=false;v.f.quality?.(8);v.f.update(dt,0,false,false,0);v.f.gun.visible=false;return true}
  // figuren på den andra paddan: dess bil ritas där den är
  fjarr(p,dt){const b=this.b[p.i];if(!b)return false;if(!p.fs||!p.til){if(b.fj){/* inte kvar i bilen */}return false}if(!b.fj){b.fj={s:START,e:b.e,ve:0,v:FART,st:0,slip:0,pitch:0,tilt:0,nose:0,sq:.9,wheel:0,lean:0,whe:0,boost:0,bl:0,dl:0,vingel:0};b.c.g.visible=true;b.c.drv.visible=true;if(this.lage<2){this.lage=2;this.t=0;this.gomGele();if(this.kl)this.w.root.remove(this.kl)}}
   const q=b.fj,n=this.vag.near(p.x,p.z),a=n?this.vag.at(n.s):null;q.v=Math.hypot(p.vx,p.vz);q.st+=(cl(-ang(p.til.h-(a?a.h:p.til.h))*2.5,-1,1)-q.st)*mot(dt,6);q.luft=p.luft;p.f.g.visible=false;p.sh.visible=false;this.posera(b,q,dt,p.x,p.y,p.z,p.h,a?Math.atan2(this.vag.at(n.s+1.2).y-this.vag.at(n.s-1.2).y,2.4):0,p.char);b.x=p.x;b.y=p.y;b.z=p.z;b.h=p.h;if(n)p.s=this.w.led.L+n.s;return true}
@@ -244,14 +316,16 @@ export class Biljakt{
   c.position.copy(pos).add(C);if(v.sk>0){v.sk=Math.max(0,v.sk-dt*2.2);const a=v.sk*v.sk*.45,t=w.t;c.position.x+=Math.sin(t*61)*a;c.position.y+=Math.sin(t*47+1)*a*.8;c.position.z+=Math.cos(t*53)*a}c.lookAt(to.x+C.x,to.y+C.y,to.z+C.z);v.focus.set(C.x+p.x+Math.sin(yaw)*8,C.y+p.y,C.z+p.z+Math.cos(yaw)*8);v.y=p.y;v.my=p.y;v.fx=v.px=p.x;v.fz=v.pz=p.z}
  // ---------- varje steg ----------
  steg(dt,run){const w=this.w,vag=this.vag,D=this.D;if(!this.b.length&&w.sp)this.redo();if(!this.k)return;this.t+=dt;
-  if(this.lage==1){const o=this.kl;this.kk=Math.min(1,(this.kk||0)+(this.t>6.2||w.niva_?dt*2.2:0));this.kvq=(this.kvq||0)+(-(this.kq||0)*120-(this.kvq||0)*7)*dt;this.kq=(this.kq||0)+this.kvq*dt;const s=sm(0,1,this.kk)*(1+.05*Math.sin(w.t*5)),e=cl(this.kq,-.5,.6);o.scale.set(2.2*s*(1-e*.4),.8*s*(1+e),2.2*s*(1-e*.4));
-   if(run&&!w.blickar)for(const p of w.egna){if(p.bil||p.lyft)continue;const b=this.b[p.i];if(p.tillBil){if(!p.brand)this.borja(p)}else if(!p.brand&&this.kk>.6&&Math.hypot(p.x-this.kx,p.z-this.kz)<2.5)this.kasta(p)}}
+  if(this.kl){const o=this.kl;if(this.vaxer&&!this.kk){sfx.plop({g:.7,r:.7});sfx.boing({g:.5,r:.7});w.bst(this.kx,this.ky+.3,this.kz,26,6,[rgb(LILA,1.5),[1,1,1]],.3,0,6)}this.kk=Math.min(1,(this.kk||0)+(this.vaxer?dt*2.2:0));{const v=w.van[0];if(v&&!v.fard&&!v.bilen&&this.kk>.9&&!v.sprang&&!v.skutt){v.fard=this.bana(v,0,0,0);const b=this.b[w.egna[0].i],mc=b.c.mc;v.fard=this.bana(v,b.x-Math.sin(b.h),b.y+.72,b.z-Math.cos(b.h))}}this.kvq=(this.kvq||0)+(-(this.kq||0)*120-(this.kvq||0)*7)*dt;this.kq=(this.kq||0)+this.kvq*dt;const s=sm(0,1,this.kk)*(1+.05*Math.sin(w.t*5)),e=cl(this.kq,-.5,.6);o.scale.set(2.2*s*(1-e*.4),.8*s*(1+e),2.2*s*(1-e*.4));
+   if(run&&!w.blickar)for(const p of w.egna)if(!p.bil&&!p.lyft&&!p.brand&&!p.tillBil&&this.kk>.6&&Math.hypot(p.x-this.kx,p.z-this.kz)<2.5)this.kasta(p);
+   if(this.lage>1&&w.egna.every(p=>p.bil)){/* när den sista har lämnat pelaren städas den */w.root.remove(o);this.kl=null;this.gomGele()}}
+  for(const b of this.b)if(b.duns>0&&!b.p.bil){b.duns=Math.max(0,b.duns-dt*1.6);b.c.body.position.y=-.16*b.duns*Math.cos((1-b.duns)*16)}
   if(this.lage==2&&run){// kompisen har redan kört iväg: då flyger man till sin egen bil i en bubbla
-   for(const p of w.egna)if(!p.bil&&!p.lyft&&!p.brand&&!p.tillBil&&w.sp.some(o=>o!==p&&(o.bil?.lt>1.5||o.fs))){const b=this.b[p.i];p.lyft={t:.6,x:p.x,y:p.y,z:p.z,q:{x:b.x,y:b.y,z:b.z,s:w.led.L,yaw:b.h+Math.PI,tillBil:1}};sfx.bubble();say(p.char,'glad')}else if(!p.bil&&p.tillBil&&!p.brand)this.borja(p);
+   for(const p of w.egna)if(!p.bil&&!p.lyft&&!p.brand&&!p.tillBil&&w.sp.some(o=>o!==p&&(o.bil?.lt>4||o.fs))){const b=this.b[p.i];p.lyft={t:.6,x:p.x,y:p.y,z:p.z,q:{x:b.x,y:b.y,z:b.z,s:w.led.L,yaw:b.h+Math.PI,tillBil:1}};sfx.bubble();say(p.char,'glad')}else if(!p.bil&&p.tillBil&&!p.brand)this.borja(p);
    // alla framme: berättelsen går vidare
    const L=w.egna.filter(p=>p.bil);if(w.vard&&this.k.fast>2.2&&L.length&&L.every(p=>p.bil.framme)&&!this.klar){this.klar=1;w.hand_(w.led.d.hander.length-1)}}
   // före macken hör bilen och kungen till hoppskolan: där kör han sönder rampen
-  if(this.lage)this.kungen(dt,run);
+  if(this.lage)this.kungen(dt,run);if(this.lage>1)this.handelseSteg(dt);
   // gelén under bågen dallrar
   {this.bvq+=(-this.bq*60-this.bvq*4)*dt;this.bq+=this.bvq*dt;const e=cl(this.bq,-.4,.5),o=this.berg,b=this.bk??1/* kungen dricker upp den före striden */,bb=.35+.65*b;o.visible=b>.02;o.scale.set(6*(1-e*.3)*bb,3.3*(1+e)*(1+.02*Math.sin(w.t*2.2))*b,4.2*(1-e*.3)*bb)}
   // kungen flyger ur bilen och landar på gelén
@@ -266,4 +340,10 @@ export class Biljakt{
  // kungen som ett mål för den som siktar från bilen
  sikte(){const q=this.k;if(!(this.lage==2&&q&&!q.fast))return[];const m=this.malK||(this.malK={s:1.5,r:2.6,lage:'ga'});m.x=q.x;m.y=q.y+.4;m.z=q.z;return[m]}
  slapp_(){this.sken.bort();for(const p of this.w.egna)engine(p.i,null);others([])}}
-const upp_=(J,q)=>sm(J.vag.s2+80,J.vag.s3,q.s),LJUDK=()=>{sfx.mega({r:.5,g:.6})};
+/* det filmen 'bilarna' kan be om */
+export const BILVERB={
+ tutar:f=>{const w=f.w;sfx.tuta?.(3);w.visaBubbla(w.kung,['haha'],1.5,1.5);w.kung.garva?.();sfx.mega({r:.7,g:.35})},
+ // de egna bilarna skuttar till: de har väntat
+ vaknar:f=>{const w=f.w,J=w.biljakt;J.b.forEach((b,i)=>w.senare(.12+i*.25,()=>{b.duns=1;sfx.boost?.({g:.35});sfx.spark?.(1);w.bst(b.x-Math.sin(b.h)*1.4,b.y+.3,b.z-Math.cos(b.h)*1.4,16,4,[[.9,.88,.85],[1,1,1]],.4,0,-.5)}))},
+ uppvid:f=>f.w.biljakt.stallupp(),vaxer:f=>{f.w.biljakt.vaxer=1}};
+const vag_=(J,s)=>J.vag.at(s),upp_=(J,q)=>sm(J.vag.s2+80,J.vag.s3,q.s),LJUDK=()=>{sfx.mega({r:.5,g:.6})};

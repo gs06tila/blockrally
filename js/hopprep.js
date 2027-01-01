@@ -1,5 +1,6 @@
 // Striden på Röda kanjonen: hoppa rep under stenbågen.
 // Kungen har druckit upp sin studsgelé och studsar mitt på platån. Varje gång han landar rullar en ring av gelé ut över marken, och den hoppar man över.
+// Han stannar inte på ett ställe: ett rött märke visar var han tänker landa, och där ligger sedan en pöl av studsgelé ett tag. Den som står still får honom över sig oftare.
 // Ibland blåser han upp sig, lyser och låter i två toner: då kommer en hög ring som kräver dubbelhopp. Efter den ligger han platt och yr, och då tar snöbollarna dubbelt.
 // Slutet: han räcker fram pokalen, ingen tar den, och han åker till månen i raketen som har stått bakom bågen hela tiden.
 import * as THREE from 'three';
@@ -11,9 +12,9 @@ const sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},lp=(a,b,k)=>a+(b-a)
 /* Måtten. Ett hopp når 2,2 m och två 3,65 m: den låga ringen klarar man med ett hopp, den höga bara med två.
    RA är planen man håller sig på, SV så stor kungen blir av gelén */
 export const REP={x:3,z:495,RA:12.5,SV:2.7,LAG:[.9,.75],HOG:[2.6,2.3],LATT:[1.7,1.2]/* den höga ringen sjunker ihop framför den som har missat den två gånger */,RAKET:[13,460]};
-const UP=new THREE.Vector3(0,1,0),UNDAN=8.5,SEG=64,NP=6,RMAX=REP.RA+4.5,LILA='#b03cff';
+const UP=new THREE.Vector3(0,1,0),UNDAN=8.5,SEG=72,NP=6,MOS=3.1/* så nära blir man mosad */,POL=2.5,POLT=12/* pölens radie, och sekunder den ligger kvar */,STILL=2.8/* så länge får man stå still innan han kommer */,LILA='#b03cff';
 export class Hopprep{
- constructor(w,V){this.w=w;this.V=V;this.pa=0;this.ringar=[];this.lag=0;this.yrT=4;this.t=0;this.C={x:REP.x,z:REP.z};this.pokal={x:REP.x+2.88,y:0,z:REP.z+1.6,h:0}}
+ constructor(w,V){this.w=w;this.V=V;this.polar=[];this.pa=0;this.ringar=[];this.lag=0;this.yrT=4;this.t=0;this.C={x:REP.x,z:REP.z};this.pokal={x:REP.x+2.88,y:0,z:REP.z+1.6,h:0}}
  get y(){return this.w.biljakt.vag.H(REP.x,REP.z)}
  // ---------- det som står där från början: planen, raketen bakom bågen och månen på himlen ----------
  bygg(){const w=this.w,y=this.y;this.pokal.y=y;const M=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:.6,...o});
@@ -32,6 +33,8 @@ export class Hopprep{
   // månen: dit åker han. Den syns blek på himlen hela ön
   {const m=this.mane=new THREE.Mesh(new THREE.SphereGeometry(34,24,16),new THREE.MeshBasicMaterial({color:new THREE.Color(1.25,1.2,1.05),fog:false}));m.position.set(REP.x-150,y+330,REP.z-560);m.frustumCulled=false;w.root.add(m);
    const k=new THREE.Mesh(new THREE.SphereGeometry(34.3,24,16),new THREE.MeshBasicMaterial({color:new THREE.Color(.95,.9,.82),fog:false}));const p=k.geometry.attributes.position,ix=[];/* några kratrar: mörkare fläckar på framsidan */const kr=[[.3,.2,.34],[-.35,-.1,.26],[.05,-.45,.2],[-.1,.45,.16],[.55,-.25,.14]];const I=k.geometry.index.array;for(let i=0;i<I.length;i+=3){const a=I[i],x=p.getX(a)/34.3,yy=p.getY(a)/34.3,z=p.getZ(a)/34.3;if(z>.2&&kr.some(([cx,cy,r])=>Math.hypot(x-cx,yy-cy)<r))ix.push(I[i],I[i+1],I[i+2])}k.geometry.setIndex(ix);k.frustumCulled=false;m.add(k);m.lookAt(REP.x,y,REP.z)}
+  // pölarna
+  this.pm=Array.from({length:4},()=>{const o=new THREE.Mesh(this.V.klumpG,this.V.klumpM);o.visible=false;o.userData.ejMark=1;w.root.add(o);return o});
   // ringarna: fyra åt gången räcker
   this.rm=Array.from({length:4},()=>{const g=new THREE.BufferGeometry(),n=(SEG+1)*(NP+1),ix=[];g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(n*3),3));for(let j=0;j<SEG;j++)for(let i=0;i<NP;i++){const a=j*(NP+1)+i,b=a+NP+1;ix.push(a,b,a+1,a+1,b,b+1)}g.setIndex(ix);const o=new THREE.Mesh(g,this.ringM||(this.ringM=new THREE.MeshPhysicalMaterial({color:LILA,roughness:.12,clearcoat:1,emissive:LILA,emissiveIntensity:.5,envMapIntensity:1.5})));o.castShadow=true;o.frustumCulled=false;o.visible=false;o.position.set(REP.x,y+.04,REP.z);w.root.add(o);return o})}
  // ---------- in på planen: alla kliver ur bilarna, och bilarna ställs undan ----------
@@ -46,30 +49,40 @@ export class Hopprep{
  // ingen går utanför planen medan leken pågår
  inne(o,r){const dx=o.x-REP.x,dz=o.z-REP.z,d=Math.hypot(dx,dz),m=REP.RA-r;/* det som är kvar nere i kanjonen rör vi inte */if(d>m&&d<REP.RA+30){o.x=REP.x+dx/d*m;o.z=REP.z+dz/d*m}}
  // ---------- kungen (bara hos värden). Svarar true när den här filen bestämmer vad han gör ----------
- hopp(k,stor){const w=this.w;k.fx=k.x;k.fy=k.y;k.fz=k.z;k.tx=REP.x;k.tz=REP.z;k.ty=this.y;k.stor=stor;k.tt=stor?1.15:.5;k.hh=stor?8.5:1.7;k.vq=6;k.byt('hopp')}
+ hopp(k,stor,pa,hn=0){const w=this.w;k.fx=k.x;k.fy=k.y;k.fz=k.z;k.tx=k.x;k.tz=k.z;if(stor){k.tx=REP.x;k.tz=REP.z}else if(pa){/* dit spelaren är på väg, men aldrig utanför planen */const x=pa.x+(pa.vx||0)*.3-REP.x,z=pa.z+(pa.vz||0)*.3-REP.z,d=Math.hypot(x,z)||1,m=Math.min(1,(REP.RA-2.4)/d);k.tx=REP.x+x*m;k.tz=REP.z+z*m;pa.stT=this.t;sfx.boing({g:.7,r:.6});LJUD.ljud('stenton',{g:.5,r:1})}k.ty=this.y;k.stor=stor;k.mosa=!!pa;k.tt=stor?1.15:pa?1.3+.5*hn:.5;k.hh=stor?8.5:pa?7:1.7;k.vq=6;k.byt('hopp')}
  kung(k,dt,p){if(!this.pa)return false;const w=this.w,l=k.lage;if(l=='dod')return false;const kv=cl(k.hp/k.max,0,1),hn=Math.max(...w.sp.map(q=>q.borta?0:q.hn||0));
   if(this.drick){k.vand(p,dt);return true}
-  if(l=='hopp'){const n=cl(k.lt/k.tt,0,1),y0=k.y;k.x=lp(k.fx,k.tx,n);k.z=lp(k.fz,k.tz,n);k.y=lp(k.fy,k.ty,n)+Math.sin(n*Math.PI)*k.hh;k.vy=(k.y-y0)/Math.max(dt,.001);if(k.stor)w.ma.value.set(k.tx,k.tz,3.8,.35+.65*n);k.vand(p,dt);
-   if(n>=1){k.y=k.ty;k.n++;k.land();if(w.film)k.byt('skratt');else if(k.stor){/* yr en kort stund. Hoppar någon över den höga ringen blir han liggande mycket längre: se bra() */this.yrT=1.9+1.1*hn;this.forl=0;this.lag=0;k.byt('yr')}else{this.lag++;k.vila=lp(.3,.55,kv)+.4*hn;k.byt('vila')}}return true}
+  if(l=='hopp'){const n=cl(k.lt/k.tt,0,1),y0=k.y;k.x=lp(k.fx,k.tx,n);k.z=lp(k.fz,k.tz,n);k.y=lp(k.fy,k.ty,n)+Math.sin(n*Math.PI)*k.hh;k.vy=(k.y-y0)/Math.max(dt,.001);if(k.stor||k.mosa)w.ma.value.set(k.tx,k.tz,k.mosa?MOS:3.8,.35+.65*n);k.vand(p,dt);
+   if(n>=1){k.y=k.ty;k.n++;k.land();if(w.film)k.byt('skratt');else if(k.stor){/* yr en kort stund. Hoppar någon över den höga ringen blir han liggande mycket längre: se bra() */this.yrT=1.9+1.1*hn;this.kort=0;this.forl=0;this.lag=0;k.byt('yr')}else if(k.mosa&&!w.sp.some(q=>!q.borta&&Math.hypot(q.x-k.x,q.z-k.z)<MOS&&q.y-this.y<2.4)){/* alla hann undan: han satte sig fast i sin egen gelé och är yr en stund. Det är så man får in träffarna */this.lag++;this.yrT=2.1+.8*hn;this.kort=1;k.byt('yr');w.bst(k.x,k.y+k.s*1.7,k.z,16,7,[[1,.85,.2],[1,1,1]],.32,1,6)}else{/* den som stod still och blev mosad ger honom gelé tillbaka: från en och samma fläck går han inte att slå */const q=k.mosa&&this.pastill;if(q&&!q.borta&&Math.hypot(q.x-k.x,q.z-k.z)<MOS){k.hp=Math.min(k.max,k.hp+k.max*.18*(1-.8*(q.hn||0)));w.ui.kung(k.hp/k.max);k.vq=6;LJUD.ljud('klunk',{g:.8});w.bst(k.x,k.y+k.s,k.z,26,7,[rgb(LILA,1.5),rgb('#e59bff',1.3)],.4,0,-3)}this.lag++;k.vila=lp(.3,.55,kv)+.4*hn+(k.mosa?.35:0);k.byt('vila')}}return true}
   if(l=='skratt'){k.vand(p,dt);if(!w.film&&k.lt>.5){k.vila=1.0;k.byt('vila')}return true}
-  if(l=='yr'){if(k.lt>this.yrT){k.vila=.8;k.byt('vila')}return true}
+  if(l=='yr'){if(k.lt>this.yrT){k.vila=this.kort?.4:.8;if(!this.kort)this.jagat=0;this.kort=0;k.byt('vila')}return true}
   if(l=='arg'){k.vand(p,dt);if(k.lt>1.35+.5*hn)this.hopp(k,true);return true}
   k.vand(p,dt);if(l!='vila'&&l!='radd'){k.vila=.6;k.byt('vila')}k.vila-=dt;
-  if(k.vila<0){if(this.lag>=(kv>.5?3:2)){k.byt('arg');sfx.mega({r:.6,g:.5})}else this.hopp(k,false)}return true}
+  if(k.vila<0){if(this.lag>=(kv>.5?3:2)){k.byt('arg');sfx.mega({r:.6,g:.5})}else{/* först i varje omgång hoppar han på någon, och alltid på den som står och trampar på samma fläck */const L=w.sp.filter(q=>!q.borta&&!q.lyft),still=L.filter(q=>this.t-(q.stT??this.t)>STILL+2*(q.hn||0)).sort((a,b)=>a.stT-b.stT)[0],mal=still||(!this.jagat?L[this.tur=((this.tur||0)+1)%L.length]:null);if(mal)this.jagat=1;this.pastill=still;this.hopp(k,false,mal,hn)}}return true}
  // ---------- han har landat: en ring rullar ut. Körs på båda paddorna ----------
- landat(stor){const w=this.w,k=w.kung,kv=k.max?cl(k.hp/k.max,0,1):1,hn=Math.max(...w.sp.map(q=>q.borta?0:q.hn||0));if(!this.pa)return;
-  if(this.ringar.length>=4)this.ringar.shift();this.ringar.push({r:k.s*.85,v:(stor?lp(8.2,6.6,kv):lp(9.2,7.2,kv))*(1-.22*hn),stor,t:0,hit:new Set(),lugn:!!w.film});
-  if(stor){LJUD.ljud('stenton',{g:.9,r:.7});w.skaka(1)}}
+ landat(stor,mosa){const w=this.w,k=w.kung,kv=k.max?cl(k.hp/k.max,0,1):1,hn=Math.max(...w.sp.map(q=>q.borta?0:q.hn||0));if(!this.pa)return;
+  if(this.ringar.length>=4)this.ringar.shift();const cx=k.x,cz=k.z;this.ringar.push({x:cx,z:cz,max:Math.hypot(cx-REP.x,cz-REP.z)+REP.RA+2,r:k.s*.85,v:(stor?lp(8.2,6.6,kv):lp(9.2,7.2,kv))*(1-.22*hn),stor,t:0,hit:new Set(),lugn:!!w.film});
+  if(stor){LJUD.ljud('stenton',{g:.9,r:.7});w.skaka(1)}
+  if(mosa){w.skaka(.8);this.pol(cx,cz);if(w.lage=='boss'&&!w.film)for(const p of w.egna)if(!p.lyft&&!p.brand&&!p.borta&&Math.hypot(p.x-cx,p.z-cz)<MOS&&p.y-this.y<2.4)this.mosad(p,cx,cz)}}
+ // han landade på någon: man far iväg över planen och hinner inte skjuta på en stund
+ mosad(p,x,z){const w=this.w,hj=p.hj,a=this.utat(p,x,z),fri=p.inv>0||p.jatte>0;w.aj(p,x,z);p.hj=Math.min(hj+.03,1);/* det är lätt att flytta sig, så det räknas knappt som svårt */if(p.jatte>0)return;p.vx=a[0]*11;p.vz=a[1]*11;p.vy=7;p.y+=.05;p.luft=true;p.mk=0;if(fri)sfx.boing({g:.8});/* den som stod kvar på sin fläck är tillplattad längre */p.cd=Math.max(p.cd,2.8);p.vplatt+=9;p.rm=p.rm||0;p.mos=(p.mos||0)+1;w.kung?.garva()}
+ // bort från x, z. Den som står vid kanten skickas in mot mitten i stället
+ utat(p,x,z){let dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz);if(d<.3){dx=REP.x-x||.1;dz=REP.z-z;d=Math.hypot(dx,dz)||1}dx/=d;dz/=d;const ex=p.x+dx*4-REP.x,ez=p.z+dz*4-REP.z;if(Math.hypot(ex,ez)>REP.RA-.5){const cx=REP.x-x,cz=REP.z-z,c=Math.hypot(cx,cz)||1,s=(dx*cz-dz*cx)/c>0?1:-1;/* snett förbi pölen, in över planen */dx=cx/c*.6+cz/c*s*.8;dz=cz/c*.6-cx/c*s*.8}return[dx,dz]}
+ pol(x,z){if(this.polar.length>=4)this.polar.shift();const q=this.polar.filter(q=>q.t<POLT);if(q.length>2)q[0].t=POLT;this.polar.push({x,z,t:0,q:0,vq:6})}
+ polSteg(dt,egna){const w=this.w,y=this.y;this.polar=this.polar.filter(q=>{q.t+=dt;q.vq+=(-q.q*110-q.vq*6)*dt;q.q+=q.vq*dt;return q.t<POLT+.6});
+  this.pm.forEach((o,i)=>{const q=this.polar[i];o.visible=!!q;if(!q)return;const k=sm(0,.3,q.t)*(1-sm(POLT,POLT+.6,q.t)),e=cl(q.q,-.5,.6),s=POL*.92*k*(1-e*.25);q.k=k;o.position.set(q.x,y-.02,q.z);o.scale.set(s,.34*k*(1+e)*(1+.06*Math.sin(this.t*4+i*2)),s)});
+  for(const q of this.polar){if(q.k<.7)continue;for(const v of w.van){const dx=v.x-q.x,dz=v.z-q.z,d=Math.hypot(dx,dz)||.1;if(d<POL){v.x=q.x+dx/d*POL;v.z=q.z+dz/d*POL}}
+   for(const p of egna){if(p.luft||p.borta||p.lyft||p.brand||p.jatte>0||Math.hypot(p.x-q.x,p.z-q.z)>POL)continue;/* gelén kastar en åt sidan. Det kostar ingenting, men man kan inte stå där */const a=this.utat(p,q.x,q.z);p.vx=a[0]*8;p.vz=a[1]*8;p.vy=7.2;p.y+=.05;p.luft=true;p.mk=0;p.cd=Math.max(p.cd,.4);q.vq=-9;sfx.boing({g:.7,r:1.15});say(p.char,'glad',{g:.6});w.bst(p.x,p.y+.3,p.z,14,6,[rgb(LILA,1.4),[1,1,1]],.3,0,9)}}}
  // så hög är ringen åt det hållet (a) just nu. Den växer fram, sjunker ihop längst ut, och är lägre framför den som har det svårt
- hojd(q,a,syn){const H=q.stor?REP.HOG:REP.LAG,in_=sm(0,.22,q.t),ut=1-sm(RMAX-3.2,RMAX,q.r);let h=H[syn?0:1];if(q.stor)for(const p of this.w.egna)if((p.rm||0)>=2){const b=Math.atan2(p.x-REP.x,p.z-REP.z),k=1-sm(.5,1.0,Math.abs(ang(a-b)));h=lp(h,REP.LATT[syn?0:1],k)}return h*in_*ut}
- traff(p,q){const w=this.w,dx=p.x-REP.x,dz=p.z-REP.z,d=Math.hypot(dx,dz)||1;q.hit.add(p);
-  if(q.stor){p.rm=(p.rm||0)+1;const f=p.inv>0;w.aj(p,REP.x,REP.z);if(f)return;p.vx=dx/d*9;p.vz=dz/d*9;p.cd=Math.max(p.cd,1.3)}
+ hojd(q,a,syn){const H=q.stor?REP.HOG:REP.LAG,in_=sm(0,.22,q.t);let h=H[syn?0:1];if(q.stor)for(const p of this.w.egna)if((p.rm||0)>=2){const b=Math.atan2(p.x-q.x,p.z-q.z),k=1-sm(.5,1.0,Math.abs(ang(a-b)));h=lp(h,REP.LATT[syn?0:1],k)}return h*in_}
+ traff(p,q){const w=this.w,dx=p.x-q.x,dz=p.z-q.z,d=Math.hypot(dx,dz)||1;q.hit.add(p);
+  if(q.stor){p.rm=(p.rm||0)+1;const f=p.inv>0;w.aj(p,q.x,q.z);if(f)return;p.vx=dx/d*9;p.vz=dz/d*9;p.cd=Math.max(p.cd,1.3)}
   else{/* den låga kostar ingenting: man studsar bara bakåt */p.hj=Math.min(1,p.hj+.02);p.vx=dx/d*8.5;p.vz=dz/d*8.5;p.vy=6.2;p.y+=.05;p.luft=true;p.mk=0;p.stel=.2;p.kombo=0;p.kT=0;p.lm=(p.lm||0)+1;/* den som far iväg hinner inte skjuta på en stund */p.cd=Math.max(p.cd,.9);sfx.boing({g:.7,r:1.1});say(p.char,'aj');w.ui.skak?.(p.i,.5);w.bst(p.x,p.y+.6,p.z,14,6,[rgb(LILA,1.4),[1,1,1]],.3,0,9)}
   w.kung?.garva()}
  // någon klarade den höga ringen: han tappar hakan och blir liggande. Körs på båda paddorna, men bara värden bestämmer tiden
- bra(){const w=this.w,k=w.kung;if(this.forl||k.lage!='yr'&&w.vard)return;this.forl=1;if(w.vard)this.yrT+=3.0;k.vq=-4;for(let i=0;i<5;i++)w.stjarna(k.x+R()*2-1,k.y+k.s*1.5,k.z+R()*2-1,false,7);w.bst(k.x,k.y+k.s*1.7,k.z,24,8,[[1,.85,.2],[1,1,1]],.36,1,6);LJUD.ljud('k_va',{g:.8});w.ui.alla?.('NU!','hit')}
+ bra(){const w=this.w,k=w.kung;if(this.forl||(k.lage!='yr'||this.kort)&&w.vard)return;this.forl=1;if(w.vard)this.yrT+=3.0;k.vq=-4;for(let i=0;i<5;i++)w.stjarna(k.x+R()*2-1,k.y+k.s*1.5,k.z+R()*2-1,false,7);w.bst(k.x,k.y+k.s*1.7,k.z,24,8,[[1,.85,.2],[1,1,1]],.36,1,6);LJUD.ljud('k_va',{g:.8});w.ui.alla?.('NU!','hit')}
  // hoppknappen visar tryck, tryck när den höga ringen är på väg, tills man har klarat den ett par gånger
- tips(p){const k=this.w.kung;if(this.w.lage!='boss'||(p.rk||0)>=2&&!(p.rm>0))return 0;const d=Math.hypot(p.x-REP.x,p.z-REP.z),pa=k.lage=='arg'||k.lage=='hopp'&&k.stor||this.ringar.some(q=>q.stor&&q.r<d+.5&&!q.hit.has(p));return!pa?0:p.luft&&!p.dub&&p.upp?2:1}
+ tips(p){const k=this.w.kung;if(this.w.lage!='boss'||(p.rk||0)>=2&&!(p.rm>0))return 0;const pa=k.lage=='arg'||k.lage=='hopp'&&k.stor||this.ringar.some(q=>q.stor&&q.r<Math.hypot(p.x-q.x,p.z-q.z)+.5&&!q.hit.has(p));return!pa?0:p.luft&&!p.dub&&p.upp?2:1}
  // ---------- varje steg ----------
  steg(dt,run){const w=this.w,k=w.kung,J=w.biljakt,y=this.y;this.t+=dt;if(this.rk)this.raketSteg(dt);if(!this.pa)return;
   // han dricker upp gelén han sitter på, och sjunker ner med den
@@ -78,18 +91,19 @@ export class Hopprep{
   {const a=k.lage=='arg'&&w.lage=='boss'?1:0;this.puff=(this.puff||0)+(a-(this.puff||0))*Math.min(1,dt*(a?3:9));if(a){const f=k.lt-dt,u=k.lt;for(const[t,r]of[[.12,.8],[.55,1.2]])if(f<t&&u>=t){LJUD.ljud('stenton',{g:.9,r});k.vq=5;w.bst(k.x,k.y+k.s*1.6,k.z,16,7,[rgb(LILA,1.8),[1,1,1]],.34,0,6)}k.fl=Math.max(k.fl,.35+.3*Math.sin(k.lt*22))}k.rs=1+.16*this.puff}
   // ringarna
   const egna=w.lage=='boss'&&run&&!w.film&&!w.blickar?w.egna:[];
-  this.ringar=this.ringar.filter(q=>{q.t+=dt;q.r+=q.v*dt;if(q.r>=RMAX)return false;
-   for(const p of egna){if(q.lugn||q.hit.has(p)||p.borta||p.lyft||p.brand||p.jatte>0)continue;const d=Math.hypot(p.x-REP.x,p.z-REP.z);if(Math.abs(d-q.r)<.45){if(p.y-y<this.hojd(q,Math.atan2(p.x-REP.x,p.z-REP.z),false))this.traff(p,q)}else if(d<q.r-.45&&!q.hit.has(p)){q.hit.add(p);if(q.stor){p.rk=(p.rk||0)+1;p.rm=0;sfx.star?.(6);say(p.char,'glad');this.bra();if(!w.vard&&w.N)w.N.send({t:'g',e:'repk'})}p.hj=Math.max(0,p.hj-(q.stor?.03:.008))}}
+  this.ringar=this.ringar.filter(q=>{q.t+=dt;q.r+=q.v*dt;if(q.r>=q.max)return false;
+   for(const p of egna){if(q.lugn||q.hit.has(p)||p.borta||p.lyft||p.brand||p.jatte>0)continue;const d=Math.hypot(p.x-q.x,p.z-q.z);if(Math.abs(d-q.r)<.45){if(p.y-y<this.hojd(q,Math.atan2(p.x-q.x,p.z-q.z),false))this.traff(p,q)}else if(d<q.r-.45&&!q.hit.has(p)){q.hit.add(p);if(q.stor){p.rk=(p.rk||0)+1;p.rm=0;sfx.star?.(6);say(p.char,'glad');this.bra();if(!w.vard&&w.N)w.N.send({t:'g',e:'repk'})}p.hj=Math.max(0,p.hj-(q.stor?.03:.008))}}
    return true});
-  this.rm.forEach((o,i)=>{const q=this.ringar[i];o.visible=!!q;if(!q)return;const P=o.geometry.attributes.position,N=o.geometry.attributes.normal,W=q.stor?.62:.46;let n=0;
-   for(let j=0;j<=SEG;j++){const a=j/SEG*TAU,s=Math.sin(a),c=Math.cos(a),h=this.hojd(q,a,true)*(1+.07*Math.sin(a*6+this.t*9+i));for(let u=0;u<=NP;u++){const b=u/NP*Math.PI,px=Math.cos(b)*W,py=Math.sin(b);P.setXYZ(n,s*(q.r+px),py*h,c*(q.r+px));N.setXYZ(n,s*Math.cos(b),py,c*Math.cos(b));n++}}P.needsUpdate=N.needsUpdate=true;
-   if(R()<dt*30){const a=R()*TAU;w.P.add(w.C.x+REP.x+Math.sin(a)*q.r,w.C.y+y+.2,w.C.z+REP.z+Math.cos(a)*q.r,Math.sin(a)*2,2+R()*2,Math.cos(a)*2,.5,.3,...rgb(LILA,1.5),1,0,8)}});
+  this.polSteg(dt,egna);for(const p of w.sp)if(p.ax==null||w.film||Math.hypot(p.x-p.ax,p.z-p.az)>2.6){p.ax=p.x;p.az=p.z;p.stT=this.t}
+  this.rm.forEach((o,i)=>{const q=this.ringar[i];o.visible=!!q;if(!q)return;o.position.x=q.x;o.position.z=q.z;const ox=q.x-REP.x,oz=q.z-REP.z;const P=o.geometry.attributes.position,N=o.geometry.attributes.normal,W=q.stor?.62:.46;let n=0;
+   for(let j=0;j<=SEG;j++){const a=j/SEG*TAU,s=Math.sin(a),c=Math.cos(a),/* ringen sjunker ihop där planen tar slut */ut=1-sm(REP.RA-.1,REP.RA+1.7,Math.hypot(ox+s*q.r,oz+c*q.r)),h=this.hojd(q,a,true)*(1+.07*Math.sin(a*6+this.t*9+i))*ut-(ut<.02?.3:0);for(let u=0;u<=NP;u++){const b=u/NP*Math.PI,px=Math.cos(b)*W,py=Math.sin(b);P.setXYZ(n,s*(q.r+px),py*h,c*(q.r+px));N.setXYZ(n,s*Math.cos(b),py,c*Math.cos(b));n++}}P.needsUpdate=N.needsUpdate=true;
+   if(R()<dt*30){const a=R()*TAU;if(Math.hypot(ox+Math.sin(a)*q.r,oz+Math.cos(a)*q.r)<REP.RA+.5)w.P.add(w.C.x+q.x+Math.sin(a)*q.r,w.C.y+y+.2,w.C.z+q.z+Math.cos(a)*q.r,Math.sin(a)*2,2+R()*2,Math.cos(a)*2,.5,.3,...rgb(LILA,1.5),1,0,8)}});
   // ingen får stå inne i kungen
-  if(w.lage=='boss'&&!w.film&&!['dod','borta','tron'].includes(k.lage)){const ut=(q,r)=>{const dx=q.x-k.x,dz=q.z-k.z,d=Math.hypot(dx,dz)||.01,m=k.r+r;if(d>=m||q.y>k.y+3.6)return;const e=Math.min(m-d,14*dt),a=d<.3?k.h+(q.i||0):Math.atan2(dx,dz);q.x+=Math.sin(a)*e;q.z+=Math.cos(a)*e};for(const v of w.van)ut(v,.6);for(const p of w.egna)if(!p.lyft&&!p.brand)ut(p,.5)}
+  if(w.lage=='boss'&&!w.film&&!['dod','borta','tron'].includes(k.lage)){const ut=(q,r)=>{const dx=q.x-k.x,dz=q.z-k.z,d=Math.hypot(dx,dz)||.01,m=k.r+r;if(d>=m||q.y>k.y+3.6||k.y>q.y+1.9/* han är i luften ovanför */)return;const e=Math.min(m-d,14*dt),a=d<.3?k.h+(q.i||0):Math.atan2(dx,dz);q.x+=Math.sin(a)*e;q.z+=Math.cos(a)*e};for(const v of w.van)ut(v,.6);for(const p of w.egna)if(!p.lyft&&!p.brand)ut(p,.5)}
   if(this.slutT!=null)this.efter(dt)}
  // ---------- slutet ----------
  // kungen är liten och står mitt på planen. Barnen och vännen ställs framför honom
- stallupp(){const w=this.w,k=w.kung,q=k.flyr,y=this.y;this.slutT=0;this.ror=[];w.gard={x:REP.x,y,z:REP.z};if(q){q.x=REP.x;q.z=REP.z;q.y=y;q.rep=1}k.h=0;this.ringar=[];
+ stallupp(){const w=this.w,k=w.kung,q=k.flyr,y=this.y;this.slutT=0;this.ror=[];w.gard={x:REP.x,y,z:REP.z};if(q){q.x=REP.x;q.z=REP.z;q.y=y;q.rep=1;/* nästa bild räknas ut direkt, innan kungen har hunnit ritas på sin nya plats */k.o.position.set(q.x,q.y,q.z)}k.h=0;this.ringar=[];this.polar=[];
   w.egna.forEach((p,i)=>{p.x=REP.x+(p.i?1.5:-1.5)*(w.sp.length>1?1:.6);p.z=REP.z+4.6+(p.i?.4:0);p.y=y;p.vx=p.vz=p.vy=0;p.luft=false;p.h=p.h0=Math.PI;p.brand=null});
   const v=w.van[0];if(v){v.x=REP.x+3.1;v.z=REP.z+4.3;v.y=y;v.h=Math.PI-.3;v.v=0;v.vy=0;v.skutt=null}}
  // i sista bilden står vännen kvar på sin plats vid pokalen (annars går den och ställer sig bredvid spelaren)
@@ -122,7 +136,7 @@ export const REPVERB={
  dricker:f=>{const w=f.w,r=w.rep,k=w.kung;r.drick=1;k.sval(REP.SV,2.3);LJUD.ljud('klunk',{g:.9})},
  // ett stort hopp in till mitten av planen
  kliv:f=>{const w=f.w,r=w.rep,k=w.kung;r.drick=0;w.biljakt.bk=0;k.vx=null;k.s=REP.SV;k.liten=0;k.fx=k.x;k.fy=k.y;k.fz=k.z;k.tx=REP.x;k.tz=REP.z;k.ty=r.y;k.stor=false;k.tt=1.3;k.hh=9;k.vq=7;k.byt('hopp');sfx.boing({g:.8,r:.7})},
- stallupp:f=>f.w.rep.stallupp(),
+ stada:f=>{const r=f.w.rep;r.ringar=[];r.polar=[]},stallupp:f=>f.w.rep.stallupp(),
  // han räcker fram pokalen utan att titta upp
  racker:f=>{const r=f.w.rep,k=f.w.kung;k.u.fig.spela('racker',{om:1,mjuk:.3});r.pokalTill([1.1,.03,1.9],.9,.12,.4)},
  // vännen kliver fram och skjuter pokalen åt sidan
