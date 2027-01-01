@@ -173,7 +173,7 @@ class Svampar{
 /* Ökenmössen visar hur man kommer upp: hopp, och hopp igen. De står vid sidan av vägen vid varje avsats och hoppar upp och ner hela tiden.
    Alla möss är en enda form som ritas flera gånger */
 class Moss{
- constructor(w,V){this.w=w;const g=kanjonForm('mus');this.l=[];V.avsatser.forEach((a,k)=>{const n=k?1:3;for(let j=0;j<n;j++){const e=(j==1?-1:1)*(a.w-2.7-(j==2?1.8:0))*(k%2?-1:1);this.l.push({a,e,f:j*1.25+k*.7,pip:0,inf:[0,0,0,0]})}});
+ constructor(w,V){this.w=w;const g=kanjonForm('mus');this.l=[];V.avsatser.forEach((a,k)=>{const n=k?1:3;for(let j=0;j<n;j++){const e=(j==1?-1:1)*Math.max(k?0:3.15/* fri från kungens ramp */,a.w-2.7-(j==2?1.8:0))*(k%2?-1:1);this.l.push({a,e,f:j*1.25+k*.7,pip:0,inf:[0,0,0,0]})}});
   this.m=new THREE.InstancedMesh(g,musMat(),this.l.length);this.m.castShadow=this.m.receiveShadow=true;this.m.frustumCulled=false;w.root.add(this.m);this.D=new THREE.Object3D();this.V3=new THREE.Vector3();this.O={morphTargetInfluences:null};this.steg(0,false)}
  /* Ställningarna är gjorda i Blender: huk (satsar), spann (sträcker ut sig), boll (slår volt) och vink. Musen glider mellan dem, öron och svans följer med */
  steg(dt,run){const w=this.w,D=this.D,T=4.2;let n=0;this.l.forEach(q=>{const a=q.a,b=a.b,t=(w.t+q.f)%T,pos=(u,e)=>({x:a.x+b.dx*u+b.dz*e,z:a.z+b.dz*u-b.dx*e});let u=-1.7,y=b.fot,rx=0,h=a.h,sq=0;const P=[0,0,0,0];
