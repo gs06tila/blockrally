@@ -237,7 +237,7 @@ class Kungsbil{
   if(k&&this.lage!='borta'){const q=this.sits(),bak=this.lage=='kasta'?1:this.lage=='tuta2'?1-mj((this.t-.25)/.4):0;k.x=q.x;k.y=q.y;k.z=q.z;k.tronH=k.h=this.h+Math.PI*bak+(bak?.25*Math.sin(w.t*.8):0)}}
  steg(dt,run){const w=this.w,k=w.kung,g=this.k.g,a=this.a;if(this.lage=='borta')return;this.t+=dt;if(this.fas2){this.steg2(dt,run);return}
   if(!this.liten&&k){this.liten=1;k.s=.8;k.liten=1}
-  if(this.lage=='tuta'&&this.t>1.5){this.lage='kor';this.t=0;sfx.boost?.({g:.5})}
+  if(this.lage=='tuta'&&this.t>1.5){this.lage='kor';w.hinder=w.hinder.filter(h=>h!==w.bilHin);this.t=0;sfx.boost?.({g:.5})}
   if(this.lage=='kor'){this.v=Math.min(15,this.v+dt*13);this.s+=this.v*dt;const y=this.hojd(this.s),f=this.hojd(this.s+2);this.vy=(this.vy||0)-34*dt;this.y+=this.vy*dt;if(this.y<=y){this.y=y;this.vy=Math.max(0,this.vy)}this.nos+=(cl(Math.atan2(this.y-f,2),-.5,.6)-this.nos)*Math.min(1,dt*8);this.stall();for(const h of this.k.wheels||[])h.rotation.x+=this.v*dt/.8;
    const s=Math.sin(this.h),c=Math.cos(this.h);for(const e of[-1,1])if(R()<.8)w.P.add(w.C.x+g.position.x-s*2.6+c*e*1.5,w.C.y+g.position.y+.3,w.C.z+g.position.z-c*2.6-s*e*1.5,R()-.5,1+R(),R()-.5,.8,.5+R()*.4,.86,.62,.44,.5,0,-.5);
    // kameran följer bilen upp på avsatsen och stannar sedan kvar vid rampen som rasar
@@ -291,5 +291,5 @@ export function byggKanjon(st){new Kanjonvag(st);const{M,root,led,jm}=st,D=led.d
  // två palmer där man kommer i land
  {const T={};for(const[x,z,s,n]of[[-9.2,5,.8,'palm1'],[9.6,9,.7,'palm2']])(T[n]||(T[n]=[])).push({x,y:led.mark(x,z).mark-.2,z,s});for(const n in T)inst(st,M.make(n).children,T[n]);for(const[x,z]of[[-9.2,5],[9.6,9]])st.trad.push({x,z,l:1.2})}
  // kungen sitter i sin bil
- {const p=led.at(BILS);st.tron={x:p.x-Math.sin(p.h)*.55,y:led.H(p.x,p.z)+1.22,z:p.z-Math.cos(p.h)*.55};st.hinder.push({x:p.x,z:p.z,y:led.H(p.x,p.z),r:2.6,h:3,bil:1})}
+ {const p=led.at(BILS);st.tron={x:p.x-Math.sin(p.h)*.55,y:led.H(p.x,p.z)+1.22,z:p.z-Math.cos(p.h)*.55};st.bilHin={x:p.x,z:p.z,y:led.H(p.x,p.z),r:2.6,h:3,bil:1};st.hinder.push(st.bilHin)/* borta så fort han kör */}
  st.biljakt.bygg(sten);st.rep.bygg();st.vag.befolka();byggDelat(st)}
