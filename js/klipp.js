@@ -145,7 +145,7 @@ export const KLIPP={
  hopparep:{bilder:[
   {T:3.1,vid:'kung',mot:'gard',fran:[3.4,-1.5,12],till:[2.4,-1.0,10],se:[0,2.4,0],se2:[0,1.6,0],blick:1,fov:50,hand:1,gor:[[.15,'dricker'],[.3,'bubbla','kung',['pokal','utrop'],2.2,1.7],[.5,'text','Pokalen är min! Ni får den aldrig!'],[.2,'ljud','mega',{r:.6}]]},
   {T:2.5,vid:'gard',mot:'jag',fran:[7,1.4,13],till:[6,1.8,11.5],se:[0,7,-6],se2:[0,3.0,0],fov:60,gor:[[0,'text',''],[0,'kliv'],[1.3,'skaka',1.3]]},
-  {T:1.9,vid:'jag',mot:'gard',fran:[-3.4,2.4,-5.2],till:[-3.0,2.6,-5.8],se:[0,1.3,4],fov:58,gor:[[.3,'jubla'],[.1,'text','Hoppa över ringarna!']]}]},
+  {T:2.5,vid:'jag',mot:'gard',fran:[-4.6,1.9,-3.6],till:[-4.2,2.1,-4.2],se:[0,1.2,2.2],fov:56,gor:[[0,'overringen'],[.1,'text','Hoppa över ringarna!']]}]},
  // slutet: han räcker fram pokalen, ingen tar den, och han åker till månen
  tadenda:{alltid:1,bilder:[
   {T:4.75,vid:'kung',mot:'jag',fran:[1.8,2.0,9.6],till:[.9,1.25,5.8],se:[0,3.2,0],se2:[0,1.15,0],fov:50,fov2:46,hand:1,gor:[[0,'stada'],[1.65,'skaka',1.4],/* sist i bilden, så att nästa bild räknas från där alla står */[9,'stallupp']]},
@@ -160,6 +160,6 @@ export const KLIPP={
   // han vänder och springer till raketen bakom bågen
   {T:3.3,vid:'gard',fran:[9,3.2,9],till:[10,4.2,6],se:[0,1.2,-8],se2:[6,2.5,-28],fov:56,gor:[[0,'text',''],[.05,'springer'],[.1,'stick','flyr']]},
   {T:3.4,vid:'raket',h:0,fran:[-9,1.2,-9],till:[-8,1.0,-8],se:[0,4.5,0],se2:[0,6,0],blick:1,fov:58,hand:1,gor:[[0,'lyfter'],[.9,'skaka',1.6]]},
-  {T:5.3,vid:'gard',fran:[3,1.2,-33],till:[2.4,1.2,-32],fov:62,sikta:(w,k)=>{const r=w.rep.rk,m=w.rep.mane.position,n=.3+.62*k,x=r.t<0?m.x:r.x,y=r.t<0?m.y:r.y,z=r.t<0?m.z:r.z;return[x+(m.x-x)*n,y+(m.y-y)*n,z+(m.z-z)*n]},gor:[[.2,'text','Han åker till månen!'],[0,'tittarupp']]},
+  {T:5.3,vid:'gard',fran:[3,1.2,-33],till:[2.4,1.2,-32],fov:62,sikta:(w,k)=>{const r=w.rep.rk,m=w.rep.mane.position,n=.3+.62*k,x=r.t<0?m.x:r.x,y=r.t<0?m.y:r.y,z=r.t<0?m.z:r.z;return[x+(m.x-x)*n,y+(m.y-y)*n,z+(m.z-z)*n]},gor:[[0,'musik','manen',{vid:'nu'}],[.2,'text','Han åker till månen!'],[0,'tittarupp']]},
   // pokalen står kvar i sanden, och ingen tittar på den
   {T:5.6,vid:'pokal',h:Math.PI,fran:[0,.7,3.0],till:[0,.95,3.7],se:[0,1.25,-3],se2:[0,1.5,-3],fov:50,gor:[[0,'text',''],[0,'runtpokalen'],[.6,'bubbla','jag',['kung','mane'],3.2,1.05],[1.0,'text','Då åker vi efter. Och den här gången bjuder vi honom på riktigt!'],[4.2,'stick','modig'],[5.5,'text','']]}]}};

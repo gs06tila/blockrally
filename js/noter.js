@@ -42,7 +42,7 @@ export const STAMMOR={
  van:['flojt',.62,0,'mel'],van2:['klar',.42,.25,'mel'],spel:['spel',.60,-.1,'mel'],eko:['celesta',.26,.35,'mel'],klock:['klock',.24,.3,'mel'],
  uke:['uke',.34,-.3,'grund'],bas:['bas',.72,0,'grund'],strak:['strak',.24,.15,'grund'],marimba:['marimba',.40,.3,'grund'],pizz:['pizz',.42,-.2,'grund'],harpa:['harpa',.42,-.35,'grund'],kor:['kor',.26,0,'grund'],
  darr:['darr',.44,-.1,'fara'],hot:['pizz',.50,.1,'fara'],puka:['puka',.55,0,'fara'],jakt:['pizz',.42,.2,'jakt'],jaktbrass:['brass',.34,-.1,'jakt'],
- fagott:['fagott',.66,.2,'kung'],tuba:['tuba',.55,0,'kung'],
+ glad:['klock',.34,.3,'glad'],glad2:['visslare',.50,-.15,'glad'],fagott:['fagott',.66,.2,'kung'],tuba:['tuba',.55,0,'kung'],
  brass:['brass',.46,.1,'kung'],trombon:['trombon',.46,-.25,'kung'],horn:['horn',.42,.3,'grund'],trumpet:['trumpet',.36,.2,'kung']};
 export const TRUMMOR={kick:[.60,0],virvel:[.42,.05],kant:[.36,.15],klapp:[.40,-.1],hatt:[.18,.3],oppen:[.18,.3],tamb:[.24,-.3],skaka:[.22,.4],triangel:[.16,-.4],block:[.30,.35],block2:[.30,-.35],tom1:[.55,.3],tom2:[.60,0],tom3:[.70,-.3],cymbal:[.38,.1],conga:[.38,.3],conga2:[.42,.15]};
 const RYTM={};const slag=(T,d,m,v=1,lager)=>{const l=RYTM[m]||(RYTM[m]=[...m].flatMap((c,i)=>c=='.'?[]:[[i/4,c=='x'?1:c=='o'?.62:.34]]));for(const[b,s]of l)T.t(d,b,v*s,lager)};
@@ -132,6 +132,55 @@ function heja(n,T){T.bpm=126;slag(T,'klapp','x...x...x.x.x...',1.25);slag(T,'tom
 function kalas(n,T){const tk=n%8,A=b=>vid(KDURC,tk,b);T.bpm=104;for(const[b,m,l]of KDUR[tk]){T.n('spel',b,m+24,l,.95);T.n('van',b,m+24,l*.85,n?.75:.5,n?'dragspel':'klar');if(n>1)T.n('klock',b,m+24,l,.7)}
  for(const h of KDURC[tk].includes(':')?[0,2]:[0])for(const m of lagg(A(h),55,3))T.n('strak',h,m,KDURC[tk].includes(':')?2:4,.8);for(let b=0;b<4;b++){const r=inom(A(b).r+36,33,45);T.n('bas',b,b%2?inom(r+7,33,48):r,.5,.75);if(n)lagg(A(b),60,3).forEach(m=>T.n('uke',b+.5,m,.3,.8))}
  slag(T,'triangel','x...x...x...x...',.5);if(n){slag(T,'tamb','..x...x...x...x.',.6);slag(T,'klapp','....x.......x...',.6)}}
+// ---------- röda kanjonen ----------
+// Öknens eget tema: en visslare som ropar över kanjonen, och ekot som svarar från andra sidan
+const KANJ=[[[0,69,.5],[.5,76,.5],[1,76,2],[3,74,.5],[3.5,72,.5]],[[0,74,2.5]],[[0,69,.5],[.5,76,.5],[1,76,1.5],[2.5,77,.5],[3,76,.5],[3.5,74,.5]],[[0,72,2.5]],
+ [[0,72,.5],[.5,77,.5],[1,81,1.5],[2.5,79,.5],[3,77,1]],[[0,79,1],[1,76,1],[2,72,2]],[[0,74,.5],[.5,77,.5],[1,76,.5],[1.5,74,.5],[2,71,1],[3,74,1]],[[0,69,2.5]]],KANJC=['Am','G','Am','C','F','C','Dm:G','Am'];
+// vandringen genom kanjonen: hovar mot sten, en gungande gitarrhand och visslaren. Rasten är två hopp, det ena högre än det andra, precis som man måste hoppa
+function kanjon(n,T){const L=T.lage,varv=n/20|0,k=n%20,del=k<8?0:k<16?1:2,tk=k%8,far=L.fara>.5,kung=L.kung>.5,van=L.van||[],C=del==0?KANJC:del==1?VAN_AC:['F','G','F','G'];T.bpm=110+(far?6:0);
+ const A=b=>{const q=vid(C,tk,b);if(kung&&del==2&&tk<2)return ackord('Cm');return far&&del?ackord(MOLL[q.s]||q.s):q},mo=(m,a)=>far&&del?moll(m,a):m,a0=A(0),tva=C[tk].includes(':');
+ if(!del){for(const[b,m,l]of KANJ[tk])T.n('van',b,m,l*.95,1,'visslare');/* ekot */if(tk%4==1||tk%4==3){const e=KANJ[tk][0][1];[[2.5,0],[3,-5],[3.5,0]].forEach(([b,d],i)=>T.n('eko',b,e+d+12,1,1.1-.2*i))}if(varv%2)for(const[b,m,l]of KANJ[tk])if(l>=.5)T.n('van2',b,under(m,A(b)),l*.9,.8)}
+ if(del==1)for(const[b,m,l]of VAN_A[tk]){if(van.length)vanton(T,van[varv%van.length],b,mo(m,A(b)),l*.92,.85);else T.n('van',b,mo(m,A(b)),l*.9,.85,'klar');if(l>=.5)T.n('marimba',b,mo(m,A(b))+12,l*.6,.5)}
+ if(del==2){const r=a0.r+60;for(const[b,d]of tk%2?[[0,7],[.5,12],[2,7],[2.5,12]]:[[0,0],[.5,7]]){T.n('pizz',b,r+d,.25,1.1);T.n('spel',b,r+d+12,.4,.6)}T.n('eko',tk%2?3.5:1.5,r+(tk%2?24:19),1.2,1)}
+ // gitarrhanden: basen går, ackordet svarar med ett ner-upp
+ for(const b of[1,3]){const q=lagg(A(b),57,4);q.forEach((m,i)=>T.n('uke',b+i*.016,m,.4,.85));q.slice(1).reverse().forEach((m,i)=>T.n('uke',b+.5+i*.014,m,.3,.5))}
+ const r=inom(a0.r+36,31,45),r2=tva?inom(A(2).r+36,31,45):inom(r+7,31,47);T.n('bas',0,r,.9,.95);T.n('bas',2,r2,.8,.8);if(tk%2)T.n('bas',3.5,inom(r2+2,31,47),.4,.5);
+ for(const h of tva?[0,2]:[0])for(const m of lagg(A(h),52,3))T.n('strak',h,m,tva?2:4,del==2?.75:.5);T.n('harpa',0,a0.r+48,2,.5);
+ slag(T,'block','x...o...x...o...',.55,'ror');slag(T,'block2','..x...o...x...oo',.5,'ror');slag(T,'skaka','x-o-x-o-x-o-x-o-',.6,'ror');slag(T,'kick','x.......x.......',.55,'ror');slag(T,'conga','....x..o....x.o.',.6,'ror');if(del==1)slag(T,'tamb','....x.......x...',.6,'ror');if(k==7||k==15)slag(T,'conga2','........x.xxx.x.',.7,'ror');
+ const h=inom(a0.r+36,41,52);for(let i=0;i<16;i++)if(i%4!=1)T.n('hot',i/4,h+(i%8==6?7:0),.2,i%4?.5:.9);T.n('darr',0,h+12,4,.8);T.n('puka',0,inom(h,38,49),1,.7);
+ if(kung&&(del==2&&tk<2||!del&&tk%4==0))KUNG[tk%4].forEach(([b,m,l])=>T.n('fagott',b,m+(del?0:-3),l*.6,.85))}
+/* Biljakten. Allt den behöver veta är läget, aldrig var på vägen man är: L.start = bilarna väntar (trummor som laddar), L.akt 0–2 = hur långt jakten har gått,
+   och lagret jakt = han gasar eller är nära. Varje akt går fortare och en ton högre */
+function biljakt(n,T){const L=T.lage,akt=Math.min(2,L.akt||0),ga=(R,v)=>{slag(T,'virvel',R,v)};T.bpm=[146,152,158][akt];
+ if(L.start){T.bpm=146;T.ton=0;L.n0=n+1;const u=Math.min(3,n%4);for(let i=0;i<8;i++)T.n('bas',i/2,i%4==3?43:36,.35,i%2?.5:.8);ga('x-oxx-oxx-oxx-ox',.30+.07*u);slag(T,'kick','x...x...x...x...',.8);for(let i=0;i<8;i++)if(i%4!=1)T.n('hot',i/2,48+(i%4==3?7:0),.2,.5);slag(T,'klapp','....x.......x...',.5);for(let b=0;b<4;b++)for(const m of lagg(ackord(n%4==3?'G':'C'),60,3)){T.n('uke',b+.5,m,.2,.8);T.n('uke',b+.75,m,.2,.5)}if(n%4==3)lagg(ackord('G'),55,4).forEach((m,i)=>T.n('uke',2+i*.25,m,.4,1));return}
+ const k=(n-(L.n0||0))%24,del=k>>3,tk=k%8,C=del==1?KUNGC:del?KANJC:VAN_AC,A=b=>vid(C,tk,b),a0=A(0),tva=C[tk].includes(':'),c=(L.van||[])[0]??6;T.ton=[0,2,4][akt];
+ // ni: vännernas tema, och den som sitter bak i bilen spelar det
+ if(!del)for(const[b,m,l]of VAN_A[tk]){vanton(T,c,b,m,l*.9,1);if(l>=.5)T.n('horn',b,inom(under(m,A(b)),52,69),l*.85,.75)}
+ // han: retsam och på språng
+ if(del==1){KUNG[tk].forEach(([b,m,l])=>{T.n('tuba',b,inom(m-12,36,53),l*.6,.9);T.n('fagott',b,m,l*.6,.9);T.n('hot',b,m+24,.2,.55);if(akt)T.n('brass',b,m+12,l*.6,.6)});if(tk%4==3)[[3,72],[3.25,71],[3.5,70],[3.75,69]].forEach(([b,m])=>T.n('pizz',b,m,.2,.9))}
+ // vidderna: visslaren högt över allt
+ if(del==2){for(const[b,m,l]of KANJ[tk]){T.n('van',b,m,l*.95,1.15,'visslare');T.n('van2',b,m-12,l*.9,1.1,'trumpet')}if(tk%2)T.n('trumpet',2.5,lagg(A(3),67,1)[0],1.2,.7)}
+ // galoppen
+ for(let b=0;b<4;b++){const q=lagg(A(b),57,3),r=inom(A(b).r+36,31,43);T.n('bas',b,r,.35,1);T.n('bas',b+.5,r+(b%2?7:12),.2,.6);T.n('bas',b+.75,r,.2,.65);for(const x of[.5,.75])for(const m of q)T.n('uke',b+x,m,.2,x<.6?.8:.55)}
+ for(const h of tva?[0,2]:[0])for(const m of lagg(A(h),52,3))T.n('strak',h,m,tva?2:4,.55);
+ slag(T,'kick','x...x...x...x...',.95);ga('..ox..ox..ox..ox',.55);slag(T,'klapp','....x.......x...',.7);slag(T,'block','x.ooo.ooo.ooo.oo',.5);if(akt)slag(T,'tamb','..x...x...x...x.',.8);if(akt>1)slag(T,'tom2','..x..x....x..x..',.5);if(tk==7)fyll(T,del);if(!tk)T.t('cymbal',0,.75);
+ const h=inom(a0.r+36,41,52)+12;for(let i=0;i<16;i++)T.n('jakt',i/4,h+[0,3+(a0.m?0:1),7,12][i%4]+(i>>2)*2,.2,.6+.025*i);T.n('jaktbrass',0,h,.5,.9);T.n('jaktbrass',1.5,h,.3,.7);T.n('jaktbrass',2,h+(a0.m?3:4),.5,.9);slag(T,'hatt','x-x-x-x-x-x-x-x-',.8,'jakt');for(const b of[0,.75,1.5,2,2.75,3.5])T.t('tom3',b,.5,'jakt')}
+/* Hoppa rep: repet slår i marken på varje slag och barnen räknar. Kungen stampar sitt tema och barnen svarar med en ramsa. Lagret fara är den höga ringen på väg,
+   och glad är när han sitter yr och man får in sina träffar */
+const RAMSA=[[[0,79],[.5,79],[1,76],[1.5,81],[2,79],[3,76]],[[0,79],[.5,79],[1,76],[1.5,81],[2,79],[3,76]],[[0,77],[.5,77],[1,74],[1.5,79],[2,77],[3,74]],[[0,76],[1,79],[2,84]]],RAMSAC=['C','C','G','C'];
+function hopprep(n,T){const L=T.lage,f=Math.min(2,L.fas||0),k=n%16,tk=k%4,del=k>>2,kung=!(del%2),kt=tk+(del==2?4:0),van=L.van||[],A=b=>kung?vid(KUNGC,kt,b):del==1?vid(RAMSAC,tk,b):vid(VAN_AC,tk,b);T.bpm=[122,132,142][f]+(L.radd?6:0);T.ton=f==2?2:0;
+ if(kung)KUNG[kt].forEach(([b,m,l])=>{if(L.radd){T.n('hot',b,m+24,.25,1);T.n('fagott',b,m,.25,.8);return}T.n('tuba',b,inom(m-12,36,53),l*.65,1);T.n('fagott',b,m,l*.65,.9);if(f)T.n('brass',b,m+12,l*.65,.65);if(f>1)T.n('trombon',b,m,l*.6,.7)});
+ if(del==1)RAMSA[tk].forEach(([b,m])=>{T.n('van',b,m,.4,1,'flojt');T.n('van2',b,m-12,.4,1,'klar');T.n('spel',b,m,.5,.6);if(van.length)vanton(T,van[0],b,m-12,.4,.6)});
+ if(del==3)for(const[b,m,l]of VAN_A[tk]){vanton(T,van[0]??6,b,m,l*.9,1.05);if(l>=.5)T.n('horn',b,inom(under(m,A(b)),52,69),l*.85,.75);if(f)T.n('klock',b,m+12,l,.7)}
+ for(let b=0;b<4;b++){const r=inom(A(b).r+36,33,45);T.n('bas',b,r,.35,1);T.n('bas',b+.5,r+12,.3,.7);for(const m of lagg(A(b),60,3))T.n('uke',b+.5,m,.25,.9);T.n('marimba',b,lagg(A(b),60,1)[0],.3,.7)}
+ slag(T,'kick','x...x...x...x...',.95);slag(T,'skaka','x.-.x.-.x.-.x.-.',1.1);slag(T,'klapp','....x.......x...',.9);if(!kung)slag(T,'klapp','x.x...x.....x.x.',.55);if(f)slag(T,'tamb','..x...x...x...x.',.85);if(f>1)slag(T,'hatt','xoxoxoxoxoxoxoxo',.7);if(tk==3)fyll(T,del);if(!k)T.t('cymbal',0,.8);
+ const h=44+(k%4);for(let i=0;i<16;i++)T.n('hot',i/4,h+(i>>2)+(i%4==2?7:0),.2,.6+.03*i);T.n('darr',0,h+12,4,1);T.n('darr',0,h+18,4,.7);for(let b=0;b<4;b++)T.n('puka',b,38+b,.5,.8);
+ [0,1,2,3].forEach(b=>{const q=lagg(A(b),72,4);for(let i=0;i<4;i++)T.n('glad',b+i/4,q[(i+b)%4]+(i==3?12:0),.5,.7)});for(const[b,d]of[[0,2],[1.5,1],[2,2],[3.5,3]])T.n('glad2',b,lagg(A(b),69,4)[d],.45,.9);slag(T,'tamb','x.x.x.x.x.x.x.x.',.8,'glad')}
+// han åker till månen: hans tema i dur, ensamt och långsamt som i hans dröm, och vännernas tre toner svarar nerifrån. Den slutar öppet
+function manen(n,T){const k=n%8;T.bpm=66;const pad=(a,v=.65)=>{for(const m of lagg(ackord(a),52,3))T.n('strak',0,m,4.1,v);T.n('strak',0,inom(ackord(a).r+36,43,54),4.1,v)};
+ if(k%2==0){const q=KDUR[[0,4,2,6][k>>1]],c=['C','F','C','G'][k>>1];pad(c);for(const[b,m,l]of q)T.n('spel',b,m+24,l*1.3,.85);T.n('harpa',0,ackord(c).r+48,3,.55)}
+ else{pad(['Am','F','F','C'][k>>1],.55);[[0,67],[.5,72],[1,76]].forEach(([b,m],i)=>{T.n('eko',b,m+12,2.4,1.5);T.n('harpa',b,m,2,.5+.05*i)});T.n('klock',2.5,91,1.5,.35);if(n>2)for(const m of k==3||k==5?[60,65,69]:[60,64,67])T.n('kor',0,m,4,.5)}}
+
 // vid kungens egen lykta: hans pompösa tema som vaggvisa på speldosan. Så låter han när ingen ser på
 function ensam(n,T){const tk=n%8,A=b=>vid(KUNGC,tk,b),tva=KUNGC[tk].includes(':');T.bpm=72;for(const[b,m,l]of KUNG[tk]){T.n('spel',b,m+24,l,.85);T.n('spel',b,m+12,l,.35)}
  for(const h of tva?[0,2]:[0]){const l=tva?2:4;for(const m of lagg(A(h),52,3))T.n('strak',h,m,l,.7);T.n('strak',h,inom(A(h).r+36,43,54),l,.9)}T.n('harpa',0,A(0).r+48,2,.6);T.n('harpa',2,lagg(A(2),55,3)[1],2,.45);if(tk%4==3)T.n('eko',3,lagg(A(3),76,1)[0],2,.9)}
@@ -159,7 +208,7 @@ function boss(n,T){const L=T.lage,f=Math.min(2,L.fas||0),k=n%24,tk=k%8,del=k>>3,
 function seger(n,T){if(n<3){T.bpm=112;const K=[[[0,67],[.5,72],[1,76],[2,79],[3,76]],[[0,69],[.5,72],[1,77],[2,81],[3,84]],[[0,83],[1,79],[2,84]]][n],a=[['C','C'],['F','F'],['G','C']][n].map(ackord);K.forEach(([b,m],i)=>{const l=n==2&&b==2?2:(K[i+1]?.[0]??4)-b;T.n('trumpet',b,m,l*.9,1);T.n('brass',b,under(m,a[b>=2?1:0]),l*.9,1);T.n('klock',b,m+12,1,.9);T.n('horn',b,inom(under(m,a[b>=2?1:0],8),45,66),l*.9,.9)});for(const b of[0,2])T.n('puka',b,inom(a[b/2].r+36,38,49),1,1),T.n('bas',b,inom(a[b/2].r+36,31,45),1.6,1);T.t('cymbal',n==2?2:0,1);slag(T,'virvel',n==1?'o---o---x-x-xxxx':'x...x-x-x...x-x-',.6);slag(T,'kick','x...x...x...x...',.7);return}
  const f=T.lage.fest;T.lage.fest=true;hem(n-3,T);T.lage.fest=f}
 
-export const LATAR={hem:{styrka:1.15,takt:hem},fest:{takt(n,T){T.lage.fest=true;hem(n,T)}},skog:{styrka:1.5,takt:skog,lager:{fara:0,kung:0,ror:0}},vinter:{styrka:1.45,takt:vinter,lager:{fara:0,kung:0,ror:0}},vulkan:{styrka:1.4,takt:vulkan,lager:{fara:0,kung:0,ror:0,jakt:0}},stormar:{styrka:1.35,takt:stormar},heja:{styrka:1.2,takt:heja},kalas:{styrka:1.4,takt:kalas},ensam:{styrka:1.6,takt:ensam},skugga:{styrka:1.3,takt:skugga},kupp:{styrka:1.2,takt:kupp},boss:{styrka:1.1,takt:boss},seger:{takt:seger}};
+export const LATAR={hem:{styrka:1.15,takt:hem},fest:{takt(n,T){T.lage.fest=true;hem(n,T)}},skog:{styrka:1.5,takt:skog,lager:{fara:0,kung:0,ror:0}},vinter:{styrka:1.45,takt:vinter,lager:{fara:0,kung:0,ror:0}},vulkan:{styrka:1.4,takt:vulkan,lager:{fara:0,kung:0,ror:0,jakt:0}},kanjon:{styrka:1.45,takt:kanjon,lager:{fara:0,kung:0,ror:0}},biljakt:{styrka:1.1,takt:biljakt,lager:{jakt:0}},hopprep:{styrka:1.2,takt:hopprep,lager:{fara:0,glad:0,mel:1,grund:1,trum:1,kung:1}},manen:{styrka:1.7,takt:manen},stormar:{styrka:1.35,takt:stormar},heja:{styrka:1.2,takt:heja},kalas:{styrka:1.4,takt:kalas},ensam:{styrka:1.6,takt:ensam},skugga:{styrka:1.3,takt:skugga},kupp:{styrka:1.2,takt:kupp},boss:{styrka:1.1,takt:boss},seger:{takt:seger}};
 
 // ---------- korta stycken till ögonblicken. De läggs på nästa slag och musiken går undan så länge ----------
 /* s(T, o): skriver tonerna och svarar hur många slag det varar. bpm: egen takt, annars låtens. nu: börja direkt */
@@ -184,6 +233,10 @@ export const STICK={
  modig:{bpm:120,nu:1,s(T){[[0,67],[.5,72],[1,76],[1.5,79]].forEach(([b,m])=>T.n('horn',b,m-12,b<1.5?.5:1.2,1));[[.5,60],[1,64],[1.5,67]].forEach(([b,m])=>T.n('strak',b,m,1.6,.8));for(let i=0;i<6;i++)T.t('virvel',i*.25,.25+.09*i);T.t('cymbal',1.5,.4);return 2.6}},
  // man flyger på en varm pust: harpan springer uppåt och landar mjukt
  flyg:{bpm:120,nu:1,under:.6,s(T){[48,52,55,60,64,67,72,76,79,84].forEach((m,i)=>T.n('harpa',i*.12,m,1.2,.7+.03*i));[[1.3,79],[1.9,76],[2.4,72]].forEach(([b,m])=>T.n('eko',b,m+12,1,1.3));return 2.8}},
+ // genom loopen i jakten: harpan går upp, över toppen och ner igen, och landar på slaget
+ loop:{bpm:150,nu:1,under:.55,s(T,{ton=0}){T.ton=ton;const S=[48,52,55,60,64,67,72,76,79,84,88,84,79,76,72,67,64,60,55,52];S.forEach((m,i)=>{T.n('harpa',i*.27,m,1,.75+.03*Math.min(i,20-i));if(i%2==0)T.n('spel',i*.27,m+(m<60?12:0),.6,.5)});for(const m of[60,64,67])T.n('strak',0,m,2.6,.9);for(const m of[60,65,69])T.n('strak',2.7,m,2.5,.9);T.t('cymbal',2.7,.4);for(const m of[48,55,60,64])T.n('horn',5.4,m,.9,.9);T.t('cymbal',5.4,.7);T.t('kick',5.4,1);return 6.2}},
+ // jojon smäller tillbaka på kungen: ta-da
+ fulltraff:{bpm:150,nu:1,under:.5,s(T,{ton=0}){T.ton=ton;[[0,67],[.25,67],[.5,67],[1,72],[1.5,76]].forEach(([b,m])=>{T.n('trumpet',b,m,b<1?.2:b<1.5?.4:1.4,1.2);T.n('horn',b,m-12,b<1?.2:b<1.5?.4:1.4,1)});for(const m of[60,64,67])T.n('strak',1.5,m,1.5,1);T.n('klock',1.5,88,1,.9);T.t('cymbal',1.5,.8);T.t('kick',1.5,1);return 3}},
  // lavan sjunker: på sina platser, färdiga
  taupp:{bpm:134,nu:1,s(T){[[0,67],[.5,67],[1,69],[1.5,71],[2,72]].forEach(([b,m])=>{T.n('van',b,m,.4,1,'dragspel');T.n('klock',b,m+12,.5,.8)});for(let i=0;i<8;i++)T.t('virvel',1+i*.125,.3+.07*i);return 2.4}},
  // porten till en värld öppnas, eller är låst
