@@ -188,12 +188,14 @@ class Svampar{
 
 /* Ökenmössen visar hur man kommer upp: hopp, och hopp igen. De står vid sidan av vägen vid varje avsats och hoppar upp och ner hela tiden.
    Alla möss är en enda form som ritas flera gånger */
-class Moss{
- constructor(w,V){this.w=w;const D=w.led.d,L=[],del=(g,c)=>L.push(tint(g.index?g.toNonIndexed():g,c)),S=(r,sx,sy,sz,x,y,z,c,n=10)=>del(new THREE.SphereGeometry(r,n,Math.max(6,n-3)).scale(sx,sy,sz).translate(x,y,z),c);
+// en mus. Kronmusen i kronor.js är av samma sort
+export const musForm=()=>{const L=[],del=(g,c)=>L.push(tint(g.index?g.toNonIndexed():g,c)),S=(r,sx,sy,sz,x,y,z,c,n=10)=>del(new THREE.SphereGeometry(r,n,Math.max(6,n-3)).scale(sx,sy,sz).translate(x,y,z),c);
   // kropp, mage, huvud, stora öron, nos, ögon, fötter och en svans med tofs. Den tittar åt +z
   S(.30,1,1.05,1.15,0,.36,-.04,'#d79a5e',14);S(.21,.9,.9,.8,0,.30,.13,'#fff1dc');S(.22,1,1,1.05,0,.70,.14,'#d79a5e',14);for(const e of[-1,1]){S(.16,1,1.35,.3,e*.17,.98,.08,'#d79a5e');S(.11,1,1.3,.3,e*.17,.98,.115,'#ff9ab0');S(.045,1,1,1,e*.09,.74,.335,'#1a1410',8);S(.09,1,.5,1.7,e*.14,.05,.10,'#c58a52',8)}S(.05,1,1,1,0,.66,.37,'#ff7a90',8);
   del(new THREE.CylinderGeometry(.025,.03,.55,6).rotateX(-.9).translate(0,.38,-.50),'#c58a52');S(.075,1,1,1,0,.56,-.72,'#fff1dc',8);
-  const g=mergeGeometries(L),m=this.m=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75}),0);
+  return mergeGeometries(L)};
+class Moss{
+ constructor(w,V){this.w=w;const g=musForm(),m=this.m=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75}),0);
   this.l=[];V.avsatser.forEach((a,k)=>{const n=k?1:3;for(let j=0;j<n;j++){const e=(j==1?-1:1)*(a.w-2.7-(j==2?1.8:0))*(k%2?-1:1);this.l.push({a,e,f:j*1.25+k*.7,pip:0})}});
   this.m=new THREE.InstancedMesh(g,m.material,this.l.length);this.m.castShadow=true;this.m.frustumCulled=false;w.root.add(this.m);this.D=new THREE.Object3D();this.steg(0,false)}
  steg(dt,run){const w=this.w,D=this.D,T=4.2;this.l.forEach((q,i)=>{const a=q.a,b=a.b,t=(w.t+q.f)%T,pos=(u,e)=>({x:a.x+b.dx*u+b.dz*e,z:a.z+b.dz*u-b.dx*e});let u=-1.7,y=b.fot,rx=0,h=a.h,sq=0;
