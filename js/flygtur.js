@@ -63,7 +63,7 @@ export class Flygtur{
  introSteg(dt){const t=this.t,T=this.intT,n=Math.ceil(T-t);/* tre, två, ett */if(t>.2&&n<=3&&n>0&&n!==this.ned){this.ned=n;this.ui.alla(String(n),'');sfx.beep(false);for(const p of this.sp)for(const q of p.folk)if(R()<.5)p.glad=.5}if(t>=T&&this.lage=='intro'){this.lage='kor';this.ui.alla('KÖR!','go');sfx.beep(true);song('race');for(const p of this.sp){p.gas=.35;p.glad=2.2;if(p.egen){sfx.boost();say(p.char,'glad')}}this.skaka(.5);this.kungBorjar()}}
  // ---------- en spelare ----------
  spelare(p,dt){const kor=this.lage=='kor',I=p.in,tva=this.sp.length>1;if(p.land){p.in.hopp=false;this.landa(p,dt);return}
-  const ix=kor?cl(I.x,-1,1):0,iy=kor?cl(I.y,-1,1):0;let fart=FART(p.s);
+  const ix=kor?cl(I.x,-1,1):0,iy=kor?-cl(I.y,-1,1):0/* som i ett flygplan, Tims önskan: spaken uppåt ger nosen neråt. Här vänds den för tumme, tangenter och handkontroll på en gång */;let fart=FART(p.s);
   if(!kor){const u=this.t-this.intT;fart=u<-.9?9:u<0?5.5:9}
   else{/* den som är efter får lite mer fart, så att man flyger tillsammans */const o=tva&&this.sp.find(q=>q!==p&&!q.borta);if(o){const g=o.s-p.s;/* i tunneln går det inte att flyga bredvid varandra: då glider den ena före */const hal=p.s>DEL.hal-170&&p.s<DEL.ut+10,fore=g?g<0:p.plats<1;fart*=1+(hal&&Math.abs(g)<34?(fore?.10:-.07):g>(hal?40:6)?Math.min(.22,(g-(hal?40:6))*.01):g<(hal?-46:-20)?Math.max(-.08,(g+20)*.004):0)}p.fart+=(1-p.fart)*mot(dt,p.skadad?1:1.5);p.gas=Math.max(0,p.gas-dt*.09);fart*=p.fart*(1+p.gas*(1-.6*(p.skadad?1:0)))}
   p.v+=(fart-p.v)*mot(dt,p.v<fart?(this.tid<2?1.6:3.2):7);p.s+=p.v*dt;
