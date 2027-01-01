@@ -126,7 +126,7 @@ export class Hopprep{
    if(k>=1){g.visible=false;r.t=-1;/* framme: det blinkar till på månen */w.bst(m.x,m.y,m.z,30,60,[[2,1.8,1.2],[1,1,1]],18,1,0);return}}
   this.eld.visible=true;this.eld.scale.set(1+.2*Math.sin(r.t*60),(r.t<T?.5:1.2)+.25*Math.sin(r.t*43),1+.2*Math.sin(r.t*60));
   for(let i=0;i<(r.t<T?2:4);i++){const a=R()*TAU,d=R()*(r.t<T?1.6:.6)*s;w.P.add(w.C.x+r.x+Math.sin(a)*d,w.C.y+r.y+.3,w.C.z+r.z+Math.cos(a)*d,r.t<T?Math.sin(a)*5:ner[0]*7*s,r.t<T?.6:ner[1]*7*s,r.t<T?Math.cos(a)*5:ner[2]*7*s,1.1+(s-1)*.25,(.7+R()*.7)*s,...(i%2?[1,1,1]:[2.4,1.3,.4]),.9,0,-1)}}
- lyft(){const r=this.rk;if(r.t>=0||r.klar)return;r.klar=1;r.t=0;this.ifonster.visible=true;sfx.boost?.({g:.9});LJUD.ljud('utbrott',{g:.7});this.w.skaka(.8)}
+ lyft(){const r=this.rk;if(r.t>=0||r.klar)return;r.klar=1;r.t=0;this.ifonster.visible=true;sfx.boost?.({g:.5});this.w.skaka(.8)}
  // filmen är slut eller överhoppad: allt står som det ska, och nu jublar man
  slut(){const w=this.w,k=w.kung;if(this.klar)return;this.klar=1;this.pokalKvar();this.ror=[];if(k.flyr){k.o.visible=false;k.flyr=null}const r=this.rk;if(!r.klar){r.klar=1;this.raket.visible=false}
   for(const p of w.sp)if(p.f){p.f.akt=null}w.segern()}}
