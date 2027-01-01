@@ -43,7 +43,7 @@ export class Aventyr{
   // andra gången man kommer har kungen skickat tuffare vakter
   D.mon.forEach(([ty0,x,z,bet],i)=>{const ty=(D.tuffare||[]).find(q=>q[1]==i&&q[0]<=niva)?.[2]??ty0;this.mon.push(nytt(this,{id:i+1,ty,x,z,bet}))});if(this.lyktor)for(const m of this.mon)if(!m.T.propp&&!m.T.feg)this.lyktor.skal(m);this.kung=new Kung(this);
   this.teck=(D.teckningar||[]).map(([s,e,n])=>{const p=this.led.at(s),r=Math.min(p.w*.72,5.6)*e;return new Teckning(this,p.x+Math.cos(p.h)*r,p.z-Math.sin(p.h)*r,p.h+Math.PI+e*.45,n)});
-  this.guldet=(D.guld||[]).map(([x,z,y],i)=>{const g=crown(M);g.scale.setScalar(.85);root.add(g);return{o:g,x,z,y:this.led.H(x,z)+y,i,tagen:!!((o.guld|0)>>i&1)}});
+  this.guldet=(D.guld||[]).map(([x,z,y],i)=>{const g=crown(M);g.scale.setScalar(.85);root.add(g);return{o:g,x,z,y:this.led.H(x,z)+y,i,tagen:false,/* hittad en annan gång. Den ligger där ändå, och räknas kvar i menyn */hade:!!((o.guld|0)>>i&1)}});
   D.paket.forEach(([x,z,vad,svar],i)=>{this.paketNy(x,z,i,vad);this.paket.at(-1).vantar=!!svar});this.stigStjarnor();
   // första gången flyger man över hela ön och ser kungen. Sedan går det fort
   this.flyg=this.niva_?0:4.8;this.intT=(this.niva_?.3:this.flyg+2.3)+LANDA;if(D.lyktor)this.byte=0;if(this.lyktor)this.verb=VINTERVERB;if(D.oppning&&!this.niva_){this.flyg=0;this.intT=999}this.visaVag()}
@@ -286,7 +286,7 @@ export class Aventyr{
   this.skrap=this.skrap.filter(q=>{q.t-=dt;q.vy-=20*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;const g=this.led.H(q.x,q.z);if(q.y<g+.1){q.y=g+.1;q.vy=q.vy<-2?-q.vy*.4:0;q.vx*=.5;q.vz*=.5}else q.o.rotation.x+=dt*6;q.o.position.set(q.x,q.y,q.z);if(q.t<.4)q.o.scale.multiplyScalar(1-Math.min(1,dt*7));if(q.t<0){this.root.remove(q.o);return false}return true});
   this.prickar=this.prickar.filter(q=>{q.t-=dt;const k=1-q.t/q.T;q.o.scale.setScalar(q.r*(1.7-.7*k));if(q.t<0){this.root.remove(q.o);return false}return true});
   this.ringar=this.ringar.filter(r=>{r.r+=r.v*dt;const k=r.r/r.max;r.o.position.set(r.x,r.y+.35,r.z);r.o.scale.set(r.r,1+5*(1-k),r.r);r.o.material.opacity=Math.max(0,1-k*k);if(r.ond&&run)for(const p of this.egna)if(Math.abs(Math.hypot(p.x-r.x,p.z-r.z)-r.r)<.6&&p.y<r.y+.9&&p.y>r.y-1.5)this.aj(p,r.x,r.z);if(k>=1){this.root.remove(r.o);r.o.material.dispose();return false}return true});
-  // guldkronorna: gömda, och svåra att nå. Den som är hittad finns inte kvar
+  // guldkronorna: gömda, och svåra att nå. Alla finns där varje gång man spelar ön
   // bilarna är de tyngsta sakerna på ön: enklare modell på håll, och ingen alls när man har gått långt
   for(const b of this.bilar)if(b.klar){const d=Math.min(...this.egna.map(p=>Math.hypot(p.x-b.x,p.z-b.z))),n=d<9?2:d<80?1:0;if(n!==b.niva){b.niva=n;b.c.lod?.(n==2);b.c.g.visible=n>0}}
   for(const q of this.teck)q.steg(dt,run);
