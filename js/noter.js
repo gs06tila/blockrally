@@ -233,6 +233,10 @@ export const STICK={
  modig:{bpm:120,nu:1,s(T){[[0,67],[.5,72],[1,76],[1.5,79]].forEach(([b,m])=>T.n('horn',b,m-12,b<1.5?.5:1.2,1));[[.5,60],[1,64],[1.5,67]].forEach(([b,m])=>T.n('strak',b,m,1.6,.8));for(let i=0;i<6;i++)T.t('virvel',i*.25,.25+.09*i);T.t('cymbal',1.5,.4);return 2.6}},
  // man flyger på en varm pust: harpan springer uppåt och landar mjukt
  flyg:{bpm:120,nu:1,under:.6,s(T){[48,52,55,60,64,67,72,76,79,84].forEach((m,i)=>T.n('harpa',i*.12,m,1.2,.7+.03*i));[[1.3,79],[1.9,76],[2.4,72]].forEach(([b,m])=>T.n('eko',b,m+12,1,1.3));return 2.8}},
+ // genom loopen i jakten: harpan går upp, över toppen och ner igen, och landar på slaget
+ loop:{bpm:150,nu:1,under:.55,s(T,{ton=0}){T.ton=ton;const S=[48,52,55,60,64,67,72,76,79,84,88,84,79,76,72,67,64,60,55,52];S.forEach((m,i)=>{T.n('harpa',i*.27,m,1,.75+.03*Math.min(i,20-i));if(i%2==0)T.n('spel',i*.27,m+(m<60?12:0),.6,.5)});for(const m of[60,64,67])T.n('strak',0,m,2.6,.9);for(const m of[60,65,69])T.n('strak',2.7,m,2.5,.9);T.t('cymbal',2.7,.4);for(const m of[48,55,60,64])T.n('horn',5.4,m,.9,.9);T.t('cymbal',5.4,.7);T.t('kick',5.4,1);return 6.2}},
+ // jojon smäller tillbaka på kungen: ta-da
+ fulltraff:{bpm:150,nu:1,under:.5,s(T,{ton=0}){T.ton=ton;[[0,67],[.25,67],[.5,67],[1,72],[1.5,76]].forEach(([b,m])=>{T.n('trumpet',b,m,b<1?.2:b<1.5?.4:1.4,1.2);T.n('horn',b,m-12,b<1?.2:b<1.5?.4:1.4,1)});for(const m of[60,64,67])T.n('strak',1.5,m,1.5,1);T.n('klock',1.5,88,1,.9);T.t('cymbal',1.5,.8);T.t('kick',1.5,1);return 3}},
  // lavan sjunker: på sina platser, färdiga
  taupp:{bpm:134,nu:1,s(T){[[0,67],[.5,67],[1,69],[1.5,71],[2,72]].forEach(([b,m])=>{T.n('van',b,m,.4,1,'dragspel');T.n('klock',b,m+12,.5,.8)});for(let i=0;i<8;i++)T.t('virvel',1+i*.125,.3+.07*i);return 2.4}},
  // porten till en värld öppnas, eller är låst
