@@ -432,7 +432,7 @@ tb(svg('<circle cx="24" cy="24" r="6.5"/><path d="M24 5v7M24 36v7M5 24h7M36 24h7
 // ---------- Kung Gelé: äventyret till fots. Själva äventyret finns i aventyr.js och ritas av data i resa.js, här är kartan, skärmen och kontrollerna ----------
 const av=(q=>({v:Array.from({length:NO},(_,i)=>Math.max(0,q?.v?.[i]|0)),b:Array.from({length:NO},(_,i)=>Math.max(0,q?.b?.[i]|0)),/* v: segrar, b: flest stjärnor, t: bästa tid, g: hittade guldkronor */t:Array.from({length:NO},(_,i)=>Math.max(0,+q?.t?.[i]||0)),g:Array.from({length:NO},(_,i)=>q?.g?.[i]&31)}))(store.get('strid',null));
 // Öarna görs klara en i taget, se slapp.js. När alla öppna öar är klara kikar kungen fram ur nästa port
-const oppen=(i,v,n)=>i<n&&(!i||v[i-1]>0||v[i]>0),/* dit pilen på startön pekar: första ön som inte är klar, sedan den första där det finns guldkronor kvar */nasta=(v,n,g)=>{let i=v.findIndex((q,j)=>!q&&j<n);if(i<0)i=g.findIndex((q,j)=>j<n&&q!=31);return i<0?0:i};
+const oppen=(i,v,n)=>i<n&&(prov===1/* på en skärm som visar allt är varje byggd ö öppen, så att den går att prova */||!i||v[i-1]>0||v[i]>0),/* dit pilen på startön pekar: första ön som inte är klar, sedan den första där det finns guldkronor kvar */nasta=(v,n,g)=>{let i=v.findIndex((q,j)=>!q&&j<n);if(i<0)i=g.findIndex((q,j)=>j<n&&q!=31);return i<0?0:i};
 // vännerna som är räddade ur kungens burar
 const raddade=(q=>Array.isArray(q)?q.filter(c=>c>=0&&c<CAST.length):[])(store.get('van',null)),fangad=c=>syns()&&!raddade.includes(c)&&!picks.slice(0,players).includes(c);
 // en vän är fri. Den som barnen spelar har kungen aldrig fångat, så den räknas också dit: annars saknas den på startön när man byter figur
